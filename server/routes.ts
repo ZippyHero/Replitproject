@@ -116,6 +116,96 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json({ message: 'Logged out' });
   });
 
+  // Artist Profiles Routes
+  app.get('/api/artist-profiles', async (req, res) => {
+    try {
+      const limit = req.query.limit ? parseInt(req.query.limit as string) : undefined;
+      const profiles = await storage.getArtistProfiles(limit);
+      res.json(profiles);
+    } catch (error) {
+      console.error('Error fetching artist profiles:', error);
+      res.status(500).json({ message: 'Failed to fetch artist profiles' });
+    }
+  });
+
+  app.get('/api/artist-profiles/:userId', async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const profile = await storage.getArtistProfile(userId);
+      if (!profile) {
+        return res.status(404).json({ message: 'Artist profile not found' });
+      }
+      res.json(profile);
+    } catch (error) {
+      console.error('Error fetching artist profile:', error);
+      res.status(500).json({ message: 'Failed to fetch artist profile' });
+    }
+  });
+
+  app.post('/api/artist-profiles', async (req, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+
+      const profileData = { 
+        ...req.body, 
+        userId: sessionUser.id 
+      };
+      const profile = await storage.createArtistProfile(profileData);
+      res.json(profile);
+    } catch (error) {
+      console.error('Error creating artist profile:', error);
+      res.status(500).json({ message: 'Failed to create artist profile' });
+    }
+  });
+
+  app.patch('/api/artist-profiles/:userId', async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const sessionUser = (req.session as any)?.user;
+      
+      if (!sessionUser || sessionUser.id !== userId) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+
+      const profile = await storage.updateArtistProfile(userId, req.body);
+      res.json(profile);
+    } catch (error) {
+      console.error('Error updating artist profile:', error);
+      res.status(500).json({ message: 'Failed to update artist profile' });
+    }
+  });
+
+  // Jobs Routes
+  app.get('/api/jobs', async (req, res) => {
+    try {
+      const limit = req.query.limit ? parseInt(req.query.limit as string) : undefined;
+      const jobs = await storage.getJobs(limit);
+      res.json(jobs);
+    } catch (error) {
+      console.error('Error fetching jobs:', error);
+      res.status(500).json({ message: 'Failed to fetch jobs' });
+    }
+  });
+
+  // Portfolio Items Routes
+  app.post('/api/portfolio-items', async (req, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+
+      const portfolio = await storage.addPortfolioItem(req.body);
+      res.json(portfolio);
+    } catch (error) {
+      console.error('Error creating portfolio item:', error);
+      res.status(500).json({ message: 'Failed to create portfolio item' });
+    }
+  });
+
   // HTTP server
   const httpServer = createServer(app);
   return httpServer;

@@ -18,6 +18,44 @@ export default function Home() {
   const queryClient = useQueryClient();
   const [bio, setBio] = useState("");
 
+  // Load existing bio from user profile
+  useEffect(() => {
+    if (user && user.id) {
+      fetch(`/api/artist-profiles/${user.id}`)
+        .then(res => res.ok ? res.json() : null)
+        .then(profile => {
+          if (profile && profile.bio) {
+            setBio(profile.bio);
+          }
+        })
+        .catch(() => {}); // Ignore errors for non-artists
+    }
+  }, [user]);
+
+  // Mutation to save bio
+  const saveBioMutation = useMutation({
+    mutationFn: async (newBio: string) => {
+      return await apiRequest(`/api/artist-profiles/${user?.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ bio: newBio }),
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/artist-profiles'] });
+      toast({
+        title: "Bio Updated",
+        description: "Your bio has been saved successfully!",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Save Failed", 
+        description: "Could not save your bio. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
       toast({
@@ -158,17 +196,13 @@ export default function Home() {
                 </div>
                 <div className="flex justify-end">
                   <Button 
-                    onClick={() => {
-                      toast({
-                        title: "Bio Updated",
-                        description: "Your bio has been saved successfully!",
-                      });
-                    }}
+                    onClick={() => saveBioMutation.mutate(bio)}
+                    disabled={saveBioMutation.isPending}
                     className="flex items-center space-x-2"
                     data-testid="save-bio-button"
                   >
                     <Save className="w-4 h-4" />
-                    <span>Save Bio</span>
+                    <span>{saveBioMutation.isPending ? "Saving..." : "Save Bio"}</span>
                   </Button>
                 </div>
               </div>
