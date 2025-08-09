@@ -160,23 +160,11 @@ export default function Home() {
                 {dashboardContent.subtitle}
               </p>
             </div>
-            <div className="flex items-center space-x-3">
-              {user.userType === 'artist' && !user.isVerified && (
-                <Badge variant="outline" className="text-yellow-600 border-yellow-600" data-testid="verification-status">
-                  Verification Pending
-                </Badge>
-              )}
-              <Button 
-                variant="outline" 
-                size="lg" 
-                onClick={() => window.location.href = "/browse-artists"}
-                className="flex items-center space-x-2"
-                data-testid="search-button"
-              >
-                <Search className="w-5 h-5" />
-                <span>Search Artists</span>
-              </Button>
-            </div>
+            {user.userType === 'artist' && !user.isVerified && (
+              <Badge variant="outline" className="text-yellow-600 border-yellow-600" data-testid="verification-status">
+                Verification Pending
+              </Badge>
+            )}
           </div>
         </div>
 
