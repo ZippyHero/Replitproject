@@ -103,16 +103,6 @@ export default function Navigation() {
                   {item.label}
                 </Link>
               ))}
-              <Button 
-                variant="outline" 
-                size="sm" 
-                onClick={() => window.location.href = "/browse-artists"}
-                className="flex items-center space-x-2 ml-4"
-                data-testid="nav-search-button"
-              >
-                <Search className="w-4 h-4" />
-                <span>Search</span>
-              </Button>
             </div>
           </div>
 
@@ -183,11 +173,8 @@ export default function Navigation() {
               </>
             ) : (
               <div className="flex items-center space-x-4">
-                <Button variant="ghost" onClick={() => window.location.href = "/api/login"} data-testid="sign-in-button">
-                  Sign In
-                </Button>
-                <Button onClick={() => window.location.href = "/api/login"} data-testid="get-started-button">
-                  Get Started
+                <Button onClick={() => window.location.href = "/api/login"} data-testid="sign-in-register-button">
+                  Sign In/Register
                 </Button>
               </div>
             )}
