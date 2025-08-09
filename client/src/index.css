@@ -1,0 +1,136 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Open+Sans:wght@400;500;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: hsl(0 0% 100%);
+  --foreground: hsl(220 13% 13%);
+  --card: hsl(0 0% 100%);
+  --card-foreground: hsl(220 13% 13%);
+  --popover: hsl(0 0% 100%);
+  --popover-foreground: hsl(220 13% 13%);
+  --primary: hsl(243 75% 59%);
+  --primary-foreground: hsl(0 0% 100%);
+  --secondary: hsl(324 100% 58%);
+  --secondary-foreground: hsl(0 0% 100%);
+  --muted: hsl(220 7% 97%);
+  --muted-foreground: hsl(220 10% 46%);
+  --accent: hsl(158 70% 37%);
+  --accent-foreground: hsl(0 0% 100%);
+  --destructive: hsl(0 84% 60%);
+  --destructive-foreground: hsl(0 0% 100%);
+  --border: hsl(220 13% 91%);
+  --input: hsl(220 13% 97%);
+  --ring: hsl(243 75% 59%);
+  --chart-1: hsl(243 75% 59%);
+  --chart-2: hsl(158 70% 37%);
+  --chart-3: hsl(43 89% 56%);
+  --chart-4: hsl(147 78% 42%);
+  --chart-5: hsl(341 75% 51%);
+  --sidebar: hsl(0 0% 100%);
+  --sidebar-foreground: hsl(220 13% 13%);
+  --sidebar-primary: hsl(243 75% 59%);
+  --sidebar-primary-foreground: hsl(0 0% 100%);
+  --sidebar-accent: hsl(220 7% 97%);
+  --sidebar-accent-foreground: hsl(243 75% 59%);
+  --sidebar-border: hsl(220 13% 91%);
+  --sidebar-ring: hsl(243 75% 59%);
+  --font-sans: 'Open Sans', sans-serif;
+  --font-inter: 'Inter', sans-serif;
+  --font-serif: Georgia, serif;
+  --font-mono: Menlo, monospace;
+  --radius: 0.5rem;
+  
+  /* Neutral color palette matching design */
+  --neutral-50: hsl(210 20% 98%);
+  --neutral-100: hsl(220 14% 96%);
+  --neutral-200: hsl(220 13% 91%);
+  --neutral-300: hsl(216 12% 84%);
+  --neutral-400: hsl(218 11% 65%);
+  --neutral-500: hsl(220 9% 46%);
+  --neutral-600: hsl(215 14% 34%);
+  --neutral-700: hsl(217 19% 27%);
+  --neutral-800: hsl(215 28% 17%);
+  --neutral-900: hsl(220 39% 11%);
+}
+
+.dark {
+  --background: hsl(220 39% 11%);
+  --foreground: hsl(220 14% 96%);
+  --card: hsl(215 28% 17%);
+  --card-foreground: hsl(220 14% 96%);
+  --popover: hsl(220 39% 11%);
+  --popover-foreground: hsl(220 14% 96%);
+  --primary: hsl(243 75% 59%);
+  --primary-foreground: hsl(0 0% 100%);
+  --secondary: hsl(324 100% 58%);
+  --secondary-foreground: hsl(0 0% 100%);
+  --muted: hsl(215 28% 17%);
+  --muted-foreground: hsl(217 10% 64%);
+  --accent: hsl(158 70% 37%);
+  --accent-foreground: hsl(0 0% 100%);
+  --destructive: hsl(0 84% 60%);
+  --destructive-foreground: hsl(0 0% 100%);
+  --border: hsl(215 28% 17%);
+  --input: hsl(215 28% 17%);
+  --ring: hsl(243 75% 59%);
+  --sidebar: hsl(215 28% 17%);
+  --sidebar-foreground: hsl(220 14% 96%);
+  --sidebar-primary: hsl(243 75% 59%);
+  --sidebar-primary-foreground: hsl(0 0% 100%);
+  --sidebar-accent: hsl(215 28% 17%);
+  --sidebar-accent-foreground: hsl(243 75% 59%);
+  --sidebar-border: hsl(215 28% 17%);
+  --sidebar-ring: hsl(243 75% 59%);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+}
+
+@layer utilities {
+  .font-inter {
+    font-family: 'Inter', sans-serif;
+  }
+  
+  .text-neutral-50 { color: hsl(210 20% 98%); }
+  .text-neutral-100 { color: hsl(220 14% 96%); }
+  .text-neutral-200 { color: hsl(220 13% 91%); }
+  .text-neutral-300 { color: hsl(216 12% 84%); }
+  .text-neutral-400 { color: hsl(218 11% 65%); }
+  .text-neutral-500 { color: hsl(220 9% 46%); }
+  .text-neutral-600 { color: hsl(215 14% 34%); }
+  .text-neutral-700 { color: hsl(217 19% 27%); }
+  .text-neutral-800 { color: hsl(215 28% 17%); }
+  .text-neutral-900 { color: hsl(220 39% 11%); }
+  
+  .bg-neutral-50 { background-color: hsl(210 20% 98%); }
+  .bg-neutral-100 { background-color: hsl(220 14% 96%); }
+  .bg-neutral-200 { background-color: hsl(220 13% 91%); }
+  .bg-neutral-300 { background-color: hsl(216 12% 84%); }
+  .bg-neutral-400 { background-color: hsl(218 11% 65%); }
+  .bg-neutral-500 { background-color: hsl(220 9% 46%); }
+  .bg-neutral-600 { background-color: hsl(215 14% 34%); }
+  .bg-neutral-700 { background-color: hsl(217 19% 27%); }
+  .bg-neutral-800 { background-color: hsl(215 28% 17%); }
+  .bg-neutral-900 { background-color: hsl(220 39% 11%); }
+  
+  .border-neutral-50 { border-color: hsl(210 20% 98%); }
+  .border-neutral-100 { border-color: hsl(220 14% 96%); }
+  .border-neutral-200 { border-color: hsl(220 13% 91%); }
+  .border-neutral-300 { border-color: hsl(216 12% 84%); }
+  .border-neutral-400 { border-color: hsl(218 11% 65%); }
+  .border-neutral-500 { border-color: hsl(220 9% 46%); }
+  .border-neutral-600 { border-color: hsl(215 14% 34%); }
+  .border-neutral-700 { border-color: hsl(217 19% 27%); }
+  .border-neutral-800 { border-color: hsl(215 28% 17%); }
+  .border-neutral-900 { border-color: hsl(220 39% 11%); }
+}

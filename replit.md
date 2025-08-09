@@ -1,0 +1,88 @@
+# Creative Freelance Platform
+
+## Overview
+
+This is a full-stack creative freelance platform built with React, Express, and PostgreSQL. The application connects artists and creatives with clients seeking creative services, supporting both traditional job postings and commissioned work. The platform includes comprehensive artist profiles, portfolio management, job listings, real-time messaging, and a modern user interface built with shadcn/ui components.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+- **React 18** with TypeScript for the client application
+- **Vite** as the build tool and development server with hot module replacement
+- **Wouter** for lightweight client-side routing instead of React Router
+- **shadcn/ui** component library based on Radix UI primitives for consistent design
+- **Tailwind CSS** for styling with custom design tokens and neutral color palette
+- **TanStack Query** for server state management and API caching
+- **React Hook Form** with Zod validation for form handling
+
+### Backend Architecture  
+- **Express.js** server with TypeScript support
+- **RESTful API** design with comprehensive route structure
+- **Replit Auth** integration using OpenID Connect for authentication
+- **Express sessions** with PostgreSQL storage for session management
+- **Multer** for file upload handling (portfolio images)
+- **Custom storage layer** abstracting database operations
+
+### Database Design
+- **PostgreSQL** with Neon serverless driver for cloud deployment
+- **Drizzle ORM** for type-safe database operations and migrations
+- **Schema-driven development** with shared types between client and server
+- **Relational data model** supporting:
+  - User management with role-based access (artist, employer, client)
+  - Artist profiles with portfolios, skills, and pricing
+  - Job postings with detailed requirements and budgeting
+  - Commission requests for custom creative work
+  - Real-time messaging system between users
+  - Session storage for authentication persistence
+
+### Authentication & Authorization
+- **Replit OIDC** integration for secure authentication
+- **Session-based** authentication with secure HTTP-only cookies
+- **Role-based access control** with user types (artist, employer, client)
+- **Passport.js** strategy for OpenID Connect implementation
+- **Memoized OIDC configuration** for performance optimization
+
+### File Management
+- **Local file storage** with configurable upload limits (10MB)
+- **Image optimization** with format validation (JPEG, PNG, GIF, WebP)
+- **Portfolio management** with image upload and organization capabilities
+
+## External Dependencies
+
+### Core Framework Dependencies
+- **@neondatabase/serverless** - PostgreSQL serverless driver for cloud database connections
+- **drizzle-orm** and **drizzle-kit** - Type-safe ORM with migration support
+- **@tanstack/react-query** - Server state management and caching library
+- **express** with TypeScript support for the backend API server
+
+### Authentication & Session Management
+- **openid-client** and **passport** - OpenID Connect authentication with Replit
+- **express-session** with **connect-pg-simple** - PostgreSQL-backed session storage
+- **memoizee** - Function memoization for performance optimization
+
+### UI Component Libraries  
+- **@radix-ui/** components - Accessible UI primitives (dialogs, dropdowns, forms, etc.)
+- **tailwindcss** - Utility-first CSS framework with custom design system
+- **class-variance-authority** - Type-safe variant styling for components
+- **lucide-react** - Consistent icon library
+
+### Form Handling & Validation
+- **react-hook-form** - Performant form library with minimal re-renders  
+- **@hookform/resolvers** with **zod** - Schema validation integration
+- **drizzle-zod** - Auto-generated Zod schemas from database schema
+
+### Development & Build Tools
+- **vite** - Fast build tool with hot module replacement
+- **tsx** - TypeScript execution for development server
+- **esbuild** - Fast JavaScript bundler for production builds
+- **@replit/vite-plugin** suite - Replit-specific development enhancements
+
+### Utility Libraries
+- **date-fns** - Date manipulation and formatting
+- **clsx** and **tailwind-merge** - Conditional CSS class management
+- **multer** - File upload middleware for Express
+- **ws** - WebSocket support for real-time features

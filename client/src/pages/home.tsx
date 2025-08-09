@@ -1,0 +1,289 @@
+import { useEffect } from "react";
+import { useAuth } from "@/hooks/useAuth";
+import { useToast } from "@/hooks/use-toast";
+import { isUnauthorizedError } from "@/lib/authUtils";
+import Navigation from "@/components/navigation";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { useQuery } from "@tanstack/react-query";
+import { Palette, Briefcase, MessageSquare, TrendingUp, Star, Users, Clock } from "lucide-react";
+
+export default function Home() {
+  const { user, isAuthenticated, isLoading } = useAuth();
+  const { toast } = useToast();
+
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      toast({
+        title: "Unauthorized",
+        description: "You are logged out. Logging in again...",
+        variant: "destructive",
+      });
+      setTimeout(() => {
+        window.location.href = "/api/login";
+      }, 500);
+      return;
+    }
+  }, [isAuthenticated, isLoading, toast]);
+
+  const { data: recentJobs, isLoading: jobsLoading } = useQuery({
+    queryKey: ["/api/jobs"],
+    queryFn: async () => {
+      const res = await fetch("/api/jobs?limit=5");
+      if (!res.ok) throw new Error("Failed to fetch jobs");
+      return res.json();
+    },
+    retry: false,
+  });
+
+  const { data: featuredArtists, isLoading: artistsLoading } = useQuery({
+    queryKey: ["/api/artist-profiles"],
+    queryFn: async () => {
+      const res = await fetch("/api/artist-profiles?limit=6");
+      if (!res.ok) throw new Error("Failed to fetch artists");
+      return res.json();
+    },
+    retry: false,
+  });
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-neutral-50 flex items-center justify-center" data-testid="loading-spinner">
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated || !user) {
+    return null; // Will redirect to login
+  }
+
+  const getDashboardContent = () => {
+    switch (user.userType) {
+      case 'artist':
+        return {
+          title: "Welcome back, Artist!",
+          subtitle: "Manage your portfolio and find new opportunities",
+          quickActions: [
+            { icon: Palette, label: "Update Portfolio", href: "/create-profile" },
+            { icon: Briefcase, label: "Browse Jobs", href: "/browse-jobs" },
+            { icon: MessageSquare, label: "Messages", href: "/messages" },
+          ]
+        };
+      case 'employer':
+        return {
+          title: "Welcome back, Employer!",
+          subtitle: "Find talented artists and manage your job postings",
+          quickActions: [
+            { icon: Briefcase, label: "Post New Job", href: "/post-job" },
+            { icon: Palette, label: "Browse Artists", href: "/browse-artists" },
+            { icon: MessageSquare, label: "Messages", href: "/messages" },
+          ]
+        };
+      case 'client':
+        return {
+          title: "Welcome back, Client!",
+          subtitle: "Commission custom artwork and collaborate with artists",
+          quickActions: [
+            { icon: Palette, label: "Find Artists", href: "/browse-artists" },
+            { icon: Briefcase, label: "Request Commission", href: "/post-job" },
+            { icon: MessageSquare, label: "Messages", href: "/messages" },
+          ]
+        };
+      default:
+        return {
+          title: "Welcome to ArtConnect!",
+          subtitle: "Get started by setting up your profile",
+          quickActions: [
+            { icon: Palette, label: "Browse Artists", href: "/browse-artists" },
+            { icon: Briefcase, label: "View Jobs", href: "/browse-jobs" },
+            { icon: MessageSquare, label: "Messages", href: "/messages" },
+          ]
+        };
+    }
+  };
+
+  const dashboardContent = getDashboardContent();
+
+  return (
+    <div className="min-h-screen bg-neutral-50" data-testid="home-page">
+      <Navigation />
+      
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Welcome Section */}
+        <div className="mb-8" data-testid="welcome-section">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-3xl font-inter font-bold text-neutral-800 mb-2" data-testid="welcome-title">
+                {dashboardContent.title}
+              </h1>
+              <p className="text-lg text-neutral-600" data-testid="welcome-subtitle">
+                {dashboardContent.subtitle}
+              </p>
+            </div>
+            {user.userType === 'artist' && !user.isVerified && (
+              <Badge variant="outline" className="text-yellow-600 border-yellow-600" data-testid="verification-status">
+                Verification Pending
+              </Badge>
+            )}
+          </div>
+        </div>
+
+        {/* Quick Actions */}
+        <div className="grid md:grid-cols-3 gap-6 mb-8" data-testid="quick-actions">
+          {dashboardContent.quickActions.map((action, index) => (
+            <Card key={index} className="hover:shadow-md transition-shadow cursor-pointer" data-testid={`quick-action-${index}`}>
+              <CardContent className="p-6">
+                <div className="flex items-center space-x-3">
+                  <div className="bg-primary/10 p-3 rounded-lg">
+                    <action.icon className="w-6 h-6 text-primary" />
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="font-semibold text-neutral-800" data-testid={`action-label-${index}`}>
+                      {action.label}
+                    </h3>
+                  </div>
+                  <Button variant="ghost" size="sm" onClick={() => window.location.href = action.href} data-testid={`action-button-${index}`}>
+                    →
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+        <div className="grid lg:grid-cols-2 gap-8">
+          {/* Recent Jobs */}
+          <Card data-testid="recent-jobs-card">
+            <CardHeader>
+              <CardTitle className="flex items-center space-x-2" data-testid="recent-jobs-title">
+                <Briefcase className="w-5 h-5" />
+                <span>Recent Opportunities</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {jobsLoading ? (
+                <div className="space-y-4">
+                  {[...Array(3)].map((_, i) => (
+                    <div key={i} className="animate-pulse" data-testid={`job-skeleton-${i}`}>
+                      <div className="h-4 bg-neutral-200 rounded mb-2"></div>
+                      <div className="h-3 bg-neutral-200 rounded w-3/4"></div>
+                    </div>
+                  ))}
+                </div>
+              ) : recentJobs && recentJobs.length > 0 ? (
+                <div className="space-y-4">
+                  {recentJobs.slice(0, 3).map((job: any, index: number) => (
+                    <div key={job.id} className="border-b border-neutral-100 pb-4 last:border-b-0" data-testid={`job-item-${index}`}>
+                      <h4 className="font-semibold text-neutral-800 mb-1" data-testid={`job-title-${index}`}>
+                        {job.title}
+                      </h4>
+                      <p className="text-sm text-neutral-600 mb-2" data-testid={`job-company-${index}`}>
+                        {job.company}
+                      </p>
+                      <div className="flex items-center space-x-3 text-xs text-neutral-500">
+                        <span data-testid={`job-type-${index}`}>{job.jobType}</span>
+                        <span data-testid={`job-location-${index}`}>{job.location}</span>
+                        <span className="flex items-center" data-testid={`job-applicants-${index}`}>
+                          <Users className="w-3 h-3 mr-1" />
+                          {job.applicationsCount || 0}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-neutral-500 text-center py-8" data-testid="no-jobs-message">
+                  No recent jobs available
+                </p>
+              )}
+              <Button variant="outline" className="w-full mt-4" onClick={() => window.location.href = "/browse-jobs"} data-testid="view-all-jobs">
+                View All Jobs
+              </Button>
+            </CardContent>
+          </Card>
+
+          {/* Featured Artists */}
+          <Card data-testid="featured-artists-card">
+            <CardHeader>
+              <CardTitle className="flex items-center space-x-2" data-testid="featured-artists-title">
+                <Star className="w-5 h-5" />
+                <span>Featured Artists</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {artistsLoading ? (
+                <div className="space-y-4">
+                  {[...Array(3)].map((_, i) => (
+                    <div key={i} className="animate-pulse flex space-x-3" data-testid={`artist-skeleton-${i}`}>
+                      <div className="w-10 h-10 bg-neutral-200 rounded-full"></div>
+                      <div className="flex-1">
+                        <div className="h-4 bg-neutral-200 rounded mb-2"></div>
+                        <div className="h-3 bg-neutral-200 rounded w-2/3"></div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : featuredArtists && featuredArtists.length > 0 ? (
+                <div className="space-y-4">
+                  {featuredArtists.slice(0, 3).map((artist: any, index: number) => (
+                    <div key={artist.id} className="flex items-center space-x-3 border-b border-neutral-100 pb-4 last:border-b-0" data-testid={`artist-item-${index}`}>
+                      <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center" data-testid={`artist-avatar-${index}`}>
+                        <span className="text-primary font-semibold text-sm">
+                          {artist.displayName?.charAt(0) || 'A'}
+                        </span>
+                      </div>
+                      <div className="flex-1">
+                        <h4 className="font-semibold text-neutral-800" data-testid={`artist-name-${index}`}>
+                          {artist.displayName}
+                        </h4>
+                        <p className="text-sm text-neutral-600" data-testid={`artist-specialty-${index}`}>
+                          {artist.specialty}
+                        </p>
+                      </div>
+                      <Button variant="ghost" size="sm" onClick={() => window.location.href = `/artist/${artist.userId}`} data-testid={`artist-view-${index}`}>
+                        →
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-neutral-500 text-center py-8" data-testid="no-artists-message">
+                  No featured artists available
+                </p>
+              )}
+              <Button variant="outline" className="w-full mt-4" onClick={() => window.location.href = "/browse-artists"} data-testid="view-all-artists">
+                Browse All Artists
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Platform Stats */}
+        <Card className="mt-8 bg-gradient-to-r from-primary/5 to-secondary/5 border-0" data-testid="platform-stats">
+          <CardContent className="p-8">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+              <div data-testid="stat-verified-artists">
+                <div className="text-2xl font-inter font-bold text-primary mb-1">10,000+</div>
+                <div className="text-sm text-neutral-600">Verified Artists</div>
+              </div>
+              <div data-testid="stat-active-jobs">
+                <div className="text-2xl font-inter font-bold text-secondary mb-1">500+</div>
+                <div className="text-sm text-neutral-600">Active Jobs</div>
+              </div>
+              <div data-testid="stat-projects-completed">
+                <div className="text-2xl font-inter font-bold text-accent mb-1">50,000+</div>
+                <div className="text-sm text-neutral-600">Projects Completed</div>
+              </div>
+              <div data-testid="stat-satisfaction">
+                <div className="text-2xl font-inter font-bold text-neutral-800 mb-1">98%</div>
+                <div className="text-sm text-neutral-600">Satisfaction Rate</div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </main>
+    </div>
+  );
+}

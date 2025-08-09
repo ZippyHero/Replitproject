@@ -1,0 +1,379 @@
+import {
+  users,
+  artistProfiles,
+  portfolioItems,
+  jobs,
+  applications,
+  commissions,
+  messages,
+  type User,
+  type UpsertUser,
+  type ArtistProfile,
+  type InsertArtistProfile,
+  type PortfolioItem,
+  type InsertPortfolioItem,
+  type Job,
+  type InsertJob,
+  type Application,
+  type InsertApplication,
+  type Commission,
+  type InsertCommission,
+  type Message,
+  type InsertMessage,
+} from "@shared/schema";
+import { db } from "./db";
+import { eq, desc, and, or, ilike, sql } from "drizzle-orm";
+
+export interface IStorage {
+  // User operations - mandatory for Replit Auth
+  getUser(id: string): Promise<User | undefined>;
+  upsertUser(user: UpsertUser): Promise<User>;
+  
+  // Artist profile operations
+  createArtistProfile(profile: InsertArtistProfile): Promise<ArtistProfile>;
+  getArtistProfile(userId: string): Promise<ArtistProfile | undefined>;
+  updateArtistProfile(userId: string, profile: Partial<InsertArtistProfile>): Promise<ArtistProfile>;
+  getArtistProfiles(limit?: number, offset?: number): Promise<ArtistProfile[]>;
+  searchArtistProfiles(query: string, specialty?: string): Promise<ArtistProfile[]>;
+  
+  // Portfolio operations
+  addPortfolioItem(item: InsertPortfolioItem): Promise<PortfolioItem>;
+  getPortfolioItems(artistProfileId: string): Promise<PortfolioItem[]>;
+  deletePortfolioItem(id: string, artistProfileId: string): Promise<void>;
+  
+  // Job operations
+  createJob(job: InsertJob): Promise<Job>;
+  getJobs(limit?: number, offset?: number): Promise<Job[]>;
+  getJob(id: string): Promise<Job | undefined>;
+  updateJob(id: string, job: Partial<InsertJob>): Promise<Job>;
+  searchJobs(query?: string, jobType?: string, location?: string): Promise<Job[]>;
+  getUserJobs(employerId: string): Promise<Job[]>;
+  
+  // Application operations
+  createApplication(application: InsertApplication): Promise<Application>;
+  getJobApplications(jobId: string): Promise<Application[]>;
+  getUserApplications(artistId: string): Promise<Application[]>;
+  updateApplicationStatus(id: string, status: string): Promise<Application>;
+  
+  // Commission operations
+  createCommission(commission: InsertCommission): Promise<Commission>;
+  getCommissions(limit?: number, offset?: number): Promise<Commission[]>;
+  getUserCommissions(userId: string, type: 'client' | 'artist'): Promise<Commission[]>;
+  updateCommissionStatus(id: string, status: string): Promise<Commission>;
+  
+  // Message operations
+  sendMessage(message: InsertMessage): Promise<Message>;
+  getConversation(userId1: string, userId2: string): Promise<Message[]>;
+  getUserMessages(userId: string): Promise<Message[]>;
+  markMessageAsRead(id: string): Promise<void>;
+}
+
+export class DatabaseStorage implements IStorage {
+  // User operations
+  async getUser(id: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
+  }
+
+  async upsertUser(userData: UpsertUser): Promise<User> {
+    const [user] = await db
+      .insert(users)
+      .values(userData)
+      .onConflictDoUpdate({
+        target: users.id,
+        set: {
+          ...userData,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
+    return user;
+  }
+
+  // Artist profile operations
+  async createArtistProfile(profile: InsertArtistProfile): Promise<ArtistProfile> {
+    const [artistProfile] = await db
+      .insert(artistProfiles)
+      .values(profile)
+      .returning();
+    return artistProfile;
+  }
+
+  async getArtistProfile(userId: string): Promise<ArtistProfile | undefined> {
+    const [profile] = await db
+      .select()
+      .from(artistProfiles)
+      .where(eq(artistProfiles.userId, userId));
+    return profile;
+  }
+
+  async updateArtistProfile(userId: string, profile: Partial<InsertArtistProfile>): Promise<ArtistProfile> {
+    const [updatedProfile] = await db
+      .update(artistProfiles)
+      .set({ ...profile, updatedAt: new Date() })
+      .where(eq(artistProfiles.userId, userId))
+      .returning();
+    return updatedProfile;
+  }
+
+  async getArtistProfiles(limit = 20, offset = 0): Promise<ArtistProfile[]> {
+    return await db
+      .select()
+      .from(artistProfiles)
+      .limit(limit)
+      .offset(offset)
+      .orderBy(desc(artistProfiles.createdAt));
+  }
+
+  async searchArtistProfiles(query: string, specialty?: string): Promise<ArtistProfile[]> {
+    let conditions = [];
+    
+    if (query) {
+      conditions.push(
+        or(
+          ilike(artistProfiles.displayName, `%${query}%`),
+          ilike(artistProfiles.bio, `%${query}%`)
+        )
+      );
+    }
+    
+    if (specialty) {
+      conditions.push(eq(artistProfiles.specialty, specialty));
+    }
+
+    const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
+
+    return await db
+      .select()
+      .from(artistProfiles)
+      .where(whereClause)
+      .orderBy(desc(artistProfiles.createdAt));
+  }
+
+  // Portfolio operations
+  async addPortfolioItem(item: InsertPortfolioItem): Promise<PortfolioItem> {
+    const [portfolioItem] = await db
+      .insert(portfolioItems)
+      .values(item)
+      .returning();
+    return portfolioItem;
+  }
+
+  async getPortfolioItems(artistProfileId: string): Promise<PortfolioItem[]> {
+    return await db
+      .select()
+      .from(portfolioItems)
+      .where(and(
+        eq(portfolioItems.artistProfileId, artistProfileId),
+        eq(portfolioItems.isPublic, true)
+      ))
+      .orderBy(portfolioItems.sortOrder, desc(portfolioItems.createdAt));
+  }
+
+  async deletePortfolioItem(id: string, artistProfileId: string): Promise<void> {
+    await db
+      .delete(portfolioItems)
+      .where(and(
+        eq(portfolioItems.id, id),
+        eq(portfolioItems.artistProfileId, artistProfileId)
+      ));
+  }
+
+  // Job operations
+  async createJob(job: InsertJob): Promise<Job> {
+    const [newJob] = await db
+      .insert(jobs)
+      .values(job)
+      .returning();
+    return newJob;
+  }
+
+  async getJobs(limit = 20, offset = 0): Promise<Job[]> {
+    return await db
+      .select()
+      .from(jobs)
+      .where(eq(jobs.isActive, true))
+      .limit(limit)
+      .offset(offset)
+      .orderBy(desc(jobs.createdAt));
+  }
+
+  async getJob(id: string): Promise<Job | undefined> {
+    const [job] = await db
+      .select()
+      .from(jobs)
+      .where(eq(jobs.id, id));
+    return job;
+  }
+
+  async updateJob(id: string, job: Partial<InsertJob>): Promise<Job> {
+    const [updatedJob] = await db
+      .update(jobs)
+      .set({ ...job, updatedAt: new Date() })
+      .where(eq(jobs.id, id))
+      .returning();
+    return updatedJob;
+  }
+
+  async searchJobs(query?: string, jobType?: string, location?: string): Promise<Job[]> {
+    let conditions = [eq(jobs.isActive, true)];
+    
+    if (query) {
+      const searchCondition = or(
+        ilike(jobs.title, `%${query}%`),
+        ilike(jobs.description, `%${query}%`),
+        ilike(jobs.company, `%${query}%`)
+      );
+      if (searchCondition) {
+        conditions.push(searchCondition);
+      }
+    }
+    
+    if (jobType) {
+      conditions.push(eq(jobs.jobType, jobType));
+    }
+    
+    if (location) {
+      conditions.push(ilike(jobs.location, `%${location}%`));
+    }
+
+    return await db
+      .select()
+      .from(jobs)
+      .where(and(...conditions))
+      .orderBy(desc(jobs.createdAt));
+  }
+
+  async getUserJobs(employerId: string): Promise<Job[]> {
+    return await db
+      .select()
+      .from(jobs)
+      .where(eq(jobs.employerId, employerId))
+      .orderBy(desc(jobs.createdAt));
+  }
+
+  // Application operations
+  async createApplication(application: InsertApplication): Promise<Application> {
+    const [newApplication] = await db
+      .insert(applications)
+      .values(application)
+      .returning();
+    
+    // Increment applications count
+    await db
+      .update(jobs)
+      .set({ applicationsCount: sql`${jobs.applicationsCount} + 1` })
+      .where(eq(jobs.id, application.jobId));
+    
+    return newApplication;
+  }
+
+  async getJobApplications(jobId: string): Promise<Application[]> {
+    return await db
+      .select()
+      .from(applications)
+      .where(eq(applications.jobId, jobId))
+      .orderBy(desc(applications.createdAt));
+  }
+
+  async getUserApplications(artistId: string): Promise<Application[]> {
+    return await db
+      .select()
+      .from(applications)
+      .where(eq(applications.artistId, artistId))
+      .orderBy(desc(applications.createdAt));
+  }
+
+  async updateApplicationStatus(id: string, status: string): Promise<Application> {
+    const [updatedApplication] = await db
+      .update(applications)
+      .set({ status, updatedAt: new Date() })
+      .where(eq(applications.id, id))
+      .returning();
+    return updatedApplication;
+  }
+
+  // Commission operations
+  async createCommission(commission: InsertCommission): Promise<Commission> {
+    const [newCommission] = await db
+      .insert(commissions)
+      .values(commission)
+      .returning();
+    return newCommission;
+  }
+
+  async getCommissions(limit = 20, offset = 0): Promise<Commission[]> {
+    return await db
+      .select()
+      .from(commissions)
+      .where(eq(commissions.status, 'open'))
+      .limit(limit)
+      .offset(offset)
+      .orderBy(desc(commissions.createdAt));
+  }
+
+  async getUserCommissions(userId: string, type: 'client' | 'artist'): Promise<Commission[]> {
+    const condition = type === 'client' 
+      ? eq(commissions.clientId, userId)
+      : eq(commissions.artistId, userId);
+    
+    return await db
+      .select()
+      .from(commissions)
+      .where(condition)
+      .orderBy(desc(commissions.createdAt));
+  }
+
+  async updateCommissionStatus(id: string, status: string): Promise<Commission> {
+    const [updatedCommission] = await db
+      .update(commissions)
+      .set({ status, updatedAt: new Date() })
+      .where(eq(commissions.id, id))
+      .returning();
+    return updatedCommission;
+  }
+
+  // Message operations
+  async sendMessage(message: InsertMessage): Promise<Message> {
+    const [newMessage] = await db
+      .insert(messages)
+      .values(message)
+      .returning();
+    return newMessage;
+  }
+
+  async getConversation(userId1: string, userId2: string): Promise<Message[]> {
+    return await db
+      .select()
+      .from(messages)
+      .where(
+        or(
+          and(eq(messages.senderId, userId1), eq(messages.receiverId, userId2)),
+          and(eq(messages.senderId, userId2), eq(messages.receiverId, userId1))
+        )
+      )
+      .orderBy(messages.createdAt);
+  }
+
+  async getUserMessages(userId: string): Promise<Message[]> {
+    return await db
+      .select()
+      .from(messages)
+      .where(
+        or(
+          eq(messages.senderId, userId),
+          eq(messages.receiverId, userId)
+        )
+      )
+      .orderBy(desc(messages.createdAt));
+  }
+
+  async markMessageAsRead(id: string): Promise<void> {
+    await db
+      .update(messages)
+      .set({ isRead: true })
+      .where(eq(messages.id, id));
+  }
+}
+
+export const storage = new DatabaseStorage();
