@@ -20,17 +20,16 @@ function Router() {
 
   return (
     <Switch>
+      {/* Public routes available to everyone */}
+      <Route path="/jobs" component={Jobs} />
+      <Route path="/browse-artists" component={BrowseArtists} />
+      
+      {/* Routes that depend on authentication */}
       {isLoading || !isAuthenticated ? (
-        <>
-          <Route path="/" component={Landing} />
-          <Route path="/jobs" component={Jobs} />
-          <Route path="/browse-artists" component={BrowseArtists} />
-        </>
+        <Route path="/" component={Landing} />
       ) : (
         <>
           <Route path="/" component={Home} />
-          <Route path="/jobs" component={Jobs} />
-          <Route path="/browse-artists" component={BrowseArtists} />
           <Route path="/browse-jobs" component={BrowseJobs} />
           <Route path="/artist/:userId" component={ArtistProfile} />
           <Route path="/create-profile" component={CreateProfile} />
@@ -38,6 +37,7 @@ function Router() {
           <Route path="/messages" component={Messages} />
         </>
       )}
+      
       <Route component={NotFound} />
     </Switch>
   );
