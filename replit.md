@@ -6,8 +6,7 @@ This is a full-stack creative freelance platform built with React, Express, and 
 
 ## User Preferences
 
-- Preferred communication style: Simple, everyday language.
-- Homepage: Jobs page is now the main landing page (instead of separate landing page)
+Preferred communication style: Simple, everyday language.
 
 ## System Architecture
 

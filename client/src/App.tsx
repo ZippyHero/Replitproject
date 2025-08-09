@@ -20,17 +20,16 @@ function Router() {
 
   return (
     <Switch>
-      {/* Main page - Jobs is now the homepage */}
-      <Route path="/" component={Jobs} />
-      
       {/* Public routes available to everyone */}
       <Route path="/jobs" component={Jobs} />
       <Route path="/browse-artists" component={BrowseArtists} />
       
-      {/* Authenticated routes */}
-      {isAuthenticated && (
+      {/* Routes that depend on authentication */}
+      {isLoading || !isAuthenticated ? (
+        <Route path="/" component={Landing} />
+      ) : (
         <>
-          <Route path="/home" component={Home} />
+          <Route path="/" component={Home} />
           <Route path="/browse-jobs" component={BrowseJobs} />
           <Route path="/artist/:userId" component={ArtistProfile} />
           <Route path="/create-profile" component={CreateProfile} />
@@ -39,8 +38,6 @@ function Router() {
         </>
       )}
       
-      {/* Fallback routes */}
-      <Route path="/landing" component={Landing} />
       <Route component={NotFound} />
     </Switch>
   );
