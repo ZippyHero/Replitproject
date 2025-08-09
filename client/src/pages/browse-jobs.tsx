@@ -15,8 +15,8 @@ export default function BrowseJobs() {
   const { user, isAuthenticated, isLoading } = useAuth();
   const { toast } = useToast();
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedJobType, setSelectedJobType] = useState("");
-  const [selectedLocation, setSelectedLocation] = useState("");
+  const [selectedJobType, setSelectedJobType] = useState("all");
+  const [selectedLocation, setSelectedLocation] = useState("all");
   const [debouncedSearch, setDebouncedSearch] = useState("");
 
   useEffect(() => {
@@ -47,8 +47,8 @@ export default function BrowseJobs() {
     queryFn: async () => {
       const params = new URLSearchParams();
       if (debouncedSearch) params.append("search", debouncedSearch);
-      if (selectedJobType) params.append("jobType", selectedJobType);
-      if (selectedLocation) params.append("location", selectedLocation);
+      if (selectedJobType && selectedJobType !== "all") params.append("jobType", selectedJobType);
+      if (selectedLocation && selectedLocation !== "all") params.append("location", selectedLocation);
       
       const res = await fetch(`/api/jobs?${params.toString()}`);
       if (!res.ok) {
@@ -152,7 +152,7 @@ export default function BrowseJobs() {
                     <SelectValue placeholder="Job Type" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">All Types</SelectItem>
+                    <SelectItem value="all">All Types</SelectItem>
                     {jobTypes.map((jobType) => (
                       <SelectItem key={jobType} value={jobType} data-testid={`job-type-option-${jobType}`}>
                         {formatJobTypeLabel(jobType)}
@@ -167,7 +167,7 @@ export default function BrowseJobs() {
                     <SelectValue placeholder="Location" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">All Locations</SelectItem>
+                    <SelectItem value="all">All Locations</SelectItem>
                     {locations.map((location) => (
                       <SelectItem key={location} value={location} data-testid={`location-option-${location}`}>
                         {location}

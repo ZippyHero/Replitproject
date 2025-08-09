@@ -15,7 +15,7 @@ export default function BrowseArtists() {
   const { isAuthenticated, isLoading } = useAuth();
   const { toast } = useToast();
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedSpecialty, setSelectedSpecialty] = useState("");
+  const [selectedSpecialty, setSelectedSpecialty] = useState("all");
   const [debouncedSearch, setDebouncedSearch] = useState("");
 
   useEffect(() => {
@@ -46,7 +46,7 @@ export default function BrowseArtists() {
     queryFn: async () => {
       const params = new URLSearchParams();
       if (debouncedSearch) params.append("search", debouncedSearch);
-      if (selectedSpecialty) params.append("specialty", selectedSpecialty);
+      if (selectedSpecialty && selectedSpecialty !== "all") params.append("specialty", selectedSpecialty);
       
       const res = await fetch(`/api/artist-profiles?${params.toString()}`);
       if (!res.ok) {
@@ -144,7 +144,7 @@ export default function BrowseArtists() {
                     <SelectValue placeholder="Filter by specialty" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">All Specialties</SelectItem>
+                    <SelectItem value="all">All Specialties</SelectItem>
                     {specialties.map((specialty) => (
                       <SelectItem key={specialty} value={specialty} data-testid={`specialty-option-${specialty}`}>
                         {formatSpecialtyLabel(specialty)}
