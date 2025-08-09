@@ -18,19 +18,7 @@ export default function BrowseArtists() {
   const [selectedSpecialty, setSelectedSpecialty] = useState("all");
   const [debouncedSearch, setDebouncedSearch] = useState("");
 
-  useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
-      toast({
-        title: "Unauthorized",
-        description: "You are logged out. Logging in again...",
-        variant: "destructive",
-      });
-      setTimeout(() => {
-        window.location.href = "/api/login";
-      }, 500);
-      return;
-    }
-  }, [isAuthenticated, isLoading, toast]);
+  // Browse Artists is now a public page - no authentication required
 
   // Debounce search query
   useEffect(() => {
@@ -58,19 +46,7 @@ export default function BrowseArtists() {
     retry: false,
   });
 
-  // Handle unauthorized errors
-  useEffect(() => {
-    if (error && isUnauthorizedError(error as Error)) {
-      toast({
-        title: "Unauthorized",
-        description: "You are logged out. Logging in again...",
-        variant: "destructive",
-      });
-      setTimeout(() => {
-        window.location.href = "/api/login";
-      }, 500);
-    }
-  }, [error, toast]);
+  // Handle errors (but not authentication errors since this is a public page)
 
   const specialties = [
     "digital_art",
@@ -102,9 +78,7 @@ export default function BrowseArtists() {
     );
   }
 
-  if (!isAuthenticated) {
-    return null; // Will redirect to login
-  }
+  // Browse Artists is now accessible to everyone
 
   return (
     <div className="min-h-screen bg-neutral-50" data-testid="browse-artists-page">
