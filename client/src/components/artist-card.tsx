@@ -135,8 +135,8 @@ export default function ArtistCard({ artist }: ArtistCardProps) {
             <Button variant="ghost" size="sm" onClick={handleContact} data-testid="contact-artist-button">
               Contact
             </Button>
-            <Button variant="ghost" size="sm" onClick={handleViewProfile} data-testid="view-profile-button">
-              View Profile →
+            <Button variant="outline" className="w-full" onClick={handleViewProfile} data-testid="view-profile-button">
+              View Profile
             </Button>
           </div>
         </div>
