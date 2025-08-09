@@ -35,10 +35,7 @@ export default function Home() {
   // Mutation to save bio
   const saveBioMutation = useMutation({
     mutationFn: async (newBio: string) => {
-      return await apiRequest(`/api/artist-profiles/${user?.id}`, {
-        method: 'PATCH',
-        body: JSON.stringify({ bio: newBio }),
-      });
+      return await apiRequest('PATCH', `/api/artist-profiles/${user?.id}`, { bio: newBio });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/artist-profiles'] });
