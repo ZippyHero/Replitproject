@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Star, Shield, Palette, Building, Handshake, Trophy, Play, Clock, Users, Bookmark } from "lucide-react";
+import { Star, Shield, Palette, Building, Handshake, Trophy, Play, Clock, Users, Bookmark, Search } from "lucide-react";
 
 export default function Landing() {
   const [selectedUserType, setSelectedUserType] = useState<string | null>(null);
@@ -124,6 +124,16 @@ export default function Landing() {
                 <a href="#jobs" className="text-neutral-600 hover:text-primary px-3 py-2 text-sm font-medium transition-colors" data-testid="nav-find-jobs">Find Jobs</a>
                 <a href="#commissions" className="text-neutral-600 hover:text-primary px-3 py-2 text-sm font-medium transition-colors" data-testid="nav-post-commission">Post Commission</a>
                 <a href="#how-it-works" className="text-neutral-600 hover:text-primary px-3 py-2 text-sm font-medium transition-colors" data-testid="nav-how-it-works">How It Works</a>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={() => window.location.href = "/browse-artists"}
+                  className="flex items-center space-x-2 ml-4"
+                  data-testid="nav-search-button"
+                >
+                  <Search className="w-4 h-4" />
+                  <span>Search</span>
+                </Button>
               </div>
             </div>
 
