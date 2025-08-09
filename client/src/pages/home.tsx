@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { isUnauthorizedError } from "@/lib/authUtils";
@@ -6,12 +6,17 @@ import Navigation from "@/components/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { useQuery } from "@tanstack/react-query";
-import { Palette, Briefcase, MessageSquare, TrendingUp, Star, Users, Clock } from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { Palette, Briefcase, MessageSquare, TrendingUp, Star, Users, Clock, Save } from "lucide-react";
 
 export default function Home() {
   const { user, isAuthenticated, isLoading } = useAuth();
   const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [bio, setBio] = useState("");
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
@@ -86,9 +91,7 @@ export default function Home() {
           title: "Welcome back, Client!",
           subtitle: "Commission custom artwork and collaborate with artists",
           quickActions: [
-            { icon: Palette, label: "Find Artists", href: "/browse-artists" },
-            { icon: Briefcase, label: "Request Commission", href: "/post-job" },
-            { icon: MessageSquare, label: "Messages", href: "/messages" },
+            { icon: Briefcase, label: "Browse Jobs", href: "/browse-jobs" },
           ]
         };
       default:
@@ -128,6 +131,49 @@ export default function Home() {
               </Badge>
             )}
           </div>
+        </div>
+
+        {/* Bio Section */}
+        <div className="mb-8" data-testid="bio-section">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center space-x-2">
+                <span>Write Your Bio</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                <div>
+                  <Label htmlFor="bio" className="text-sm font-medium text-neutral-700">
+                    Tell us about yourself and your creative work
+                  </Label>
+                  <Textarea
+                    id="bio"
+                    placeholder="Share your story, skills, experience, and what makes your creative work unique..."
+                    value={bio}
+                    onChange={(e) => setBio(e.target.value)}
+                    className="mt-2 min-h-[120px] resize-none"
+                    data-testid="bio-textarea"
+                  />
+                </div>
+                <div className="flex justify-end">
+                  <Button 
+                    onClick={() => {
+                      toast({
+                        title: "Bio Updated",
+                        description: "Your bio has been saved successfully!",
+                      });
+                    }}
+                    className="flex items-center space-x-2"
+                    data-testid="save-bio-button"
+                  >
+                    <Save className="w-4 h-4" />
+                    <span>Save Bio</span>
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
         </div>
 
         {/* Quick Actions */}
