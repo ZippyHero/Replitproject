@@ -1,9 +1,11 @@
+import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import Navigation from "@/components/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import { 
   MapPin, 
   Clock, 
@@ -13,12 +15,15 @@ import {
   Building,
   Calendar,
   Filter,
-  Search
+  Search,
+  X
 } from "lucide-react";
 import { Link } from "wouter";
 
 export default function Jobs() {
   const { isAuthenticated, isLoading } = useAuth();
+  const [searchQuery, setSearchQuery] = useState("");
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
 
   const { data: jobs, isLoading: jobsLoading } = useQuery({
     queryKey: ["/api/jobs"],
@@ -97,6 +102,24 @@ export default function Jobs() {
 
   const displayJobs = jobs && jobs.length > 0 ? jobs : mockJobs;
 
+  // Filter jobs based on search query
+  const filteredJobs = useMemo(() => {
+    if (!searchQuery.trim()) {
+      return displayJobs;
+    }
+
+    const query = searchQuery.toLowerCase();
+    return displayJobs.filter((job: any) => 
+      job.title.toLowerCase().includes(query) ||
+      job.company.toLowerCase().includes(query) ||
+      job.location.toLowerCase().includes(query) ||
+      job.description.toLowerCase().includes(query) ||
+      job.jobType.toLowerCase().includes(query) ||
+      job.skills?.some((skill: string) => skill.toLowerCase().includes(query)) ||
+      job.requirements?.some((req: string) => req.toLowerCase().includes(query))
+    );
+  }, [displayJobs, searchQuery]);
+
   const formatSalary = (min: number, max: number, jobType: string) => {
     const formatter = new Intl.NumberFormat('en-US', {
       style: 'currency',
@@ -166,27 +189,91 @@ export default function Jobs() {
             )}
           </div>
 
-          {/* Filter Bar */}
+          {/* Search and Filter Bar */}
           <Card className="mb-6" data-testid="filter-bar">
             <CardContent className="p-4">
-              <div className="flex flex-wrap gap-4 items-center">
-                <div className="flex items-center space-x-2">
-                  <Search className="w-4 h-4 text-neutral-500" />
-                  <span className="text-sm font-medium text-neutral-700">Search & Filter:</span>
+              <div className="flex flex-col lg:flex-row gap-4 items-start lg:items-center">
+                {/* Search Section */}
+                <div className="flex-1 w-full lg:max-w-md">
+                  {isSearchOpen ? (
+                    <div className="flex items-center space-x-2">
+                      <div className="relative flex-1">
+                        <Search className="w-4 h-4 text-neutral-500 absolute left-3 top-1/2 transform -translate-y-1/2" />
+                        <Input
+                          type="text"
+                          placeholder="Search jobs, companies, skills..."
+                          value={searchQuery}
+                          onChange={(e) => setSearchQuery(e.target.value)}
+                          className="pl-10 pr-4"
+                          data-testid="job-search-input"
+                          autoFocus
+                        />
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          setIsSearchOpen(false);
+                          setSearchQuery("");
+                        }}
+                        data-testid="close-search-button"
+                      >
+                        <X className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  ) : (
+                    <Button
+                      variant="outline"
+                      onClick={() => setIsSearchOpen(true)}
+                      className="flex items-center space-x-2"
+                      data-testid="open-search-button"
+                    >
+                      <Search className="w-4 h-4" />
+                      <span>Search Jobs</span>
+                    </Button>
+                  )}
                 </div>
-                <Badge variant="outline" className="cursor-pointer hover:bg-neutral-100">
-                  <Filter className="w-3 h-3 mr-1" />
-                  All Types
-                </Badge>
-                <Badge variant="outline" className="cursor-pointer hover:bg-neutral-100">
-                  <MapPin className="w-3 h-3 mr-1" />
-                  All Locations
-                </Badge>
-                <Badge variant="outline" className="cursor-pointer hover:bg-neutral-100">
-                  <DollarSign className="w-3 h-3 mr-1" />
-                  Any Salary
-                </Badge>
+
+                {/* Filter Tags */}
+                <div className="flex flex-wrap gap-2 items-center">
+                  <span className="text-sm font-medium text-neutral-700 mr-2">Filters:</span>
+                  <Badge variant="outline" className="cursor-pointer hover:bg-neutral-100">
+                    <Filter className="w-3 h-3 mr-1" />
+                    All Types
+                  </Badge>
+                  <Badge variant="outline" className="cursor-pointer hover:bg-neutral-100">
+                    <MapPin className="w-3 h-3 mr-1" />
+                    All Locations
+                  </Badge>
+                  <Badge variant="outline" className="cursor-pointer hover:bg-neutral-100">
+                    <DollarSign className="w-3 h-3 mr-1" />
+                    Any Salary
+                  </Badge>
+                </div>
               </div>
+
+              {/* Search Results Info */}
+              {searchQuery && (
+                <div className="mt-3 pt-3 border-t border-neutral-200">
+                  <span className="text-sm text-neutral-600" data-testid="search-results-info">
+                    {filteredJobs.length === 0 
+                      ? `No jobs found for "${searchQuery}"` 
+                      : `Found ${filteredJobs.length} job${filteredJobs.length !== 1 ? 's' : ''} for "${searchQuery}"`
+                    }
+                  </span>
+                  {searchQuery && (
+                    <Button
+                      variant="link"
+                      size="sm"
+                      onClick={() => setSearchQuery("")}
+                      className="ml-2 p-0 h-auto text-sm"
+                      data-testid="clear-search-button"
+                    >
+                      Clear search
+                    </Button>
+                  )}
+                </div>
+              )}
             </CardContent>
           </Card>
         </div>
@@ -211,9 +298,9 @@ export default function Jobs() {
                 </Card>
               ))}
             </div>
-          ) : displayJobs && displayJobs.length > 0 ? (
+          ) : filteredJobs && filteredJobs.length > 0 ? (
             <div className="space-y-4">
-              {displayJobs.map((job: any, index: number) => (
+              {filteredJobs.map((job: any, index: number) => (
                 <Card key={job.id} className="hover:shadow-lg transition-shadow duration-200 border border-neutral-200" data-testid={`job-card-${index}`}>
                   <CardContent className="p-6">
                     <div className="flex justify-between items-start mb-4">
@@ -310,15 +397,31 @@ export default function Jobs() {
             <Card className="text-center py-12" data-testid="no-jobs-message">
               <CardContent>
                 <Briefcase className="w-16 h-16 text-neutral-400 mx-auto mb-4" />
-                <h3 className="text-lg font-medium text-neutral-800 mb-2">No Jobs Available</h3>
+                <h3 className="text-lg font-medium text-neutral-800 mb-2">
+                  {searchQuery ? "No Jobs Match Your Search" : "No Jobs Available"}
+                </h3>
                 <p className="text-neutral-600 mb-6">
-                  There are currently no job postings available. Check back soon for new opportunities!
+                  {searchQuery 
+                    ? `No jobs found matching "${searchQuery}". Try adjusting your search terms or clear the search to see all jobs.`
+                    : "There are currently no job postings available. Check back soon for new opportunities!"
+                  }
                 </p>
-                {isAuthenticated && (
-                  <Link href="/post-job">
-                    <Button>Post the First Job</Button>
-                  </Link>
-                )}
+                <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                  {searchQuery && (
+                    <Button
+                      variant="outline"
+                      onClick={() => setSearchQuery("")}
+                      data-testid="clear-search-no-results"
+                    >
+                      Clear Search
+                    </Button>
+                  )}
+                  {isAuthenticated && (
+                    <Link href="/post-job">
+                      <Button>Post the First Job</Button>
+                    </Link>
+                  )}
+                </div>
               </CardContent>
             </Card>
           )}
