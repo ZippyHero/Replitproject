@@ -87,36 +87,34 @@ export default function Navigation() {
           </div>
 
           {/* Desktop Navigation */}
-          {isAuthenticated && (
-            <div className="hidden md:block">
-              <div className="ml-10 flex items-baseline space-x-8">
-                {navigationItems.map((item) => (
-                  <Link 
-                    key={item.href}
-                    href={item.href}
-                    className={`px-3 py-2 text-sm font-medium transition-colors ${
-                      location === item.href 
-                        ? 'text-primary' 
-                        : 'text-neutral-600 hover:text-primary'
-                    }`}
-                    data-testid={`nav-link-${item.label.toLowerCase().replace(/\s+/g, '-')}`}
-                  >
-                    {item.label}
-                  </Link>
-                ))}
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  onClick={() => window.location.href = "/browse-artists"}
-                  className="flex items-center space-x-2 ml-4"
-                  data-testid="nav-search-button"
+          <div className="hidden md:block">
+            <div className="ml-10 flex items-baseline space-x-8">
+              {isAuthenticated && navigationItems.map((item) => (
+                <Link 
+                  key={item.href}
+                  href={item.href}
+                  className={`px-3 py-2 text-sm font-medium transition-colors ${
+                    location === item.href 
+                      ? 'text-primary' 
+                      : 'text-neutral-600 hover:text-primary'
+                  }`}
+                  data-testid={`nav-link-${item.label.toLowerCase().replace(/\s+/g, '-')}`}
                 >
-                  <Search className="w-4 h-4" />
-                  <span>Search</span>
-                </Button>
-              </div>
+                  {item.label}
+                </Link>
+              ))}
+              <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={() => window.location.href = "/browse-artists"}
+                className="flex items-center space-x-2 ml-4"
+                data-testid="nav-search-button"
+              >
+                <Search className="w-4 h-4" />
+                <span>Search</span>
+              </Button>
             </div>
-          )}
+          </div>
 
           {/* User Actions */}
           <div className="flex items-center space-x-4">
