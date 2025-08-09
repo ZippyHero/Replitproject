@@ -24,7 +24,8 @@ export default function Jobs() {
     queryKey: ["/api/jobs"],
     queryFn: async () => {
       const res = await fetch("/api/jobs");
-      if (!res.ok) throw new Error("Failed to fetch jobs");
+      if (!res.ok && res.status !== 401) throw new Error("Failed to fetch jobs");
+      if (res.status === 401) return []; // Return empty array if unauthorized
       return res.json();
     },
     retry: false,
