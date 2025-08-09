@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
-import { Palette, Briefcase, MessageSquare, TrendingUp, Star, Users, Clock, Save } from "lucide-react";
+import { Palette, Briefcase, MessageSquare, TrendingUp, Star, Users, Clock, Save, Search } from "lucide-react";
 
 export default function Home() {
   const { user, isAuthenticated, isLoading } = useAuth();
@@ -160,11 +160,23 @@ export default function Home() {
                 {dashboardContent.subtitle}
               </p>
             </div>
-            {user.userType === 'artist' && !user.isVerified && (
-              <Badge variant="outline" className="text-yellow-600 border-yellow-600" data-testid="verification-status">
-                Verification Pending
-              </Badge>
-            )}
+            <div className="flex items-center space-x-3">
+              {user.userType === 'artist' && !user.isVerified && (
+                <Badge variant="outline" className="text-yellow-600 border-yellow-600" data-testid="verification-status">
+                  Verification Pending
+                </Badge>
+              )}
+              <Button 
+                variant="outline" 
+                size="lg" 
+                onClick={() => window.location.href = "/browse-artists"}
+                className="flex items-center space-x-2"
+                data-testid="search-button"
+              >
+                <Search className="w-5 h-5" />
+                <span>Search Artists</span>
+              </Button>
+            </div>
           </div>
         </div>
 
