@@ -10,7 +10,7 @@ import {
   DropdownMenuSeparator 
 } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
-import { Menu, X, Palette, Briefcase, MessageSquare, User, LogOut, Shield } from "lucide-react";
+import { Menu, X, Palette, Briefcase, MessageSquare, User, LogOut, Shield, Search } from "lucide-react";
 import { Link, useLocation } from "wouter";
 
 export default function Navigation() {
@@ -104,6 +104,16 @@ export default function Navigation() {
                     {item.label}
                   </Link>
                 ))}
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={() => window.location.href = "/browse-artists"}
+                  className="flex items-center space-x-2 ml-4"
+                  data-testid="nav-search-button"
+                >
+                  <Search className="w-4 h-4" />
+                  <span>Search</span>
+                </Button>
               </div>
             </div>
           )}
