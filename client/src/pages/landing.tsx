@@ -8,11 +8,30 @@ import { Star, Shield, Palette, Building, Handshake, Trophy, Play, Clock, Users,
 export default function Landing() {
   const [selectedUserType, setSelectedUserType] = useState<string | null>(null);
 
-  const handleGetStarted = () => {
-    if (selectedUserType) {
-      window.location.href = `/api/login?userType=${selectedUserType}`;
-    } else {
-      window.location.href = "/api/login";
+  const handleGetStarted = async () => {
+    try {
+      const response = await fetch("/api/demo-login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email: "demo@example.com",
+          userType: selectedUserType || "client"
+        }),
+      });
+      
+      if (response.ok) {
+        // Refresh the page to trigger auth state change
+        window.location.reload();
+      }
+    } catch (error) {
+      // Fallback to OIDC login
+      if (selectedUserType) {
+        window.location.href = `/api/login?userType=${selectedUserType}`;
+      } else {
+        window.location.href = "/api/login";
+      }
     }
   };
 
