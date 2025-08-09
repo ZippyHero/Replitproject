@@ -319,8 +319,8 @@ export default function Home() {
                           {artist.specialty}
                         </p>
                       </div>
-                      <Button variant="ghost" size="sm" onClick={() => window.location.href = `/artist/${artist.userId}`} data-testid={`artist-view-${index}`}>
-                        →
+                      <Button variant="outline" size="sm" onClick={() => window.location.href = `/artist/${artist.userId}`} data-testid={`artist-view-${index}`}>
+                        View Profile
                       </Button>
                     </div>
                   ))}
