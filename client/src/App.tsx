@@ -8,6 +8,7 @@ import Landing from "@/pages/landing";
 import Home from "@/pages/home";
 import BrowseArtists from "@/pages/browse-artists";
 import BrowseJobs from "@/pages/browse-jobs";
+import Jobs from "@/pages/jobs";
 import ArtistProfile from "@/pages/artist-profile";
 import CreateProfile from "@/pages/create-profile";
 import PostJob from "@/pages/post-job";
@@ -20,10 +21,15 @@ function Router() {
   return (
     <Switch>
       {isLoading || !isAuthenticated ? (
-        <Route path="/" component={Landing} />
+        <>
+          <Route path="/" component={Landing} />
+          <Route path="/jobs" component={Jobs} />
+          <Route path="/browse-artists" component={BrowseArtists} />
+        </>
       ) : (
         <>
           <Route path="/" component={Home} />
+          <Route path="/jobs" component={Jobs} />
           <Route path="/browse-artists" component={BrowseArtists} />
           <Route path="/browse-jobs" component={BrowseJobs} />
           <Route path="/artist/:userId" component={ArtistProfile} />
