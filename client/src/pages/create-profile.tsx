@@ -355,7 +355,7 @@ export default function CreateProfile() {
 
                 <div data-testid="experience-field">
                   <Label htmlFor="experience">Experience Level</Label>
-                  <Select onValueChange={(value) => setValue("experience", value)} value={watch("experience")}>
+                  <Select onValueChange={(value) => setValue("experience", value)} value={watch("experience") || undefined}>
                     <SelectTrigger data-testid="experience-select">
                       <SelectValue placeholder="Select level" />
                     </SelectTrigger>
@@ -371,7 +371,7 @@ export default function CreateProfile() {
 
                 <div data-testid="availability-field">
                   <Label htmlFor="availability">Availability</Label>
-                  <Select onValueChange={(value) => setValue("availability", value)} value={watch("availability")}>
+                  <Select onValueChange={(value) => setValue("availability", value)} value={watch("availability") || undefined}>
                     <SelectTrigger data-testid="availability-select">
                       <SelectValue placeholder="Select availability" />
                     </SelectTrigger>

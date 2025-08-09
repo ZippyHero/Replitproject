@@ -397,7 +397,7 @@ export default function PostJob() {
 
                   <div data-testid="experience-level-field">
                     <Label htmlFor="experienceLevel">Experience Level</Label>
-                    <Select onValueChange={(value) => setJobValue("experienceLevel", value)} value={watchJob("experienceLevel")}>
+                    <Select onValueChange={(value) => setJobValue("experienceLevel", value)} value={watchJob("experienceLevel") || undefined}>
                       <SelectTrigger data-testid="experience-level-select">
                         <SelectValue placeholder="Select level" />
                       </SelectTrigger>
@@ -611,7 +611,10 @@ export default function PostJob() {
                       id="commissionBudget"
                       type="number"
                       step="0.01"
-                      onChange={(e) => setCommissionValue("budget.amount", parseFloat(e.target.value) || undefined)}
+                      onChange={(e) => {
+                        const value = parseFloat(e.target.value);
+                        setCommissionValue("budget.amount", isNaN(value) ? 0 : value);
+                      }}
                       placeholder="500"
                       data-testid="commission-budget-input"
                     />
