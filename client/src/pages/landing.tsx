@@ -108,12 +108,9 @@ export default function Landing() {
               </div>
             </div>
 
-            <div className="hidden md:flex items-center space-x-4">
-              <Button variant="ghost" onClick={handleSignIn} data-testid="button-sign-in">
-                Sign In
-              </Button>
-              <Button onClick={handleGetStarted} data-testid="button-get-started">
-                Get Started
+            <div className="hidden md:flex items-center">
+              <Button onClick={handleGetStarted} className="bg-blue-600 hover:bg-blue-700 text-white" data-testid="button-sign-in-register">
+                Sign in/Register
               </Button>
             </div>
           </div>
