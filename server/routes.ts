@@ -40,16 +40,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/demo-login', async (req, res) => {
     try {
       const { email, userType } = req.body;
+      const userEmail = email || 'demo@example.com';
       
-      // Create or get demo user
-      const demoUser = await storage.upsertUser({
-        id: `demo-${Date.now()}`,
-        email: email || 'demo@example.com',
-        firstName: 'Demo',
-        lastName: 'User',
-        userType: userType || 'artist',
-        isVerified: true,
-      });
+      // Try to get existing user first
+      let demoUser = await storage.getUserByEmail(userEmail);
+      
+      if (!demoUser) {
+        // Create new user if doesn't exist
+        demoUser = await storage.upsertUser({
+          id: `demo-${Date.now()}`,
+          email: userEmail,
+          firstName: 'Demo',
+          lastName: 'User',
+          userType: userType || 'artist',
+          isVerified: true,
+        });
+      } else {
+        // Update user type if provided
+        if (userType && userType !== demoUser.userType) {
+          demoUser = await storage.upsertUser({
+            ...demoUser,
+            userType: userType,
+          });
+        }
+      }
       
       // Set session
       (req.session as any).user = demoUser;
