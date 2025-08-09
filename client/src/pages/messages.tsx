@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { isUnauthorizedError } from "@/lib/authUtils";
@@ -159,8 +159,8 @@ export default function Messages() {
     },
   });
 
-  // Build conversations from messages
-  const conversations: Conversation[] = React.useMemo(() => {
+  // Build conversations from messages  
+  const conversations: Conversation[] = useMemo(() => {
     if (!messages || !user) return [];
 
     const conversationMap = new Map<string, Conversation>();
