@@ -118,24 +118,29 @@ export default function ArtistCard({ artist }: ArtistCardProps) {
         )}
 
         {/* Stats and Actions */}
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-4 text-sm text-neutral-500">
-            <span className="flex items-center" data-testid="artist-rating">
-              <Star className="w-4 h-4 text-yellow-400 mr-1" />
-              4.9
-            </span>
-            {artist.hourlyRate && (
-              <span className="flex items-center" data-testid="artist-rate">
-                <DollarSign className="w-4 h-4 mr-1" />
-                {artist.hourlyRate}/hr
+        <div className="space-y-3">
+          {/* Rating and Price Row */}
+          <div className="flex items-center justify-between text-sm">
+            <div className="flex items-center space-x-3 text-neutral-500">
+              <span className="flex items-center" data-testid="artist-rating">
+                <Star className="w-4 h-4 text-yellow-400 mr-1" />
+                4.9
               </span>
-            )}
+              {artist.hourlyRate && (
+                <span className="flex items-center" data-testid="artist-rate">
+                  <DollarSign className="w-4 h-4 mr-1" />
+                  ${artist.hourlyRate}/hr
+                </span>
+              )}
+            </div>
           </div>
-          <div className="flex space-x-2">
-            <Button variant="ghost" size="sm" onClick={handleContact} data-testid="contact-artist-button">
+          
+          {/* Action Buttons Row */}
+          <div className="flex space-x-2 w-full">
+            <Button variant="ghost" size="sm" className="flex-1" onClick={handleContact} data-testid="contact-artist-button">
               Contact
             </Button>
-            <Button variant="outline" className="w-full" onClick={handleViewProfile} data-testid="view-profile-button">
+            <Button variant="outline" size="sm" className="flex-1" onClick={handleViewProfile} data-testid="view-profile-button">
               View Profile
             </Button>
           </div>
