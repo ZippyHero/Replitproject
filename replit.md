@@ -8,6 +8,7 @@ This is a full-stack creative freelance platform built with React, Express, and 
 
 - Preferred communication style: Simple, everyday language.
 - Landing page: The page with "Connect with Professional Artists" is called the landing page
+- Profile page: The demo user page showing "Welcome back, Client" is called the client profile page or profile page
 
 ## System Architecture
 
