@@ -29,12 +29,13 @@ function Router() {
       {/* Landing page route available to everyone */}
       <Route path="/landing" component={Landing} />
       
-      {/* Routes that depend on authentication */}
-      {isLoading || !isAuthenticated ? (
-        <Route path="/" component={Landing} />
-      ) : (
+      {/* Main landing page route - always shows for everyone */}
+      <Route path="/" component={Landing} />
+      
+      {/* Protected routes for authenticated users */}
+      {!isLoading && isAuthenticated && (
         <>
-          <Route path="/" component={Home} />
+          <Route path="/home" component={Home} />
           <Route path="/browse-jobs" component={BrowseJobs} />
           <Route path="/artist/:userId" component={ArtistProfile} />
           <Route path="/create-profile" component={CreateProfile} />
