@@ -79,7 +79,7 @@ export default function Navigation() {
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
           <div className="flex items-center">
-            <Link href={isAuthenticated ? "/landing" : "/"} className="flex-shrink-0" data-testid="logo-link">
+            <Link href="/" className="flex-shrink-0" data-testid="logo-link">
               <h1 className="text-2xl font-inter font-bold text-primary" data-testid="logo">
                 ArtConnect
               </h1>
@@ -142,7 +142,7 @@ export default function Navigation() {
                     </div>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem asChild data-testid="profile-menu-item">
-                      <Link href="/" className="flex items-center">
+                      <Link href="/home" className="flex items-center">
                         <User className="mr-2 h-4 w-4" />
                         <span>Profile</span>
                       </Link>

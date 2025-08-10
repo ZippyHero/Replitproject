@@ -11,12 +11,7 @@ export default function Landing() {
   const { isAuthenticated, isLoading } = useAuth();
   const [, setLocation] = useLocation();
 
-  // Only redirect if user navigated to root, not if they explicitly went to /landing
-  useEffect(() => {
-    if (!isLoading && isAuthenticated && window.location.pathname === "/") {
-      setLocation("/");
-    }
-  }, [isAuthenticated, isLoading, setLocation]);
+  // No automatic redirects - landing page is now the main page for everyone
   const [selectedUserType, setSelectedUserType] = useState<string | null>(null);
 
   const handleGetStarted = async () => {
@@ -33,8 +28,8 @@ export default function Landing() {
       });
       
       if (response.ok) {
-        // Navigate to home page after successful login
-        window.location.href = "/";
+        // Navigate to profile page after successful login
+        window.location.href = "/home";
       }
     } catch (error) {
       // Fallback to OIDC login
