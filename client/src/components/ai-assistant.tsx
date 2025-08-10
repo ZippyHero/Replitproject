@@ -1,0 +1,290 @@
+import { useState, useRef, useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Badge } from "@/components/ui/badge";
+import { 
+  MessageCircle, 
+  Send, 
+  X, 
+  Bot, 
+  User, 
+  Loader2,
+  Minimize2,
+  Maximize2,
+  ExternalLink 
+} from "lucide-react";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+
+interface Message {
+  id: string;
+  content: string;
+  sender: 'user' | 'assistant';
+  timestamp: Date;
+  citations?: string[];
+}
+
+interface AiAssistantProps {
+  context?: string;
+  initialMessage?: string;
+}
+
+export default function AiAssistant({ context, initialMessage }: AiAssistantProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [isMinimized, setIsMinimized] = useState(false);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [inputMessage, setInputMessage] = useState("");
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages]);
+
+  useEffect(() => {
+    if (isOpen && !isMinimized && inputRef.current) {
+      inputRef.current.focus();
+    }
+  }, [isOpen, isMinimized]);
+
+  useEffect(() => {
+    if (initialMessage && isOpen && messages.length === 0) {
+      handleSendMessage(initialMessage);
+    }
+  }, [isOpen, initialMessage]);
+
+  const sendMessageMutation = useMutation({
+    mutationFn: async ({ message, context }: { message: string; context?: string }) => {
+      return await apiRequest("/api/ai-assistant", "POST", { message, context });
+    },
+    onSuccess: (data: any) => {
+      const assistantMessage: Message = {
+        id: Date.now().toString() + '-assistant',
+        content: data.message,
+        sender: 'assistant',
+        timestamp: new Date(),
+        citations: data.citations
+      };
+      setMessages(prev => [...prev, assistantMessage]);
+    },
+    onError: (error: any) => {
+      const errorMessage: Message = {
+        id: Date.now().toString() + '-error',
+        content: error.message || "I'm having trouble responding right now. Please try again.",
+        sender: 'assistant',
+        timestamp: new Date()
+      };
+      setMessages(prev => [...prev, errorMessage]);
+    }
+  });
+
+  const handleSendMessage = (messageText?: string) => {
+    const message = messageText || inputMessage.trim();
+    if (!message) return;
+
+    const userMessage: Message = {
+      id: Date.now().toString() + '-user',
+      content: message,
+      sender: 'user',
+      timestamp: new Date()
+    };
+
+    setMessages(prev => [...prev, userMessage]);
+    setInputMessage("");
+
+    sendMessageMutation.mutate({ message, context });
+  };
+
+  const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleSendMessage();
+    }
+  };
+
+  const suggestedQuestions = [
+    "What's the job growth for UX designers?",
+    "Tell me about digital art career paths",
+    "What skills do I need for video editing?",
+    "How much do photographers earn?",
+    "Is graphic design a good career choice?"
+  ];
+
+  if (!isOpen) {
+    return (
+      <Button
+        onClick={() => setIsOpen(true)}
+        className="fixed bottom-6 right-6 h-14 w-14 rounded-full shadow-lg hover:shadow-xl transition-all duration-200 z-50"
+        data-testid="ai-assistant-trigger"
+      >
+        <MessageCircle className="w-6 h-6" />
+      </Button>
+    );
+  }
+
+  return (
+    <Card 
+      className={`fixed bottom-6 right-6 w-96 shadow-xl border-2 transition-all duration-200 z-50 ${
+        isMinimized ? 'h-16' : 'h-[600px]'
+      }`}
+      data-testid="ai-assistant-chat"
+    >
+      <CardHeader className="pb-3 bg-gradient-to-r from-purple-500 to-blue-500 text-white rounded-t-lg">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center space-x-2">
+            <Bot className="w-5 h-5" />
+            <CardTitle className="text-lg">Career Assistant</CardTitle>
+          </div>
+          <div className="flex items-center space-x-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setIsMinimized(!isMinimized)}
+              className="text-white hover:bg-white/20 h-8 w-8 p-0"
+              data-testid="minimize-chat"
+            >
+              {isMinimized ? <Maximize2 className="w-4 h-4" /> : <Minimize2 className="w-4 h-4" />}
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setIsOpen(false)}
+              className="text-white hover:bg-white/20 h-8 w-8 p-0"
+              data-testid="close-chat"
+            >
+              <X className="w-4 h-4" />
+            </Button>
+          </div>
+        </div>
+      </CardHeader>
+
+      {!isMinimized && (
+        <CardContent className="p-0 flex flex-col h-full">
+          {/* Messages Area */}
+          <ScrollArea className="flex-1 p-4 max-h-[400px]">
+            {messages.length === 0 && (
+              <div className="text-center py-8">
+                <Bot className="w-12 h-12 text-purple-500 mx-auto mb-4" />
+                <h3 className="font-semibold text-lg mb-2">Hi! I'm your Career Assistant</h3>
+                <p className="text-neutral-600 text-sm mb-4">
+                  I can help you explore creative careers, get real-time job market data, and guide your artistic journey.
+                </p>
+                <div className="space-y-2">
+                  <p className="text-xs text-neutral-500 mb-2">Try asking:</p>
+                  {suggestedQuestions.slice(0, 3).map((question, index) => (
+                    <Button
+                      key={index}
+                      variant="outline"
+                      size="sm"
+                      className="w-full text-left text-xs h-auto py-2 px-3"
+                      onClick={() => handleSendMessage(question)}
+                      data-testid={`suggested-question-${index}`}
+                    >
+                      {question}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {messages.map((message) => (
+              <div
+                key={message.id}
+                className={`mb-4 flex ${message.sender === 'user' ? 'justify-end' : 'justify-start'}`}
+                data-testid={`message-${message.sender}`}
+              >
+                <div
+                  className={`max-w-[80%] rounded-lg p-3 ${
+                    message.sender === 'user'
+                      ? 'bg-purple-500 text-white'
+                      : 'bg-neutral-100 text-neutral-800'
+                  }`}
+                >
+                  <div className="flex items-start space-x-2">
+                    {message.sender === 'assistant' && (
+                      <Bot className="w-4 h-4 mt-0.5 flex-shrink-0 text-purple-500" />
+                    )}
+                    {message.sender === 'user' && (
+                      <User className="w-4 h-4 mt-0.5 flex-shrink-0" />
+                    )}
+                    <div className="flex-1">
+                      <p className="text-sm whitespace-pre-wrap">{message.content}</p>
+                      {message.citations && message.citations.length > 0 && (
+                        <div className="mt-2 pt-2 border-t border-neutral-200">
+                          <p className="text-xs text-neutral-600 mb-1">Sources:</p>
+                          <div className="flex flex-wrap gap-1">
+                            {message.citations.map((citation, index) => (
+                              <a
+                                key={index}
+                                href={citation}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center text-xs text-blue-600 hover:text-blue-800"
+                              >
+                                <ExternalLink className="w-3 h-3 mr-1" />
+                                Source {index + 1}
+                              </a>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                      <p className="text-xs opacity-70 mt-1">
+                        {message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+
+            {sendMessageMutation.isPending && (
+              <div className="flex justify-start mb-4">
+                <div className="bg-neutral-100 rounded-lg p-3 max-w-[80%]">
+                  <div className="flex items-center space-x-2">
+                    <Bot className="w-4 h-4 text-purple-500" />
+                    <div className="flex items-center space-x-1">
+                      <Loader2 className="w-4 h-4 animate-spin text-purple-500" />
+                      <span className="text-sm text-neutral-600">Researching...</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div ref={messagesEndRef} />
+          </ScrollArea>
+
+          {/* Input Area */}
+          <div className="border-t p-4">
+            <div className="flex space-x-2">
+              <Input
+                ref={inputRef}
+                value={inputMessage}
+                onChange={(e) => setInputMessage(e.target.value)}
+                onKeyPress={handleKeyPress}
+                placeholder="Ask about careers, salaries, job growth..."
+                className="flex-1"
+                disabled={sendMessageMutation.isPending}
+                data-testid="chat-input"
+              />
+              <Button
+                onClick={() => handleSendMessage()}
+                disabled={!inputMessage.trim() || sendMessageMutation.isPending}
+                className="px-3"
+                data-testid="send-message"
+              >
+                <Send className="w-4 h-4" />
+              </Button>
+            </div>
+          </div>
+        </CardContent>
+      )}
+    </Card>
+  );
+}
