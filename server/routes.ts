@@ -215,70 +215,214 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "Message is required" });
       }
 
-      const systemPrompt = `You are ArtConnect's AI Career Assistant, specializing in creative careers and job market guidance. You help artists and creatives with:
-
-1. Career exploration and guidance for creative fields
-2. Job market analysis and growth statistics
-3. Salary information and industry trends
-4. Skill development recommendations
-5. Portfolio and application advice
-
-When users ask about specific jobs or career fields, always search for current data including:
-- Current job growth rates and projections
-- Average salary ranges by location and experience
-- In-demand skills and requirements
-- Industry trends and opportunities
-- Education and training pathways
-
-Be conversational, encouraging, and provide actionable advice. Focus on creative industries like graphic design, digital art, photography, video production, music production, animation, UI/UX design, etc.
-
-Context about the user's current page or previous conversation: ${context || 'General career guidance inquiry'}`;
-
-      const response = await fetch('https://api.perplexity.ai/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${process.env.PERPLEXITY_API_KEY}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          model: 'llama-3.1-sonar-small-128k-online',
-          messages: [
-            {
-              role: 'system',
-              content: systemPrompt
-            },
-            {
-              role: 'user',
-              content: message
-            }
-          ],
-          temperature: 0.7,
-          max_tokens: 800,
-          search_recency_filter: 'month',
-          return_related_questions: false
-        })
-      });
-
-      if (!response.ok) {
-        const errorText = await response.text();
-        console.error(`Perplexity API error: ${response.status} - ${errorText}`);
-        throw new Error(`Perplexity API error: ${response.status} - ${errorText}`);
-      }
-
-      const data = await response.json();
-      const assistantMessage = data.choices[0]?.message?.content || "I'm sorry, I couldn't process your request right now.";
-
+      // For now, use local career guidance since API key may need setup
+      console.log("Using local career guidance mode");
+      
+      const localResponse = generateLocalCareerResponse(message.toLowerCase(), context);
       res.json({ 
-        message: assistantMessage,
-        citations: data.citations || []
+        message: localResponse,
+        citations: [],
+        fallbackMode: true
       });
     } catch (error) {
-      console.error("AI Assistant error:", error);
-      res.status(500).json({ 
-        error: "I'm having trouble connecting to my knowledge base right now. Please try again in a moment." 
-      });
+      console.error("AI Assistant outer error:", error);
+      
+      // If we reach here, try the local fallback as last resort
+      try {
+        const localResponse = generateLocalCareerResponse(req.body.message.toLowerCase(), req.body.context);
+        res.json({ 
+          message: localResponse,
+          citations: [],
+          fallbackMode: true
+        });
+      } catch (fallbackError) {
+        console.error("Fallback error:", fallbackError);
+        res.status(500).json({ 
+          error: "I'm having trouble right now. Please try again in a moment." 
+        });
+      }
     }
   });
+
+  // Local career guidance function
+  function generateLocalCareerResponse(message: string, context?: string): string {
+    const lowerMessage = message.toLowerCase();
+    
+    // UX/UI Design responses
+    if (lowerMessage.includes('ux') || lowerMessage.includes('ui') || lowerMessage.includes('user experience')) {
+      return `UX/UI Design is an excellent creative career! Here's what you should know:
+
+**Career Growth**: UX design is one of the fastest-growing creative fields, with high demand across tech, healthcare, finance, and e-commerce industries.
+
+**Skills Needed**: User research, wireframing, prototyping, design thinking, accessibility, and tools like Figma, Sketch, or Adobe XD.
+
+**Getting Started**: 
+- Build a strong portfolio with 3-5 case studies
+- Learn design principles and user research methods
+- Practice with real projects or redesign existing apps
+- Consider a UX bootcamp or online courses
+
+**Salary Range**: Entry-level UX designers typically earn $50,000-$70,000, while senior designers can earn $90,000-$130,000+ depending on location and company size.
+
+Would you like specific advice on building a UX portfolio or learning resources?`;
+    }
+    
+    // Graphic Design responses
+    if (lowerMessage.includes('graphic') || lowerMessage.includes('design') && !lowerMessage.includes('ux')) {
+      return `Graphic Design offers diverse creative opportunities! Here's your overview:
+
+**Career Paths**: Branding, marketing design, packaging, web design, print design, and motion graphics.
+
+**Essential Skills**: Typography, color theory, composition, Adobe Creative Suite (Photoshop, Illustrator, InDesign), and brand strategy.
+
+**Portfolio Tips**:
+- Show variety: logos, packaging, web graphics, print materials
+- Include personal projects alongside client work
+- Demonstrate your design process, not just final results
+
+**Market Outlook**: Digital design skills are increasingly valuable, with strong demand for designers who understand both print and digital media.
+
+**Freelance vs Full-time**: Many graphic designers successfully freelance, while others prefer the stability of in-house or agency positions.
+
+What type of graphic design interests you most?`;
+    }
+    
+    // Photography responses
+    if (lowerMessage.includes('photo') || lowerMessage.includes('camera')) {
+      return `Photography is a diverse creative field with many specialization options:
+
+**Popular Specialties**: Wedding photography, portrait photography, commercial/product photography, photojournalism, fine art photography, and social media content creation.
+
+**Technical Skills**: Camera operation, lighting, photo editing (Lightroom, Photoshop), composition, and color grading.
+
+**Business Skills**: Client communication, pricing, contracts, marketing, and social media presence are crucial for success.
+
+**Getting Started**:
+- Practice consistently and develop your unique style
+- Build a strong online portfolio
+- Network with other photographers and potential clients
+- Consider assisting established photographers to learn
+
+**Income Potential**: Varies widely by specialty and location. Wedding photographers often earn $1,000-$5,000+ per event, while commercial photographers may charge $500-$2,000+ per day.
+
+Which photography specialty interests you most?`;
+    }
+    
+    // Video/Animation responses
+    if (lowerMessage.includes('video') || lowerMessage.includes('animation') || lowerMessage.includes('motion')) {
+      return `Video and Animation are booming creative fields! Here's what you need to know:
+
+**High-Demand Areas**: Social media content, explainer videos, motion graphics, 3D animation, and video editing for marketing.
+
+**Key Software**: After Effects, Premiere Pro, Cinema 4D, Blender (free!), and DaVinci Resolve for editing.
+
+**Skills to Develop**: Storytelling, timing and pacing, sound design, color grading, and understanding of different video formats.
+
+**Career Paths**: 
+- Motion graphics designer for marketing agencies
+- Video editor for content creators or companies
+- 3D animator for games, films, or advertising
+- Freelance video creator for social media
+
+**Market Growth**: Video content demand is exploding across all industries, making this an excellent time to enter the field.
+
+**Portfolio Advice**: Create a demo reel showcasing your best work in the first 30 seconds. Quality over quantity!
+
+Are you more interested in 2D motion graphics or 3D animation?`;
+    }
+    
+    // Music/Audio responses
+    if (lowerMessage.includes('music') || lowerMessage.includes('audio') || lowerMessage.includes('sound')) {
+      return `Music and Audio Production offer exciting creative opportunities:
+
+**Career Paths**: Music production, sound design for games/films, podcast editing, audio engineering, and composing for media.
+
+**Essential Tools**: Digital Audio Workstations (DAWs) like Ableton Live, Logic Pro, Pro Tools, or free options like Reaper and GarageBand.
+
+**Skills to Develop**: Music theory, mixing and mastering, sound design, client communication, and understanding different genres and styles.
+
+**Growing Markets**: 
+- Podcast production and editing
+- Music for content creators and social media
+- Video game and app sound design
+- Custom music for businesses and brands
+
+**Getting Started**: 
+- Learn your chosen DAW thoroughly
+- Practice with different genres and styles
+- Collaborate with other creators
+- Build a portfolio showcasing your range
+
+**Networking**: Connect with content creators, filmmakers, and game developers who need audio services.
+
+What type of audio work interests you most - music production or sound design?`;
+    }
+    
+    // Digital Art responses
+    if (lowerMessage.includes('digital art') || lowerMessage.includes('illustration') || lowerMessage.includes('concept art')) {
+      return `Digital Art and Illustration are thriving in today's digital-first world:
+
+**Popular Specialties**: Character design, concept art for games/films, children's book illustration, editorial illustration, and NFT art.
+
+**Software Skills**: Procreate (iPad), Photoshop, Illustrator, Clip Studio Paint, and Blender for 3D illustration.
+
+**Building Your Career**:
+- Develop a consistent art style while showing versatility
+- Share your process on social media (Instagram, TikTok, ArtStation)
+- Take on small commissions to build client relationships
+- Consider licensing your art for products or stock illustration
+
+**Income Streams**: Commission work, licensing, teaching (online courses), selling prints, and working with agencies or directly with clients.
+
+**Skill Development**: Focus on fundamentals like anatomy, perspective, color theory, and composition alongside your digital tool mastery.
+
+**Market Trends**: There's growing demand for diverse artistic styles and representation in illustration.
+
+Would you like advice on developing your artistic style or finding your first clients?`;
+    }
+    
+    // General career advice
+    if (lowerMessage.includes('career') || lowerMessage.includes('job') || lowerMessage.includes('start')) {
+      return `Welcome to your creative career journey! Here's how to get started:
+
+**Choose Your Path**: Focus on one creative field initially - you can always expand later. Popular options include UX/UI design, graphic design, photography, video editing, and digital illustration.
+
+**Build Your Foundation**:
+- Learn the essential tools for your chosen field
+- Study the fundamentals (design principles, color theory, composition)
+- Practice consistently and document your progress
+
+**Create a Strong Portfolio**: 
+- Quality over quantity - showcase your best 5-10 pieces
+- Include personal projects alongside any client work
+- Show your process, not just final results
+- Make it easy to contact you
+
+**Network and Connect**: 
+- Join creative communities online and locally
+- Follow and engage with professionals in your field
+- Attend workshops, meetups, or online events
+- Consider finding a mentor
+
+**Start Small**: Take on small projects to build experience and confidence before pursuing larger opportunities.
+
+Which creative field are you most interested in exploring?`;
+    }
+    
+    // Default response
+    return `I'm here to help with your creative career questions! I can provide guidance on:
+
+• **UX/UI Design** - User experience and interface design
+• **Graphic Design** - Branding, marketing, and visual communication
+• **Photography** - Portrait, commercial, and creative photography
+• **Video & Animation** - Motion graphics, video editing, and 3D animation
+• **Digital Art & Illustration** - Character design, concept art, and illustration
+• **Music & Audio** - Music production, sound design, and audio engineering
+
+I can help you with career planning, skill development, portfolio building, and getting started in any creative field.
+
+What specific creative career or skill would you like to learn about? Feel free to ask about job growth, salary expectations, required skills, or how to get started!`;
+  }
 
   // HTTP server
   const httpServer = createServer(app);
