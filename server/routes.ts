@@ -260,7 +260,9 @@ Context about the user's current page or previous conversation: ${context || 'Ge
       });
 
       if (!response.ok) {
-        throw new Error(`Perplexity API error: ${response.status}`);
+        const errorText = await response.text();
+        console.error(`Perplexity API error: ${response.status} - ${errorText}`);
+        throw new Error(`Perplexity API error: ${response.status} - ${errorText}`);
       }
 
       const data = await response.json();
