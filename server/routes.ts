@@ -244,6 +244,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Commission Routes
+  app.get('/api/commissions', async (req, res) => {
+    try {
+      const limit = req.query.limit ? parseInt(req.query.limit as string) : undefined;
+      const commissions = await storage.getCommissions(limit);
+      res.json(commissions);
+    } catch (error) {
+      console.error('Error fetching commissions:', error);
+      res.status(500).json({ message: 'Failed to fetch commissions' });
+    }
+  });
+
+  app.post('/api/commissions', async (req, res) => {
+    try {
+      const commission = await storage.createCommission(req.body);
+      res.json(commission);
+    } catch (error) {
+      console.error('Error creating commission:', error);
+      res.status(500).json({ message: 'Failed to create commission' });
+    }
+  });
+
   // Local career guidance function
   function generateLocalCareerResponse(message: string, context?: string): string {
     const lowerMessage = message.toLowerCase();

@@ -44,7 +44,7 @@ export default function Navigation() {
       case 'client':
         return [
           ...commonItems,
-          { label: "Request Commission", href: "/post-job", icon: Briefcase },
+          { label: "Request Commission", href: "/commission", icon: Briefcase },
         ];
       default:
         return commonItems;
@@ -89,6 +89,53 @@ export default function Navigation() {
           {/* Desktop Navigation */}
           <div className="hidden md:block">
             <div className="ml-10 flex items-baseline space-x-8">
+              {/* Public navigation items */}
+              <Link 
+                href="/jobs"
+                className={`px-3 py-2 text-sm font-medium transition-colors ${
+                  location === '/jobs' 
+                    ? 'text-primary' 
+                    : 'text-neutral-600 hover:text-primary'
+                }`}
+                data-testid="nav-link-jobs"
+              >
+                Job Board
+              </Link>
+              <Link 
+                href="/commission"
+                className={`px-3 py-2 text-sm font-medium transition-colors ${
+                  location === '/commission' 
+                    ? 'text-primary' 
+                    : 'text-neutral-600 hover:text-primary'
+                }`}
+                data-testid="nav-link-commission"
+              >
+                Commission Work
+              </Link>
+              <Link 
+                href="/browse-artists"
+                className={`px-3 py-2 text-sm font-medium transition-colors ${
+                  location === '/browse-artists' 
+                    ? 'text-primary' 
+                    : 'text-neutral-600 hover:text-primary'
+                }`}
+                data-testid="nav-link-browse-artists"
+              >
+                Browse Artists
+              </Link>
+              <Link 
+                href="/about"
+                className={`px-3 py-2 text-sm font-medium transition-colors ${
+                  location === '/about' 
+                    ? 'text-primary' 
+                    : 'text-neutral-600 hover:text-primary'
+                }`}
+                data-testid="nav-link-about"
+              >
+                About Us
+              </Link>
+              
+              {/* Authenticated user items */}
               {isAuthenticated && navigationItems.map((item) => (
                 <Link 
                   key={item.href}

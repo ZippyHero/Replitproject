@@ -1,0 +1,644 @@
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { 
+  Palette, 
+  Camera, 
+  Video, 
+  Music, 
+  PenTool, 
+  Gamepad2,
+  Search,
+  Filter,
+  Star,
+  MapPin,
+  Clock,
+  DollarSign,
+  MessageSquare,
+  Heart,
+  Share2
+} from "lucide-react";
+
+const commissionSchema = z.object({
+  title: z.string().min(5, "Title must be at least 5 characters"),
+  description: z.string().min(20, "Description must be at least 20 characters"),
+  category: z.string().min(1, "Please select a category"),
+  budget: z.string().min(1, "Please specify your budget"),
+  timeline: z.string().min(1, "Please specify your timeline"),
+  clientName: z.string().min(2, "Name must be at least 2 characters"),
+  clientEmail: z.string().email("Please enter a valid email"),
+  requirements: z.string().optional(),
+  style: z.string().optional(),
+});
+
+type CommissionForm = z.infer<typeof commissionSchema>;
+
+interface Commission {
+  id: string;
+  title: string;
+  description: string;
+  category: string;
+  budget: string;
+  timeline: string;
+  clientName: string;
+  requirements?: string;
+  style?: string;
+  status: 'open' | 'in_progress' | 'completed';
+  createdAt: string;
+  applications?: number;
+}
+
+const categories = [
+  { value: "digital_art", label: "Digital Art & Illustration", icon: PenTool },
+  { value: "traditional_art", label: "Traditional Art & Painting", icon: Palette },
+  { value: "photography", label: "Photography", icon: Camera },
+  { value: "video_animation", label: "Video & Animation", icon: Video },
+  { value: "music_audio", label: "Music & Audio", icon: Music },
+  { value: "game_art", label: "Game Art & Design", icon: Gamepad2 },
+];
+
+const budgetRanges = [
+  "$50 - $200",
+  "$200 - $500", 
+  "$500 - $1,000",
+  "$1,000 - $2,500",
+  "$2,500 - $5,000",
+  "$5,000+",
+  "Negotiable"
+];
+
+const timelineOptions = [
+  "1-3 days",
+  "1 week", 
+  "2 weeks",
+  "1 month",
+  "2-3 months",
+  "3+ months",
+  "Flexible"
+];
+
+// Mock data for demonstration
+const mockCommissions: Commission[] = [
+  {
+    id: "1",
+    title: "Fantasy Character Portrait Commission",
+    description: "Looking for an artist to create a detailed fantasy character portrait for my D&D campaign. The character is a half-elf ranger with intricate armor and magical accessories.",
+    category: "digital_art",
+    budget: "$200 - $500",
+    timeline: "2 weeks",
+    clientName: "Sarah Chen",
+    requirements: "High resolution, full color, detailed background optional",
+    style: "Semi-realistic fantasy art style",
+    status: "open",
+    createdAt: "2024-08-07",
+    applications: 12
+  },
+  {
+    id: "2", 
+    title: "Wedding Photography Package",
+    description: "Seeking a professional photographer for our outdoor wedding ceremony and reception. Need someone experienced with natural lighting and candid moments.",
+    category: "photography",
+    budget: "$1,000 - $2,500",
+    timeline: "1 month",
+    clientName: "Mike & Jessica Rodriguez",
+    requirements: "Full day coverage, edited photos delivered within 4 weeks",
+    style: "Natural, documentary style with some posed portraits",
+    status: "open",
+    createdAt: "2024-08-06",
+    applications: 8
+  },
+  {
+    id: "3",
+    title: "Logo Animation for Startup",
+    description: "Need a short animated logo intro for our tech startup's video content. Should be modern, clean, and professional while being eye-catching.",
+    category: "video_animation",
+    budget: "$500 - $1,000",
+    timeline: "1 week",
+    clientName: "TechFlow Solutions",
+    requirements: "3-5 second animation, multiple formats (MP4, GIF), source files included",
+    style: "Modern, minimalist with smooth transitions",
+    status: "in_progress",
+    createdAt: "2024-08-05",
+    applications: 15
+  },
+  {
+    id: "4",
+    title: "Podcast Intro Music Composition",
+    description: "Looking for an original music composition for our weekly business podcast intro. Should be upbeat, professional, and memorable.",
+    category: "music_audio",
+    budget: "$200 - $500",
+    timeline: "2 weeks",
+    clientName: "Business Insights Podcast",
+    requirements: "30-60 second intro, instrumental, commercial usage rights",
+    style: "Corporate/upbeat, possibly with electronic elements",
+    status: "open",
+    createdAt: "2024-08-04",
+    applications: 6
+  }
+];
+
+export default function Commission() {
+  const [activeTab, setActiveTab] = useState<'browse' | 'post'>('browse');
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [budgetFilter, setBudgetFilter] = useState<string>("all");
+  const { toast } = useToast();
+
+  const form = useForm<CommissionForm>({
+    resolver: zodResolver(commissionSchema),
+    defaultValues: {
+      title: "",
+      description: "",
+      category: "",
+      budget: "",
+      timeline: "",
+      clientName: "",
+      clientEmail: "",
+      requirements: "",
+      style: "",
+    },
+  });
+
+  const createCommissionMutation = useMutation({
+    mutationFn: async (data: CommissionForm) => {
+      return await apiRequest("/api/commissions", "POST", data);
+    },
+    onSuccess: () => {
+      toast({
+        title: "Commission Posted!",
+        description: "Your commission request has been posted and artists can now apply.",
+      });
+      form.reset();
+      setActiveTab('browse');
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to post commission. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const filteredCommissions = mockCommissions.filter(commission => {
+    const matchesSearch = commission.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         commission.description.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesCategory = selectedCategory === "all" || commission.category === selectedCategory;
+    const matchesBudget = budgetFilter === "all" || commission.budget === budgetFilter;
+    
+    return matchesSearch && matchesCategory && matchesBudget;
+  });
+
+  const onSubmit = (data: CommissionForm) => {
+    createCommissionMutation.mutate(data);
+  };
+
+  const getCategoryIcon = (category: string) => {
+    const categoryData = categories.find(cat => cat.value === category);
+    const IconComponent = categoryData?.icon || PenTool;
+    return <IconComponent className="w-4 h-4" />;
+  };
+
+  const getCategoryLabel = (category: string) => {
+    return categories.find(cat => cat.value === category)?.label || category;
+  };
+
+  return (
+    <div className="min-h-screen bg-neutral-50 dark:bg-neutral-900">
+      {/* Header */}
+      <div className="bg-white dark:bg-neutral-800 border-b border-neutral-200 dark:border-neutral-700">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="text-center">
+            <h1 className="text-4xl font-bold text-neutral-900 dark:text-white mb-4">
+              Creative Commissions
+            </h1>
+            <p className="text-xl text-neutral-600 dark:text-neutral-400 max-w-3xl mx-auto">
+              Connect with talented artists for custom creative work. From digital art to photography, 
+              find the perfect artist for your unique project.
+            </p>
+          </div>
+          
+          {/* Tab Navigation */}
+          <div className="flex justify-center mt-8">
+            <div className="bg-neutral-100 dark:bg-neutral-700 p-1 rounded-lg">
+              <button
+                onClick={() => setActiveTab('browse')}
+                className={`px-6 py-2 rounded-md font-medium transition-colors ${
+                  activeTab === 'browse'
+                    ? 'bg-white dark:bg-neutral-800 text-purple-600 dark:text-purple-400 shadow-sm'
+                    : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-200'
+                }`}
+                data-testid="browse-commissions-tab"
+              >
+                Browse Commissions
+              </button>
+              <button
+                onClick={() => setActiveTab('post')}
+                className={`px-6 py-2 rounded-md font-medium transition-colors ${
+                  activeTab === 'post'
+                    ? 'bg-white dark:bg-neutral-800 text-purple-600 dark:text-purple-400 shadow-sm'
+                    : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-200'
+                }`}
+                data-testid="post-commission-tab"
+              >
+                Post Commission
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {activeTab === 'browse' ? (
+          <>
+            {/* Search and Filters */}
+            <div className="mb-8">
+              <div className="flex flex-col md:flex-row gap-4 mb-6">
+                <div className="flex-1">
+                  <div className="relative">
+                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-neutral-400" />
+                    <Input
+                      placeholder="Search commissions..."
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                      className="pl-10"
+                      data-testid="search-commissions"
+                    />
+                  </div>
+                </div>
+                
+                <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+                  <SelectTrigger className="w-full md:w-64" data-testid="category-filter">
+                    <Filter className="w-4 h-4 mr-2" />
+                    <SelectValue placeholder="All Categories" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Categories</SelectItem>
+                    {categories.map((category) => (
+                      <SelectItem key={category.value} value={category.value}>
+                        {category.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+
+                <Select value={budgetFilter} onValueChange={setBudgetFilter}>
+                  <SelectTrigger className="w-full md:w-48" data-testid="budget-filter">
+                    <DollarSign className="w-4 h-4 mr-2" />
+                    <SelectValue placeholder="All Budgets" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Budgets</SelectItem>
+                    {budgetRanges.map((range) => (
+                      <SelectItem key={range} value={range}>
+                        {range}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Quick Category Filters */}
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  variant={selectedCategory === "all" ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => setSelectedCategory("all")}
+                  data-testid="filter-all"
+                >
+                  All
+                </Button>
+                {categories.map((category) => {
+                  const IconComponent = category.icon;
+                  return (
+                    <Button
+                      key={category.value}
+                      variant={selectedCategory === category.value ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => setSelectedCategory(category.value)}
+                      className="flex items-center gap-2"
+                      data-testid={`filter-${category.value}`}
+                    >
+                      <IconComponent className="w-4 h-4" />
+                      {category.label}
+                    </Button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Commission Cards */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {filteredCommissions.map((commission) => (
+                <Card key={commission.id} className="hover:shadow-lg transition-shadow" data-testid={`commission-card-${commission.id}`}>
+                  <CardHeader>
+                    <div className="flex items-start justify-between">
+                      <div className="flex items-center gap-2 mb-2">
+                        {getCategoryIcon(commission.category)}
+                        <Badge variant="secondary">{getCategoryLabel(commission.category)}</Badge>
+                        <Badge 
+                          variant={commission.status === 'open' ? 'default' : commission.status === 'in_progress' ? 'secondary' : 'outline'}
+                        >
+                          {commission.status.replace('_', ' ')}
+                        </Badge>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Button variant="ghost" size="sm" data-testid="save-commission">
+                          <Heart className="w-4 h-4" />
+                        </Button>
+                        <Button variant="ghost" size="sm" data-testid="share-commission">
+                          <Share2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </div>
+                    <CardTitle className="text-xl">{commission.title}</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-neutral-600 dark:text-neutral-400 mb-4 line-clamp-3">
+                      {commission.description}
+                    </p>
+                    
+                    {commission.style && (
+                      <div className="mb-4">
+                        <h4 className="font-medium text-sm text-neutral-700 dark:text-neutral-300 mb-1">Style Preference:</h4>
+                        <p className="text-sm text-neutral-600 dark:text-neutral-400">{commission.style}</p>
+                      </div>
+                    )}
+
+                    <div className="grid grid-cols-2 gap-4 mb-4 text-sm">
+                      <div className="flex items-center gap-2">
+                        <DollarSign className="w-4 h-4 text-green-500" />
+                        <span className="font-medium">{commission.budget}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Clock className="w-4 h-4 text-blue-500" />
+                        <span>{commission.timeline}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <MessageSquare className="w-4 h-4 text-purple-500" />
+                        <span>{commission.applications || 0} applications</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <MapPin className="w-4 h-4 text-orange-500" />
+                        <span>Remote</span>
+                      </div>
+                    </div>
+
+                    <Separator className="my-4" />
+                    
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm text-neutral-500">Posted by {commission.clientName}</p>
+                        <p className="text-xs text-neutral-400">{new Date(commission.createdAt).toLocaleDateString()}</p>
+                      </div>
+                      <div className="flex gap-2">
+                        <Button variant="outline" size="sm" data-testid="view-details">
+                          View Details
+                        </Button>
+                        <Button size="sm" data-testid="apply-commission">
+                          Apply Now
+                        </Button>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+
+            {filteredCommissions.length === 0 && (
+              <div className="text-center py-12">
+                <div className="w-16 h-16 bg-neutral-100 dark:bg-neutral-800 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <Search className="w-8 h-8 text-neutral-400" />
+                </div>
+                <h3 className="text-lg font-medium text-neutral-900 dark:text-white mb-2">No commissions found</h3>
+                <p className="text-neutral-600 dark:text-neutral-400">
+                  Try adjusting your search terms or filters to find more opportunities.
+                </p>
+              </div>
+            )}
+          </>
+        ) : (
+          /* Post Commission Form */
+          <div className="max-w-2xl mx-auto">
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-2xl">Post a Commission Request</CardTitle>
+                <p className="text-neutral-600 dark:text-neutral-400">
+                  Tell artists about your creative project and find the perfect match for your vision.
+                </p>
+              </CardHeader>
+              <CardContent>
+                <Form {...form}>
+                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                    <FormField
+                      control={form.control}
+                      name="title"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Commission Title</FormLabel>
+                          <FormControl>
+                            <Input 
+                              placeholder="e.g., Fantasy Character Portrait for D&D Campaign" 
+                              {...field} 
+                              data-testid="commission-title"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <FormField
+                        control={form.control}
+                        name="category"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Category</FormLabel>
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                              <FormControl>
+                                <SelectTrigger data-testid="commission-category">
+                                  <SelectValue placeholder="Select category" />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                {categories.map((category) => (
+                                  <SelectItem key={category.value} value={category.value}>
+                                    {category.label}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
+                        name="budget"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Budget Range</FormLabel>
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                              <FormControl>
+                                <SelectTrigger data-testid="commission-budget">
+                                  <SelectValue placeholder="Select budget" />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                {budgetRanges.map((range) => (
+                                  <SelectItem key={range} value={range}>
+                                    {range}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+
+                    <FormField
+                      control={form.control}
+                      name="timeline"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Timeline</FormLabel>
+                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                              <SelectTrigger data-testid="commission-timeline">
+                                <SelectValue placeholder="Select timeline" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              {timelineOptions.map((option) => (
+                                <SelectItem key={option} value={option}>
+                                  {option}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="description"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Project Description</FormLabel>
+                          <FormControl>
+                            <Textarea 
+                              placeholder="Describe your project in detail. What do you envision? What's the purpose? Any specific requirements?"
+                              className="min-h-[120px]"
+                              {...field} 
+                              data-testid="commission-description"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="style"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Style Preferences (Optional)</FormLabel>
+                          <FormControl>
+                            <Input 
+                              placeholder="e.g., Semi-realistic, Modern minimalist, Vintage aesthetic" 
+                              {...field} 
+                              data-testid="commission-style"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="requirements"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Technical Requirements (Optional)</FormLabel>
+                          <FormControl>
+                            <Textarea 
+                              placeholder="File formats, dimensions, resolution, usage rights, etc."
+                              {...field} 
+                              data-testid="commission-requirements"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <Separator />
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <FormField
+                        control={form.control}
+                        name="clientName"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Your Name</FormLabel>
+                            <FormControl>
+                              <Input placeholder="John Smith" {...field} data-testid="client-name" />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
+                        name="clientEmail"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Contact Email</FormLabel>
+                            <FormControl>
+                              <Input placeholder="john@example.com" {...field} data-testid="client-email" />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+
+                    <Button 
+                      type="submit" 
+                      className="w-full" 
+                      disabled={createCommissionMutation.isPending}
+                      data-testid="submit-commission"
+                    >
+                      {createCommissionMutation.isPending ? "Posting..." : "Post Commission"}
+                    </Button>
+                  </form>
+                </Form>
+              </CardContent>
+            </Card>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

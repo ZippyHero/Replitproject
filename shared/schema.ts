@@ -102,13 +102,17 @@ export const applications = pgTable("applications", {
 // Commission requests
 export const commissions = pgTable("commissions", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  clientId: varchar("client_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  clientId: varchar("client_id").references(() => users.id, { onDelete: 'cascade' }),
   artistId: varchar("artist_id").references(() => users.id, { onDelete: 'cascade' }),
   title: varchar("title").notNull(),
   description: text("description").notNull(),
   category: varchar("category").notNull(),
-  budget: jsonb("budget"), // {amount: number, currency: string}
-  deadline: timestamp("deadline"),
+  budget: varchar("budget").notNull(),
+  timeline: varchar("timeline").notNull(),
+  clientName: varchar("client_name").notNull(),
+  clientEmail: varchar("client_email").notNull(),
+  requirements: text("requirements"),
+  style: varchar("style"),
   status: varchar("status").notNull().default('open'), // 'open', 'in_progress', 'completed', 'cancelled'
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
