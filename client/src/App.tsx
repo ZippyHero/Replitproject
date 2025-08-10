@@ -24,6 +24,9 @@ function Router() {
       <Route path="/jobs" component={Jobs} />
       <Route path="/browse-artists" component={BrowseArtists} />
       
+      {/* Landing page route available to everyone */}
+      <Route path="/landing" component={Landing} />
+      
       {/* Routes that depend on authentication */}
       {isLoading || !isAuthenticated ? (
         <Route path="/" component={Landing} />
