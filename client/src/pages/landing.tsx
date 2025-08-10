@@ -22,8 +22,8 @@ export default function Landing() {
       });
       
       if (response.ok) {
-        // Refresh the page to trigger auth state change
-        window.location.reload();
+        // Navigate to home page after successful login
+        window.location.href = "/";
       }
     } catch (error) {
       // Fallback to OIDC login
