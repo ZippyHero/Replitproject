@@ -34,6 +34,7 @@ export default function Jobs() {
   const { isAuthenticated, isLoading } = useAuth();
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [careerSearchQuery, setCareerSearchQuery] = useState("");
 
   const { data: jobs, isLoading: jobsLoading } = useQuery({
     queryKey: ["/api/jobs"],
@@ -177,6 +178,22 @@ export default function Jobs() {
     );
   }, [displayJobs, searchQuery]);
 
+  // Filter creative fields based on career search query
+  const filteredCreativeFields = useMemo(() => {
+    if (!careerSearchQuery.trim()) {
+      return creativeFields;
+    }
+
+    const query = careerSearchQuery.toLowerCase();
+    return creativeFields.filter((field) => 
+      field.title.toLowerCase().includes(query) ||
+      field.description.toLowerCase().includes(query) ||
+      field.roles.some((role) => role.toLowerCase().includes(query)) ||
+      field.skills.some((skill) => skill.toLowerCase().includes(query)) ||
+      field.dailyTasks.some((task) => task.toLowerCase().includes(query))
+    );
+  }, [creativeFields, careerSearchQuery]);
+
   const formatSalary = (min: number, max: number, jobType: string) => {
     const formatter = new Intl.NumberFormat('en-US', {
       style: 'currency',
@@ -286,9 +303,49 @@ export default function Jobs() {
                 </CardContent>
               </Card>
 
+              {/* Career Search Bar */}
+              <Card className="border-2 border-dashed border-neutral-200">
+                <CardContent className="p-4">
+                  <div className="flex items-center space-x-4">
+                    <div className="relative flex-1">
+                      <Search className="w-4 h-4 text-neutral-500 absolute left-3 top-1/2 transform -translate-y-1/2" />
+                      <Input
+                        type="text"
+                        placeholder="Search career fields, roles, skills... (e.g., 'UI design', 'photography', 'video editing')"
+                        value={careerSearchQuery}
+                        onChange={(e) => setCareerSearchQuery(e.target.value)}
+                        className="pl-10 pr-4"
+                        data-testid="career-search-input"
+                      />
+                    </div>
+                    {careerSearchQuery && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setCareerSearchQuery("")}
+                        data-testid="clear-career-search"
+                      >
+                        <X className="w-4 h-4" />
+                      </Button>
+                    )}
+                  </div>
+                  {careerSearchQuery && (
+                    <div className="mt-3 pt-3 border-t border-neutral-200">
+                      <span className="text-sm text-neutral-600" data-testid="career-search-results">
+                        {filteredCreativeFields.length === 0 
+                          ? `No career fields found for "${careerSearchQuery}"` 
+                          : `Found ${filteredCreativeFields.length} career field${filteredCreativeFields.length !== 1 ? 's' : ''} matching "${careerSearchQuery}"`
+                        }
+                      </span>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+
               {/* Creative Fields Grid */}
-              <div className="grid md:grid-cols-2 gap-6">
-                {creativeFields.map((field, index) => (
+              {filteredCreativeFields.length > 0 ? (
+                <div className="grid md:grid-cols-2 gap-6">
+                {filteredCreativeFields.map((field, index) => (
                   <Card key={index} className="hover:shadow-lg transition-shadow duration-300" data-testid={`career-field-${index}`}>
                     <CardHeader>
                       <div className="flex items-center space-x-3 mb-3">
@@ -372,7 +429,25 @@ export default function Jobs() {
                     </CardContent>
                   </Card>
                 ))}
-              </div>
+                </div>
+              ) : (
+                <Card className="text-center py-12">
+                  <CardContent>
+                    <Search className="w-16 h-16 text-neutral-400 mx-auto mb-4" />
+                    <h3 className="text-lg font-medium text-neutral-800 mb-2">No career fields found</h3>
+                    <p className="text-neutral-600 mb-4">
+                      No career fields match your search for "{careerSearchQuery}". Try different keywords like "design", "music", "video", or "photography".
+                    </p>
+                    <Button
+                      variant="outline"
+                      onClick={() => setCareerSearchQuery("")}
+                      data-testid="clear-career-search-no-results"
+                    >
+                      Clear Search
+                    </Button>
+                  </CardContent>
+                </Card>
+              )}
 
               {/* Call to Action */}
               <Card className="bg-gradient-to-r from-blue-50 to-purple-50 border-blue-200">
