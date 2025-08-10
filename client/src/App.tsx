@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useAuth } from "@/hooks/useAuth";
 import Landing from "@/pages/landing";
+import About from "@/pages/about";
 import Home from "@/pages/home";
 import BrowseArtists from "@/pages/browse-artists";
 import BrowseJobs from "@/pages/browse-jobs";
@@ -23,6 +24,7 @@ function Router() {
       {/* Public routes available to everyone */}
       <Route path="/jobs" component={Jobs} />
       <Route path="/browse-artists" component={BrowseArtists} />
+      <Route path="/about" component={About} />
       
       {/* Landing page route available to everyone */}
       <Route path="/landing" component={Landing} />
