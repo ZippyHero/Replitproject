@@ -11,9 +11,9 @@ export default function Landing() {
   const { isAuthenticated, isLoading } = useAuth();
   const [, setLocation] = useLocation();
 
-  // Redirect authenticated users to their home page
+  // Only redirect if user navigated to root, not if they explicitly went to /landing
   useEffect(() => {
-    if (!isLoading && isAuthenticated) {
+    if (!isLoading && isAuthenticated && window.location.pathname === "/") {
       setLocation("/");
     }
   }, [isAuthenticated, isLoading, setLocation]);
