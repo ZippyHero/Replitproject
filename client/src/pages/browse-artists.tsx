@@ -3,6 +3,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import Navigation from "@/components/navigation";
+import AIAssistant from "@/components/ai-assistant";
 import ArtistCard from "@/components/artist-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -82,6 +83,9 @@ export default function BrowseArtists() {
 
   return (
     <div className="min-h-screen bg-neutral-50" data-testid="browse-artists-page">
+      {/* AI Assistant Widget */}
+      <AIAssistant />
+      
       <Navigation />
       
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">

@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import AIAssistant from "@/components/ai-assistant";
 import { Shield, Users, Heart, Target, Zap, Globe, Search, Play } from "lucide-react";
 import { Link } from "wouter";
 
@@ -64,6 +65,9 @@ export default function About() {
 
   return (
     <div className="min-h-screen bg-neutral-50" data-testid="about-page">
+      {/* AI Assistant Widget */}
+      <AIAssistant />
+      
       {/* Navigation */}
       <nav className="bg-white shadow-sm border-b border-neutral-200 sticky top-0 z-50" data-testid="navigation">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
