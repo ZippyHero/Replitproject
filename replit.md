@@ -9,7 +9,8 @@ This is a full-stack creative freelance platform built with React, Express, and 
 - Preferred communication style: Simple, everyday language.
 - Landing page: The page with "Connect with Professional Artists" is called the landing page
 - Profile page: The demo user page showing "Welcome back, Client" is called the client profile page or profile page
-- Logo navigation: ArtConnect logo brings all users to home page, with smart redirects based on login state
+- Logo navigation: ArtConnect logo brings authenticated users to the landing page, non-authenticated users to home
+- Navigation: "How it works" button changed to "About us" with dedicated About page
 
 ## System Architecture
 
