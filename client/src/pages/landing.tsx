@@ -127,8 +127,8 @@ export default function Landing() {
             <div className="hidden md:block">
               <div className="ml-10 flex items-baseline space-x-8">
                 <a href="#featured" className="text-neutral-600 hover:text-primary px-3 py-2 text-sm font-medium transition-colors" data-testid="nav-browse-artists">Browse Artists</a>
-                <a href="/jobs" className="text-neutral-600 hover:text-primary px-3 py-2 text-sm font-medium transition-colors" data-testid="nav-find-jobs">Find Jobs</a>
-                <a href="#commissions" className="text-neutral-600 hover:text-primary px-3 py-2 text-sm font-medium transition-colors" data-testid="nav-post-commission">Post Commission</a>
+                <a href="/jobs" className="text-neutral-600 hover:text-primary px-3 py-2 text-sm font-medium transition-colors" data-testid="nav-find-jobs">Job Board</a>
+                <a href="#commissions" className="text-neutral-600 hover:text-primary px-3 py-2 text-sm font-medium transition-colors" data-testid="nav-post-commission">Commission Work</a>
                 <a href="/about" className="text-neutral-600 hover:text-primary px-3 py-2 text-sm font-medium transition-colors" data-testid="nav-about-us">About Us</a>
                 <Button 
                   variant="outline" 
@@ -185,7 +185,7 @@ export default function Landing() {
                   data-testid="user-type-artist"
                 >
                   <Palette className="w-6 h-6" />
-                  I'm an Artist
+                  I Create Art
                 </Button>
                 <Button
                   variant={selectedUserType === 'employer' ? 'default' : 'outline'}
@@ -198,7 +198,7 @@ export default function Landing() {
                   data-testid="user-type-employer"
                 >
                   <Building className="w-6 h-6" />
-                  I'm Hiring
+                  I Hire Artists
                 </Button>
                 <Button
                   variant={selectedUserType === 'client' ? 'default' : 'outline'}
@@ -211,7 +211,7 @@ export default function Landing() {
                   data-testid="user-type-client"
                 >
                   <Handshake className="w-6 h-6" />
-                  I Need Work
+                  I Buy Art
                 </Button>
               </div>
 
