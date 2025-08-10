@@ -79,7 +79,7 @@ export default function Navigation() {
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
           <div className="flex items-center">
-            <Link href={isAuthenticated ? "/landing" : "/"} className="flex-shrink-0" data-testid="logo-link">
+            <Link href="/" className="flex-shrink-0" data-testid="logo-link">
               <h1 className="text-2xl font-inter font-bold text-primary" data-testid="logo">
                 ArtConnect
               </h1>
