@@ -206,6 +206,78 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // AI Career Assistant route
+  app.post("/api/ai-assistant", async (req, res) => {
+    try {
+      const { message, context } = req.body;
+      
+      if (!message) {
+        return res.status(400).json({ error: "Message is required" });
+      }
+
+      const systemPrompt = `You are ArtConnect's AI Career Assistant, specializing in creative careers and job market guidance. You help artists and creatives with:
+
+1. Career exploration and guidance for creative fields
+2. Job market analysis and growth statistics
+3. Salary information and industry trends
+4. Skill development recommendations
+5. Portfolio and application advice
+
+When users ask about specific jobs or career fields, always search for current data including:
+- Current job growth rates and projections
+- Average salary ranges by location and experience
+- In-demand skills and requirements
+- Industry trends and opportunities
+- Education and training pathways
+
+Be conversational, encouraging, and provide actionable advice. Focus on creative industries like graphic design, digital art, photography, video production, music production, animation, UI/UX design, etc.
+
+Context about the user's current page or previous conversation: ${context || 'General career guidance inquiry'}`;
+
+      const response = await fetch('https://api.perplexity.ai/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${process.env.PERPLEXITY_API_KEY}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          model: 'llama-3.1-sonar-small-128k-online',
+          messages: [
+            {
+              role: 'system',
+              content: systemPrompt
+            },
+            {
+              role: 'user',
+              content: message
+            }
+          ],
+          temperature: 0.7,
+          max_tokens: 800,
+          search_recency_filter: 'month',
+          return_related_questions: false
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error(`Perplexity API error: ${response.status}`);
+      }
+
+      const data = await response.json();
+      const assistantMessage = data.choices[0]?.message?.content || "I'm sorry, I couldn't process your request right now.";
+
+      res.json({ 
+        message: assistantMessage,
+        citations: data.citations || []
+      });
+    } catch (error) {
+      console.error("AI Assistant error:", error);
+      res.status(500).json({ 
+        error: "I'm having trouble connecting to my knowledge base right now. Please try again in a moment." 
+      });
+    }
+  });
+
   // HTTP server
   const httpServer = createServer(app);
   return httpServer;
