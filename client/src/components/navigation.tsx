@@ -142,7 +142,7 @@ export default function Navigation() {
                     </div>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem asChild data-testid="profile-menu-item">
-                      <Link href="/create-profile" className="flex items-center">
+                      <Link href="/" className="flex items-center">
                         <User className="mr-2 h-4 w-4" />
                         <span>Profile</span>
                       </Link>
