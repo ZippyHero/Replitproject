@@ -2,10 +2,17 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Shield, Users, Heart, Target, Zap, Globe } from "lucide-react";
+import { Shield, Users, Heart, Target, Zap, Globe, Search, Play } from "lucide-react";
 import { Link } from "wouter";
 
 export default function About() {
+  const handleGetStarted = async () => {
+    window.location.href = "/";
+  };
+
+  const handleSignIn = () => {
+    window.location.href = "/api/login";
+  };
   const teamMembers = [
     {
       name: "Sarah Johnson",
@@ -57,6 +64,41 @@ export default function About() {
 
   return (
     <div className="min-h-screen bg-neutral-50" data-testid="about-page">
+      {/* Navigation */}
+      <nav className="bg-white shadow-sm border-b border-neutral-200 sticky top-0 z-50" data-testid="navigation">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16">
+            <div className="flex items-center">
+              <h1 className="text-2xl font-inter font-bold text-primary" data-testid="logo">ArtConnect</h1>
+            </div>
+
+            <div className="hidden md:block">
+              <div className="ml-10 flex items-baseline space-x-8">
+                <a href="#featured" className="text-neutral-600 hover:text-primary px-3 py-2 text-sm font-medium transition-colors" data-testid="nav-browse-artists">Browse Artists</a>
+                <a href="/jobs" className="text-neutral-600 hover:text-primary px-3 py-2 text-sm font-medium transition-colors" data-testid="nav-find-jobs">Find Jobs</a>
+                <a href="#commissions" className="text-neutral-600 hover:text-primary px-3 py-2 text-sm font-medium transition-colors" data-testid="nav-post-commission">Post Commission</a>
+                <a href="/about" className="text-primary px-3 py-2 text-sm font-medium transition-colors" data-testid="nav-about-us">About Us</a>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={() => window.location.href = "/browse-artists"}
+                  className="flex items-center space-x-2 ml-4"
+                  data-testid="nav-search-button"
+                >
+                  <Search className="w-4 h-4" />
+                  <span>Search</span>
+                </Button>
+              </div>
+            </div>
+
+            <div className="hidden md:flex items-center">
+              <Button onClick={handleGetStarted} className="bg-blue-600 hover:bg-blue-700 text-white" data-testid="button-sign-in-register">
+                Sign in/Register
+              </Button>
+            </div>
+          </div>
+        </div>
+      </nav>
       {/* Hero Section */}
       <section className="relative bg-gradient-to-br from-primary/5 via-secondary/5 to-accent/5 py-20 lg:py-28" data-testid="about-hero">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
