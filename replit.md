@@ -6,7 +6,8 @@ This is a full-stack creative freelance platform built with React, Express, and 
 
 ## User Preferences
 
-Preferred communication style: Simple, everyday language.
+- Preferred communication style: Simple, everyday language.
+- Landing page: The page with "Connect with Professional Artists" is called the landing page
 
 ## System Architecture
 
