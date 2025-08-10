@@ -2,6 +2,7 @@ import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import Navigation from "@/components/navigation";
+import AIAssistant from "@/components/ai-assistant";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -270,6 +271,9 @@ export default function Jobs() {
 
   return (
     <div className="min-h-screen bg-neutral-50" data-testid="jobs-page">
+      {/* AI Assistant Widget */}
+      <AIAssistant />
+      
       <Navigation />
       
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">

@@ -80,7 +80,7 @@ export default function Navigation() {
           {/* Logo */}
           <div className="flex items-center">
             <Link href="/" className="flex-shrink-0" data-testid="logo-link">
-              <h1 className="text-2xl font-inter font-bold text-primary" data-testid="logo">
+              <h1 className="text-2xl font-inter font-bold text-primary cursor-pointer hover:text-primary/80 transition-colors" data-testid="logo">
                 ArtConnect
               </h1>
             </Link>
