@@ -116,6 +116,7 @@ export default function Jobs() {
   const creativeFields = [
     {
       title: "Digital Art & Design",
+      genre: "Digital Art & Design",
       icon: <Palette className="w-8 h-8 text-purple-600" />,
       description: "Create visual content for digital platforms, games, and media",
       roles: ["UI/UX Designer", "Graphic Designer", "Digital Illustrator", "Concept Artist"],
@@ -127,6 +128,7 @@ export default function Jobs() {
     },
     {
       title: "Music & Audio Production",
+      genre: "Traditional & Fine Arts",
       icon: <Music className="w-8 h-8 text-blue-600" />,
       description: "Compose, produce, and engineer audio for various media projects",
       roles: ["Sound Designer", "Music Producer", "Audio Engineer", "Composer"],
@@ -138,6 +140,7 @@ export default function Jobs() {
     },
     {
       title: "Video & Animation",
+      genre: "Digital Art & Design", 
       icon: <Video className="w-8 h-8 text-red-600" />,
       description: "Create moving visuals for entertainment, advertising, and education",
       roles: ["Animator", "Video Editor", "Motion Graphics Artist", "VFX Artist"],
@@ -149,6 +152,7 @@ export default function Jobs() {
     },
     {
       title: "Photography & Visual Arts",
+      genre: "Traditional & Fine Arts",
       icon: <Camera className="w-8 h-8 text-green-600" />,
       description: "Capture and create visual stories through photography and traditional arts",
       roles: ["Photographer", "Photo Editor", "Art Director", "Visual Artist"],
@@ -157,6 +161,30 @@ export default function Jobs() {
       skills: ["Photography", "Lightroom", "Photoshop", "Studio Lighting"],
       education: "Photography degree or professional portfolio",
       dailyTasks: ["Photo shoots and direction", "Image editing and retouching", "Client meetings and planning", "Equipment maintenance"]
+    },
+    {
+      title: "Traditional Painting & Drawing",
+      genre: "Traditional & Fine Arts",
+      icon: <Palette className="w-8 h-8 text-amber-600" />,
+      description: "Create original artwork using traditional mediums like oil, watercolor, charcoal, and pencil",
+      roles: ["Fine Artist", "Portrait Artist", "Muralist", "Art Teacher"],
+      averageSalary: "$25K - $60K",
+      growthRate: "+4%",
+      skills: ["Oil Painting", "Watercolor", "Drawing", "Color Theory"],
+      education: "Fine Arts degree or extensive portfolio and training",
+      dailyTasks: ["Creating original artwork", "Commissioning portraits", "Teaching art classes", "Preparing for exhibitions"]
+    },
+    {
+      title: "Sculpture & 3D Arts",
+      genre: "Traditional & Fine Arts",
+      icon: <Award className="w-8 h-8 text-stone-600" />,
+      description: "Create three-dimensional artworks using various materials and techniques",
+      roles: ["Sculptor", "Installation Artist", "Ceramic Artist", "Art Fabricator"],
+      averageSalary: "$30K - $65K", 
+      growthRate: "+6%",
+      skills: ["Clay Modeling", "Stone Carving", "Metal Working", "3D Design"],
+      education: "Fine Arts degree with sculpture focus or apprenticeship",
+      dailyTasks: ["Sculpting and modeling", "Material preparation", "Gallery installations", "Commission work"]
     }
   ];
 
@@ -187,12 +215,18 @@ export default function Jobs() {
     const query = careerSearchQuery.toLowerCase();
     return creativeFields.filter((field) => 
       field.title.toLowerCase().includes(query) ||
+      field.genre.toLowerCase().includes(query) ||
       field.description.toLowerCase().includes(query) ||
       field.roles.some((role) => role.toLowerCase().includes(query)) ||
       field.skills.some((skill) => skill.toLowerCase().includes(query)) ||
       field.dailyTasks.some((task) => task.toLowerCase().includes(query))
     );
   }, [creativeFields, careerSearchQuery]);
+
+  // Get unique genres for filter suggestions
+  const genres = useMemo(() => {
+    return [...new Set(creativeFields.map(field => field.genre))];
+  }, [creativeFields]);
 
   const formatSalary = (min: number, max: number, jobType: string) => {
     const formatter = new Intl.NumberFormat('en-US', {
@@ -311,7 +345,7 @@ export default function Jobs() {
                       <Search className="w-4 h-4 text-neutral-500 absolute left-3 top-1/2 transform -translate-y-1/2" />
                       <Input
                         type="text"
-                        placeholder="Search career fields, roles, skills... (e.g., 'UI design', 'photography', 'video editing')"
+                        placeholder="Search by genre, field, role, or skill... (e.g., 'Traditional & Fine Arts', 'Digital Art & Design', 'photography')"
                         value={careerSearchQuery}
                         onChange={(e) => setCareerSearchQuery(e.target.value)}
                         className="pl-10 pr-4"
@@ -329,16 +363,47 @@ export default function Jobs() {
                       </Button>
                     )}
                   </div>
-                  {careerSearchQuery && (
-                    <div className="mt-3 pt-3 border-t border-neutral-200">
-                      <span className="text-sm text-neutral-600" data-testid="career-search-results">
-                        {filteredCreativeFields.length === 0 
-                          ? `No career fields found for "${careerSearchQuery}"` 
-                          : `Found ${filteredCreativeFields.length} career field${filteredCreativeFields.length !== 1 ? 's' : ''} matching "${careerSearchQuery}"`
-                        }
-                      </span>
+                  <div className="mt-3">
+                    {/* Genre Filter Buttons */}
+                    <div className="flex flex-wrap gap-2 mb-3">
+                      <span className="text-sm font-medium text-neutral-700 mr-2 self-center">Quick Filters:</span>
+                      {genres.map((genre) => (
+                        <Button
+                          key={genre}
+                          variant={careerSearchQuery.toLowerCase() === genre.toLowerCase() ? "default" : "outline"}
+                          size="sm"
+                          onClick={() => setCareerSearchQuery(genre)}
+                          className="text-xs"
+                          data-testid={`genre-filter-${genre.replace(/\s+/g, '-').toLowerCase()}`}
+                        >
+                          {genre}
+                        </Button>
+                      ))}
+                      {careerSearchQuery && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setCareerSearchQuery("")}
+                          className="text-xs"
+                          data-testid="clear-all-filters"
+                        >
+                          Clear All
+                        </Button>
+                      )}
                     </div>
-                  )}
+
+                    {/* Search Results Info */}
+                    {careerSearchQuery && (
+                      <div className="pt-3 border-t border-neutral-200">
+                        <span className="text-sm text-neutral-600" data-testid="career-search-results">
+                          {filteredCreativeFields.length === 0 
+                            ? `No career fields found for "${careerSearchQuery}"` 
+                            : `Found ${filteredCreativeFields.length} career field${filteredCreativeFields.length !== 1 ? 's' : ''} matching "${careerSearchQuery}"`
+                          }
+                        </span>
+                      </div>
+                    )}
+                  </div>
                 </CardContent>
               </Card>
 
@@ -351,7 +416,12 @@ export default function Jobs() {
                       <div className="flex items-center space-x-3 mb-3">
                         {field.icon}
                         <div>
-                          <CardTitle className="text-lg">{field.title}</CardTitle>
+                          <div className="flex items-center gap-2 mb-1">
+                            <CardTitle className="text-lg">{field.title}</CardTitle>
+                            <Badge variant="secondary" className="text-xs">
+                              {field.genre}
+                            </Badge>
+                          </div>
                           <p className="text-sm text-neutral-600">{field.description}</p>
                         </div>
                       </div>
@@ -436,7 +506,7 @@ export default function Jobs() {
                     <Search className="w-16 h-16 text-neutral-400 mx-auto mb-4" />
                     <h3 className="text-lg font-medium text-neutral-800 mb-2">No career fields found</h3>
                     <p className="text-neutral-600 mb-4">
-                      No career fields match your search for "{careerSearchQuery}". Try different keywords like "design", "music", "video", or "photography".
+                      No career fields match your search for "{careerSearchQuery}". Try searching by genre like "Traditional & Fine Arts" or "Digital Art & Design", or use keywords like "music", "video", or "photography".
                     </p>
                     <Button
                       variant="outline"
