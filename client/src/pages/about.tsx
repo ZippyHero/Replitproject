@@ -224,6 +224,94 @@ export default function About() {
         </div>
       </section>
 
+      {/* Community Guidelines Section */}
+      <section className="py-20 bg-white" data-testid="guidelines-section">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-bold text-neutral-900 mb-4" data-testid="guidelines-title">
+              Community Guidelines
+            </h2>
+            <p className="text-lg text-neutral-600 max-w-3xl mx-auto">
+              Our rules and values that make ArtConnect a safe, authentic, and inspiring place for all creative professionals
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-8 mb-8">
+            {/* Core Rules */}
+            <Card data-testid="core-rules-card">
+              <CardContent className="p-6">
+                <div className="flex items-center gap-3 mb-4">
+                  <Shield className="w-6 h-6 text-blue-600" />
+                  <h3 className="text-xl font-semibold">Core Rules</h3>
+                </div>
+                <ul className="space-y-3 text-neutral-700">
+                  <li className="flex items-start gap-2">
+                    <div className="w-2 h-2 bg-blue-600 rounded-full mt-2 flex-shrink-0"></div>
+                    <span><strong>Human-Only Content:</strong> All artwork must be 100% human-created. AI-generated content is strictly prohibited.</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <div className="w-2 h-2 bg-blue-600 rounded-full mt-2 flex-shrink-0"></div>
+                    <span><strong>Respectful Interaction:</strong> Treat all community members with professionalism and respect.</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <div className="w-2 h-2 bg-blue-600 rounded-full mt-2 flex-shrink-0"></div>
+                    <span><strong>Original Work:</strong> Submit only your own creations or properly licensed content.</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <div className="w-2 h-2 bg-blue-600 rounded-full mt-2 flex-shrink-0"></div>
+                    <span><strong>Professional Standards:</strong> Honor commitments, meet deadlines, and maintain quality work.</span>
+                  </li>
+                </ul>
+              </CardContent>
+            </Card>
+
+            {/* Community Values */}
+            <Card data-testid="community-values-card">
+              <CardContent className="p-6">
+                <div className="flex items-center gap-3 mb-4">
+                  <Heart className="w-6 h-6 text-purple-600" />
+                  <h3 className="text-xl font-semibold">Our Values</h3>
+                </div>
+                <ul className="space-y-3 text-neutral-700">
+                  <li className="flex items-start gap-2">
+                    <div className="w-2 h-2 bg-purple-600 rounded-full mt-2 flex-shrink-0"></div>
+                    <span><strong>Educational Focus:</strong> We prioritize learning, skill-sharing, and mentorship opportunities.</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <div className="w-2 h-2 bg-purple-600 rounded-full mt-2 flex-shrink-0"></div>
+                    <span><strong>Social Impact:</strong> 20% of our projects support nonprofits, education, and community initiatives.</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <div className="w-2 h-2 bg-purple-600 rounded-full mt-2 flex-shrink-0"></div>
+                    <span><strong>Quality Community:</strong> We maintain high standards to ensure meaningful creative connections.</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <div className="w-2 h-2 bg-purple-600 rounded-full mt-2 flex-shrink-0"></div>
+                    <span><strong>Authentic Creativity:</strong> We celebrate and protect genuine human artistic expression.</span>
+                  </li>
+                </ul>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Link to Full Rules */}
+          <div className="text-center bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg p-8">
+            <h3 className="text-xl font-semibold mb-3">Complete Community Guidelines</h3>
+            <p className="text-neutral-600 mb-6 max-w-2xl mx-auto">
+              For detailed information about our community standards, enforcement policies, and reporting procedures, 
+              please review our comprehensive guidelines.
+            </p>
+            <Button 
+              onClick={() => window.location.href = "/rules"}
+              className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8 py-3"
+              data-testid="view-full-rules-button"
+            >
+              View Full Community Rules
+            </Button>
+          </div>
+        </div>
+      </section>
+
       {/* CTA Section */}
       <section className="py-20 bg-gradient-to-r from-primary to-secondary" data-testid="cta-section">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
