@@ -8,6 +8,17 @@ import { setupAuth, isAuthenticated } from "./replitAuth";
 // Admin middleware to check if user has admin or moderator role
 const isAdminOrModerator: RequestHandler = async (req: any, res, next) => {
   try {
+    // Check demo session user first
+    const sessionUser = (req.session as any)?.user;
+    if (sessionUser) {
+      if (sessionUser.role === 'admin' || sessionUser.role === 'moderator') {
+        return next();
+      } else {
+        return res.status(403).json({ message: "Insufficient permissions - Admin access required" });
+      }
+    }
+
+    // Fallback to OIDC authentication
     const userId = req.user?.claims?.sub;
     if (!userId) {
       return res.status(401).json({ message: "Unauthorized" });
