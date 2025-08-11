@@ -44,7 +44,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // The endpoint for serving private objects with ACL check
   app.get("/objects/:objectPath(*)", isAuthenticated, async (req, res) => {
-    const userId = req.user?.claims?.sub;
+    const userId = (req.user as any)?.claims?.sub;
     const objectStorageService = new ObjectStorageService();
     try {
       const objectFile = await objectStorageService.getObjectEntityFile(
@@ -81,7 +81,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return res.status(400).json({ error: "fileURL is required" });
     }
 
-    const userId = req.user?.claims?.sub;
+    const userId = (req.user as any)?.claims?.sub;
 
     try {
       const objectStorageService = new ObjectStorageService();
@@ -99,6 +99,112 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error setting file metadata:", error);
       res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Portfolio routes
+  app.get('/api/portfolios', isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req.user as any)?.claims?.sub;
+      const portfolios = await storage.getUserPortfolios(userId);
+      res.json(portfolios);
+    } catch (error) {
+      console.error("Error fetching portfolios:", error);
+      res.status(500).json({ message: "Failed to fetch portfolios" });
+    }
+  });
+
+  app.post('/api/portfolios', isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req.user as any)?.claims?.sub;
+      const { name, description } = req.body;
+      
+      if (!name) {
+        return res.status(400).json({ error: "Portfolio name is required" });
+      }
+
+      const portfolio = await storage.createPortfolio({
+        userId,
+        name,
+        description: description || "",
+      });
+      res.json(portfolio);
+    } catch (error) {
+      console.error("Error creating portfolio:", error);
+      res.status(500).json({ message: "Failed to create portfolio" });
+    }
+  });
+
+  app.put('/api/portfolios/:id', isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req.user as any)?.claims?.sub;
+      const { id } = req.params;
+      const updates = req.body;
+      
+      const portfolio = await storage.updatePortfolio(id, userId, updates);
+      res.json(portfolio);
+    } catch (error) {
+      console.error("Error updating portfolio:", error);
+      res.status(500).json({ message: "Failed to update portfolio" });
+    }
+  });
+
+  app.delete('/api/portfolios/:id', isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req.user as any)?.claims?.sub;
+      const { id } = req.params;
+      
+      await storage.deletePortfolio(id, userId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting portfolio:", error);
+      res.status(500).json({ message: "Failed to delete portfolio" });
+    }
+  });
+
+  app.get('/api/portfolios/:id/files', isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const files = await storage.getPortfolioFiles(id);
+      res.json(files);
+    } catch (error) {
+      console.error("Error fetching portfolio files:", error);
+      res.status(500).json({ message: "Failed to fetch portfolio files" });
+    }
+  });
+
+  app.post('/api/portfolios/:id/files', isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { fileName, fileUrl, fileType, fileSize } = req.body;
+      
+      if (!fileName || !fileUrl || !fileType) {
+        return res.status(400).json({ error: "fileName, fileUrl, and fileType are required" });
+      }
+
+      const file = await storage.addPortfolioFile({
+        portfolioId: id,
+        fileName,
+        fileUrl,
+        fileType,
+        fileSize: fileSize || 0,
+      });
+      res.json(file);
+    } catch (error) {
+      console.error("Error adding portfolio file:", error);
+      res.status(500).json({ message: "Failed to add portfolio file" });
+    }
+  });
+
+  app.delete('/api/portfolios/:portfolioId/files/:fileId', isAuthenticated, async (req, res) => {
+    try {
+      const { portfolioId, fileId } = req.params;
+      
+      await storage.deletePortfolioFile(fileId, portfolioId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting portfolio file:", error);
+      res.status(500).json({ message: "Failed to delete portfolio file" });
     }
   });
 

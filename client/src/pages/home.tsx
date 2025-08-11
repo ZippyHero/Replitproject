@@ -11,8 +11,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
-import { Palette, Briefcase, MessageSquare, TrendingUp, Star, Users, Clock, Save, Search, FileText, Upload } from "lucide-react";
-import { ObjectUploader } from "@/components/ObjectUploader";
+import { Palette, Briefcase, MessageSquare, TrendingUp, Star, Users, Clock, Save, Search } from "lucide-react";
+import { PortfolioManager } from "@/components/PortfolioManager";
 
 export default function Home() {
   const { user, isAuthenticated, isLoading } = useAuth();
@@ -266,98 +266,9 @@ export default function Home() {
           </Card>
         </div>
 
-        {/* File Upload Section */}
-        <div className="mb-8" data-testid="file-upload-section">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center space-x-2">
-                <FileText className="w-5 h-5" />
-                <span>Upload Files</span>
-              </CardTitle>
-              <p className="text-sm text-neutral-600 mt-2">
-                Upload your portfolio, documents, media files, and other creative work. 
-                Supported formats: Images, Videos, Audio, Documents, Archives, and more.
-              </p>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                <div className="border-2 border-dashed border-neutral-300 rounded-lg p-8 text-center">
-                  <ObjectUploader
-                    maxNumberOfFiles={10}
-                    maxFileSize={104857600} // 100MB
-                    onGetUploadParameters={async () => {
-                      const response = await apiRequest('/api/objects/upload', {
-                        method: 'POST',
-                      });
-                      return {
-                        method: 'PUT' as const,
-                        url: response.uploadURL,
-                      };
-                    }}
-                    onComplete={(result) => {
-                      if (result.successful.length > 0) {
-                        // Process each uploaded file
-                        result.successful.forEach(async (file) => {
-                          try {
-                            await apiRequest('/api/user-files', {
-                              method: 'PUT',
-                              body: JSON.stringify({
-                                fileURL: file.uploadURL,
-                              }),
-                              headers: {
-                                'Content-Type': 'application/json',
-                              },
-                            });
-                          } catch (error) {
-                            console.error('Error setting file metadata:', error);
-                          }
-                        });
-                        toast({
-                          title: "Files uploaded successfully",
-                          description: `${result.successful.length} file(s) uploaded and saved.`,
-                        });
-                      }
-                      if (result.failed.length > 0) {
-                        toast({
-                          title: "Some files failed to upload",
-                          description: `${result.failed.length} file(s) failed to upload.`,
-                          variant: "destructive",
-                        });
-                      }
-                    }}
-                    buttonClassName="w-full bg-blue-600 hover:bg-blue-700 text-white py-6"
-                  >
-                    <div className="flex flex-col items-center space-y-2">
-                      <Upload className="w-8 h-8" />
-                      <span className="text-lg font-medium">Upload Files</span>
-                      <span className="text-sm opacity-80">
-                        Documents, Images, Videos, Audio, Archives & More
-                      </span>
-                    </div>
-                  </ObjectUploader>
-                </div>
-                
-                <div className="text-xs text-neutral-500" data-testid="file-upload-info">
-                  <p><strong>Supported file types:</strong></p>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mt-2">
-                    <div>
-                      <strong>Documents:</strong> .txt, .doc, .docx, .pdf, .xls, .xlsx, .ppt, .pptx
-                    </div>
-                    <div>
-                      <strong>Images:</strong> .jpg, .jpeg, .png, .gif, .bmp, .tiff
-                    </div>
-                    <div>
-                      <strong>Media:</strong> .mp3, .wav, .mp4, .avi, .mov
-                    </div>
-                    <div>
-                      <strong>Archives:</strong> .zip, .rar, .7z, .tar, .gz
-                    </div>
-                  </div>
-                  <p className="mt-2">Maximum file size: 100MB per file • Maximum 10 files at once</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+        {/* Portfolio Management Section */}
+        <div className="mb-8" data-testid="portfolio-section">
+          <PortfolioManager userId={user?.id} />
         </div>
 
         {/* Quick Actions */}

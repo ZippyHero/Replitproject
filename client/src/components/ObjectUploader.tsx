@@ -11,7 +11,6 @@ import { Button } from "@/components/ui/button";
 interface ObjectUploaderProps {
   maxNumberOfFiles?: number;
   maxFileSize?: number;
-  allowedFileTypes?: string[];
   onGetUploadParameters: () => Promise<{
     method: "PUT";
     url: string;
@@ -40,9 +39,8 @@ interface ObjectUploaderProps {
  * 
  * @param props - Component props
  * @param props.maxNumberOfFiles - Maximum number of files allowed to be uploaded
- *   (default: 10)
- * @param props.maxFileSize - Maximum file size in bytes (default: 100MB)
- * @param props.allowedFileTypes - Array of allowed file extensions (default: all supported types)
+ *   (default: 1)
+ * @param props.maxFileSize - Maximum file size in bytes (default: 10MB)
  * @param props.onGetUploadParameters - Function to get upload parameters (method and URL).
  *   Typically used to fetch a presigned URL from the backend server for direct-to-S3
  *   uploads.
@@ -53,17 +51,8 @@ interface ObjectUploaderProps {
  * @param props.children - Content to be rendered inside the button
  */
 export function ObjectUploader({
-  maxNumberOfFiles = 10,
-  maxFileSize = 104857600, // 100MB default
-  allowedFileTypes = [
-    '.txt', '.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx', '.pdf',
-    '.jpg', '.jpeg', '.png', '.gif', '.bmp', '.tiff',
-    '.mp3', '.wav', '.aac', '.wma',
-    '.mp4', '.avi', '.mov', '.wmv', '.mkv',
-    '.zip', '.rar', '.7z', '.tar', '.gz',
-    '.exe', '.bat', '.dll',
-    '.csv', '.html', '.htm', '.xml', '.json', '.yml'
-  ],
+  maxNumberOfFiles = 1,
+  maxFileSize = 10485760, // 10MB default
   onGetUploadParameters,
   onComplete,
   buttonClassName,
@@ -75,7 +64,6 @@ export function ObjectUploader({
       restrictions: {
         maxNumberOfFiles,
         maxFileSize,
-        allowedFileTypes: allowedFileTypes.length > 0 ? allowedFileTypes : undefined,
       },
       autoProceed: false,
     })
@@ -90,7 +78,7 @@ export function ObjectUploader({
 
   return (
     <div>
-      <Button onClick={() => setShowModal(true)} className={buttonClassName} data-testid="file-upload-button">
+      <Button onClick={() => setShowModal(true)} className={buttonClassName}>
         {children}
       </Button>
 
