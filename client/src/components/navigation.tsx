@@ -33,7 +33,6 @@ export default function Navigation() {
               {user?.role === 'admin' && (
                 <>
                   <a href="/moderation-demo" className="text-neutral-600 hover:text-primary px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap" data-testid="nav-moderation-demo">Safety Demo</a>
-                  <a href="/admin" className="text-neutral-600 hover:text-primary px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap" data-testid="nav-admin">Admin</a>
                 </>
               )}
             </div>
