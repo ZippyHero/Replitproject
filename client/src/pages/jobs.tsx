@@ -304,9 +304,15 @@ export default function Jobs() {
             </div>
 
             <div className="hidden md:flex items-center">
-              <Button onClick={() => window.location.href = "/api/login"} className="bg-blue-600 hover:bg-blue-700 text-white" data-testid="button-sign-in-register">
-                Sign in/Register
-              </Button>
+              {isAuthenticated ? (
+                <Button onClick={() => window.location.href = "/api/logout"} variant="outline" className="text-neutral-600 hover:text-neutral-800" data-testid="button-logout">
+                  Logout
+                </Button>
+              ) : (
+                <Button onClick={() => window.location.href = "/api/login"} className="bg-blue-600 hover:bg-blue-700 text-white" data-testid="button-sign-in-register">
+                  Sign in/Register
+                </Button>
+              )}
             </div>
           </div>
         </div>
