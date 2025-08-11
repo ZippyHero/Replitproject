@@ -119,12 +119,14 @@ export default function BrowseArtists() {
               {isAuthenticated ? (
                 <>
                   <div className="flex items-center space-x-2">
-                    <img 
-                      src={user?.profileImageUrl || "https://replit.com/public/images/mark.png"} 
-                      alt="Profile" 
-                      className="w-8 h-8 rounded-full object-cover border border-neutral-200"
-                      data-testid="profile-image"
-                    />
+                    <a href="/home" className="cursor-pointer hover:opacity-80 transition-opacity" data-testid="profile-link">
+                      <img 
+                        src={user?.profileImageUrl || "https://replit.com/public/images/mark.png"} 
+                        alt="Profile" 
+                        className="w-8 h-8 rounded-full object-cover border border-neutral-200"
+                        data-testid="profile-image"
+                      />
+                    </a>
                   </div>
                   <Button onClick={() => window.location.href = "/api/logout"} variant="outline" className="text-neutral-600 hover:text-neutral-800" data-testid="button-logout">
                     Logout
