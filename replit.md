@@ -23,6 +23,8 @@ ArtConnect is a unique, purpose-driven creative freelance platform that differen
 - Widget consistency: The AI Career Assistant should appear identically across all pages with the same floating button interface
 - Top Navigation Widget: Consistent navigation bar copied from main page applied to ALL pages with ArtConnect logo (links to main page), Browse Artists, Job Board, Commission Work, About Us, Search button, clickable profile picture icon (links to profile page) for logged in users, and authentication-aware button (Sign in/Register for logged out users, Logout for logged in users)
 - Development workflow: Always restart application when finishing requests and thoroughly check code/test functionality
+- Code quality assurance: Run comprehensive error checks including LSP diagnostics, TypeScript compilation, and critical file validation before each restart
+- Error handling: Proactively identify and resolve database connection issues, import errors, and compilation problems
 - Profile page layout: Featured Artists section replaced with "Want to promote yourself?" section containing promotional tips and profile enhancement guidance
 - Platform differentiation: Focus on human-verified artists, educational content, social impact projects, and community learning to distinguish from VGen and similar platforms
 - Unique positioning: "Where Art Meets Purpose" - connecting verified human artists with social impact projects
