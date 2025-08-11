@@ -565,63 +565,182 @@ export default function Jobs() {
               {/* Search and Filter Bar */}
               <Card className="mb-6" data-testid="filter-bar">
                 <CardContent className="p-4">
-                  <div className="flex flex-col lg:flex-row gap-4 items-start lg:items-center">
-                    {/* Search Section */}
-                    <div className="flex-1 w-full lg:max-w-md">
-                      {isSearchOpen ? (
-                        <div className="flex items-center space-x-2">
-                          <div className="relative flex-1">
-                            <Search className="w-4 h-4 text-neutral-500 absolute left-3 top-1/2 transform -translate-y-1/2" />
-                            <Input
-                              type="text"
-                              placeholder="Search jobs, companies, skills..."
-                              value={searchQuery}
-                              onChange={(e) => setSearchQuery(e.target.value)}
-                              className="pl-10 pr-4"
-                              data-testid="job-search-input"
-                              autoFocus
-                            />
-                          </div>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => {
-                              setIsSearchOpen(false);
-                              setSearchQuery("");
-                            }}
-                            data-testid="close-search-button"
-                          >
-                            <X className="w-4 h-4" />
-                          </Button>
-                        </div>
-                      ) : (
+                  <div className="space-y-4">
+                    {/* Quick Filters for Creative Jobs */}
+                    <div className="flex flex-col gap-3">
+                      <span className="text-sm font-medium text-neutral-700">Quick Filters - Popular Creative Jobs:</span>
+                      <div className="flex flex-wrap gap-2">
                         <Button
                           variant="outline"
-                          onClick={() => setIsSearchOpen(true)}
-                          className="flex items-center space-x-2"
-                          data-testid="open-search-button"
+                          size="sm"
+                          onClick={() => setSearchQuery("UI UX Designer")}
+                          className="hover:bg-purple-50 hover:border-purple-300"
+                          data-testid="filter-ui-ux"
                         >
-                          <Search className="w-4 h-4" />
-                          <span>Search Jobs</span>
+                          <Palette className="w-3 h-3 mr-1" />
+                          UI/UX Designer
                         </Button>
-                      )}
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setSearchQuery("Graphic Designer")}
+                          className="hover:bg-blue-50 hover:border-blue-300"
+                          data-testid="filter-graphic-design"
+                        >
+                          <Palette className="w-3 h-3 mr-1" />
+                          Graphic Designer
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setSearchQuery("Illustrator")}
+                          className="hover:bg-green-50 hover:border-green-300"
+                          data-testid="filter-illustrator"
+                        >
+                          <Palette className="w-3 h-3 mr-1" />
+                          Illustrator
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setSearchQuery("Motion Graphics")}
+                          className="hover:bg-red-50 hover:border-red-300"
+                          data-testid="filter-motion-graphics"
+                        >
+                          <Video className="w-3 h-3 mr-1" />
+                          Motion Graphics
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setSearchQuery("Video Editor")}
+                          className="hover:bg-orange-50 hover:border-orange-300"
+                          data-testid="filter-video-editor"
+                        >
+                          <Video className="w-3 h-3 mr-1" />
+                          Video Editor
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setSearchQuery("Photographer")}
+                          className="hover:bg-yellow-50 hover:border-yellow-300"
+                          data-testid="filter-photographer"
+                        >
+                          <Camera className="w-3 h-3 mr-1" />
+                          Photographer
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setSearchQuery("3D Artist")}
+                          className="hover:bg-indigo-50 hover:border-indigo-300"
+                          data-testid="filter-3d-artist"
+                        >
+                          <Award className="w-3 h-3 mr-1" />
+                          3D Artist
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setSearchQuery("Brand Designer")}
+                          className="hover:bg-pink-50 hover:border-pink-300"
+                          data-testid="filter-brand-designer"
+                        >
+                          <Lightbulb className="w-3 h-3 mr-1" />
+                          Brand Designer
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setSearchQuery("Music Producer")}
+                          className="hover:bg-teal-50 hover:border-teal-300"
+                          data-testid="filter-music-producer"
+                        >
+                          <Music className="w-3 h-3 mr-1" />
+                          Music Producer
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setSearchQuery("Art Director")}
+                          className="hover:bg-emerald-50 hover:border-emerald-300"
+                          data-testid="filter-art-director"
+                        >
+                          <Lightbulb className="w-3 h-3 mr-1" />
+                          Art Director
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setSearchQuery("")}
+                          className="hover:bg-gray-50 hover:border-gray-300"
+                          data-testid="filter-clear-all"
+                        >
+                          <X className="w-3 h-3 mr-1" />
+                          Clear All
+                        </Button>
+                      </div>
                     </div>
 
-                    {/* Filter Tags */}
-                    <div className="flex flex-wrap gap-2 items-center">
-                      <span className="text-sm font-medium text-neutral-700 mr-2">Filters:</span>
-                      <Badge variant="outline" className="cursor-pointer hover:bg-neutral-100">
-                        <Filter className="w-3 h-3 mr-1" />
-                        All Types
-                      </Badge>
-                      <Badge variant="outline" className="cursor-pointer hover:bg-neutral-100">
-                        <MapPin className="w-3 h-3 mr-1" />
-                        All Locations
-                      </Badge>
-                      <Badge variant="outline" className="cursor-pointer hover:bg-neutral-100">
-                        <DollarSign className="w-3 h-3 mr-1" />
-                        Any Salary
-                      </Badge>
+                    <div className="flex flex-col lg:flex-row gap-4 items-start lg:items-center">
+                      {/* Search Section */}
+                      <div className="flex-1 w-full lg:max-w-md">
+                        {isSearchOpen ? (
+                          <div className="flex items-center space-x-2">
+                            <div className="relative flex-1">
+                              <Search className="w-4 h-4 text-neutral-500 absolute left-3 top-1/2 transform -translate-y-1/2" />
+                              <Input
+                                type="text"
+                                placeholder="Search jobs, companies, skills..."
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                className="pl-10 pr-4"
+                                data-testid="job-search-input"
+                                autoFocus
+                              />
+                            </div>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => {
+                                setIsSearchOpen(false);
+                                setSearchQuery("");
+                              }}
+                              data-testid="close-search-button"
+                            >
+                              <X className="w-4 h-4" />
+                            </Button>
+                          </div>
+                        ) : (
+                          <Button
+                            variant="outline"
+                            onClick={() => setIsSearchOpen(true)}
+                            className="flex items-center space-x-2"
+                            data-testid="open-search-button"
+                          >
+                            <Search className="w-4 h-4" />
+                            <span>Search Jobs</span>
+                          </Button>
+                        )}
+                      </div>
+
+                      {/* Traditional Filter Tags */}
+                      <div className="flex flex-wrap gap-2 items-center">
+                        <span className="text-sm font-medium text-neutral-700 mr-2">Filters:</span>
+                        <Badge variant="outline" className="cursor-pointer hover:bg-neutral-100">
+                          <Filter className="w-3 h-3 mr-1" />
+                          All Types
+                        </Badge>
+                        <Badge variant="outline" className="cursor-pointer hover:bg-neutral-100">
+                          <MapPin className="w-3 h-3 mr-1" />
+                          All Locations
+                        </Badge>
+                        <Badge variant="outline" className="cursor-pointer hover:bg-neutral-100">
+                          <DollarSign className="w-3 h-3 mr-1" />
+                          Any Salary
+                        </Badge>
+                      </div>
                     </div>
                   </div>
 
