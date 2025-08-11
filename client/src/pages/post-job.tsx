@@ -112,7 +112,7 @@ export default function PostJob() {
         amount: undefined,
         currency: "USD",
       },
-      deadline: undefined,
+      timeline: "",
     },
   });
 
@@ -544,7 +544,7 @@ export default function PostJob() {
 
         {/* Commission Form */}
         {postType === 'commission' && (
-          <form onSubmit={handleSubmitCommission(onSubmitCommission)} className="space-y-8" data-testid="commission-form">
+          <form onSubmit={handleSubmitCommission(onSubmitCommission as any)} className="space-y-8" data-testid="commission-form">
             <Card data-testid="commission-basic-info">
               <CardHeader>
                 <CardTitle>Commission Details</CardTitle>
@@ -625,9 +625,7 @@ export default function PostJob() {
                     <Input
                       id="deadline"
                       type="date"
-                      {...registerCommission("deadline", {
-                        setValueAs: (value) => value ? new Date(value) : undefined
-                      })}
+                      {...registerCommission("timeline")}
                       data-testid="commission-deadline-input"
                     />
                   </div>

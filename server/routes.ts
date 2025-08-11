@@ -240,7 +240,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // User documents routes (resumes and cover letters)
   app.get("/api/user-documents", async (req, res) => {
     try {
-      const userId = req.user?.claims?.sub || (req.session as any)?.user?.id;
+      const userId = (req.user as any)?.claims?.sub || (req.session as any)?.user?.id;
       const { type } = req.query;
       
       const documents = await storage.getUserDocuments(userId, type as string);
@@ -253,7 +253,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/user-documents", async (req, res) => {
     try {
-      const userId = req.user?.claims?.sub || (req.session as any)?.user?.id;
+      const userId = (req.user as any)?.claims?.sub || (req.session as any)?.user?.id;
       const documentData = {
         ...req.body,
         userId,
@@ -270,7 +270,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put("/api/user-documents/:documentId/activate", async (req, res) => {
     try {
       const { documentId } = req.params;
-      const userId = req.user?.claims?.sub || (req.session as any)?.user?.id;
+      const userId = (req.user as any)?.claims?.sub || (req.session as any)?.user?.id;
 
       const document = await storage.getUserDocument(documentId);
       if (!document || document.userId !== userId) {
@@ -288,7 +288,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.delete("/api/user-documents/:documentId", async (req, res) => {
     try {
       const { documentId } = req.params;
-      const userId = req.user?.claims?.sub || (req.session as any)?.user?.id;
+      const userId = (req.user as any)?.claims?.sub || (req.session as any)?.user?.id;
 
       const document = await storage.getUserDocument(documentId);
       if (!document || document.userId !== userId) {
