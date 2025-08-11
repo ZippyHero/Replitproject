@@ -20,29 +20,30 @@ export default function Navigation() {
             </a>
           </div>
 
-          {/* Desktop Navigation - Same as main page */}
-          <div className="hidden md:block">
-            <div className="ml-10 flex items-baseline space-x-8">
+          {/* Desktop Navigation - Centered with search and auth */}
+          <div className="hidden md:flex items-center flex-1 justify-center">
+            <div className="flex items-baseline space-x-8">
               <a href="/browse-artists" className="text-neutral-600 hover:text-primary px-3 py-2 text-sm font-medium transition-colors" data-testid="nav-browse-artists">Browse Artists</a>
               <a href="/jobs" className="text-neutral-600 hover:text-primary px-3 py-2 text-sm font-medium transition-colors" data-testid="nav-find-jobs">Job Board</a>
               <a href="/commission" className="text-neutral-600 hover:text-primary px-3 py-2 text-sm font-medium transition-colors" data-testid="nav-post-commission">Commission Work</a>
               <a href="/promotion" className="text-neutral-600 hover:text-primary px-3 py-2 text-sm font-medium transition-colors" data-testid="nav-promotion">Artist Tips</a>
               <a href="/about" className="text-neutral-600 hover:text-primary px-3 py-2 text-sm font-medium transition-colors" data-testid="nav-about-us">About Us</a>
-              <Button 
-                variant="outline" 
-                size="sm" 
-                onClick={() => window.location.href = "/browse-artists"}
-                className="flex items-center space-x-2 ml-4"
-                data-testid="nav-search-button"
-              >
-                <Search className="w-4 h-4" />
-                <span>Search</span>
-              </Button>
             </div>
           </div>
 
-          {/* User Actions */}
-          <div className="hidden md:flex items-center space-x-3">
+          {/* Right side with search and auth - balanced with logo */}
+          <div className="hidden md:flex items-center space-x-4">
+            <Button 
+              variant="outline" 
+              size="sm" 
+              onClick={() => window.location.href = "/browse-artists"}
+              className="flex items-center space-x-2"
+              data-testid="nav-search-button"
+            >
+              <Search className="w-4 h-4" />
+              <span>Search</span>
+            </Button>
+            
             {isAuthenticated && user ? (
               <>
                 {/* Messages Icon Only - No Text */}
@@ -106,6 +107,17 @@ export default function Navigation() {
               <a href="/commission" className="block px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors" data-testid="mobile-nav-post-commission">Commission Work</a>
               <a href="/promotion" className="block px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors" data-testid="mobile-nav-promotion">Artist Tips</a>
               <a href="/about" className="block px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors" data-testid="mobile-nav-about-us">About Us</a>
+              
+              {/* Mobile Search */}
+              <a 
+                href="/browse-artists"
+                className="flex items-center px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors"
+                data-testid="mobile-nav-search"
+              >
+                <Search className="mr-3 h-4 w-4" />
+                Search Artists
+              </a>
+              
               {isAuthenticated && (
                 <>
                   <Link
