@@ -25,7 +25,7 @@ export default function Landing() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          email: "demo@example.com",
+          userEmail: "demo@example.com",
           userType: selectedUserType || "client"
         }),
       });
@@ -33,19 +33,35 @@ export default function Landing() {
       if (response.ok) {
         // Navigate to profile page after successful login
         window.location.href = "/home";
+      } else {
+        console.error("Demo login failed");
       }
     } catch (error) {
-      // Fallback to OIDC login
-      if (selectedUserType) {
-        window.location.href = `/api/login?userType=${selectedUserType}`;
-      } else {
-        window.location.href = "/api/login";
-      }
+      console.error("Login error:", error);
     }
   };
 
-  const handleSignIn = () => {
-    window.location.href = "/api/login";
+  const handleSignIn = async () => {
+    try {
+      const response = await fetch("/api/demo-login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          userEmail: "demo@example.com",
+          userType: "client"
+        }),
+      });
+      
+      if (response.ok) {
+        window.location.reload();
+      } else {
+        console.error("Demo login failed");
+      }
+    } catch (error) {
+      console.error("Login error:", error);
+    }
   };
 
   const featuredArtists = [

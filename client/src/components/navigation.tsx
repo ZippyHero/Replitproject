@@ -58,7 +58,22 @@ export default function Navigation() {
                 <UserDropdown user={user} onLogout={() => window.location.href = "/api/logout"} />
               </>
             ) : (
-              <Button onClick={() => window.location.href = "/api/login"} className="bg-blue-600 hover:bg-blue-700 text-white" data-testid="button-sign-in-register">
+              <Button 
+                onClick={async () => {
+                  try {
+                    const response = await fetch("/api/demo-login", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ userEmail: "demo@example.com", userType: "client" }),
+                    });
+                    if (response.ok) window.location.reload();
+                  } catch (error) {
+                    console.error("Login failed:", error);
+                  }
+                }}
+                className="bg-blue-600 hover:bg-blue-700 text-white" 
+                data-testid="button-sign-in-register"
+              >
                 Sign in/Register
               </Button>
             )}
