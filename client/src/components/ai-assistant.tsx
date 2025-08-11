@@ -109,11 +109,14 @@ export default function AiAssistant({ context, initialMessage }: AiAssistantProp
   };
 
   const suggestedQuestions = [
+    "Find graphic designers for logo work",
+    "Show me photography jobs",
+    "Search for UI/UX designers",
+    "Where can I find freelance illustrators?",
+    "Browse commission opportunities",
     "What's the job growth for UX designers?",
     "Tell me about digital art career paths",
-    "What skills do I need for video editing?",
-    "How much do photographers earn?",
-    "Is graphic design a good career choice?"
+    "How much do photographers earn?"
   ];
 
   if (!isOpen) {

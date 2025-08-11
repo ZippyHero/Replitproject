@@ -482,8 +482,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "Message is required" });
       }
 
-      // Try Perplexity API first for real-time, up-to-date information
-      if (process.env.PERPLEXITY_API_KEY) {
+      const lowerMessage = message.toLowerCase();
+
+      // Check if this is a search query for platform content
+      const searchKeywords = ['find', 'search', 'show me', 'looking for', 'where can i find', 'browse', 'list', 'discover', 'explore', 'view'];
+      const contentKeywords = ['artist', 'job', 'portfolio', 'commission', 'designer', 'photographer', 'illustrator', 'musician', 'video', 'freelance', 'remote', 'work', 'project', 'opportunity', 'custom', 'logo', 'brand', 'graphic', 'ui', 'ux', 'web', 'digital'];
+      
+      const hasSearchKeyword = searchKeywords.some(keyword => lowerMessage.includes(keyword));
+      const hasContentKeyword = contentKeywords.some(keyword => lowerMessage.includes(keyword));
+      
+      const isSearchQuery = hasSearchKeyword || hasContentKeyword;
+      
+      if (isSearchQuery) {
+        try {
+          console.log(`Processing search query: "${message}" | hasSearchKeyword: ${hasSearchKeyword} | hasContentKeyword: ${hasContentKeyword}`);
+          
+          // Search for relevant content on the platform
+          const searchResults = await performPlatformSearch(message);
+          
+          if (searchResults && searchResults.length > 0) {
+            const searchResponse = formatSearchResults(searchResults, message);
+            console.log(`Found ${searchResults.length} search results for: ${message}`);
+            return res.json({
+              message: searchResponse,
+              citations: [],
+              searchResults: searchResults,
+              fallbackMode: false
+            });
+          } else {
+            console.log(`No search results found for: ${message}`);
+          }
+        } catch (searchError) {
+          console.error("Platform search error:", searchError);
+        }
+      }
+
+      // Try Perplexity API for career guidance questions
+      if (process.env.PERPLEXITY_API_KEY && !isSearchQuery) {
         try {
           console.log("Using Perplexity AI for real-time career data");
           
@@ -567,6 +602,116 @@ Always provide concrete, helpful information tailored to the creative industry.`
       }
     }
   });
+
+  // Platform search function for AI assistant
+  async function performPlatformSearch(query: string) {
+    const lowerQuery = query.toLowerCase();
+    const results = [];
+
+    // Search through platform content
+    const platformContent = [
+      {
+        title: "Browse Artists - Find Creative Professionals",
+        url: "/browse-artists",
+        content: "Browse verified human artists including graphic designers, illustrators, photographers, 3D artists, musicians, videographers, UI/UX designers, web designers, and traditional painters. Filter by specialty and view portfolios.",
+        pageType: "Directory",
+        keywords: ["artist", "graphic", "design", "illustration", "photo", "3d", "music", "video", "ui", "ux", "web", "traditional", "painter"]
+      },
+      {
+        title: "Job Board - Creative Opportunities",
+        url: "/jobs",
+        content: "Find creative job opportunities including freelance projects, remote work in graphic design, illustration, web development, UI/UX design, photography, videography, music composition, animation, and social impact projects.",
+        pageType: "Jobs",
+        keywords: ["job", "work", "freelance", "remote", "project", "opportunity", "hiring", "salary", "career"]
+      },
+      {
+        title: "Commission Work - Custom Creative Projects",
+        url: "/commission",
+        content: "Request custom artwork including portrait painting, digital illustration, logo design, brand identity, web design, poster design, book covers, album artwork, business cards, and custom murals.",
+        pageType: "Services",
+        keywords: ["commission", "custom", "artwork", "portrait", "logo", "brand", "poster", "book", "album", "mural"]
+      },
+      {
+        title: "Artist Tips - Grow Your Creative Career",
+        url: "/promotion",
+        content: "Learn career growth strategies, portfolio development, social media marketing, pricing strategies, client communication, networking, and creative business tips for freelancers.",
+        pageType: "Education",
+        keywords: ["tips", "career", "growth", "portfolio", "marketing", "pricing", "client", "network", "business", "freelance"]
+      },
+      {
+        title: "About Us - Our Mission & Values",
+        url: "/about",
+        content: "Learn about ArtConnect's mission of connecting human-verified artists with meaningful projects, including our focus on education, social impact, and community learning.",
+        pageType: "Information",
+        keywords: ["about", "mission", "values", "human", "verified", "education", "social", "impact", "community"]
+      }
+    ];
+
+    // Find matching content
+    for (const item of platformContent) {
+      const contentMatch = item.content.toLowerCase().includes(lowerQuery) ||
+                          item.title.toLowerCase().includes(lowerQuery) ||
+                          item.keywords.some(keyword => lowerQuery.includes(keyword));
+      
+      if (contentMatch) {
+        results.push({
+          title: item.title,
+          url: item.url,
+          content: item.content,
+          pageType: item.pageType,
+          relevance: calculateRelevance(lowerQuery, item)
+        });
+      }
+    }
+
+    // Sort by relevance
+    return results.sort((a, b) => b.relevance - a.relevance).slice(0, 5);
+  }
+
+  function calculateRelevance(query: string, item: any): number {
+    let score = 0;
+    const queryWords = query.split(' ');
+    
+    // Title matches get highest score
+    if (item.title.toLowerCase().includes(query)) score += 10;
+    
+    // Keyword matches get medium score
+    for (const keyword of item.keywords) {
+      if (query.includes(keyword)) score += 5;
+    }
+    
+    // Content matches get lower score
+    for (const word of queryWords) {
+      if (item.content.toLowerCase().includes(word)) score += 1;
+    }
+    
+    return score;
+  }
+
+  function formatSearchResults(results: any[], originalQuery: string): string {
+    const resultCount = results.length;
+    
+    let response = `I found ${resultCount} relevant result${resultCount > 1 ? 's' : ''} on ArtConnect for "${originalQuery}":\n\n`;
+    
+    for (let i = 0; i < Math.min(results.length, 3); i++) {
+      const result = results[i];
+      response += `**${result.title}**\n${result.content}\n`;
+      
+      if (result.url === '/browse-artists') {
+        response += `Visit the page to search and filter through our verified artists by specialty.\n\n`;
+      } else if (result.url === '/jobs') {
+        response += `Browse current opportunities and apply to projects that match your skills.\n\n`;
+      } else if (result.url === '/commission') {
+        response += `Submit custom project requests and connect with artists for personalized work.\n\n`;
+      } else {
+        response += `Learn more on this page for detailed information.\n\n`;
+      }
+    }
+    
+    response += `💡 **Quick tip:** You can also ask me career questions like "How do I become a UX designer?" or "What skills do I need for graphic design?"`;
+    
+    return response;
+  }
 
   // Commission Routes
   app.get('/api/commissions', async (req, res) => {
