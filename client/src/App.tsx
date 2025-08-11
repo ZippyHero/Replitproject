@@ -30,6 +30,7 @@ function Router() {
       <Route path="/commission" component={Commission} />
       <Route path="/about" component={About} />
       <Route path="/promotion" component={Promotion} />
+      <Route path="/artist/:userId" component={ArtistProfile} />
       
       {/* Landing page route available to everyone */}
       <Route path="/landing" component={Landing} />
@@ -42,7 +43,6 @@ function Router() {
         <>
           <Route path="/home" component={Home} />
           <Route path="/browse-jobs" component={BrowseJobs} />
-          <Route path="/artist/:userId" component={ArtistProfile} />
           <Route path="/create-profile" component={CreateProfile} />
           <Route path="/post-job" component={PostJob} />
           <Route path="/messages" component={Messages} />

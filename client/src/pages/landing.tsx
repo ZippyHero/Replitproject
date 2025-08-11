@@ -71,7 +71,7 @@ export default function Landing() {
   };
 
   const handleViewPortfolio = (artistId: number) => {
-    window.location.href = `/artist-profile/${artistId}`;
+    window.location.href = `/artist/${artistId}`;
   };
 
   return (
