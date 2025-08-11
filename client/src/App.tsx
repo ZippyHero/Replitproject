@@ -20,6 +20,7 @@ import Messages from "@/pages/messages";
 import Promotion from "@/pages/promotion";
 import Sources from "@/pages/sources";
 import Rules from "@/pages/rules";
+import ModerationDemo from "@/pages/moderation-demo";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -35,7 +36,7 @@ function Router() {
       <Route path="/promotion" component={Promotion} />
       <Route path="/sources" component={Sources} />
       <Route path="/rules" component={Rules} />
-      <Route path="/moderation-demo" component={lazy(() => import("./pages/moderation-demo"))} />
+      <Route path="/moderation-demo" component={ModerationDemo} />
       <Route path="/artist/:userId" component={ArtistProfile} />
       
       {/* Landing page route available to everyone */}
