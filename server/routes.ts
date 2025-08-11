@@ -103,9 +103,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Portfolio routes
-  app.get('/api/portfolios', isAuthenticated, async (req, res) => {
+  app.get('/api/portfolios', async (req, res) => {
     try {
-      const userId = (req.user as any)?.claims?.sub;
+      // Check demo user first
+      const sessionUser = (req.session as any)?.user;
+      let userId;
+      
+      if (sessionUser) {
+        userId = sessionUser.id;
+      } else if (req.isAuthenticated && req.isAuthenticated() && req.user) {
+        userId = (req.user as any).claims.sub;
+      } else {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
       const portfolios = await storage.getUserPortfolios(userId);
       res.json(portfolios);
     } catch (error) {
@@ -114,9 +125,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/portfolios', isAuthenticated, async (req, res) => {
+  app.post('/api/portfolios', async (req, res) => {
     try {
-      const userId = (req.user as any)?.claims?.sub;
+      // Check demo user first
+      const sessionUser = (req.session as any)?.user;
+      let userId;
+      
+      if (sessionUser) {
+        userId = sessionUser.id;
+      } else if (req.isAuthenticated && req.isAuthenticated() && req.user) {
+        userId = (req.user as any).claims.sub;
+      } else {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
       const { name, description } = req.body;
       
       if (!name) {
@@ -162,8 +184,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/portfolios/:id/files', isAuthenticated, async (req, res) => {
+  app.get('/api/portfolios/:id/files', async (req, res) => {
     try {
+      // Check demo user first
+      const sessionUser = (req.session as any)?.user;
+      
+      if (!sessionUser && !(req.isAuthenticated && req.isAuthenticated() && req.user)) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
       const { id } = req.params;
       const files = await storage.getPortfolioFiles(id);
       res.json(files);
