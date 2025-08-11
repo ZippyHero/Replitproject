@@ -239,6 +239,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         fileUrl,
         fileType,
         fileSize: fileSize || 0,
+        isVideo: req.body.isVideo || false,
+        videoCategory: req.body.videoCategory,
+        description: req.body.description,
+        duration: req.body.duration,
+        thumbnailUrl: req.body.thumbnailUrl,
       });
       res.json(file);
     } catch (error) {

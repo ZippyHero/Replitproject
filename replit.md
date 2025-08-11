@@ -4,6 +4,8 @@
 
 ArtConnect is a unique, purpose-driven creative freelance platform that differentiates itself from competitors like VGen through its focus on verified human artists, educational content, and social impact projects. The platform connects authentic artists with clients seeking meaningful creative work, emphasizing learning, community building, and social good over purely transactional relationships.
 
+**Latest Enhancement (January 2025):** Video Portfolio Features - Artists can now upload and showcase creative videos including work process clips, time-lapse creations, educational tutorials, and commission progress updates. This multimedia enhancement allows for better demonstration of skills and creative workflows.
+
 **Key Differentiators:**
 - **Human-Only Art Verification**: Every artist undergoes verification to ensure 100% authentic human creativity, explicitly excluding AI-generated content
 - **Educational Focus**: Artists share techniques, offer tutorials, and mentor newcomers while clients learn about the creative process
