@@ -55,13 +55,13 @@ export function PortfolioManager({ userId }: PortfolioManagerProps) {
   const [newPortfolioDescription, setNewPortfolioDescription] = useState("");
 
   // Fetch user portfolios
-  const { data: portfolios = [], isLoading: portfoliosLoading } = useQuery({
+  const { data: portfolios = [], isLoading: portfoliosLoading } = useQuery<Portfolio[]>({
     queryKey: ['/api/portfolios'],
     enabled: !!userId,
   });
 
   // Fetch files for selected portfolio
-  const { data: portfolioFiles = [], isLoading: filesLoading } = useQuery({
+  const { data: portfolioFiles = [], isLoading: filesLoading } = useQuery<PortfolioFile[]>({
     queryKey: ['/api/portfolios', selectedPortfolio?.id, 'files'],
     enabled: !!selectedPortfolio?.id,
   });
@@ -69,11 +69,7 @@ export function PortfolioManager({ userId }: PortfolioManagerProps) {
   // Create portfolio mutation
   const createPortfolioMutation = useMutation({
     mutationFn: async (data: { name: string; description: string }) => {
-      return await apiRequest('/api/portfolios', {
-        method: 'POST',
-        body: JSON.stringify(data),
-        headers: { 'Content-Type': 'application/json' },
-      });
+      return await apiRequest('POST', '/api/portfolios', data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/portfolios'] });
@@ -97,9 +93,7 @@ export function PortfolioManager({ userId }: PortfolioManagerProps) {
   // Delete portfolio mutation
   const deletePortfolioMutation = useMutation({
     mutationFn: async (portfolioId: string) => {
-      return await apiRequest(`/api/portfolios/${portfolioId}`, {
-        method: 'DELETE',
-      });
+      return await apiRequest('DELETE', `/api/portfolios/${portfolioId}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/portfolios'] });
@@ -129,11 +123,7 @@ export function PortfolioManager({ userId }: PortfolioManagerProps) {
       fileType: string;
       fileSize?: number;
     }) => {
-      return await apiRequest(`/api/portfolios/${portfolioId}/files`, {
-        method: 'POST',
-        body: JSON.stringify({ fileName, fileUrl, fileType, fileSize }),
-        headers: { 'Content-Type': 'application/json' },
-      });
+      return await apiRequest('POST', `/api/portfolios/${portfolioId}/files`, { fileName, fileUrl, fileType, fileSize });
     },
     onSuccess: () => {
       if (selectedPortfolio) {
@@ -147,9 +137,7 @@ export function PortfolioManager({ userId }: PortfolioManagerProps) {
   // Delete file mutation
   const deleteFileMutation = useMutation({
     mutationFn: async ({ portfolioId, fileId }: { portfolioId: string; fileId: string }) => {
-      return await apiRequest(`/api/portfolios/${portfolioId}/files/${fileId}`, {
-        method: 'DELETE',
-      });
+      return await apiRequest('DELETE', `/api/portfolios/${portfolioId}/files/${fileId}`);
     },
     onSuccess: () => {
       if (selectedPortfolio) {
@@ -189,19 +177,13 @@ export function PortfolioManager({ userId }: PortfolioManagerProps) {
   const handleFileUpload = async (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
     if (!selectedPortfolio) return;
 
-    if (result.successful.length > 0) {
+    if (result.successful && result.successful.length > 0) {
       // Process each uploaded file
       for (const file of result.successful) {
         try {
           // First set ACL policy
-          await apiRequest('/api/user-files', {
-            method: 'PUT',
-            body: JSON.stringify({
-              fileURL: file.uploadURL,
-            }),
-            headers: {
-              'Content-Type': 'application/json',
-            },
+          await apiRequest('PUT', '/api/user-files', {
+            fileURL: file.uploadURL,
           });
 
           // Then add to portfolio
@@ -223,7 +205,7 @@ export function PortfolioManager({ userId }: PortfolioManagerProps) {
       });
     }
 
-    if (result.failed.length > 0) {
+    if (result.failed && result.failed.length > 0) {
       toast({
         title: "Some files failed to upload",
         description: `${result.failed.length} file(s) failed to upload.`,
@@ -390,9 +372,7 @@ export function PortfolioManager({ userId }: PortfolioManagerProps) {
                 maxNumberOfFiles={10}
                 maxFileSize={104857600} // 100MB
                 onGetUploadParameters={async () => {
-                  const response = await apiRequest('/api/objects/upload', {
-                    method: 'POST',
-                  });
+                  const response = await apiRequest('POST', '/api/objects/upload') as any;
                   return {
                     method: 'PUT' as const,
                     url: response.uploadURL,
