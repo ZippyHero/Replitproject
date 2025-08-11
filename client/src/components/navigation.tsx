@@ -56,7 +56,15 @@ export default function Navigation() {
                     <MessageSquare className="h-5 w-5 text-neutral-600" />
                   </Button>
                 </Link>
-                <UserDropdown user={user} onLogout={() => window.location.href = "/api/logout"} />
+                <UserDropdown user={user} onLogout={async () => {
+                  try {
+                    await fetch("/api/demo-logout", { method: "POST" });
+                    window.location.href = "/";
+                  } catch (error) {
+                    // Fallback to OIDC logout
+                    window.location.href = "/api/logout";
+                  }
+                }} />
               </>
             ) : (
               <div className="flex items-center space-x-2">
