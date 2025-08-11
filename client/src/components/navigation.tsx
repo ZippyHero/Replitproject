@@ -29,6 +29,7 @@ export default function Navigation() {
               <a href="/commission" className="text-neutral-600 hover:text-primary px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap" data-testid="nav-post-commission">Commission Work</a>
               <a href="/promotion" className="text-neutral-600 hover:text-primary px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap" data-testid="nav-promotion">Artist Tips</a>
               <a href="/about" className="text-neutral-600 hover:text-primary px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap" data-testid="nav-about-us">About Us</a>
+              <a href="/moderation-demo" className="text-neutral-600 hover:text-primary px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap" data-testid="nav-moderation-demo">Safety Demo</a>
             </div>
           </div>
 
@@ -99,6 +100,7 @@ export default function Navigation() {
               <a href="/commission" className="block px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors" data-testid="mobile-nav-post-commission">Commission Work</a>
               <a href="/promotion" className="block px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors" data-testid="mobile-nav-promotion">Artist Tips</a>
               <a href="/about" className="block px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors" data-testid="mobile-nav-about-us">About Us</a>
+              <a href="/moderation-demo" className="block px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors" data-testid="mobile-nav-moderation-demo">Safety Demo</a>
               
               {/* Mobile Search */}
               <div className="px-3 py-2">

@@ -1,6 +1,8 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { contentModerationService, type ModerationResult } from "./contentModeration";
+import multer from "multer";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { 
   insertArtistProfileSchema,
@@ -10,7 +12,7 @@ import {
   insertCommissionSchema,
   insertMessageSchema 
 } from "@shared/schema";
-import multer from 'multer';
+
 import path from 'path';
 
 // Configure multer for file uploads
@@ -938,6 +940,101 @@ Could you ask me something more specific about any of these creative career area
   }
 
   // HTTP server
+  // Content moderation endpoints
+  app.post("/api/moderate/text", async (req, res) => {
+    try {
+      const { content, contentType } = req.body;
+      
+      if (!content) {
+        return res.status(400).json({ error: "Content is required" });
+      }
+
+      const result = await contentModerationService.scanTextContent(content, contentType);
+      res.json(result);
+    } catch (error) {
+      console.error("Text moderation error:", error);
+      res.status(500).json({ error: "Moderation failed" });
+    }
+  });
+
+  // File upload with moderation
+  const moderationUpload = multer({ 
+    storage: multer.memoryStorage(),
+    limits: { fileSize: 100 * 1024 * 1024 } // 100MB limit
+  });
+
+  app.post("/api/moderate/file", moderationUpload.single('file'), async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ error: "No file uploaded" });
+      }
+
+      const file = req.file;
+      let result: ModerationResult;
+
+      // Check if it's an image file
+      if (file.mimetype.startsWith('image/')) {
+        const base64 = file.buffer.toString('base64');
+        result = await contentModerationService.scanImageContent(base64, file.originalname);
+      } else {
+        // For text files, convert buffer to string
+        const content = file.buffer.toString('utf-8');
+        result = await contentModerationService.scanTextContent(content, 'profile');
+      }
+
+      res.json({
+        ...result,
+        filename: file.originalname,
+        fileSize: file.size,
+        mimeType: file.mimetype
+      });
+    } catch (error) {
+      console.error("File moderation error:", error);
+      res.status(500).json({ error: "File moderation failed" });
+    }
+  });
+
+  // Batch file moderation
+  app.post("/api/moderate/batch", moderationUpload.array('files', 10), async (req, res) => {
+    try {
+      if (!req.files || req.files.length === 0) {
+        return res.status(400).json({ error: "No files uploaded" });
+      }
+
+      const files = (req.files as Express.Multer.File[]).map(file => ({
+        content: file.mimetype.startsWith('image/') ? file.buffer.toString('base64') : file.buffer.toString('utf-8'),
+        type: file.mimetype.startsWith('image/') ? 'image' as const : 'text' as const,
+        filename: file.originalname
+      }));
+
+      const results = await contentModerationService.scanMultipleFiles(files);
+      
+      res.json({
+        results: results.map((result, index) => ({
+          ...result,
+          filename: (req.files as Express.Multer.File[])[index].originalname,
+          fileSize: (req.files as Express.Multer.File[])[index].size,
+          mimeType: (req.files as Express.Multer.File[])[index].mimetype
+        }))
+      });
+    } catch (error) {
+      console.error("Batch moderation error:", error);
+      res.status(500).json({ error: "Batch moderation failed" });
+    }
+  });
+
+  // Get moderation service status
+  app.get("/api/moderate/status", (req, res) => {
+    const providers = contentModerationService.getAvailableProviders();
+    res.json({
+      available: contentModerationService.isAvailable(),
+      providers: providers,
+      message: contentModerationService.isAvailable() 
+        ? `Content moderation service is active using: ${providers.join(', ')}`
+        : "Content moderation requires OpenAI or Anthropic API key configuration"
+    });
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
