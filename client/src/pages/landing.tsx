@@ -9,7 +9,7 @@ import { Star, Shield, Palette, Building, Handshake, Trophy, Play, Clock, Users,
 import { useLocation } from "wouter";
 
 export default function Landing() {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, user } = useAuth();
   const [, setLocation] = useLocation();
 
   // No automatic redirects - landing page is now the main page for everyone
@@ -149,11 +149,21 @@ export default function Landing() {
               </div>
             </div>
 
-            <div className="hidden md:flex items-center">
+            <div className="hidden md:flex items-center space-x-3">
               {isAuthenticated ? (
-                <Button onClick={() => window.location.href = "/api/logout"} variant="outline" className="text-neutral-600 hover:text-neutral-800" data-testid="button-logout">
-                  Logout
-                </Button>
+                <>
+                  <div className="flex items-center space-x-2">
+                    <img 
+                      src={user?.profileImageUrl || "https://replit.com/public/images/mark.png"} 
+                      alt="Profile" 
+                      className="w-8 h-8 rounded-full object-cover border border-neutral-200"
+                      data-testid="profile-image"
+                    />
+                  </div>
+                  <Button onClick={() => window.location.href = "/api/logout"} variant="outline" className="text-neutral-600 hover:text-neutral-800" data-testid="button-logout">
+                    Logout
+                  </Button>
+                </>
               ) : (
                 <Button onClick={handleGetStarted} className="bg-blue-600 hover:bg-blue-700 text-white" data-testid="button-sign-in-register">
                   Sign in/Register
