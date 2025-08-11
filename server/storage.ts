@@ -125,6 +125,16 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
+  // Set user role for admin functionality
+  async setUserRole(userId: string, role: string): Promise<User | undefined> {
+    const [user] = await db
+      .update(users)
+      .set({ role, updatedAt: new Date() })
+      .where(eq(users.id, userId))
+      .returning();
+    return user;
+  }
+
   // Artist profile operations
   async createArtistProfile(profile: InsertArtistProfile): Promise<ArtistProfile> {
     const [artistProfile] = await db

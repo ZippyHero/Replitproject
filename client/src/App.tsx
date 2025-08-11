@@ -21,6 +21,7 @@ import Promotion from "@/pages/promotion";
 import Sources from "@/pages/sources";
 import Rules from "@/pages/rules";
 import ModerationDemo from "@/pages/moderation-demo";
+import AdminDashboard from "@/pages/admin-dashboard";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -37,6 +38,7 @@ function Router() {
       <Route path="/sources" component={Sources} />
       <Route path="/rules" component={Rules} />
       <Route path="/moderation-demo" component={ModerationDemo} />
+      <Route path="/admin" component={AdminDashboard} />
       <Route path="/artist/:userId" component={ArtistProfile} />
       
       {/* Landing page route available to everyone */}
