@@ -594,6 +594,29 @@ Always provide concrete, helpful information tailored to the creative industry.`
   function generateLocalCareerResponse(message: string, context?: string): string {
     const lowerMessage = message.toLowerCase();
     
+    // Handle unclear or unrelated questions
+    if (lowerMessage.length < 3) {
+      return "I'd be happy to help! Could you please ask a more specific question about creative careers, job opportunities, or skill development?";
+    }
+    
+    // Check if question is completely unrelated to careers
+    const careerKeywords = ['job', 'career', 'salary', 'skill', 'design', 'art', 'photo', 'video', 'music', 'creative', 'work', 'freelance', 'portfolio', 'artist', 'graphic', 'ux', 'ui', 'digital', 'animation', 'film', 'game', 'marketing', 'advertising', 'media', 'web', 'app', 'developer', 'programmer', 'business', 'industry', 'market', 'trend', 'growth', 'education', 'learn', 'course', 'training', 'certification', 'experience', 'internship', 'entry-level', 'senior', 'manager', 'director', 'startup', 'agency', 'studio', 'company', 'client', 'project', 'commission', 'freelancer', 'remote', 'location', 'travel', 'income', 'budget', 'price', 'rate', 'hourly', 'contract', 'full-time', 'part-time'];
+    
+    const hasCareerKeyword = careerKeywords.some(keyword => lowerMessage.includes(keyword));
+    
+    if (!hasCareerKeyword) {
+      return `I'm specialized in helping with creative career questions! I can provide guidance on:
+
+• **Career paths** in art, design, photography, video, music, and digital media
+• **Job market trends** and salary expectations
+• **Skill development** and learning resources
+• **Portfolio building** and professional growth
+• **Freelancing** vs full-time opportunities
+• **Industry insights** and networking advice
+
+What creative career topic would you like to explore?`;
+    }
+    
     // UX/UI Design responses
     if (lowerMessage.includes('ux') || lowerMessage.includes('ui') || lowerMessage.includes('user experience')) {
       return `UX/UI Design is an excellent creative career! Here's what you should know:
@@ -755,19 +778,18 @@ Would you like advice on developing your artistic style or finding your first cl
 Which creative field are you most interested in exploring?`;
     }
     
-    // Default response
-    return `I'm here to help with your creative career questions! I can provide guidance on:
+    // Default response for unclear career-related questions
+    return `I'm here to help with your creative career questions! While I didn't fully understand your specific question, I can provide guidance on:
 
-• **UX/UI Design** - User experience and interface design
+• **UX/UI Design** - User experience and interface design careers
 • **Graphic Design** - Branding, marketing, and visual communication
-• **Photography** - Portrait, commercial, and creative photography
-• **Video & Animation** - Motion graphics, video editing, and 3D animation
-• **Digital Art & Illustration** - Character design, concept art, and illustration
-• **Music & Audio** - Music production, sound design, and audio engineering
+• **Photography** - Professional photography and business advice
+• **Video/Animation** - Motion graphics, editing, and 3D animation
+• **Digital Art** - Illustration, concept art, and creative freelancing
+• **Music/Audio** - Production, sound design, and audio careers
+• **General Career Advice** - Portfolio building, networking, and skill development
 
-I can help you with career planning, skill development, portfolio building, and getting started in any creative field.
-
-What specific creative career or skill would you like to learn about? Feel free to ask about job growth, salary expectations, required skills, or how to get started!`;
+Could you ask me something more specific about any of these creative career areas?`;
   }
 
   // HTTP server
