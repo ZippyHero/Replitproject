@@ -27,9 +27,10 @@ export default function Gallery() {
   });
 
   // Filter media by type
-  const videoFiles = Array.isArray(mediaFiles) ? mediaFiles.filter((file: any) => file.type === 'video') : [];
-  const imageFiles = Array.isArray(mediaFiles) ? mediaFiles.filter((file: any) => file.type === 'image') : [];
-  const audioFiles = Array.isArray(mediaFiles) ? mediaFiles.filter((file: any) => file.type === 'audio') : [];
+  const files = Array.isArray(mediaFiles) ? mediaFiles as any[] : [];
+  const videoFiles = files.filter((file: any) => file.type === 'video');
+  const imageFiles = files.filter((file: any) => file.type === 'image');
+  const audioFiles = files.filter((file: any) => file.type === 'audio');
 
   // Delete media mutation
   const deleteMediaMutation = useMutation({
@@ -153,7 +154,7 @@ export default function Gallery() {
                 <Eye className="w-8 h-8 text-rose-600 mr-3" />
                 <div>
                   <p className="text-2xl font-bold text-gray-900">
-                    {mediaFiles.reduce((total: number, media: any) => total + (media.views || 0), 0)}
+                    {files.reduce((total: number, media: any) => total + (media.views || 0), 0)}
                   </p>
                   <p className="text-sm text-gray-500">Total Views</p>
                 </div>
@@ -177,7 +178,7 @@ export default function Gallery() {
 
           <TabsContent value="gallery" className="space-y-6">
             <MediaGallery 
-              mediaFiles={mediaFiles}
+              mediaFiles={files}
               isLoading={isLoading}
               onDelete={(mediaId) => deleteMediaMutation.mutate(mediaId)}
               onPlay={handleMediaPlay}
