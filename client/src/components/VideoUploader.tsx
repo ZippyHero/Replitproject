@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { Play, Upload, Clock, FileVideo } from "lucide-react";
+import { Play, Upload, Clock, FileVideo, Image, Music, File } from "lucide-react";
 import type { UploadResult } from "@uppy/core";
 
 interface VideoUploaderProps {
