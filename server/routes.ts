@@ -588,14 +588,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       if (isSearchQuery) {
         try {
-          console.log(`Processing search query: "${message}" | hasSearchKeyword: ${hasSearchKeyword} | hasContentKeyword: ${hasContentKeyword}`);
+
           
           // Search for relevant content on the platform
           const searchResults = await performPlatformSearch(message);
           
           if (searchResults && searchResults.length > 0) {
             const searchResponse = formatSearchResults(searchResults, message);
-            console.log(`Found ${searchResults.length} search results for: ${message}`);
+
             return res.json({
               message: searchResponse,
               citations: [],
@@ -603,7 +603,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
               fallbackMode: false
             });
           } else {
-            console.log(`No search results found for: ${message}`);
+
           }
         } catch (searchError) {
           console.error("Platform search error:", searchError);
@@ -613,7 +613,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Try Perplexity API for career guidance questions
       if (process.env.PERPLEXITY_API_KEY && !isSearchQuery) {
         try {
-          console.log("Using Perplexity AI for real-time career data");
+
           
           const systemPrompt = `You are an expert AI career advisor specializing in creative fields including art, design, photography, videography, music, and digital media. 
 
@@ -668,7 +668,7 @@ Always provide concrete, helpful information tailored to the creative industry.`
       }
 
       // Fallback to local career guidance
-      console.log("Using local career guidance mode");
+
       
       const localResponse = generateLocalCareerResponse(message.toLowerCase(), context);
       res.json({ 
@@ -1202,7 +1202,7 @@ Could you ask me something more specific about any of these creative career area
       const { itemId } = req.params;
       const { action, notes } = req.body;
       
-      console.log(`Admin action: ${action} on item ${itemId} with notes: ${notes}`);
+
       res.json({ success: true, message: `Content ${action}d successfully` });
     } catch (error) {
       console.error('Error updating moderation status:', error);
@@ -1214,7 +1214,7 @@ Could you ask me something more specific about any of these creative career area
     try {
       const { userId, action, reason } = req.body;
       
-      console.log(`Admin action: ${action} on user ${userId} for reason: ${reason}`);
+
       res.json({ success: true, message: `User ${action} applied successfully` });
     } catch (error) {
       console.error('Error applying user action:', error);
@@ -1227,7 +1227,7 @@ Could you ask me something more specific about any of these creative career area
       const { contentId } = req.params;
       const { content } = req.body;
       
-      console.log(`Admin updated content ${contentId}`);
+
       res.json({ success: true, message: 'Content updated successfully' });
     } catch (error) {
       console.error('Error updating content:', error);
