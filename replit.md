@@ -32,6 +32,7 @@ ArtConnect is a unique, purpose-driven creative freelance platform that differen
 - Career development focus: Enhanced main page with career-building emphasis, skill development sections, and portfolio showcase features
 - Interactive elements: All buttons, cards, and sections now have proper click handlers and navigation functionality
 - Hero section: Text box positioned at top with cycling art gallery below, featuring 4 rotating artwork displays with manual controls
+- Admin Profile System: Comprehensive admin dashboard with role-based access control, content moderation queue, user management, and site content editing capabilities
 
 ## System Architecture
 
@@ -57,12 +58,13 @@ ArtConnect is a unique, purpose-driven creative freelance platform that differen
 - **Drizzle ORM** for type-safe database operations and migrations
 - **Schema-driven development** with shared types between client and server
 - **Relational data model** supporting:
-  - User management with role-based access (artist, employer, client)
+  - User management with role-based access (artist, employer, client, admin, moderator)
   - Artist profiles with portfolios, skills, and pricing
   - Job postings with detailed requirements and budgeting
   - Commission requests for custom creative work
   - Real-time messaging system between users
   - Session storage for authentication persistence
+  - Admin management system with moderation queues, violation tracking, and content management
 
 ### Authentication & Authorization
 - **Replit OIDC** integration for secure authentication

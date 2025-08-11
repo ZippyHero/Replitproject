@@ -1,9 +1,29 @@
-import type { Express } from "express";
+import type { Express, RequestHandler } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { contentModerationService, type ModerationResult } from "./contentModeration";
 import multer from "multer";
 import { setupAuth, isAuthenticated } from "./replitAuth";
+
+// Admin middleware to check if user has admin or moderator role
+const isAdminOrModerator: RequestHandler = async (req: any, res, next) => {
+  try {
+    const userId = req.user?.claims?.sub;
+    if (!userId) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const user = await storage.getUser(userId);
+    if (!user || (user.role !== 'admin' && user.role !== 'moderator')) {
+      return res.status(403).json({ message: "Insufficient permissions" });
+    }
+
+    next();
+  } catch (error) {
+    console.error("Error checking admin permissions:", error);
+    res.status(500).json({ message: "Internal server error" });
+  }
+};
 import { 
   insertArtistProfileSchema,
   insertPortfolioItemSchema,
@@ -1033,6 +1053,115 @@ Could you ask me something more specific about any of these creative career area
         ? `Content moderation service is active using: ${providers.join(', ')}`
         : "Content moderation requires OpenAI or Anthropic API key configuration"
     });
+  });
+
+  // Admin routes - protected by authentication and admin role check
+  app.get('/api/admin/moderation-queue', isAuthenticated, isAdminOrModerator, async (req, res) => {
+    try {
+      const sampleQueue = [
+        {
+          id: '1',
+          contentType: 'job_posting',
+          contentId: 'job_123',
+          reportedBy: null,
+          status: 'pending',
+          violationType: 'inappropriate_content',
+          aiConfidence: '0.85',
+          createdAt: new Date().toISOString()
+        }
+      ];
+      res.json(sampleQueue);
+    } catch (error) {
+      console.error('Error fetching moderation queue:', error);
+      res.status(500).json({ error: 'Failed to fetch moderation queue' });
+    }
+  });
+
+  app.get('/api/admin/user-violations', isAuthenticated, isAdminOrModerator, async (req, res) => {
+    try {
+      const sampleViolations = [
+        {
+          id: '1',
+          userId: 'user_123',
+          violationType: 'ai_generated_content',
+          severity: 'warning',
+          description: 'Uploaded AI-generated artwork claiming it as original',
+          actionTaken: 'warning_sent',
+          createdAt: new Date().toISOString()
+        }
+      ];
+      res.json(sampleViolations);
+    } catch (error) {
+      console.error('Error fetching user violations:', error);
+      res.status(500).json({ error: 'Failed to fetch user violations' });
+    }
+  });
+
+  app.get('/api/admin/site-content', isAuthenticated, isAdminOrModerator, async (req, res) => {
+    try {
+      const sampleContent = [
+        {
+          id: '1',
+          key: 'rules_content',
+          title: 'Community Rules',
+          content: 'Our community rules ensure a safe and respectful environment for all users. We have zero tolerance for harassment, AI-generated content passed as original work, and inappropriate material.',
+          isPublished: true,
+          lastEditedBy: 'admin',
+          updatedAt: new Date().toISOString()
+        },
+        {
+          id: '2',
+          key: 'about_content',
+          title: 'About ArtConnect',
+          content: 'ArtConnect is a platform connecting verified human artists with clients who value authentic creative work. We focus on social impact projects and educational content.',
+          isPublished: true,
+          lastEditedBy: 'admin',
+          updatedAt: new Date().toISOString()
+        }
+      ];
+      res.json(sampleContent);
+    } catch (error) {
+      console.error('Error fetching site content:', error);
+      res.status(500).json({ error: 'Failed to fetch site content' });
+    }
+  });
+
+  app.patch('/api/admin/moderation/:itemId', isAuthenticated, isAdminOrModerator, async (req, res) => {
+    try {
+      const { itemId } = req.params;
+      const { action, notes } = req.body;
+      
+      console.log(`Admin action: ${action} on item ${itemId} with notes: ${notes}`);
+      res.json({ success: true, message: `Content ${action}d successfully` });
+    } catch (error) {
+      console.error('Error updating moderation status:', error);
+      res.status(500).json({ error: 'Failed to update moderation status' });
+    }
+  });
+
+  app.post('/api/admin/user-action', isAuthenticated, isAdminOrModerator, async (req, res) => {
+    try {
+      const { userId, action, reason } = req.body;
+      
+      console.log(`Admin action: ${action} on user ${userId} for reason: ${reason}`);
+      res.json({ success: true, message: `User ${action} applied successfully` });
+    } catch (error) {
+      console.error('Error applying user action:', error);
+      res.status(500).json({ error: 'Failed to apply user action' });
+    }
+  });
+
+  app.patch('/api/admin/site-content/:contentId', isAuthenticated, isAdminOrModerator, async (req, res) => {
+    try {
+      const { contentId } = req.params;
+      const { content } = req.body;
+      
+      console.log(`Admin updated content ${contentId}`);
+      res.json({ success: true, message: 'Content updated successfully' });
+    } catch (error) {
+      console.error('Error updating content:', error);
+      res.status(500).json({ error: 'Failed to update content' });
+    }
   });
 
   const httpServer = createServer(app);

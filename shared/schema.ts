@@ -33,7 +33,9 @@ export const users = pgTable("users", {
   lastName: varchar("last_name"),
   profileImageUrl: varchar("profile_image_url"),
   userType: varchar("user_type").notNull(), // 'artist', 'employer', 'client'
+  role: varchar("role").default("user").notNull(), // 'user', 'admin', 'moderator'
   isVerified: boolean("is_verified").default(false),
+  isActive: boolean("is_active").default(true).notNull(),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
