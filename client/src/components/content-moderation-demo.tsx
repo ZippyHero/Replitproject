@@ -142,9 +142,7 @@ export function ContentModerationDemo() {
             {serviceStatus && (
               <div className={`mt-2 p-3 rounded-lg ${serviceStatus.available ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-800'}`}>
                 <p className="text-sm font-medium">{serviceStatus.message}</p>
-                {serviceStatus.providers && serviceStatus.providers.length > 0 && (
-                  <p className="text-xs mt-1">Using: {serviceStatus.providers.join(', ')}</p>
-                )}
+
                 {!serviceStatus.available && (
                   <p className="text-xs mt-1">OpenAI or Anthropic API key required for content moderation</p>
                 )}
