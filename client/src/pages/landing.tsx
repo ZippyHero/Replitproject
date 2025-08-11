@@ -129,15 +129,24 @@ export default function Landing() {
                 Where Art Meets Purpose
               </h1>
               <p className="text-xl text-gray-800 mb-4 font-medium">
-                The only platform connecting verified human artists with social impact projects
+                Build your creative career with verified human artists and purpose-driven projects
               </p>
-              <div className="flex items-center justify-center gap-2 text-gray-700 text-sm font-medium">
-                <Shield className="w-4 h-4" />
-                <span>Anti-AI Art Verified</span>
-                <Heart className="w-4 h-4 ml-4" />
-                <span>Purpose-Driven Projects</span>
-                <Users className="w-4 h-4 ml-4" />
-                <span>Community Learning</span>
+              <p className="text-lg text-gray-700 mb-4">
+                From portfolio building to skill development - we help artists thrive at every career stage
+              </p>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-gray-700 text-sm font-medium">
+                <div className="flex items-center justify-center gap-2">
+                  <Shield className="w-4 h-4" />
+                  <span>Anti-AI Art Verified</span>
+                </div>
+                <div className="flex items-center justify-center gap-2">
+                  <BookOpen className="w-4 h-4" />
+                  <span>Career Development</span>
+                </div>
+                <div className="flex items-center justify-center gap-2">
+                  <Heart className="w-4 h-4" />
+                  <span>Purpose-Driven Work</span>
+                </div>
               </div>
             </div>
           </div>
@@ -196,61 +205,85 @@ export default function Landing() {
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-16" data-testid="action-buttons">
             <Button 
               onClick={handleExplorePortfolios}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white px-8 py-3 rounded-2xl text-lg font-medium min-w-[220px] shadow-lg"
+              className="bg-emerald-600 hover:bg-emerald-700 text-white px-8 py-3 rounded-2xl text-lg font-medium min-w-[240px] shadow-lg"
               data-testid="button-explore-portfolios"
             >
               <BookOpen className="w-5 h-5 mr-2" />
-              Learn From Masters
+              Build Your Career
             </Button>
             <Button 
               onClick={handleSellYourArt}
-              className="bg-purple-600 hover:bg-purple-700 text-white px-8 py-3 rounded-2xl text-lg font-medium min-w-[220px] shadow-lg"
+              className="bg-purple-600 hover:bg-purple-700 text-white px-8 py-3 rounded-2xl text-lg font-medium min-w-[240px] shadow-lg"
               data-testid="button-sell-your-art"
             >
               <Lightbulb className="w-5 h-5 mr-2" />
-              Teach Your Craft
+              Share Your Skills
             </Button>
             <Button 
               onClick={handleHireTalent}
-              className="bg-rose-600 hover:bg-rose-700 text-white px-8 py-3 rounded-2xl text-lg font-medium min-w-[220px] shadow-lg"
+              className="bg-rose-600 hover:bg-rose-700 text-white px-8 py-3 rounded-2xl text-lg font-medium min-w-[240px] shadow-lg"
               data-testid="button-hire-talent"
             >
               <Heart className="w-5 h-5 mr-2" />
-              Fund Good Causes
+              Create Impact
             </Button>
           </div>
         </div>
       </section>
 
-      {/* Unique Features Section */}
-      <section className="py-16 bg-gradient-to-r from-purple-50 to-blue-50" data-testid="unique-features-section">
+      {/* Career Development Focus Section */}
+      <section className="py-16 bg-gradient-to-r from-purple-50 to-blue-50" data-testid="career-development-section">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold text-center text-gray-900 mb-12">
-            What Makes ArtConnect Different
+          <h2 className="text-3xl font-bold text-center text-gray-900 mb-4">
+            Grow Your Creative Career
           </h2>
+          <p className="text-center text-gray-600 mb-12 text-lg">
+            From beginner to professional - we support artists at every stage of their journey
+          </p>
           
           <div className="grid md:grid-cols-3 gap-8 mb-16">
-            <Card className="text-center p-6 border-2 border-purple-200 hover:border-purple-400 transition-colors">
-              <CardContent className="pt-6">
-                <Shield className="w-12 h-12 text-purple-600 mx-auto mb-4" />
-                <h3 className="text-xl font-semibold text-gray-900 mb-3">Human-Only Art</h3>
-                <p className="text-gray-600">Every artist undergoes verification to ensure 100% authentic human creativity. No AI-generated content allowed.</p>
-              </CardContent>
-            </Card>
-            
-            <Card className="text-center p-6 border-2 border-emerald-200 hover:border-emerald-400 transition-colors">
+            <Card 
+              className="text-center p-6 border-2 border-emerald-200 hover:border-emerald-400 transition-colors cursor-pointer"
+              onClick={() => window.location.href = "/browse-artists"}
+              data-testid="skill-building-card"
+            >
               <CardContent className="pt-6">
                 <BookOpen className="w-12 h-12 text-emerald-600 mx-auto mb-4" />
-                <h3 className="text-xl font-semibold text-gray-900 mb-3">Learn & Teach</h3>
-                <p className="text-gray-600">Artists share techniques, offer tutorials, and mentor newcomers. Clients learn about the creative process.</p>
+                <h3 className="text-xl font-semibold text-gray-900 mb-3">Skill Building</h3>
+                <p className="text-gray-600">Learn from master artists through tutorials, workshops, and mentorship programs. Build portfolio pieces that stand out.</p>
+                <div className="mt-4 text-emerald-600 font-medium">
+                  500+ Masterclasses • 25K+ Students
+                </div>
               </CardContent>
             </Card>
             
-            <Card className="text-center p-6 border-2 border-rose-200 hover:border-rose-400 transition-colors">
+            <Card 
+              className="text-center p-6 border-2 border-purple-200 hover:border-purple-400 transition-colors cursor-pointer"
+              onClick={() => window.location.href = "/create-profile"}
+              data-testid="portfolio-showcase-card"
+            >
+              <CardContent className="pt-6">
+                <Palette className="w-12 h-12 text-purple-600 mx-auto mb-4" />
+                <h3 className="text-xl font-semibold text-gray-900 mb-3">Portfolio Showcase</h3>
+                <p className="text-gray-600">Create stunning portfolios that get noticed. Share your unique style and attract the right clients and opportunities.</p>
+                <div className="mt-4 text-purple-600 font-medium">
+                  5K+ Verified Artists • Human-Only
+                </div>
+              </CardContent>
+            </Card>
+            
+            <Card 
+              className="text-center p-6 border-2 border-rose-200 hover:border-rose-400 transition-colors cursor-pointer"
+              onClick={() => window.location.href = "/jobs"}
+              data-testid="meaningful-work-card"
+            >
               <CardContent className="pt-6">
                 <Heart className="w-12 h-12 text-rose-600 mx-auto mb-4" />
-                <h3 className="text-xl font-semibold text-gray-900 mb-3">Purpose-Driven</h3>
-                <p className="text-gray-600">Connect art with social causes. 20% of projects support nonprofits, education, or community initiatives.</p>
+                <h3 className="text-xl font-semibold text-gray-900 mb-3">Meaningful Work</h3>
+                <p className="text-gray-600">Find projects that matter. Build your career while making a positive impact on communities and causes you care about.</p>
+                <div className="mt-4 text-rose-600 font-medium">
+                  200+ Nonprofits • $2M+ Raised
+                </div>
               </CardContent>
             </Card>
           </div>
@@ -331,7 +364,11 @@ export default function Landing() {
           <p className="text-gray-600 mb-8">Art that makes a difference in communities worldwide</p>
           
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-            <Card className="overflow-hidden hover:shadow-lg transition-shadow duration-300 cursor-pointer">
+            <Card 
+              className="overflow-hidden hover:shadow-lg transition-shadow duration-300 cursor-pointer"
+              onClick={() => window.location.href = "/commission"}
+              data-testid="education-project-card"
+            >
               <div className="aspect-square bg-gradient-to-br from-green-500 via-emerald-500 to-teal-500 flex items-center justify-center">
                 <BookOpen className="w-12 h-12 text-white/80" />
               </div>
@@ -341,7 +378,11 @@ export default function Landing() {
               </CardContent>
             </Card>
             
-            <Card className="overflow-hidden hover:shadow-lg transition-shadow duration-300 cursor-pointer">
+            <Card 
+              className="overflow-hidden hover:shadow-lg transition-shadow duration-300 cursor-pointer"
+              onClick={() => window.location.href = "/commission"}
+              data-testid="mental-health-project-card"
+            >
               <div className="aspect-square bg-gradient-to-br from-blue-500 via-indigo-500 to-purple-500 flex items-center justify-center">
                 <Heart className="w-12 h-12 text-white/80" />
               </div>
@@ -351,7 +392,11 @@ export default function Landing() {
               </CardContent>
             </Card>
             
-            <Card className="overflow-hidden hover:shadow-lg transition-shadow duration-300 cursor-pointer">
+            <Card 
+              className="overflow-hidden hover:shadow-lg transition-shadow duration-300 cursor-pointer"
+              onClick={() => window.location.href = "/commission"}
+              data-testid="community-project-card"
+            >
               <div className="aspect-square bg-gradient-to-br from-orange-500 via-red-500 to-pink-500 flex items-center justify-center">
                 <Users className="w-12 h-12 text-white/80" />
               </div>
@@ -361,7 +406,11 @@ export default function Landing() {
               </CardContent>
             </Card>
             
-            <Card className="overflow-hidden hover:shadow-lg transition-shadow duration-300 cursor-pointer">
+            <Card 
+              className="overflow-hidden hover:shadow-lg transition-shadow duration-300 cursor-pointer"
+              onClick={() => window.location.href = "/commission"}
+              data-testid="innovation-project-card"
+            >
               <div className="aspect-square bg-gradient-to-br from-purple-500 via-pink-500 to-rose-500 flex items-center justify-center">
                 <Lightbulb className="w-12 h-12 text-white/80" />
               </div>
@@ -383,15 +432,26 @@ export default function Landing() {
           
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
             {artworks.map((artwork, index) => (
-              <div key={artwork.id} className="aspect-square rounded-lg overflow-hidden hover:shadow-lg transition-shadow duration-300 cursor-pointer" data-testid={`artwork-${index}`}>
+              <div 
+                key={artwork.id} 
+                className="aspect-square rounded-lg overflow-hidden hover:shadow-lg transition-shadow duration-300 cursor-pointer" 
+                data-testid={`artwork-${index}`}
+                onClick={() => window.location.href = "/browse-artists"}
+              >
                 {artwork.type === "painting" && (
-                  <div className="w-full h-full bg-gradient-to-br from-orange-500 via-red-500 to-pink-500"></div>
+                  <div className="w-full h-full bg-gradient-to-br from-orange-500 via-red-500 to-pink-500 flex items-center justify-center">
+                    <Palette className="w-12 h-12 text-white/80" />
+                  </div>
                 )}
                 {artwork.type === "dark" && (
-                  <div className="w-full h-full bg-gradient-to-br from-gray-900 to-gray-700"></div>
+                  <div className="w-full h-full bg-gradient-to-br from-gray-900 to-gray-700 flex items-center justify-center">
+                    <Camera className="w-12 h-12 text-white/80" />
+                  </div>
                 )}
                 {artwork.type === "portrait" && (
-                  <div className="w-full h-full bg-gradient-to-br from-yellow-600 to-orange-600"></div>
+                  <div className="w-full h-full bg-gradient-to-br from-yellow-600 to-orange-600 flex items-center justify-center">
+                    <Camera className="w-12 h-12 text-white/80" />
+                  </div>
                 )}
                 {artwork.type === "music" && (
                   <div className="w-full h-full bg-gradient-to-br from-yellow-800 to-orange-800 flex items-center justify-center">
