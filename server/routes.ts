@@ -347,6 +347,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           firstName: 'Demo',
           lastName: 'User',
           userType: userType || 'artist',
+          role: userType === 'admin' ? 'admin' : 'user',
           isVerified: true,
         });
       } else {
@@ -355,6 +356,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           demoUser = await storage.upsertUser({
             ...demoUser,
             userType: userType,
+            role: userType === 'admin' ? 'admin' : demoUser.role || 'user',
           });
         }
       }
@@ -365,6 +367,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Demo login error:', error);
       res.status(500).json({ message: 'Demo login failed' });
+    }
+  });
+
+  // Create admin user endpoint
+  app.post('/api/create-admin', async (req, res) => {
+    try {
+      const adminUser = await storage.upsertUser({
+        id: `admin-${Date.now()}`,
+        email: 'admin@artconnect.com',
+        firstName: 'Admin',
+        lastName: 'User',
+        userType: 'admin',
+        role: 'admin',
+        isVerified: true,
+      });
+      
+      // Set session
+      (req.session as any).user = adminUser;
+      res.json({ user: adminUser });
+    } catch (error) {
+      console.error('Admin creation error:', error);
+      res.status(500).json({ message: 'Admin creation failed' });
     }
   });
   

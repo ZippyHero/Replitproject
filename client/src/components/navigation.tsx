@@ -30,8 +30,12 @@ export default function Navigation() {
               <a href="/video-portfolio" className="text-neutral-600 hover:text-primary px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap" data-testid="nav-video-portfolio">Video Portfolio</a>
               <a href="/promotion" className="text-neutral-600 hover:text-primary px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap" data-testid="nav-promotion">Artist Tips</a>
               <a href="/about" className="text-neutral-600 hover:text-primary px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap" data-testid="nav-about-us">About Us</a>
-              <a href="/moderation-demo" className="text-neutral-600 hover:text-primary px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap" data-testid="nav-moderation-demo">Safety Demo</a>
-              <a href="/admin" className="text-neutral-600 hover:text-primary px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap" data-testid="nav-admin">Admin</a>
+              {user?.role === 'admin' && (
+                <>
+                  <a href="/moderation-demo" className="text-neutral-600 hover:text-primary px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap" data-testid="nav-moderation-demo">Safety Demo</a>
+                  <a href="/admin" className="text-neutral-600 hover:text-primary px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap" data-testid="nav-admin">Admin</a>
+                </>
+              )}
             </div>
           </div>
 
@@ -55,24 +59,44 @@ export default function Navigation() {
                 <UserDropdown user={user} onLogout={() => window.location.href = "/api/logout"} />
               </>
             ) : (
-              <Button 
-                onClick={async () => {
-                  try {
-                    const response = await fetch("/api/demo-login", {
-                      method: "POST",
-                      headers: { "Content-Type": "application/json" },
-                      body: JSON.stringify({ userEmail: "demo@example.com", userType: "client" }),
-                    });
-                    if (response.ok) window.location.reload();
-                  } catch (error) {
-                    console.error("Login failed:", error);
-                  }
-                }}
-                className="bg-blue-600 hover:bg-blue-700 text-white" 
-                data-testid="button-sign-in-register"
-              >
-                Sign in/Register
-              </Button>
+              <div className="flex items-center space-x-2">
+                <Button 
+                  onClick={async () => {
+                    try {
+                      const response = await fetch("/api/demo-login", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ userEmail: "demo@example.com", userType: "client" }),
+                      });
+                      if (response.ok) window.location.reload();
+                    } catch (error) {
+                      console.error("Login failed:", error);
+                    }
+                  }}
+                  className="bg-blue-600 hover:bg-blue-700 text-white" 
+                  data-testid="button-sign-in-register"
+                >
+                  Demo Login
+                </Button>
+                <Button 
+                  onClick={async () => {
+                    try {
+                      const response = await fetch("/api/create-admin", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                      });
+                      if (response.ok) window.location.reload();
+                    } catch (error) {
+                      console.error("Admin creation failed:", error);
+                    }
+                  }}
+                  variant="outline"
+                  className="border-red-600 text-red-600 hover:bg-red-50" 
+                  data-testid="button-admin-login"
+                >
+                  Admin
+                </Button>
+              </div>
             )}
           </div>
 
@@ -103,8 +127,12 @@ export default function Navigation() {
               <a href="/video-portfolio" className="block px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors" data-testid="mobile-nav-video-portfolio">Video Portfolio</a>
               <a href="/promotion" className="block px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors" data-testid="mobile-nav-promotion">Artist Tips</a>
               <a href="/about" className="block px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors" data-testid="mobile-nav-about-us">About Us</a>
-              <a href="/moderation-demo" className="block px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors" data-testid="mobile-nav-moderation-demo">Safety Demo</a>
-              <a href="/admin" className="block px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors" data-testid="mobile-nav-admin">Admin</a>
+              {user?.role === 'admin' && (
+                <>
+                  <a href="/moderation-demo" className="block px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors" data-testid="mobile-nav-moderation-demo">Safety Demo</a>
+                  <a href="/admin" className="block px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors" data-testid="mobile-nav-admin">Admin</a>
+                </>
+              )}
               
               {/* Mobile Search */}
               <div className="px-3 py-2">
@@ -142,25 +170,45 @@ export default function Navigation() {
                     </button>
                   </>
                 ) : (
-                  <button
-                    onClick={async () => {
-                      setMobileMenuOpen(false);
-                      try {
-                        const response = await fetch("/api/demo-login", {
-                          method: "POST",
-                          headers: { "Content-Type": "application/json" },
-                          body: JSON.stringify({ userEmail: "demo@example.com", userType: "client" }),
-                        });
-                        if (response.ok) window.location.reload();
-                      } catch (error) {
-                        console.error("Login failed:", error);
-                      }
-                    }}
-                    className="w-full px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white text-base font-medium rounded-md transition-colors"
-                    data-testid="mobile-nav-sign-in-register"
-                  >
-                    Sign in/Register
-                  </button>
+                  <div className="space-y-2">
+                    <button
+                      onClick={async () => {
+                        setMobileMenuOpen(false);
+                        try {
+                          const response = await fetch("/api/demo-login", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ userEmail: "demo@example.com", userType: "client" }),
+                          });
+                          if (response.ok) window.location.reload();
+                        } catch (error) {
+                          console.error("Login failed:", error);
+                        }
+                      }}
+                      className="w-full px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white text-base font-medium rounded-md transition-colors"
+                      data-testid="mobile-nav-demo-login"
+                    >
+                      Demo Login
+                    </button>
+                    <button
+                      onClick={async () => {
+                        setMobileMenuOpen(false);
+                        try {
+                          const response = await fetch("/api/create-admin", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                          });
+                          if (response.ok) window.location.reload();
+                        } catch (error) {
+                          console.error("Admin creation failed:", error);
+                        }
+                      }}
+                      className="w-full px-3 py-2 border border-red-600 text-red-600 hover:bg-red-50 text-base font-medium rounded-md transition-colors"
+                      data-testid="mobile-nav-admin-login"
+                    >
+                      Admin Login
+                    </button>
+                  </div>
                 )}
               </div>
             </div>

@@ -62,6 +62,12 @@ export function UserDropdown({ user, onLogout }: UserDropdownProps) {
             <Badge variant="outline" className="text-xs" data-testid="user-type-badge">
               {user.userType}
             </Badge>
+            {user.role === 'admin' && (
+              <Badge variant="destructive" className="text-xs" data-testid="admin-badge">
+                <Shield className="w-3 h-3 mr-1" />
+                Admin
+              </Badge>
+            )}
             {user.isVerified && (
               <Badge variant="secondary" className="text-xs bg-accent/10 text-accent" data-testid="verified-badge">
                 <Shield className="w-3 h-3 mr-1" />

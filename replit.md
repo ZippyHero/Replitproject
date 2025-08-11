@@ -37,6 +37,8 @@ ArtConnect is a unique, purpose-driven creative freelance platform that differen
 - Interactive elements: All buttons, cards, and sections now have proper click handlers and navigation functionality
 - Hero section: Text box positioned at top with cycling art gallery below, featuring 4 rotating artwork displays with manual controls
 - Admin Profile System: Comprehensive admin dashboard with role-based access control, content moderation queue, user management, and site content editing capabilities
+- Role-based navigation: Safety Demo and Admin links only visible to admin users, hidden from regular demo profiles
+- Enhanced authentication: Separate Demo Login and Admin Login buttons for easy role switching during development
 
 ## System Architecture
 
