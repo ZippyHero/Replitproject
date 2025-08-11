@@ -57,6 +57,7 @@ export interface IStorage {
   // Portfolio file operations
   addPortfolioFile(file: InsertPortfolioFile): Promise<PortfolioFile>;
   getPortfolioFiles(portfolioId: string): Promise<PortfolioFile[]>;
+  getPortfolioFile(id: string): Promise<PortfolioFile | undefined>;
   deletePortfolioFile(id: string, portfolioId: string): Promise<void>;
   
   // Job operations
@@ -255,6 +256,14 @@ export class DatabaseStorage implements IStorage {
       .from(portfolioFiles)
       .where(eq(portfolioFiles.portfolioId, portfolioId))
       .orderBy(desc(portfolioFiles.uploadedAt));
+  }
+
+  async getPortfolioFile(id: string): Promise<PortfolioFile | undefined> {
+    const [file] = await db
+      .select()
+      .from(portfolioFiles)
+      .where(eq(portfolioFiles.id, id));
+    return file;
   }
 
   async deletePortfolioFile(id: string, portfolioId: string): Promise<void> {

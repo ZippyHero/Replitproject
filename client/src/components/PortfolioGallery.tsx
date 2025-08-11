@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { 
   Grid, 
   List,
@@ -16,10 +17,13 @@ import {
   Music,
   File,
   Search,
-  Filter
+  Filter,
+  Trash2
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 
 interface Portfolio {
   id: string;
@@ -50,6 +54,9 @@ export function PortfolioGallery({ userId }: PortfolioGalleryProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [fileTypeFilter, setFileTypeFilter] = useState<string>("all");
   const [selectedPortfolioFilter, setSelectedPortfolioFilter] = useState<string>("all");
+  
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
 
   // Fetch user portfolios
   const { data: portfolios = [], isLoading: portfoliosLoading } = useQuery<Portfolio[]>({
@@ -124,6 +131,32 @@ export function PortfolioGallery({ userId }: PortfolioGalleryProps) {
 
   const handleFilePreview = (file: PortfolioFile) => {
     setSelectedFile(file);
+  };
+
+  // Delete file mutation
+  const deleteFileMutation = useMutation({
+    mutationFn: async (file: PortfolioFile) => {
+      await apiRequest('DELETE', `/api/portfolios/${file.portfolioId}/files/${file.id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/portfolios/all-files'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/portfolios'] });
+      toast({
+        title: "Success",
+        description: "File deleted successfully",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: "Failed to delete file. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleDeleteFile = (file: PortfolioFile) => {
+    deleteFileMutation.mutate(file);
   };
 
   if (!userId) {
@@ -273,6 +306,40 @@ export function PortfolioGallery({ userId }: PortfolioGalleryProps) {
                           <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
                             <Eye className="w-6 h-6 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
                           </div>
+                          <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <AlertDialog>
+                              <AlertDialogTrigger asChild>
+                                <Button
+                                  variant="destructive"
+                                  size="sm"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                  }}
+                                  data-testid={`delete-button-${file.id}`}
+                                  className="h-8 w-8 p-0"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </Button>
+                              </AlertDialogTrigger>
+                              <AlertDialogContent>
+                                <AlertDialogHeader>
+                                  <AlertDialogTitle>Delete File</AlertDialogTitle>
+                                  <AlertDialogDescription>
+                                    Are you sure you want to delete "{file.fileName}"? This action cannot be undone.
+                                  </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                  <AlertDialogAction
+                                    onClick={() => handleDeleteFile(file)}
+                                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                                  >
+                                    Delete
+                                  </AlertDialogAction>
+                                </AlertDialogFooter>
+                              </AlertDialogContent>
+                            </AlertDialog>
+                          </div>
                         </div>
                         <div className="p-3">
                           <h3 className="font-medium text-sm text-neutral-800 truncate mb-1" data-testid={`file-name-${file.id}`}>
@@ -331,9 +398,48 @@ export function PortfolioGallery({ userId }: PortfolioGalleryProps) {
                               </span>
                             </div>
                           </div>
-                          <Button variant="ghost" size="sm">
-                            <Eye className="w-4 h-4" />
-                          </Button>
+                          <div className="flex space-x-2">
+                            <Button 
+                              variant="ghost" 
+                              size="sm"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleFilePreview(file);
+                              }}
+                              data-testid={`list-preview-button-${file.id}`}
+                            >
+                              <Eye className="w-4 h-4" />
+                            </Button>
+                            <AlertDialog>
+                              <AlertDialogTrigger asChild>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={(e) => e.stopPropagation()}
+                                  data-testid={`list-delete-button-${file.id}`}
+                                >
+                                  <Trash2 className="w-4 h-4 text-destructive" />
+                                </Button>
+                              </AlertDialogTrigger>
+                              <AlertDialogContent>
+                                <AlertDialogHeader>
+                                  <AlertDialogTitle>Delete File</AlertDialogTitle>
+                                  <AlertDialogDescription>
+                                    Are you sure you want to delete "{file.fileName}"? This action cannot be undone.
+                                  </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                  <AlertDialogAction
+                                    onClick={() => handleDeleteFile(file)}
+                                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                                  >
+                                    Delete
+                                  </AlertDialogAction>
+                                </AlertDialogFooter>
+                              </AlertDialogContent>
+                            </AlertDialog>
+                          </div>
                         </div>
                       </CardContent>
                     </Card>
@@ -408,7 +514,7 @@ export function PortfolioGallery({ userId }: PortfolioGalleryProps) {
                       <p><strong>Uploaded:</strong> {new Date(selectedFile.uploadedAt).toLocaleString()}</p>
                       <p><strong>MIME Type:</strong> {selectedFile.fileType}</p>
                     </div>
-                    <div className="mt-4">
+                    <div className="mt-4 space-y-3">
                       <Button 
                         className="w-full" 
                         onClick={() => window.open(selectedFile.fileUrl, '_blank')}
@@ -417,6 +523,38 @@ export function PortfolioGallery({ userId }: PortfolioGalleryProps) {
                         <Download className="w-4 h-4 mr-2" />
                         Download File
                       </Button>
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button 
+                            variant="destructive" 
+                            className="w-full"
+                            data-testid="modal-delete-file-button"
+                          >
+                            <Trash2 className="w-4 h-4 mr-2" />
+                            Delete File
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>Delete File</AlertDialogTitle>
+                            <AlertDialogDescription>
+                              Are you sure you want to delete "{selectedFile.fileName}"? This action cannot be undone.
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction
+                              onClick={() => {
+                                handleDeleteFile(selectedFile);
+                                setSelectedFile(null);
+                              }}
+                              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                            >
+                              Delete
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
                     </div>
                   </div>
                 </div>
