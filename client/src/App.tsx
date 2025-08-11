@@ -18,6 +18,7 @@ import Commission from "@/pages/commission";
 import Messages from "@/pages/messages";
 import Promotion from "@/pages/promotion";
 import Sources from "@/pages/sources";
+import Rules from "@/pages/rules";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -32,6 +33,7 @@ function Router() {
       <Route path="/about" component={About} />
       <Route path="/promotion" component={Promotion} />
       <Route path="/sources" component={Sources} />
+      <Route path="/rules" component={Rules} />
       <Route path="/artist/:userId" component={ArtistProfile} />
       
       {/* Landing page route available to everyone */}
