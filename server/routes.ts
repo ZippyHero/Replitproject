@@ -373,15 +373,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Create admin user endpoint
   app.post('/api/create-admin', async (req, res) => {
     try {
-      const adminUser = await storage.upsertUser({
-        id: `admin-${Date.now()}`,
-        email: 'admin@artconnect.com',
-        firstName: 'Admin',
-        lastName: 'User',
-        userType: 'admin',
-        role: 'admin',
-        isVerified: true,
-      });
+      // Try to get existing admin user first
+      let adminUser = await storage.getUserByEmail('admin@artconnect.com');
+      
+      if (!adminUser) {
+        // Create new admin user if doesn't exist
+        adminUser = await storage.upsertUser({
+          id: `admin-${Date.now()}`,
+          email: 'admin@artconnect.com',
+          firstName: 'Admin',
+          lastName: 'User',
+          userType: 'admin',
+          role: 'admin',
+          isVerified: true,
+        });
+      } else {
+        // Update existing user to ensure admin role
+        adminUser = await storage.upsertUser({
+          ...adminUser,
+          userType: 'admin',
+          role: 'admin',
+          isVerified: true,
+        });
+      }
       
       // Set session
       (req.session as any).user = adminUser;
@@ -393,6 +407,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
   
   // Simple auth check for development
+  // Demo logout
+  app.post('/api/demo-logout', async (req, res) => {
+    try {
+      (req.session as any).user = null;
+      req.session.destroy((err: any) => {
+        if (err) {
+          console.error('Session destruction error:', err);
+          return res.status(500).json({ message: 'Logout failed' });
+        }
+        res.json({ message: 'Logged out successfully' });
+      });
+    } catch (error) {
+      console.error('Demo logout error:', error);
+      res.status(500).json({ message: 'Logout failed' });
+    }
+  });
+
   app.get('/api/auth/user', async (req: any, res) => {
     try {
       const sessionUser = (req.session as any)?.user;

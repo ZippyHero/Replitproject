@@ -68,7 +68,7 @@ export default function SignIn() {
           title: "Admin Access Granted",
           description: "Welcome to ArtConnect Admin Dashboard",
         });
-        window.location.href = "/admin";
+        window.location.href = "/home";
       } else {
         throw new Error("Admin login failed");
       }
