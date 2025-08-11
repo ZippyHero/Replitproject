@@ -2,11 +2,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { useAuth } from "@/hooks/useAuth";
 import AIAssistant from "@/components/ai-assistant";
 import { Shield, Users, Heart, Target, Zap, Globe, Search, Play } from "lucide-react";
 import { Link } from "wouter";
 
 export default function About() {
+  const { isAuthenticated } = useAuth();
+  
   const handleGetStarted = async () => {
     window.location.href = "/";
   };
@@ -98,9 +101,15 @@ export default function About() {
             </div>
 
             <div className="hidden md:flex items-center">
-              <Button onClick={() => window.location.href = "/api/login"} className="bg-blue-600 hover:bg-blue-700 text-white" data-testid="button-sign-in-register">
-                Sign in/Register
-              </Button>
+              {isAuthenticated ? (
+                <Button onClick={() => window.location.href = "/api/logout"} variant="outline" className="text-neutral-600 hover:text-neutral-800" data-testid="button-logout">
+                  Logout
+                </Button>
+              ) : (
+                <Button onClick={() => window.location.href = "/api/login"} className="bg-blue-600 hover:bg-blue-700 text-white" data-testid="button-sign-in-register">
+                  Sign in/Register
+                </Button>
+              )}
             </div>
           </div>
         </div>
