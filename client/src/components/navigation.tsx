@@ -131,6 +131,18 @@ export default function Navigation() {
           <div className="flex items-center space-x-4">
             {isAuthenticated && user ? (
               <>
+                {/* Messages Icon */}
+                <Link href="/messages">
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    className="relative hover:bg-neutral-100"
+                    data-testid="messages-button"
+                  >
+                    <MessageSquare className="h-5 w-5 text-neutral-600" />
+                  </Button>
+                </Link>
+
                 {/* User Menu */}
                 <UserDropdown user={user} onLogout={handleLogout} />
 
@@ -164,6 +176,21 @@ export default function Navigation() {
         {isAuthenticated && mobileMenuOpen && (
           <div className="md:hidden border-t border-neutral-200" data-testid="mobile-menu">
             <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+              {/* Messages link for mobile */}
+              <Link
+                href="/messages"
+                className={`flex items-center px-3 py-2 text-base font-medium rounded-md transition-colors ${
+                  location === '/messages'
+                    ? 'bg-primary/10 text-primary'
+                    : 'text-neutral-600 hover:bg-neutral-100 hover:text-primary'
+                }`}
+                onClick={() => setMobileMenuOpen(false)}
+                data-testid="mobile-nav-link-messages"
+              >
+                <MessageSquare className="mr-3 h-4 w-4" />
+                Messages
+              </Link>
+              
               {navigationItems.map((item) => (
                 <Link
                   key={item.href}
