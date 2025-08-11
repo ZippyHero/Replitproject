@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import Navigation from "@/components/navigation";
 import AIAssistant from "@/components/ai-assistant";
+import { UserDropdown } from "@/components/UserDropdown";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -226,7 +227,7 @@ export default function Jobs() {
 
   // Get unique genres for filter suggestions
   const genres = useMemo(() => {
-    return [...new Set(creativeFields.map(field => field.genre))];
+    return Array.from(new Set(creativeFields.map(field => field.genre)));
   }, [creativeFields]);
 
   const formatSalary = (min: number, max: number, jobType: string) => {
@@ -304,22 +305,8 @@ export default function Jobs() {
             </div>
 
             <div className="hidden md:flex items-center space-x-3">
-              {isAuthenticated ? (
-                <>
-                  <div className="flex items-center space-x-2">
-                    <a href="/home" className="cursor-pointer hover:opacity-80 transition-opacity" data-testid="profile-link">
-                      <img 
-                        src={user?.profileImageUrl || "https://replit.com/public/images/mark.png"} 
-                        alt="Profile" 
-                        className="w-8 h-8 rounded-full object-cover border border-neutral-200"
-                        data-testid="profile-image"
-                      />
-                    </a>
-                  </div>
-                  <Button onClick={() => window.location.href = "/api/logout"} variant="outline" className="text-neutral-600 hover:text-neutral-800" data-testid="button-logout">
-                    Logout
-                  </Button>
-                </>
+              {isAuthenticated && user ? (
+                <UserDropdown user={user} onLogout={() => window.location.href = "/api/logout"} />
               ) : (
                 <Button onClick={() => window.location.href = "/api/login"} className="bg-blue-600 hover:bg-blue-700 text-white" data-testid="button-sign-in-register">
                   Sign in/Register
