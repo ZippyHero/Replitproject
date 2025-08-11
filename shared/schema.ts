@@ -286,10 +286,26 @@ export const portfolioFiles = pgTable("portfolio_files", {
   uploadedAt: timestamp("uploaded_at").defaultNow(),
 });
 
+// User documents table for resumes and cover letters
+export const userDocuments = pgTable("user_documents", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  documentType: varchar("document_type").notNull(), // 'resume' or 'cover_letter'
+  fileName: varchar("file_name").notNull(),
+  fileUrl: varchar("file_url").notNull(),
+  fileType: varchar("file_type").notNull(),
+  fileSize: integer("file_size"),
+  isActive: boolean("is_active").default(true), // Allow users to have multiple but mark one as active
+  uploadedAt: timestamp("uploaded_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 export type Portfolio = typeof portfolios.$inferSelect;
 export type InsertPortfolio = typeof portfolios.$inferInsert;
 export type PortfolioFile = typeof portfolioFiles.$inferSelect;
 export type InsertPortfolioFile = typeof portfolioFiles.$inferInsert;
+export type UserDocument = typeof userDocuments.$inferSelect;
+export type InsertUserDocument = typeof userDocuments.$inferInsert;
 export type InsertArtistProfile = z.infer<typeof insertArtistProfileSchema>;
 export type ArtistProfile = typeof artistProfiles.$inferSelect;
 export type InsertPortfolioItem = z.infer<typeof insertPortfolioItemSchema>;
