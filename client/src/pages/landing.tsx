@@ -89,19 +89,21 @@ export default function Landing() {
 
           {/* Unique Value Proposition */}
           <div className="text-center mb-8">
-            <h1 className="text-4xl lg:text-6xl font-bold text-white mb-4 drop-shadow-lg">
-              Where Art Meets Purpose
-            </h1>
-            <p className="text-xl text-white/90 mb-2 drop-shadow">
-              The only platform connecting verified human artists with social impact projects
-            </p>
-            <div className="flex items-center justify-center gap-2 text-white/80 text-sm">
-              <Shield className="w-4 h-4" />
-              <span>Anti-AI Art Verified</span>
-              <Heart className="w-4 h-4 ml-4" />
-              <span>Purpose-Driven Projects</span>
-              <Users className="w-4 h-4 ml-4" />
-              <span>Community Learning</span>
+            <div className="bg-white/90 backdrop-blur-sm rounded-3xl p-8 mx-4 shadow-2xl">
+              <h1 className="text-4xl lg:text-6xl font-bold text-gray-900 mb-4">
+                Where Art Meets Purpose
+              </h1>
+              <p className="text-xl text-gray-800 mb-4 font-medium">
+                The only platform connecting verified human artists with social impact projects
+              </p>
+              <div className="flex items-center justify-center gap-2 text-gray-700 text-sm font-medium">
+                <Shield className="w-4 h-4" />
+                <span>Anti-AI Art Verified</span>
+                <Heart className="w-4 h-4 ml-4" />
+                <span>Purpose-Driven Projects</span>
+                <Users className="w-4 h-4 ml-4" />
+                <span>Community Learning</span>
+              </div>
             </div>
           </div>
 
