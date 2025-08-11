@@ -58,22 +58,32 @@ export function PortfolioGallery({ userId }: PortfolioGalleryProps) {
     retry: false,
   });
 
-  // Fetch all files from all portfolios
-  const portfolioFileQueries = (portfolios as Portfolio[]).map((portfolio: Portfolio) => 
-    useQuery<PortfolioFile[]>({
-      queryKey: ['/api/portfolios', portfolio.id, 'files'],
-      enabled: !!portfolio.id,
-      retry: false,
-    })
-  );
+  // Fetch all files from all portfolios using a single query
+  const { data: allPortfolioFiles = [], isLoading: filesLoading } = useQuery<PortfolioFile[]>({
+    queryKey: ['/api/portfolios/all-files'],
+    queryFn: async () => {
+      if (!portfolios || portfolios.length === 0) return [];
+      
+      const allFiles: PortfolioFile[] = [];
+      for (const portfolio of portfolios) {
+        try {
+          const response = await fetch(`/api/portfolios/${portfolio.id}/files`);
+          if (response.ok) {
+            const files = await response.json();
+            allFiles.push(...files);
+          }
+        } catch (error) {
+          console.error(`Error fetching files for portfolio ${portfolio.id}:`, error);
+        }
+      }
+      return allFiles;
+    },
+    enabled: !portfoliosLoading && portfolios.length > 0,
+    retry: false,
+  });
 
-  // Combine all files from all portfolios
-  const allFiles = portfolioFileQueries.reduce((acc: PortfolioFile[], query: any) => {
-    if (query.data) {
-      return [...acc, ...query.data];
-    }
-    return acc;
-  }, []);
+  // Use the fetched files
+  const allFiles = allPortfolioFiles;
 
   // Filter files based on search and filters
   const filteredFiles = allFiles.filter((file: PortfolioFile) => {
