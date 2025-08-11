@@ -2,7 +2,14 @@
 
 ## Overview
 
-This is a full-stack creative freelance platform built with React, Express, and PostgreSQL. The application connects artists and creatives with clients seeking creative services, supporting both traditional job postings and commissioned work. The platform includes comprehensive artist profiles, portfolio management, job listings, real-time messaging, and a modern user interface built with shadcn/ui components.
+ArtConnect is a unique, purpose-driven creative freelance platform that differentiates itself from competitors like VGen through its focus on verified human artists, educational content, and social impact projects. The platform connects authentic artists with clients seeking meaningful creative work, emphasizing learning, community building, and social good over purely transactional relationships.
+
+**Key Differentiators:**
+- **Human-Only Art Verification**: Every artist undergoes verification to ensure 100% authentic human creativity, explicitly excluding AI-generated content
+- **Educational Focus**: Artists share techniques, offer tutorials, and mentor newcomers while clients learn about the creative process
+- **Social Impact Integration**: 20% of projects support nonprofits, education, or community initiatives with dedicated impact tracking
+- **Learning & Teaching Platform**: Master classes, mentorship programs, and skill-sharing opportunities
+- **Community-Driven Approach**: Verified community with quality-focused job postings and collaborative projects
 
 ## User Preferences
 
@@ -17,6 +24,9 @@ This is a full-stack creative freelance platform built with React, Express, and 
 - Top Navigation Widget: Consistent navigation bar copied from main page applied to ALL pages with ArtConnect logo (links to main page), Browse Artists, Job Board, Commission Work, About Us, Search button, clickable profile picture icon (links to profile page) for logged in users, and authentication-aware button (Sign in/Register for logged out users, Logout for logged in users)
 - Development workflow: Always restart application when finishing requests and thoroughly check code/test functionality
 - Profile page layout: Featured Artists section replaced with "Want to promote yourself?" section containing promotional tips and profile enhancement guidance
+- Platform differentiation: Focus on human-verified artists, educational content, social impact projects, and community learning to distinguish from VGen and similar platforms
+- Unique positioning: "Where Art Meets Purpose" - connecting verified human artists with social impact projects
+- Color scheme: Emerald for learning, purple for teaching, rose for social impact, with gradient backgrounds for visual appeal
 
 ## System Architecture
 

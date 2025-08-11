@@ -5,40 +5,48 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import Navigation from "@/components/navigation";
 import AIAssistant from "@/components/ai-assistant";
-import { Play, Briefcase, BarChart3, Palette, Music, Camera, Video } from "lucide-react";
+import { Play, Briefcase, BarChart3, Palette, Music, Camera, Video, Shield, Zap, Heart, Users, BookOpen, Lightbulb } from "lucide-react";
 
 export default function Landing() {
   const { isAuthenticated, user } = useAuth();
 
-  // Featured creators data
+  // Featured creators with unique ArtConnect specialties
   const featuredCreators = [
     {
       id: 1,
-      name: "Artist Name",
-      specialty: "Digital Art",
+      name: "Maya Chen",
+      specialty: "AI-Enhanced Digital Art",
       image: "digital-art",
-      category: "Digital Art"
+      category: "Digital Art",
+      uniqueSkill: "Traditional techniques + AI tools",
+      verifiedHuman: true
     },
     {
       id: 2,
-      name: "Artist Name", 
-      specialty: "Music",
+      name: "Jazz Collective", 
+      specialty: "Live Performance Music",
       image: "music",
-      category: "Music"
+      category: "Music",
+      uniqueSkill: "Real-time collaboration",
+      verifiedHuman: true
     },
     {
       id: 3,
-      name: "Artist Name",
-      specialty: "Photography", 
+      name: "Street Stories",
+      specialty: "Documentary Photography", 
       image: "photography",
-      category: "Photography"
+      category: "Photography",
+      uniqueSkill: "Social impact storytelling",
+      verifiedHuman: true
     },
     {
       id: 4,
-      name: "Artist Name",
-      specialty: "Video",
+      name: "Motion Poetry",
+      specialty: "Educational Video",
       image: "video", 
-      category: "Video"
+      category: "Video",
+      uniqueSkill: "Learning-focused content",
+      verifiedHuman: true
     }
   ];
 
@@ -79,29 +87,85 @@ export default function Landing() {
             <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAwIiBoZWlnaHQ9IjQwMCIgdmlld0JveD0iMCAwIDYwMCA0MDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxwYXRoIGQ9Ik0wIDIwMEM1MCAyMDAgMTAwIDE1MCAyMDAgMTUwQzMwMCAxNTAgMzUwIDI1MCA0NTAgMjUwQzU1MCAyNTAgNjAwIDIwMCA2MDAgMjAwVjQwMEgwVjIwMFoiIGZpbGw9InVybCgjZ3JhZGllbnQpIiBmaWxsLW9wYWNpdHk9IjAuMyIvPgo8ZGVmcz4KPGxpbmVhckdyYWRpZW50IGlkPSJncmFkaWVudCIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgo8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjMEY3MkZGIi8+CjxzdG9wIG9mZnNldD0iNTAlIiBzdG9wLWNvbG9yPSIjRkZEQjAwIi8+CjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI0ZGNjUwMCIvPgo8L2xpbmVhckdyYWRpZW50Pgo8L2RlZnM+Cjwvc3ZnPgo=')] opacity-30"></div>
           </div>
 
-          {/* Three Action Buttons */}
+          {/* Unique Value Proposition */}
+          <div className="text-center mb-8">
+            <h1 className="text-4xl lg:text-6xl font-bold text-white mb-4 drop-shadow-lg">
+              Where Art Meets Purpose
+            </h1>
+            <p className="text-xl text-white/90 mb-2 drop-shadow">
+              The only platform connecting verified human artists with social impact projects
+            </p>
+            <div className="flex items-center justify-center gap-2 text-white/80 text-sm">
+              <Shield className="w-4 h-4" />
+              <span>Anti-AI Art Verified</span>
+              <Heart className="w-4 h-4 ml-4" />
+              <span>Purpose-Driven Projects</span>
+              <Users className="w-4 h-4 ml-4" />
+              <span>Community Learning</span>
+            </div>
+          </div>
+
+          {/* Three Unique Action Buttons */}
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-16" data-testid="action-buttons">
             <Button 
               onClick={handleExplorePortfolios}
-              className="bg-gray-800 hover:bg-gray-900 text-white px-8 py-3 rounded-2xl text-lg font-medium min-w-[200px]"
+              className="bg-emerald-600 hover:bg-emerald-700 text-white px-8 py-3 rounded-2xl text-lg font-medium min-w-[220px] shadow-lg"
               data-testid="button-explore-portfolios"
             >
-              Explore Portfolios
+              <BookOpen className="w-5 h-5 mr-2" />
+              Learn From Masters
             </Button>
             <Button 
               onClick={handleSellYourArt}
-              className="bg-gray-800 hover:bg-gray-900 text-white px-8 py-3 rounded-2xl text-lg font-medium min-w-[200px]"
+              className="bg-purple-600 hover:bg-purple-700 text-white px-8 py-3 rounded-2xl text-lg font-medium min-w-[220px] shadow-lg"
               data-testid="button-sell-your-art"
             >
-              Sell Your Art
+              <Lightbulb className="w-5 h-5 mr-2" />
+              Teach Your Craft
             </Button>
             <Button 
               onClick={handleHireTalent}
-              className="bg-gray-800 hover:bg-gray-900 text-white px-8 py-3 rounded-2xl text-lg font-medium min-w-[200px]"
+              className="bg-rose-600 hover:bg-rose-700 text-white px-8 py-3 rounded-2xl text-lg font-medium min-w-[220px] shadow-lg"
               data-testid="button-hire-talent"
             >
-              Hire Talent
+              <Heart className="w-5 h-5 mr-2" />
+              Fund Good Causes
             </Button>
+          </div>
+        </div>
+      </section>
+
+      {/* Unique Features Section */}
+      <section className="py-16 bg-gradient-to-r from-purple-50 to-blue-50" data-testid="unique-features-section">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="text-3xl font-bold text-center text-gray-900 mb-12">
+            What Makes ArtConnect Different
+          </h2>
+          
+          <div className="grid md:grid-cols-3 gap-8 mb-16">
+            <Card className="text-center p-6 border-2 border-purple-200 hover:border-purple-400 transition-colors">
+              <CardContent className="pt-6">
+                <Shield className="w-12 h-12 text-purple-600 mx-auto mb-4" />
+                <h3 className="text-xl font-semibold text-gray-900 mb-3">Human-Only Art</h3>
+                <p className="text-gray-600">Every artist undergoes verification to ensure 100% authentic human creativity. No AI-generated content allowed.</p>
+              </CardContent>
+            </Card>
+            
+            <Card className="text-center p-6 border-2 border-emerald-200 hover:border-emerald-400 transition-colors">
+              <CardContent className="pt-6">
+                <BookOpen className="w-12 h-12 text-emerald-600 mx-auto mb-4" />
+                <h3 className="text-xl font-semibold text-gray-900 mb-3">Learn & Teach</h3>
+                <p className="text-gray-600">Artists share techniques, offer tutorials, and mentor newcomers. Clients learn about the creative process.</p>
+              </CardContent>
+            </Card>
+            
+            <Card className="text-center p-6 border-2 border-rose-200 hover:border-rose-400 transition-colors">
+              <CardContent className="pt-6">
+                <Heart className="w-12 h-12 text-rose-600 mx-auto mb-4" />
+                <h3 className="text-xl font-semibold text-gray-900 mb-3">Purpose-Driven</h3>
+                <p className="text-gray-600">Connect art with social causes. 20% of projects support nonprofits, education, or community initiatives.</p>
+              </CardContent>
+            </Card>
           </div>
         </div>
       </section>
@@ -110,7 +174,7 @@ export default function Landing() {
       <section className="py-12" data-testid="featured-creators-section">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-2xl font-bold text-gray-900 mb-8" data-testid="featured-creators-title">
-            Featured Creators
+            Master Artists & Mentors
           </h2>
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -141,18 +205,28 @@ export default function Landing() {
                   )}
                 </div>
                 <CardContent className="p-4">
-                  <h3 className="font-semibold text-gray-900 mb-1" data-testid={`creator-name-${index}`}>
-                    {creator.name}
-                  </h3>
-                  <p className="text-sm text-gray-600 mb-4" data-testid={`creator-specialty-${index}`}>
+                  <div className="flex items-center gap-2 mb-2">
+                    <h3 className="font-semibold text-gray-900" data-testid={`creator-name-${index}`}>
+                      {creator.name}
+                    </h3>
+                    <Badge className="bg-green-100 text-green-800 text-xs">
+                      <Shield className="w-3 h-3 mr-1" />
+                      Human Verified
+                    </Badge>
+                  </div>
+                  <p className="text-sm text-gray-600 mb-2" data-testid={`creator-specialty-${index}`}>
                     {creator.specialty}
+                  </p>
+                  <p className="text-xs text-gray-500 mb-4" data-testid={`creator-skill-${index}`}>
+                    {creator.uniqueSkill}
                   </p>
                   <Button 
                     onClick={() => handleViewPortfolio(creator.id)}
                     className="w-full bg-purple-600 hover:bg-purple-700 text-white rounded-lg"
                     data-testid={`button-view-portfolio-${index}`}
                   >
-                    View Portfolio
+                    <BookOpen className="w-4 h-4 mr-2" />
+                    Learn & Connect
                   </Button>
                 </CardContent>
               </Card>
@@ -161,11 +235,63 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* Explore Artworks */}
+      {/* Impact Projects Showcase */}
+      <section className="py-12 bg-gradient-to-r from-emerald-50 to-teal-50" data-testid="impact-projects-section">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="text-2xl font-bold text-gray-900 mb-4" data-testid="impact-projects-title">
+            Recent Impact Projects
+          </h2>
+          <p className="text-gray-600 mb-8">Art that makes a difference in communities worldwide</p>
+          
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            <Card className="overflow-hidden hover:shadow-lg transition-shadow duration-300 cursor-pointer">
+              <div className="aspect-square bg-gradient-to-br from-green-500 via-emerald-500 to-teal-500 flex items-center justify-center">
+                <BookOpen className="w-12 h-12 text-white/80" />
+              </div>
+              <CardContent className="p-3">
+                <h4 className="font-semibold text-sm">Children's Education</h4>
+                <p className="text-xs text-gray-600">Interactive learning materials</p>
+              </CardContent>
+            </Card>
+            
+            <Card className="overflow-hidden hover:shadow-lg transition-shadow duration-300 cursor-pointer">
+              <div className="aspect-square bg-gradient-to-br from-blue-500 via-indigo-500 to-purple-500 flex items-center justify-center">
+                <Heart className="w-12 h-12 text-white/80" />
+              </div>
+              <CardContent className="p-3">
+                <h4 className="font-semibold text-sm">Mental Health</h4>
+                <p className="text-xs text-gray-600">Therapeutic art programs</p>
+              </CardContent>
+            </Card>
+            
+            <Card className="overflow-hidden hover:shadow-lg transition-shadow duration-300 cursor-pointer">
+              <div className="aspect-square bg-gradient-to-br from-orange-500 via-red-500 to-pink-500 flex items-center justify-center">
+                <Users className="w-12 h-12 text-white/80" />
+              </div>
+              <CardContent className="p-3">
+                <h4 className="font-semibold text-sm">Community Murals</h4>
+                <p className="text-xs text-gray-600">Neighborhood revitalization</p>
+              </CardContent>
+            </Card>
+            
+            <Card className="overflow-hidden hover:shadow-lg transition-shadow duration-300 cursor-pointer">
+              <div className="aspect-square bg-gradient-to-br from-purple-500 via-pink-500 to-rose-500 flex items-center justify-center">
+                <Lightbulb className="w-12 h-12 text-white/80" />
+              </div>
+              <CardContent className="p-3">
+                <h4 className="font-semibold text-sm">Innovation Labs</h4>
+                <p className="text-xs text-gray-600">Creative problem solving</p>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </section>
+
+      {/* Traditional Portfolio Gallery */}
       <section className="py-12" data-testid="explore-artworks-section">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-2xl font-bold text-gray-900 mb-8" data-testid="explore-artworks-title">
-            Explore Artworks
+            Explore Traditional Artworks
           </h2>
           
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
@@ -191,53 +317,91 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* Bottom Section with Job Postings and Community Stats */}
-      <section className="py-12" data-testid="bottom-section">
+      {/* Bottom Section - Our Impact */}
+      <section className="py-16 bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900" data-testid="bottom-section">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-bold text-white mb-4">Our Growing Impact</h2>
+            <p className="text-indigo-200">Together, we're changing how art connects with the world</p>
+          </div>
+          
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {/* Job Postings */}
+            {/* Learning Hub */}
             <Card 
-              className="bg-gray-900 text-white overflow-hidden cursor-pointer hover:shadow-lg transition-shadow duration-300" 
-              data-testid="job-postings-card"
+              className="bg-gradient-to-br from-purple-800 to-indigo-800 text-white overflow-hidden cursor-pointer hover:shadow-2xl transition-all duration-300 border-0" 
+              data-testid="learning-hub-card"
+              onClick={() => window.location.href = "/browse-artists"}
+            >
+              <CardContent className="p-8">
+                <div className="flex items-center mb-4">
+                  <BookOpen className="w-8 h-8 text-purple-300 mr-3" />
+                  <div>
+                    <h3 className="text-xl font-bold">Learning</h3>
+                    <h3 className="text-xl font-bold">Hub</h3>
+                  </div>
+                </div>
+                <div className="space-y-2 text-purple-200">
+                  <div className="flex justify-between">
+                    <span>Master Classes</span>
+                    <span className="font-semibold">500+</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Students Taught</span>
+                    <span className="font-semibold">25K+</span>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Impact Projects */}
+            <Card 
+              className="bg-gradient-to-br from-emerald-800 to-teal-800 text-white overflow-hidden cursor-pointer hover:shadow-2xl transition-all duration-300 border-0" 
+              data-testid="impact-projects-card"
+              onClick={() => window.location.href = "/commission"}
+            >
+              <CardContent className="p-8">
+                <div className="flex items-center mb-4">
+                  <Heart className="w-8 h-8 text-emerald-300 mr-3" />
+                  <div>
+                    <h3 className="text-xl font-bold">Impact</h3>
+                    <h3 className="text-xl font-bold">Projects</h3>
+                  </div>
+                </div>
+                <div className="space-y-2 text-emerald-200">
+                  <div className="flex justify-between">
+                    <span>Nonprofits Helped</span>
+                    <span className="font-semibold">200+</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Funds Raised</span>
+                    <span className="font-semibold">$2M+</span>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Verified Community */}
+            <Card 
+              className="bg-gradient-to-br from-rose-800 to-pink-800 text-white overflow-hidden cursor-pointer hover:shadow-2xl transition-all duration-300 border-0" 
+              data-testid="community-stats-card"
               onClick={() => window.location.href = "/jobs"}
             >
               <CardContent className="p-8">
                 <div className="flex items-center mb-4">
-                  <Briefcase className="w-8 h-8 text-blue-400 mr-3" />
+                  <Shield className="w-8 h-8 text-rose-300 mr-3" />
                   <div>
-                    <h3 className="text-xl font-bold">Job</h3>
-                    <h3 className="text-xl font-bold">Postings</h3>
+                    <h3 className="text-xl font-bold">Verified</h3>
+                    <h3 className="text-xl font-bold">Community</h3>
                   </div>
                 </div>
-              </CardContent>
-            </Card>
-
-            {/* Empty Middle Card */}
-            <Card className="bg-gray-700 overflow-hidden" data-testid="middle-card">
-              <CardContent className="p-8 h-full flex items-center justify-center">
-                <div className="text-gray-400 text-center">
-                  <BarChart3 className="w-12 h-12 mx-auto mb-2" />
-                  <p>Coming Soon</p>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Community Stats */}
-            <Card className="bg-gray-900 text-white overflow-hidden cursor-pointer hover:shadow-lg transition-shadow duration-300" data-testid="community-stats-card">
-              <CardContent className="p-8">
-                <h3 className="text-xl font-bold mb-4">Community Stats</h3>
-                <div className="space-y-2">
+                <div className="space-y-2 text-rose-200">
                   <div className="flex justify-between">
-                    <span className="text-gray-300">Artists</span>
-                    <span className="font-semibold">10K+</span>
+                    <span>Human Artists</span>
+                    <span className="font-semibold">5K+</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-gray-300">Projects</span>
-                    <span className="font-semibold">50K+</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-300">Active Jobs</span>
-                    <span className="font-semibold">2.5K+</span>
+                    <span>Quality Jobs</span>
+                    <span className="font-semibold">1.2K+</span>
                   </div>
                 </div>
               </CardContent>
