@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { UserDropdown } from "@/components/UserDropdown";
+import GlobalSearch from "@/components/global-search";
 import { Menu, X, MessageSquare, Search, Users } from "lucide-react";
 import { Link } from "wouter";
 
@@ -33,16 +34,7 @@ export default function Navigation() {
 
           {/* Right side with search and auth - balanced with logo */}
           <div className="hidden md:flex items-center space-x-4">
-            <Button 
-              variant="outline" 
-              size="sm" 
-              onClick={() => window.location.href = "/browse-artists"}
-              className="flex items-center space-x-2"
-              data-testid="nav-search-button"
-            >
-              <Search className="w-4 h-4" />
-              <span>Search</span>
-            </Button>
+            <GlobalSearch />
             
             {isAuthenticated && user ? (
               <>
@@ -109,14 +101,9 @@ export default function Navigation() {
               <a href="/about" className="block px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors" data-testid="mobile-nav-about-us">About Us</a>
               
               {/* Mobile Search */}
-              <a 
-                href="/browse-artists"
-                className="flex items-center px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors"
-                data-testid="mobile-nav-search"
-              >
-                <Search className="mr-3 h-4 w-4" />
-                Search Artists
-              </a>
+              <div className="px-3 py-2">
+                <GlobalSearch />
+              </div>
               
               {isAuthenticated && (
                 <>
