@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { UserDropdown } from "@/components/UserDropdown";
-import { Menu, X, MessageSquare, Search } from "lucide-react";
+import { Menu, X, MessageSquare, Search, Users } from "lucide-react";
 import { Link } from "wouter";
 
 export default function Navigation() {
@@ -26,6 +26,7 @@ export default function Navigation() {
               <a href="/browse-artists" className="text-neutral-600 hover:text-primary px-3 py-2 text-sm font-medium transition-colors" data-testid="nav-browse-artists">Browse Artists</a>
               <a href="/jobs" className="text-neutral-600 hover:text-primary px-3 py-2 text-sm font-medium transition-colors" data-testid="nav-find-jobs">Job Board</a>
               <a href="/commission" className="text-neutral-600 hover:text-primary px-3 py-2 text-sm font-medium transition-colors" data-testid="nav-post-commission">Commission Work</a>
+              <a href="/promotion" className="text-neutral-600 hover:text-primary px-3 py-2 text-sm font-medium transition-colors" data-testid="nav-promotion">Artist Tips</a>
               <a href="/about" className="text-neutral-600 hover:text-primary px-3 py-2 text-sm font-medium transition-colors" data-testid="nav-about-us">About Us</a>
               <Button 
                 variant="outline" 
@@ -103,17 +104,29 @@ export default function Navigation() {
               <a href="/browse-artists" className="block px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors" data-testid="mobile-nav-browse-artists">Browse Artists</a>
               <a href="/jobs" className="block px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors" data-testid="mobile-nav-find-jobs">Job Board</a>
               <a href="/commission" className="block px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors" data-testid="mobile-nav-post-commission">Commission Work</a>
+              <a href="/promotion" className="block px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors" data-testid="mobile-nav-promotion">Artist Tips</a>
               <a href="/about" className="block px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors" data-testid="mobile-nav-about-us">About Us</a>
               {isAuthenticated && (
-                <Link
-                  href="/messages"
-                  className="flex items-center px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors"
-                  onClick={() => setMobileMenuOpen(false)}
-                  data-testid="mobile-nav-messages"
-                >
-                  <MessageSquare className="mr-3 h-4 w-4" />
-                  Messages
-                </Link>
+                <>
+                  <Link
+                    href="/home"
+                    className="flex items-center px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors"
+                    onClick={() => setMobileMenuOpen(false)}
+                    data-testid="mobile-nav-dashboard"
+                  >
+                    <Users className="mr-3 h-4 w-4" />
+                    Dashboard
+                  </Link>
+                  <Link
+                    href="/messages"
+                    className="flex items-center px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors"
+                    onClick={() => setMobileMenuOpen(false)}
+                    data-testid="mobile-nav-messages"
+                  >
+                    <MessageSquare className="mr-3 h-4 w-4" />
+                    Messages
+                  </Link>
+                </>
               )}
             </div>
           </div>
