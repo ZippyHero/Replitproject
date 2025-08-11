@@ -1,0 +1,238 @@
+import { useState } from "react";
+import { useAuth } from "@/hooks/useAuth";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
+import { Badge } from "@/components/ui/badge";
+import { useToast } from "@/hooks/use-toast";
+import { Palette, Users, Shield, Mail, Lock, ArrowRight, CheckCircle } from "lucide-react";
+import { Link, useLocation } from "wouter";
+
+export default function SignIn() {
+  const { isAuthenticated } = useAuth();
+  const [, navigate] = useLocation();
+  const { toast } = useToast();
+  const [isLoading, setIsLoading] = useState(false);
+  const [email, setEmail] = useState("");
+
+  // Redirect if already authenticated
+  if (isAuthenticated) {
+    navigate("/home");
+    return null;
+  }
+
+  const handleDemoLogin = async (userType: string) => {
+    setIsLoading(true);
+    try {
+      const response = await fetch("/api/demo-login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ 
+          email: email || "demo@example.com", 
+          userType 
+        }),
+      });
+      
+      if (response.ok) {
+        toast({
+          title: "Welcome to ArtConnect!",
+          description: `Logged in as ${userType}`,
+        });
+        window.location.href = "/home";
+      } else {
+        throw new Error("Login failed");
+      }
+    } catch (error) {
+      toast({
+        title: "Login Failed",
+        description: "Please try again or contact support",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleAdminLogin = async () => {
+    setIsLoading(true);
+    try {
+      const response = await fetch("/api/create-admin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+      });
+      
+      if (response.ok) {
+        toast({
+          title: "Admin Access Granted",
+          description: "Welcome to ArtConnect Admin Dashboard",
+        });
+        window.location.href = "/admin";
+      } else {
+        throw new Error("Admin login failed");
+      }
+    } catch (error) {
+      toast({
+        title: "Admin Login Failed",
+        description: "Please try again or contact support",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100" data-testid="signin-page">
+      {/* Header */}
+      <div className="absolute top-0 left-0 right-0 z-10 p-6">
+        <Link href="/">
+          <div className="flex items-center space-x-3 cursor-pointer hover:opacity-80 transition-opacity" data-testid="logo-link">
+            <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-purple-600 rounded-xl flex items-center justify-center">
+              <Palette className="w-6 h-6 text-white" />
+            </div>
+            <span className="text-2xl font-bold text-gray-900">ArtConnect</span>
+          </div>
+        </Link>
+      </div>
+
+      <div className="flex items-center justify-center min-h-screen p-4">
+        <div className="w-full max-w-4xl grid md:grid-cols-2 gap-8 items-center">
+          {/* Welcome Section */}
+          <div className="space-y-6">
+            <div className="space-y-4">
+              <Badge className="bg-blue-100 text-blue-700 hover:bg-blue-100" data-testid="platform-badge">
+                <CheckCircle className="w-4 h-4 mr-2" />
+                Human-Verified Artists Only
+              </Badge>
+              <h1 className="text-4xl md:text-5xl font-bold text-gray-900 leading-tight" data-testid="signin-title">
+                Welcome to <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-600">ArtConnect</span>
+              </h1>
+              <p className="text-xl text-gray-600 leading-relaxed" data-testid="signin-description">
+                Where authentic creativity meets meaningful opportunities. Join our community of verified human artists and purpose-driven clients.
+              </p>
+            </div>
+
+            {/* Features */}
+            <div className="space-y-4">
+              <div className="flex items-center space-x-3" data-testid="feature-artists">
+                <div className="w-8 h-8 bg-emerald-100 rounded-lg flex items-center justify-center">
+                  <Users className="w-5 h-5 text-emerald-600" />
+                </div>
+                <span className="text-gray-700">Connect with verified professional artists</span>
+              </div>
+              <div className="flex items-center space-x-3" data-testid="feature-projects">
+                <div className="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center">
+                  <Palette className="w-5 h-5 text-purple-600" />
+                </div>
+                <span className="text-gray-700">Discover meaningful creative projects</span>
+              </div>
+              <div className="flex items-center space-x-3" data-testid="feature-impact">
+                <div className="w-8 h-8 bg-rose-100 rounded-lg flex items-center justify-center">
+                  <Shield className="w-5 h-5 text-rose-600" />
+                </div>
+                <span className="text-gray-700">Support social impact initiatives</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Sign In Form */}
+          <Card className="w-full max-w-md mx-auto shadow-xl border-0 bg-white/80 backdrop-blur-sm" data-testid="signin-card">
+            <CardHeader className="text-center space-y-2">
+              <CardTitle className="text-2xl font-bold text-gray-900" data-testid="card-title">Sign In</CardTitle>
+              <CardDescription className="text-gray-600" data-testid="card-description">
+                Choose your account type to get started
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              {/* Email Input */}
+              <div className="space-y-2">
+                <Label htmlFor="email" className="text-sm font-medium text-gray-700">
+                  Email (optional for demo)
+                </Label>
+                <div className="relative">
+                  <Mail className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
+                  <Input
+                    id="email"
+                    type="email"
+                    placeholder="Enter your email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="pl-10 border-gray-200 focus:border-blue-500 focus:ring-blue-500"
+                    data-testid="email-input"
+                  />
+                </div>
+              </div>
+
+              <Separator className="my-6" />
+
+              {/* Demo Login Options */}
+              <div className="space-y-4">
+                <h3 className="text-sm font-medium text-gray-700 text-center">Demo Login Options</h3>
+                
+                <Button
+                  onClick={() => handleDemoLogin("artist")}
+                  disabled={isLoading}
+                  className="w-full bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white"
+                  data-testid="artist-login-button"
+                >
+                  <Users className="w-4 h-4 mr-2" />
+                  Continue as Artist
+                  <ArrowRight className="w-4 h-4 ml-2" />
+                </Button>
+
+                <Button
+                  onClick={() => handleDemoLogin("client")}
+                  disabled={isLoading}
+                  className="w-full bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white"
+                  data-testid="client-login-button"
+                >
+                  <Palette className="w-4 h-4 mr-2" />
+                  Continue as Client
+                  <ArrowRight className="w-4 h-4 ml-2" />
+                </Button>
+
+                <Button
+                  onClick={() => handleDemoLogin("employer")}
+                  disabled={isLoading}
+                  variant="outline"
+                  className="w-full border-purple-200 text-purple-700 hover:bg-purple-50"
+                  data-testid="employer-login-button"
+                >
+                  <Users className="w-4 h-4 mr-2" />
+                  Continue as Employer
+                  <ArrowRight className="w-4 h-4 ml-2" />
+                </Button>
+
+                <Separator className="my-4" />
+
+                {/* Admin Access */}
+                <Button
+                  onClick={handleAdminLogin}
+                  disabled={isLoading}
+                  variant="outline"
+                  className="w-full border-red-200 text-red-700 hover:bg-red-50"
+                  data-testid="admin-login-button"
+                >
+                  <Shield className="w-4 h-4 mr-2" />
+                  Admin Access
+                </Button>
+              </div>
+
+              {/* Footer */}
+              <div className="text-center pt-4">
+                <p className="text-sm text-gray-500">
+                  New to ArtConnect?{" "}
+                  <Link href="/about" className="text-blue-600 hover:text-blue-700 font-medium">
+                    Learn more about our platform
+                  </Link>
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+}

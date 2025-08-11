@@ -21,6 +21,7 @@ import Promotion from "@/pages/promotion";
 import Sources from "@/pages/sources";
 import Rules from "@/pages/rules";
 import VideoPortfolio from "@/pages/video-portfolio";
+import SignIn from "@/pages/signin";
 import ModerationDemo from "@/pages/moderation-demo";
 import AdminDashboard from "@/pages/admin-dashboard";
 import NotFound from "@/pages/not-found";
@@ -31,6 +32,7 @@ function Router() {
   return (
     <Switch>
       {/* Public routes available to everyone */}
+      <Route path="/signin" component={SignIn} />
       <Route path="/jobs" component={Jobs} />
       <Route path="/browse-artists" component={BrowseArtists} />
       <Route path="/commission" component={Commission} />

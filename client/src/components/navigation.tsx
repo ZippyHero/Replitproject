@@ -60,42 +60,14 @@ export default function Navigation() {
               </>
             ) : (
               <div className="flex items-center space-x-2">
-                <Button 
-                  onClick={async () => {
-                    try {
-                      const response = await fetch("/api/demo-login", {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ userEmail: "demo@example.com", userType: "client" }),
-                      });
-                      if (response.ok) window.location.reload();
-                    } catch (error) {
-                      console.error("Login failed:", error);
-                    }
-                  }}
-                  className="bg-blue-600 hover:bg-blue-700 text-white" 
-                  data-testid="button-sign-in-register"
-                >
-                  Demo Login
-                </Button>
-                <Button 
-                  onClick={async () => {
-                    try {
-                      const response = await fetch("/api/create-admin", {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                      });
-                      if (response.ok) window.location.reload();
-                    } catch (error) {
-                      console.error("Admin creation failed:", error);
-                    }
-                  }}
-                  variant="outline"
-                  className="border-red-600 text-red-600 hover:bg-red-50" 
-                  data-testid="button-admin-login"
-                >
-                  Admin
-                </Button>
+                <Link href="/signin">
+                  <Button 
+                    className="bg-blue-600 hover:bg-blue-700 text-white" 
+                    data-testid="button-sign-in"
+                  >
+                    Sign In
+                  </Button>
+                </Link>
               </div>
             )}
           </div>
@@ -170,45 +142,14 @@ export default function Navigation() {
                     </button>
                   </>
                 ) : (
-                  <div className="space-y-2">
+                  <Link href="/signin" onClick={() => setMobileMenuOpen(false)}>
                     <button
-                      onClick={async () => {
-                        setMobileMenuOpen(false);
-                        try {
-                          const response = await fetch("/api/demo-login", {
-                            method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({ userEmail: "demo@example.com", userType: "client" }),
-                          });
-                          if (response.ok) window.location.reload();
-                        } catch (error) {
-                          console.error("Login failed:", error);
-                        }
-                      }}
                       className="w-full px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white text-base font-medium rounded-md transition-colors"
-                      data-testid="mobile-nav-demo-login"
+                      data-testid="mobile-nav-sign-in"
                     >
-                      Demo Login
+                      Sign In
                     </button>
-                    <button
-                      onClick={async () => {
-                        setMobileMenuOpen(false);
-                        try {
-                          const response = await fetch("/api/create-admin", {
-                            method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                          });
-                          if (response.ok) window.location.reload();
-                        } catch (error) {
-                          console.error("Admin creation failed:", error);
-                        }
-                      }}
-                      className="w-full px-3 py-2 border border-red-600 text-red-600 hover:bg-red-50 text-base font-medium rounded-md transition-colors"
-                      data-testid="mobile-nav-admin-login"
-                    >
-                      Admin Login
-                    </button>
-                  </div>
+                  </Link>
                 )}
               </div>
             </div>
