@@ -14,6 +14,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { Palette, Briefcase, MessageSquare, TrendingUp, Star, Users, Clock, Save, Search } from "lucide-react";
 import { PortfolioManager } from "@/components/PortfolioManager";
 import { PortfolioGallery } from "@/components/PortfolioGallery";
+import { DocumentManager } from "@/components/DocumentManager";
 
 export default function Home() {
   const { user, isAuthenticated, isLoading } = useAuth();
@@ -275,6 +276,11 @@ export default function Home() {
         {/* Portfolio Gallery Section */}
         <div className="mb-8" data-testid="gallery-section">
           <PortfolioGallery userId={user?.id} />
+        </div>
+
+        {/* Document Manager Section */}
+        <div className="mb-8" data-testid="document-section">
+          <DocumentManager userId={user?.id} />
         </div>
 
         {/* Quick Actions */}

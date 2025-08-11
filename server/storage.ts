@@ -4,6 +4,7 @@ import {
   portfolioItems,
   portfolios,
   portfolioFiles,
+  userDocuments,
   jobs,
   applications,
   commissions,
@@ -18,6 +19,8 @@ import {
   type InsertPortfolio,
   type PortfolioFile,
   type InsertPortfolioFile,
+  type UserDocument,
+  type InsertUserDocument,
   type Job,
   type InsertJob,
   type Application,
@@ -59,6 +62,14 @@ export interface IStorage {
   getPortfolioFiles(portfolioId: string): Promise<PortfolioFile[]>;
   getPortfolioFile(id: string): Promise<PortfolioFile | undefined>;
   deletePortfolioFile(id: string, portfolioId: string): Promise<void>;
+  
+  // User document operations (resumes and cover letters)
+  addUserDocument(document: InsertUserDocument): Promise<UserDocument>;
+  getUserDocuments(userId: string, documentType?: string): Promise<UserDocument[]>;
+  getUserDocument(id: string): Promise<UserDocument | undefined>;
+  updateUserDocument(id: string, userId: string, updates: Partial<InsertUserDocument>): Promise<UserDocument>;
+  deleteUserDocument(id: string, userId: string): Promise<void>;
+  setActiveDocument(id: string, userId: string, documentType: string): Promise<void>;
   
   // Job operations
   createJob(job: InsertJob): Promise<Job>;
@@ -272,6 +283,83 @@ export class DatabaseStorage implements IStorage {
       .where(and(
         eq(portfolioFiles.id, id),
         eq(portfolioFiles.portfolioId, portfolioId)
+      ));
+  }
+
+  // User document operations
+  async addUserDocument(document: InsertUserDocument): Promise<UserDocument> {
+    const [newDocument] = await db
+      .insert(userDocuments)
+      .values(document)
+      .returning();
+    return newDocument;
+  }
+
+  async getUserDocuments(userId: string, documentType?: string): Promise<UserDocument[]> {
+    if (documentType) {
+      return await db
+        .select()
+        .from(userDocuments)
+        .where(and(
+          eq(userDocuments.userId, userId),
+          eq(userDocuments.documentType, documentType)
+        ))
+        .orderBy(desc(userDocuments.uploadedAt));
+    }
+
+    return await db
+      .select()
+      .from(userDocuments)
+      .where(eq(userDocuments.userId, userId))
+      .orderBy(desc(userDocuments.uploadedAt));
+  }
+
+  async getUserDocument(id: string): Promise<UserDocument | undefined> {
+    const [document] = await db
+      .select()
+      .from(userDocuments)
+      .where(eq(userDocuments.id, id));
+    return document;
+  }
+
+  async updateUserDocument(id: string, userId: string, updates: Partial<InsertUserDocument>): Promise<UserDocument> {
+    const [updatedDocument] = await db
+      .update(userDocuments)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(and(
+        eq(userDocuments.id, id),
+        eq(userDocuments.userId, userId)
+      ))
+      .returning();
+    return updatedDocument;
+  }
+
+  async deleteUserDocument(id: string, userId: string): Promise<void> {
+    await db
+      .delete(userDocuments)
+      .where(and(
+        eq(userDocuments.id, id),
+        eq(userDocuments.userId, userId)
+      ));
+  }
+
+  async setActiveDocument(id: string, userId: string, documentType: string): Promise<void> {
+    // First, set all documents of this type to inactive
+    await db
+      .update(userDocuments)
+      .set({ isActive: false, updatedAt: new Date() })
+      .where(and(
+        eq(userDocuments.userId, userId),
+        eq(userDocuments.documentType, documentType)
+      ));
+
+    // Then set the specified document as active
+    await db
+      .update(userDocuments)
+      .set({ isActive: true, updatedAt: new Date() })
+      .where(and(
+        eq(userDocuments.id, id),
+        eq(userDocuments.userId, userId)
       ));
   }
 

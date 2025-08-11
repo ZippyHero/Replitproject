@@ -237,6 +237,72 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // User documents routes (resumes and cover letters)
+  app.get("/api/user-documents", async (req, res) => {
+    try {
+      const userId = req.user?.claims?.sub || (req.session as any)?.user?.id;
+      const { type } = req.query;
+      
+      const documents = await storage.getUserDocuments(userId, type as string);
+      res.json(documents);
+    } catch (error) {
+      console.error("Error fetching user documents:", error);
+      res.status(500).json({ error: "Failed to fetch documents" });
+    }
+  });
+
+  app.post("/api/user-documents", async (req, res) => {
+    try {
+      const userId = req.user?.claims?.sub || (req.session as any)?.user?.id;
+      const documentData = {
+        ...req.body,
+        userId,
+      };
+
+      const newDocument = await storage.addUserDocument(documentData);
+      res.json(newDocument);
+    } catch (error) {
+      console.error("Error adding user document:", error);
+      res.status(500).json({ error: "Failed to add document" });
+    }
+  });
+
+  app.put("/api/user-documents/:documentId/activate", async (req, res) => {
+    try {
+      const { documentId } = req.params;
+      const userId = req.user?.claims?.sub || (req.session as any)?.user?.id;
+
+      const document = await storage.getUserDocument(documentId);
+      if (!document || document.userId !== userId) {
+        return res.status(404).json({ error: "Document not found" });
+      }
+
+      await storage.setActiveDocument(documentId, userId, document.documentType);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error activating document:", error);
+      res.status(500).json({ error: "Failed to activate document" });
+    }
+  });
+
+  app.delete("/api/user-documents/:documentId", async (req, res) => {
+    try {
+      const { documentId } = req.params;
+      const userId = req.user?.claims?.sub || (req.session as any)?.user?.id;
+
+      const document = await storage.getUserDocument(documentId);
+      if (!document || document.userId !== userId) {
+        return res.status(404).json({ error: "Document not found" });
+      }
+
+      await storage.deleteUserDocument(documentId, userId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting user document:", error);
+      res.status(500).json({ error: "Failed to delete document" });
+    }
+  });
+
   // Demo login for development (remove this in production)
   app.post('/api/demo-login', async (req, res) => {
     try {
