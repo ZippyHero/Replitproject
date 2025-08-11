@@ -2,6 +2,8 @@ import {
   users,
   artistProfiles,
   portfolioItems,
+  portfolios,
+  portfolioFiles,
   jobs,
   applications,
   commissions,
@@ -12,6 +14,10 @@ import {
   type InsertArtistProfile,
   type PortfolioItem,
   type InsertPortfolioItem,
+  type Portfolio,
+  type InsertPortfolio,
+  type PortfolioFile,
+  type InsertPortfolioFile,
   type Job,
   type InsertJob,
   type Application,
@@ -41,6 +47,17 @@ export interface IStorage {
   addPortfolioItem(item: InsertPortfolioItem): Promise<PortfolioItem>;
   getPortfolioItems(artistProfileId: string): Promise<PortfolioItem[]>;
   deletePortfolioItem(id: string, artistProfileId: string): Promise<void>;
+  
+  // User portfolio operations
+  createPortfolio(portfolio: InsertPortfolio): Promise<Portfolio>;
+  getUserPortfolios(userId: string): Promise<Portfolio[]>;
+  updatePortfolio(id: string, userId: string, updates: Partial<InsertPortfolio>): Promise<Portfolio>;
+  deletePortfolio(id: string, userId: string): Promise<void>;
+  
+  // Portfolio file operations
+  addPortfolioFile(file: InsertPortfolioFile): Promise<PortfolioFile>;
+  getPortfolioFiles(portfolioId: string): Promise<PortfolioFile[]>;
+  deletePortfolioFile(id: string, portfolioId: string): Promise<void>;
   
   // Job operations
   createJob(job: InsertJob): Promise<Job>;
@@ -182,6 +199,70 @@ export class DatabaseStorage implements IStorage {
       .where(and(
         eq(portfolioItems.id, id),
         eq(portfolioItems.artistProfileId, artistProfileId)
+      ));
+  }
+
+  // User portfolio operations
+  async createPortfolio(portfolio: InsertPortfolio): Promise<Portfolio> {
+    const [newPortfolio] = await db
+      .insert(portfolios)
+      .values(portfolio)
+      .returning();
+    return newPortfolio;
+  }
+
+  async getUserPortfolios(userId: string): Promise<Portfolio[]> {
+    return await db
+      .select()
+      .from(portfolios)
+      .where(eq(portfolios.userId, userId))
+      .orderBy(desc(portfolios.createdAt));
+  }
+
+  async updatePortfolio(id: string, userId: string, updates: Partial<InsertPortfolio>): Promise<Portfolio> {
+    const [updatedPortfolio] = await db
+      .update(portfolios)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(and(
+        eq(portfolios.id, id),
+        eq(portfolios.userId, userId)
+      ))
+      .returning();
+    return updatedPortfolio;
+  }
+
+  async deletePortfolio(id: string, userId: string): Promise<void> {
+    await db
+      .delete(portfolios)
+      .where(and(
+        eq(portfolios.id, id),
+        eq(portfolios.userId, userId)
+      ));
+  }
+
+  // Portfolio file operations
+  async addPortfolioFile(file: InsertPortfolioFile): Promise<PortfolioFile> {
+    const [newFile] = await db
+      .insert(portfolioFiles)
+      .values(file)
+      .returning();
+    return newFile;
+  }
+
+  async getPortfolioFiles(portfolioId: string): Promise<PortfolioFile[]> {
+    return await db
+      .select()
+      .from(portfolioFiles)
+      .where(eq(portfolioFiles.portfolioId, portfolioId))
+      .orderBy(desc(portfolioFiles.uploadedAt));
+  }
+
+  async deletePortfolioFile(id: string, portfolioId: string): Promise<void> {
+    await db
+      .delete(portfolioFiles)
+      .where(and(
+        eq(portfolioFiles.id, id),
+        eq(portfolioFiles.portfolioId, portfolioId)
       ));
   }
 
