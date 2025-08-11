@@ -347,32 +347,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { email, userType } = req.body;
       const userEmail = email || 'demo@example.com';
       
-      // Try to get existing user first
-      let demoUser = await storage.getUserByEmail(userEmail);
+      // Clear any existing session first
+      (req.session as any).user = null;
       
-      if (!demoUser) {
-        // Create new user if doesn't exist
-        demoUser = await storage.upsertUser({
-          id: `demo-${Date.now()}`,
-          email: userEmail,
-          firstName: 'Demo',
-          lastName: 'User',
-          userType: userType || 'artist',
-          role: userType === 'admin' ? 'admin' : 'user',
-          isVerified: true,
-        });
-      } else {
-        // Update user type if provided
-        if (userType && userType !== demoUser.userType) {
-          demoUser = await storage.upsertUser({
-            ...demoUser,
-            userType: userType,
-            role: userType === 'admin' ? 'admin' : demoUser.role || 'user',
-          });
-        }
-      }
+      // Create clean demo user with consistent ID
+      const userId = `${userType || 'demo'}-main`;
+      const demoUser = await storage.upsertUser({
+        id: userId,
+        email: userEmail,
+        firstName: userType ? userType.charAt(0).toUpperCase() + userType.slice(1) : 'Demo',
+        lastName: 'Demo',
+        userType: userType || 'artist',
+        role: userType === 'admin' ? 'admin' : 'user',
+        isVerified: true,
+      });
       
-      // Set session
+      // Set clean session
       (req.session as any).user = demoUser;
       res.json({ user: demoUser });
     } catch (error) {
@@ -381,16 +371,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Create admin user endpoint
+  // Clean admin user setup endpoint
   app.post('/api/create-admin', async (req, res) => {
     try {
+      // Clear any existing admin session
+      (req.session as any).user = null;
+      
       // Try to get existing admin user first
       let adminUser = await storage.getUserByEmail('admin@artconnect.com');
       
       if (!adminUser) {
-        // Create new admin user if doesn't exist
+        // Create new clean admin user
         adminUser = await storage.upsertUser({
-          id: `admin-${Date.now()}`,
+          id: 'admin-main',
           email: 'admin@artconnect.com',
           firstName: 'Admin',
           lastName: 'User',
@@ -399,16 +392,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
           isVerified: true,
         });
       } else {
-        // Update existing user to ensure admin role
+        // Update existing user to ensure clean admin state
         adminUser = await storage.upsertUser({
-          ...adminUser,
+          id: 'admin-main',
+          email: 'admin@artconnect.com',
+          firstName: 'Admin',
+          lastName: 'User',
           userType: 'admin',
           role: 'admin',
           isVerified: true,
         });
       }
       
-      // Set session
+      // Set clean session
       (req.session as any).user = adminUser;
       res.json({ user: adminUser });
     } catch (error) {
@@ -418,15 +414,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
   
   // Simple auth check for development
-  // Demo logout
+  // Demo logout with session cleanup
   app.post('/api/demo-logout', async (req, res) => {
     try {
+      // Clear session user
       (req.session as any).user = null;
+      
+      // Destroy session completely
       req.session.destroy((err: any) => {
         if (err) {
           console.error('Session destruction error:', err);
           return res.status(500).json({ message: 'Logout failed' });
         }
+        res.clearCookie('connect.sid'); // Clear session cookie
         res.json({ message: 'Logged out successfully' });
       });
     } catch (error) {
