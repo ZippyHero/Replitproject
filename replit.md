@@ -12,8 +12,9 @@ This is a full-stack creative freelance platform built with React, Express, and 
 - Logo navigation: ArtConnect logo always brings users to the landing page (main page)
 - Navigation: "How it works" button changed to "About us" with dedicated About page
 - Landing page: Now the main entry point for all users, regardless of authentication status
-- AI Assistant Widget: Must be present on ALL pages as a floating chat button (added to Landing, Home, Jobs, Commission pages)
+- AI Assistant Widget: Must be present on ALL pages as a floating chat button (added to Landing, Home, Jobs, Commission, Browse Artists, About pages)
 - Widget consistency: The AI Career Assistant should appear identically across all pages with the same floating button interface
+- Top Navigation Widget: Consistent navigation bar copied from main page applied to ALL pages with ArtConnect logo (links to main page), Browse Artists, Job Board, Commission Work, About Us, Search button, and Sign in/Register button
 
 ## System Architecture
 
