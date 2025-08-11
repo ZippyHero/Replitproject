@@ -54,10 +54,18 @@ This is a full-stack creative freelance platform built with React, Express, and 
 - **Passport.js** strategy for OpenID Connect implementation
 - **Memoized OIDC configuration** for performance optimization
 
-### File Management
-- **Local file storage** with configurable upload limits (10MB)
-- **Image optimization** with format validation (JPEG, PNG, GIF, WebP)
-- **Portfolio management** with image upload and organization capabilities
+### File Management & Object Storage
+- **Google Cloud Storage integration** via Replit Object Storage with secure bucket management
+- **Comprehensive file upload support** for 20+ file types including:
+  - Documents: .txt, .doc, .docx, .pdf, .xls, .xlsx, .ppt, .pptx, .csv
+  - Images: .jpg, .jpeg, .png, .gif, .bmp, .tiff
+  - Media: .mp3, .wav, .aac, .wma, .mp4, .avi, .mov, .wmv, .mkv
+  - Archives: .zip, .rar, .7z, .tar, .gz
+  - System/Web files: .exe, .bat, .dll, .html, .htm, .xml, .json, .yml
+- **ObjectUploader component** with modal interface for file selection and progress tracking
+- **Secure file access control** with ACL policies for private user files
+- **Configurable upload limits** (100MB per file, 10 files maximum per upload)
+- **Portfolio management** with direct-to-storage uploads and metadata handling
 
 ## External Dependencies
 
