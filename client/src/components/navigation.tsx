@@ -105,28 +105,58 @@ export default function Navigation() {
                 <GlobalSearch />
               </div>
               
-              {isAuthenticated && (
-                <>
-                  <Link
-                    href="/home"
-                    className="flex items-center px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors"
-                    onClick={() => setMobileMenuOpen(false)}
-                    data-testid="mobile-nav-dashboard"
+              {/* Authentication Section for Mobile */}
+              <div className="border-t border-neutral-300 pt-3 mt-3">
+                {isAuthenticated && user ? (
+                  <>
+                    <Link
+                      href="/home"
+                      className="flex items-center px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors"
+                      onClick={() => setMobileMenuOpen(false)}
+                      data-testid="mobile-nav-dashboard"
+                    >
+                      <Users className="mr-3 h-4 w-4" />
+                      Dashboard
+                    </Link>
+                    <Link
+                      href="/messages"
+                      className="flex items-center px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors"
+                      onClick={() => setMobileMenuOpen(false)}
+                      data-testid="mobile-nav-messages"
+                    >
+                      <MessageSquare className="mr-3 h-4 w-4" />
+                      Messages
+                    </Link>
+                    <button
+                      onClick={() => window.location.href = "/api/logout"}
+                      className="w-full text-left px-3 py-2 text-base font-medium text-red-600 hover:text-red-700 hover:bg-red-50 rounded-md transition-colors"
+                      data-testid="mobile-nav-logout"
+                    >
+                      Logout
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    onClick={async () => {
+                      setMobileMenuOpen(false);
+                      try {
+                        const response = await fetch("/api/demo-login", {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({ userEmail: "demo@example.com", userType: "client" }),
+                        });
+                        if (response.ok) window.location.reload();
+                      } catch (error) {
+                        console.error("Login failed:", error);
+                      }
+                    }}
+                    className="w-full px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white text-base font-medium rounded-md transition-colors"
+                    data-testid="mobile-nav-sign-in-register"
                   >
-                    <Users className="mr-3 h-4 w-4" />
-                    Dashboard
-                  </Link>
-                  <Link
-                    href="/messages"
-                    className="flex items-center px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors"
-                    onClick={() => setMobileMenuOpen(false)}
-                    data-testid="mobile-nav-messages"
-                  >
-                    <MessageSquare className="mr-3 h-4 w-4" />
-                    Messages
-                  </Link>
-                </>
-              )}
+                    Sign in/Register
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         )}
