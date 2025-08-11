@@ -21,14 +21,14 @@ export default function Navigation() {
             </a>
           </div>
 
-          {/* Desktop Navigation - Centered with search and auth */}
-          <div className="hidden md:flex items-center flex-1 justify-center">
-            <div className="flex items-baseline space-x-8">
-              <a href="/browse-artists" className="text-neutral-600 hover:text-primary px-3 py-2 text-sm font-medium transition-colors" data-testid="nav-browse-artists">Browse Artists</a>
-              <a href="/jobs" className="text-neutral-600 hover:text-primary px-3 py-2 text-sm font-medium transition-colors" data-testid="nav-find-jobs">Job Board</a>
-              <a href="/commission" className="text-neutral-600 hover:text-primary px-3 py-2 text-sm font-medium transition-colors" data-testid="nav-post-commission">Commission Work</a>
-              <a href="/promotion" className="text-neutral-600 hover:text-primary px-3 py-2 text-sm font-medium transition-colors" data-testid="nav-promotion">Artist Tips</a>
-              <a href="/about" className="text-neutral-600 hover:text-primary px-3 py-2 text-sm font-medium transition-colors" data-testid="nav-about-us">About Us</a>
+          {/* Desktop Navigation - Evenly spaced buttons */}
+          <div className="hidden md:flex items-center flex-1 justify-center max-w-3xl mx-4">
+            <div className="flex items-center justify-between w-full">
+              <a href="/browse-artists" className="text-neutral-600 hover:text-primary px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap" data-testid="nav-browse-artists">Browse Artists</a>
+              <a href="/jobs" className="text-neutral-600 hover:text-primary px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap" data-testid="nav-find-jobs">Job Board</a>
+              <a href="/commission" className="text-neutral-600 hover:text-primary px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap" data-testid="nav-post-commission">Commission Work</a>
+              <a href="/promotion" className="text-neutral-600 hover:text-primary px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap" data-testid="nav-promotion">Artist Tips</a>
+              <a href="/about" className="text-neutral-600 hover:text-primary px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap" data-testid="nav-about-us">About Us</a>
             </div>
           </div>
 
