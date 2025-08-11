@@ -81,15 +81,7 @@ export default function Home() {
     retry: false,
   });
 
-  const { data: featuredArtists, isLoading: artistsLoading } = useQuery({
-    queryKey: ["/api/artist-profiles"],
-    queryFn: async () => {
-      const res = await fetch("/api/artist-profiles?limit=6");
-      if (!res.ok) throw new Error("Failed to fetch artists");
-      return res.json();
-    },
-    retry: false,
-  });
+
 
   if (isLoading) {
     return (
@@ -357,57 +349,53 @@ export default function Home() {
             </CardContent>
           </Card>
 
-          {/* Featured Artists */}
-          <Card data-testid="featured-artists-card">
+          {/* Want to promote yourself? */}
+          <Card data-testid="promote-yourself-card">
             <CardHeader>
-              <CardTitle className="flex items-center space-x-2" data-testid="featured-artists-title">
-                <Star className="w-5 h-5" />
-                <span>Featured Artists</span>
+              <CardTitle className="flex items-center space-x-2" data-testid="promote-yourself-title">
+                <TrendingUp className="w-5 h-5" />
+                <span>Want to promote yourself?</span>
               </CardTitle>
             </CardHeader>
-            <CardContent>
-              {artistsLoading ? (
-                <div className="space-y-4">
-                  {[...Array(3)].map((_, i) => (
-                    <div key={i} className="animate-pulse flex space-x-3" data-testid={`artist-skeleton-${i}`}>
-                      <div className="w-10 h-10 bg-neutral-200 rounded-full"></div>
-                      <div className="flex-1">
-                        <div className="h-4 bg-neutral-200 rounded mb-2"></div>
-                        <div className="h-3 bg-neutral-200 rounded w-2/3"></div>
-                      </div>
-                    </div>
-                  ))}
+            <CardContent className="space-y-4">
+              <p className="text-neutral-600" data-testid="promote-yourself-description">
+                Stand out from the crowd and showcase your creative talents to potential clients and employers.
+              </p>
+              
+              <div className="space-y-3">
+                <div className="flex items-start space-x-3" data-testid="promotion-tip-1">
+                  <div className="w-6 h-6 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <Palette className="w-3 h-3 text-primary" />
+                  </div>
+                  <div>
+                    <h4 className="font-medium text-neutral-800 text-sm">Complete Your Profile</h4>
+                    <p className="text-xs text-neutral-600">Add a compelling bio, showcase your skills, and upload your best work</p>
+                  </div>
                 </div>
-              ) : featuredArtists && featuredArtists.length > 0 ? (
-                <div className="space-y-4">
-                  {featuredArtists.slice(0, 3).map((artist: any, index: number) => (
-                    <div key={artist.id} className="flex items-center space-x-3 border-b border-neutral-100 pb-4 last:border-b-0" data-testid={`artist-item-${index}`}>
-                      <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center" data-testid={`artist-avatar-${index}`}>
-                        <span className="text-primary font-semibold text-sm">
-                          {artist.displayName?.charAt(0) || 'A'}
-                        </span>
-                      </div>
-                      <div className="flex-1">
-                        <h4 className="font-semibold text-neutral-800" data-testid={`artist-name-${index}`}>
-                          {artist.displayName}
-                        </h4>
-                        <p className="text-sm text-neutral-600" data-testid={`artist-specialty-${index}`}>
-                          {artist.specialty}
-                        </p>
-                      </div>
-                      <Button variant="outline" size="sm" onClick={() => window.location.href = `/artist/${artist.userId}`} data-testid={`artist-view-${index}`}>
-                        View Profile
-                      </Button>
-                    </div>
-                  ))}
+                
+                <div className="flex items-start space-x-3" data-testid="promotion-tip-2">
+                  <div className="w-6 h-6 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <Star className="w-3 h-3 text-primary" />
+                  </div>
+                  <div>
+                    <h4 className="font-medium text-neutral-800 text-sm">Build Your Portfolio</h4>
+                    <p className="text-xs text-neutral-600">Upload high-quality samples of your creative work and keep it updated</p>
+                  </div>
                 </div>
-              ) : (
-                <p className="text-neutral-500 text-center py-8" data-testid="no-artists-message">
-                  No featured artists available
-                </p>
-              )}
-              <Button variant="outline" className="w-full mt-4" onClick={() => window.location.href = "/browse-artists"} data-testid="view-all-artists">
-                Browse All Artists
+                
+                <div className="flex items-start space-x-3" data-testid="promotion-tip-3">
+                  <div className="w-6 h-6 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <MessageSquare className="w-3 h-3 text-primary" />
+                  </div>
+                  <div>
+                    <h4 className="font-medium text-neutral-800 text-sm">Stay Active</h4>
+                    <p className="text-xs text-neutral-600">Apply to jobs, respond to messages, and engage with the community</p>
+                  </div>
+                </div>
+              </div>
+
+              <Button className="w-full mt-4" onClick={() => window.location.href = "/create-profile"} data-testid="enhance-profile">
+                Enhance Your Profile
               </Button>
             </CardContent>
           </Card>

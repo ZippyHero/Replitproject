@@ -16,6 +16,7 @@ This is a full-stack creative freelance platform built with React, Express, and 
 - Widget consistency: The AI Career Assistant should appear identically across all pages with the same floating button interface
 - Top Navigation Widget: Consistent navigation bar copied from main page applied to ALL pages with ArtConnect logo (links to main page), Browse Artists, Job Board, Commission Work, About Us, Search button, clickable profile picture icon (links to profile page) for logged in users, and authentication-aware button (Sign in/Register for logged out users, Logout for logged in users)
 - Development workflow: Always restart application when finishing requests and thoroughly check code/test functionality
+- Profile page layout: Featured Artists section replaced with "Want to promote yourself?" section containing promotional tips and profile enhancement guidance
 
 ## System Architecture
 
