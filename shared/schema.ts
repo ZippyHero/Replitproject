@@ -285,6 +285,11 @@ export const portfolioFiles = pgTable("portfolio_files", {
   fileUrl: varchar("file_url").notNull(),
   fileType: varchar("file_type").notNull(),
   fileSize: integer("file_size"),
+  duration: integer("duration"), // Video duration in seconds
+  isVideo: boolean("is_video").default(false),
+  videoCategory: varchar("video_category"), // 'process', 'timelapse', 'tutorial', 'progress_update'
+  description: text("description"),
+  thumbnailUrl: varchar("thumbnail_url"),
   uploadedAt: timestamp("uploaded_at").defaultNow(),
 });
 

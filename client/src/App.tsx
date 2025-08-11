@@ -20,6 +20,7 @@ import Messages from "@/pages/messages";
 import Promotion from "@/pages/promotion";
 import Sources from "@/pages/sources";
 import Rules from "@/pages/rules";
+import VideoPortfolio from "@/pages/video-portfolio";
 import ModerationDemo from "@/pages/moderation-demo";
 import AdminDashboard from "@/pages/admin-dashboard";
 import NotFound from "@/pages/not-found";
@@ -37,6 +38,7 @@ function Router() {
       <Route path="/promotion" component={Promotion} />
       <Route path="/sources" component={Sources} />
       <Route path="/rules" component={Rules} />
+      <Route path="/video-portfolio" component={VideoPortfolio} />
       <Route path="/moderation-demo" component={ModerationDemo} />
       <Route path="/admin" component={AdminDashboard} />
       <Route path="/artist/:userId" component={ArtistProfile} />
