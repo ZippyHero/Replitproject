@@ -342,10 +342,36 @@ export default function Jobs() {
                 </CardContent>
               </Card>
 
-              {/* Quick Filters for Creative Careers */}
+              {/* Combined Search Bar and Quick Filters */}
               <Card className="border-2 border-emerald-200 bg-emerald-50">
                 <CardContent className="p-4">
                   <div className="space-y-4">
+                    {/* Search Bar */}
+                    <div className="flex items-center space-x-4">
+                      <div className="relative flex-1">
+                        <Search className="w-4 h-4 text-neutral-500 absolute left-3 top-1/2 transform -translate-y-1/2" />
+                        <Input
+                          type="text"
+                          placeholder="Search by genre, field, role, or skill... (e.g., 'Traditional & Fine Arts', 'Digital Art & Design', 'photography')"
+                          value={careerSearchQuery}
+                          onChange={(e) => setCareerSearchQuery(e.target.value)}
+                          className="pl-10 pr-4 bg-white"
+                          data-testid="career-search-input"
+                        />
+                      </div>
+                      {careerSearchQuery && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setCareerSearchQuery("")}
+                          data-testid="clear-career-search"
+                        >
+                          <X className="w-4 h-4" />
+                        </Button>
+                      )}
+                    </div>
+
+                    {/* Quick Filters */}
                     <div className="flex flex-col gap-3">
                       <span className="text-sm font-medium text-neutral-700">Quick Filters - Popular Creative Careers:</span>
                       <div className="flex flex-wrap gap-2">
@@ -353,7 +379,7 @@ export default function Jobs() {
                           variant="outline"
                           size="sm"
                           onClick={() => setCareerSearchQuery("UI UX Design")}
-                          className="hover:bg-purple-50 hover:border-purple-300"
+                          className="hover:bg-purple-50 hover:border-purple-300 bg-white"
                           data-testid="career-filter-ui-ux"
                         >
                           <Palette className="w-3 h-3 mr-1" />
@@ -363,7 +389,7 @@ export default function Jobs() {
                           variant="outline"
                           size="sm"
                           onClick={() => setCareerSearchQuery("Graphic Design")}
-                          className="hover:bg-blue-50 hover:border-blue-300"
+                          className="hover:bg-blue-50 hover:border-blue-300 bg-white"
                           data-testid="career-filter-graphic-design"
                         >
                           <Palette className="w-3 h-3 mr-1" />
@@ -373,7 +399,7 @@ export default function Jobs() {
                           variant="outline"
                           size="sm"
                           onClick={() => setCareerSearchQuery("Illustration")}
-                          className="hover:bg-green-50 hover:border-green-300"
+                          className="hover:bg-green-50 hover:border-green-300 bg-white"
                           data-testid="career-filter-illustration"
                         >
                           <Palette className="w-3 h-3 mr-1" />
@@ -383,7 +409,7 @@ export default function Jobs() {
                           variant="outline"
                           size="sm"
                           onClick={() => setCareerSearchQuery("Video Animation")}
-                          className="hover:bg-red-50 hover:border-red-300"
+                          className="hover:bg-red-50 hover:border-red-300 bg-white"
                           data-testid="career-filter-video-animation"
                         >
                           <Video className="w-3 h-3 mr-1" />
@@ -393,7 +419,7 @@ export default function Jobs() {
                           variant="outline"
                           size="sm"
                           onClick={() => setCareerSearchQuery("Photography")}
-                          className="hover:bg-yellow-50 hover:border-yellow-300"
+                          className="hover:bg-yellow-50 hover:border-yellow-300 bg-white"
                           data-testid="career-filter-photography"
                         >
                           <Camera className="w-3 h-3 mr-1" />
@@ -403,7 +429,7 @@ export default function Jobs() {
                           variant="outline"
                           size="sm"
                           onClick={() => setCareerSearchQuery("3D Arts")}
-                          className="hover:bg-indigo-50 hover:border-indigo-300"
+                          className="hover:bg-indigo-50 hover:border-indigo-300 bg-white"
                           data-testid="career-filter-3d-arts"
                         >
                           <Award className="w-3 h-3 mr-1" />
@@ -413,7 +439,7 @@ export default function Jobs() {
                           variant="outline"
                           size="sm"
                           onClick={() => setCareerSearchQuery("Music Audio Production")}
-                          className="hover:bg-teal-50 hover:border-teal-300"
+                          className="hover:bg-teal-50 hover:border-teal-300 bg-white"
                           data-testid="career-filter-music-audio"
                         >
                           <Music className="w-3 h-3 mr-1" />
@@ -423,7 +449,7 @@ export default function Jobs() {
                           variant="outline"
                           size="sm"
                           onClick={() => setCareerSearchQuery("Traditional Fine Arts")}
-                          className="hover:bg-amber-50 hover:border-amber-300"
+                          className="hover:bg-amber-50 hover:border-amber-300 bg-white"
                           data-testid="career-filter-traditional-arts"
                         >
                           <Palette className="w-3 h-3 mr-1" />
@@ -433,7 +459,7 @@ export default function Jobs() {
                           variant="outline"
                           size="sm"
                           onClick={() => setCareerSearchQuery("Digital Art")}
-                          className="hover:bg-pink-50 hover:border-pink-300"
+                          className="hover:bg-pink-50 hover:border-pink-300 bg-white"
                           data-testid="career-filter-digital-art"
                         >
                           <Lightbulb className="w-3 h-3 mr-1" />
@@ -443,71 +469,13 @@ export default function Jobs() {
                           variant="outline"
                           size="sm"
                           onClick={() => setCareerSearchQuery("")}
-                          className="hover:bg-gray-50 hover:border-gray-300"
+                          className="hover:bg-gray-50 hover:border-gray-300 bg-white"
                           data-testid="career-filter-clear-all"
                         >
                           <X className="w-3 h-3 mr-1" />
                           Clear All
                         </Button>
                       </div>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Career Search Bar */}
-              <Card className="border-2 border-dashed border-neutral-200">
-                <CardContent className="p-4">
-                  <div className="flex items-center space-x-4">
-                    <div className="relative flex-1">
-                      <Search className="w-4 h-4 text-neutral-500 absolute left-3 top-1/2 transform -translate-y-1/2" />
-                      <Input
-                        type="text"
-                        placeholder="Search by genre, field, role, or skill... (e.g., 'Traditional & Fine Arts', 'Digital Art & Design', 'photography')"
-                        value={careerSearchQuery}
-                        onChange={(e) => setCareerSearchQuery(e.target.value)}
-                        className="pl-10 pr-4"
-                        data-testid="career-search-input"
-                      />
-                    </div>
-                    {careerSearchQuery && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => setCareerSearchQuery("")}
-                        data-testid="clear-career-search"
-                      >
-                        <X className="w-4 h-4" />
-                      </Button>
-                    )}
-                  </div>
-                  <div className="mt-3">
-                    {/* Genre Filter Buttons */}
-                    <div className="flex flex-wrap gap-2 mb-3">
-                      <span className="text-sm font-medium text-neutral-700 mr-2 self-center">Quick Filters:</span>
-                      {genres.map((genre) => (
-                        <Button
-                          key={genre}
-                          variant={careerSearchQuery.toLowerCase() === genre.toLowerCase() ? "default" : "outline"}
-                          size="sm"
-                          onClick={() => setCareerSearchQuery(genre)}
-                          className="text-xs"
-                          data-testid={`genre-filter-${genre.replace(/\s+/g, '-').toLowerCase()}`}
-                        >
-                          {genre}
-                        </Button>
-                      ))}
-                      {careerSearchQuery && (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => setCareerSearchQuery("")}
-                          className="text-xs"
-                          data-testid="clear-all-filters"
-                        >
-                          Clear All
-                        </Button>
-                      )}
                     </div>
 
                     {/* Search Results Info */}
