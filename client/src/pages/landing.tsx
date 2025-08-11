@@ -5,6 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { UserDropdown } from "@/components/UserDropdown";
+import Navigation from "@/components/navigation";
 import AIAssistant from "@/components/ai-assistant";
 import { Star, Shield, Palette, Building, Handshake, Trophy, Play, Clock, Users, Bookmark, Search } from "lucide-react";
 import { useLocation } from "wouter";
@@ -121,47 +122,7 @@ export default function Landing() {
       {/* AI Assistant Widget */}
       <AIAssistant />
       
-      {/* Navigation */}
-      <nav className="bg-white shadow-sm border-b border-neutral-200 sticky top-0 z-50" data-testid="navigation">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <div className="flex items-center">
-              <a href="/" className="cursor-pointer hover:opacity-80 transition-opacity" data-testid="logo-link">
-                <h1 className="text-2xl font-inter font-bold text-primary" data-testid="logo">ArtConnect</h1>
-              </a>
-            </div>
-
-            <div className="hidden md:block">
-              <div className="ml-10 flex items-baseline space-x-8">
-                <a href="/browse-artists" className="text-neutral-600 hover:text-primary px-3 py-2 text-sm font-medium transition-colors" data-testid="nav-browse-artists">Browse Artists</a>
-                <a href="/jobs" className="text-neutral-600 hover:text-primary px-3 py-2 text-sm font-medium transition-colors" data-testid="nav-find-jobs">Job Board</a>
-                <a href="/commission" className="text-neutral-600 hover:text-primary px-3 py-2 text-sm font-medium transition-colors" data-testid="nav-post-commission">Commission Work</a>
-                <a href="/about" className="text-neutral-600 hover:text-primary px-3 py-2 text-sm font-medium transition-colors" data-testid="nav-about-us">About Us</a>
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  onClick={() => window.location.href = "/browse-artists"}
-                  className="flex items-center space-x-2 ml-4"
-                  data-testid="nav-search-button"
-                >
-                  <Search className="w-4 h-4" />
-                  <span>Search</span>
-                </Button>
-              </div>
-            </div>
-
-            <div className="hidden md:flex items-center space-x-3">
-              {isAuthenticated && user ? (
-                <UserDropdown user={user} onLogout={() => window.location.href = "/api/logout"} />
-              ) : (
-                <Button onClick={handleGetStarted} className="bg-blue-600 hover:bg-blue-700 text-white" data-testid="button-sign-in-register">
-                  Sign in/Register
-                </Button>
-              )}
-            </div>
-          </div>
-        </div>
-      </nav>
+      <Navigation />
 
       {/* Hero Section */}
       <section className="relative bg-gradient-to-br from-primary/5 via-secondary/5 to-accent/5 py-20 lg:py-28" data-testid="hero-section">
