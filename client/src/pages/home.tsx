@@ -13,6 +13,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { Palette, Briefcase, MessageSquare, TrendingUp, Star, Users, Clock, Save, Search } from "lucide-react";
 import { PortfolioManager } from "@/components/PortfolioManager";
+import { PortfolioGallery } from "@/components/PortfolioGallery";
 
 export default function Home() {
   const { user, isAuthenticated, isLoading } = useAuth();
@@ -269,6 +270,11 @@ export default function Home() {
         {/* Portfolio Management Section */}
         <div className="mb-8" data-testid="portfolio-section">
           <PortfolioManager userId={user?.id} />
+        </div>
+
+        {/* Portfolio Gallery Section */}
+        <div className="mb-8" data-testid="gallery-section">
+          <PortfolioGallery userId={user?.id} />
         </div>
 
         {/* Quick Actions */}
