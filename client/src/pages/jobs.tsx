@@ -28,7 +28,8 @@ import {
   Music,
   Video,
   Camera,
-  Lightbulb
+  Lightbulb,
+  Database
 } from "lucide-react";
 import { Link } from "wouter";
 
@@ -132,7 +133,7 @@ export default function Jobs() {
       genre: "Digital Art & Design",
       icon: <Palette className="w-8 h-8 text-purple-600" />,
       description: "Modern digital creation with cutting-edge tools and technology integration",
-      roles: ["UI/UX Designer ($60-150K)", "Digital Painter ($45-95K)", "Graphic Designer ($37-103K)", "Web Designer ($50-100K)", "Digital Matte Painter ($70-140K)", "Vector Artist ($40-85K)", "Pixel Artist ($35-80K)", "Mobile Game Artist ($55-120K)", "Motion Graphics Artist ($65-125K)", "VR/AR Artist ($70-160K)", "NFT Artist ($30-210K)", "Video Game Texture Artist ($50-110K)", "Game Environment Artist ($60-140K)", "Game Prop Artist ($50-105K)", "Logo Designer ($40-90K)", "Emote/Sticker Artist ($25-75K)", "Social Media Content Illustrator ($35-85K)", "Digital Children's Book Illustrator ($45-95K)"],
+      roles: ["UI/UX Designer ($48-192K)", "Digital Painter ($45-95K)", "Graphic Designer ($37-103K)", "Web Designer ($50-100K)", "Digital Matte Painter ($70-140K)", "Vector Artist ($40-85K)", "Pixel Artist ($35-80K)", "Mobile Game Artist ($55-120K)", "Motion Graphics Artist ($65-125K)", "VR/AR Artist ($70-160K)", "NFT Artist ($30-210K)", "Video Game Texture Artist ($50-110K)", "Game Environment Artist ($60-140K)", "Game Prop Artist ($50-105K)", "Logo Designer ($40-90K)", "Emote/Sticker Artist ($25-75K)", "Social Media Content Illustrator ($35-85K)", "Digital Children's Book Illustrator ($45-95K)"],
       averageSalary: "$25K - $210K",
       growthRate: "Very High",
       skills: ["Adobe Creative Suite", "Figma", "Digital Painting", "Typography", "AI Tools", "3D Software"],
@@ -379,10 +380,16 @@ export default function Jobs() {
                         The creative industry offers diverse career opportunities beyond traditional art. 
                         Explore different fields, understand job requirements, and learn what it takes to succeed in creative professions.
                       </p>
-                      <div className="flex flex-wrap gap-2">
+                      <div className="flex flex-wrap gap-2 items-center">
                         <Badge variant="secondary" className="bg-purple-100 text-purple-800">Career Planning</Badge>
                         <Badge variant="secondary" className="bg-blue-100 text-blue-800">Skill Development</Badge>
                         <Badge variant="secondary" className="bg-green-100 text-green-800">Industry Insights</Badge>
+                        <Link href="/sources">
+                          <Button variant="link" size="sm" className="text-purple-600 hover:text-purple-700 p-0 h-auto">
+                            <Database className="w-3 h-3 mr-1" />
+                            View Data Sources
+                          </Button>
+                        </Link>
                       </div>
                     </div>
                   </div>
