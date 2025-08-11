@@ -259,6 +259,10 @@ export default function About() {
                   </li>
                   <li className="flex items-start gap-2">
                     <div className="w-2 h-2 bg-blue-600 rounded-full mt-2 flex-shrink-0"></div>
+                    <span><strong>Safe Content:</strong> No content depicting children inappropriately, no harmful or hateful material.</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <div className="w-2 h-2 bg-blue-600 rounded-full mt-2 flex-shrink-0"></div>
                     <span><strong>Professional Standards:</strong> Honor commitments, meet deadlines, and maintain quality work.</span>
                   </li>
                 </ul>

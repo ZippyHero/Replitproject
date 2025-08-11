@@ -125,7 +125,7 @@ export default function Rules() {
 
                 {/* Content Standards */}
                 <div>
-                  <h3 className="text-lg font-semibold mb-3 text-blue-900">4. Content Standards</h3>
+                  <h3 className="text-lg font-semibold mb-3 text-blue-900">4. Content Standards & Safety</h3>
                   <ul className="space-y-2 ml-4">
                     <li className="flex items-start gap-2">
                       <CheckCircle className="w-4 h-4 text-green-500 mt-1 flex-shrink-0" />
@@ -136,8 +136,20 @@ export default function Rules() {
                       <span>No plagiarism, copyright infringement, or stolen artwork</span>
                     </li>
                     <li className="flex items-start gap-2">
+                      <AlertTriangle className="w-4 h-4 text-red-500 mt-1 flex-shrink-0" />
+                      <span><strong>Child Safety:</strong> No content depicting children in sexual, suggestive, or fetish contexts</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <AlertTriangle className="w-4 h-4 text-red-500 mt-1 flex-shrink-0" />
+                      <span><strong>Adult Content:</strong> No pornography or fetish content. Tasteful artistic nudity (life drawing) is permitted for adults only</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <AlertTriangle className="w-4 h-4 text-red-500 mt-1 flex-shrink-0" />
+                      <span><strong>Harmful Content:</strong> No hateful, threatening, or content that promotes harm to individuals or groups</span>
+                    </li>
+                    <li className="flex items-start gap-2">
                       <CheckCircle className="w-4 h-4 text-green-500 mt-1 flex-shrink-0" />
-                      <span>Maintain high quality standards in all submissions</span>
+                      <span>Maintain high quality standards and appropriate content in all submissions</span>
                     </li>
                   </ul>
                 </div>
@@ -164,6 +176,57 @@ export default function Rules() {
             </CardContent>
           </Card>
 
+          {/* Detailed Content Guidelines */}
+          <Card data-testid="detailed-content-guidelines">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-3">
+                <Shield className="w-6 h-6 text-red-500" />
+                Detailed Content Guidelines
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-6">
+                <div>
+                  <h4 className="font-semibold text-red-900 mb-3">Child Safety (Zero Tolerance)</h4>
+                  <div className="bg-red-50 border-l-4 border-red-400 p-4">
+                    <ul className="space-y-2 text-red-800">
+                      <li>• No depictions of children in sexual, suggestive, or fetish contexts</li>
+                      <li>• No sexualized drawings, photos, or artistic representations of minors</li>
+                      <li>• Life drawing and artistic nudity must feature adults only</li>
+                      <li>• Violations result in immediate permanent account termination</li>
+                    </ul>
+                  </div>
+                </div>
+
+                <div>
+                  <h4 className="font-semibold text-orange-900 mb-3">Adult Content Guidelines</h4>
+                  <div className="bg-orange-50 border-l-4 border-orange-400 p-4">
+                    <ul className="space-y-2 text-orange-800">
+                      <li>• No pornographic content or explicit sexual material</li>
+                      <li>• No fetish content or sexual fetishization</li>
+                      <li>• Tasteful artistic nudity (life drawing) is permitted for educational/artistic purposes</li>
+                      <li>• Mild lewd artistic content may be acceptable if tasteful and not explicit</li>
+                      <li>• All adult content must be appropriately tagged and age-restricted</li>
+                    </ul>
+                  </div>
+                </div>
+
+                <div>
+                  <h4 className="font-semibold text-blue-900 mb-3">Harmful Content Prohibition</h4>
+                  <div className="bg-blue-50 border-l-4 border-blue-400 p-4">
+                    <ul className="space-y-2 text-blue-800">
+                      <li>• No hateful content targeting individuals or groups based on identity</li>
+                      <li>• No content promoting violence, harm, or dangerous activities</li>
+                      <li>• No harassment, bullying, or targeted abuse</li>
+                      <li>• No content that threatens or intimidates others</li>
+                      <li>• Report harmful content immediately through our support system</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
           {/* Enforcement and Consequences */}
           <Card data-testid="enforcement-section">
             <CardHeader>
@@ -185,6 +248,8 @@ export default function Rules() {
                     <li>• Repeated violations: Temporary account suspension</li>
                     <li>• Severe violations: Permanent account termination</li>
                     <li>• AI content violations: Immediate removal and account review</li>
+                    <li>• <strong>Child safety violations: Immediate permanent ban</strong></li>
+                    <li>• <strong>Harmful/hateful content: Immediate removal and account suspension</strong></li>
                   </ul>
                 </div>
 
