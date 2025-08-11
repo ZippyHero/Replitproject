@@ -13,9 +13,6 @@ import { Label } from "@/components/ui/label";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { Palette, Briefcase, MessageSquare, TrendingUp, Star, Users, Clock, Save, Search } from "lucide-react";
-import { PortfolioManager } from "@/components/PortfolioManager";
-import { PortfolioGallery } from "@/components/PortfolioGallery";
-import { DocumentManager } from "@/components/DocumentManager";
 
 export default function Home() {
   const { user, isAuthenticated, isLoading } = useAuth();
@@ -207,19 +204,24 @@ export default function Home() {
           </Card>
         </div>
 
-        {/* Portfolio Management Section */}
-        <div className="mb-8" data-testid="portfolio-section">
-          <PortfolioManager userId={user?.id} />
-        </div>
-
-        {/* Portfolio Gallery Section */}
+        {/* Portfolio Gallery Section - Now handled by Gallery page */}
         <div className="mb-8" data-testid="gallery-section">
-          <PortfolioGallery userId={user?.id} />
-        </div>
-
-        {/* Document Manager Section */}
-        <div className="mb-8" data-testid="document-section">
-          <DocumentManager userId={user?.id} />
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center space-x-2">
+                <Palette className="w-5 h-5" />
+                <span>Your Creative Portfolio</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-neutral-600 mb-4">
+                Share your creative work with the world through our comprehensive Gallery system.
+              </p>
+              <Button onClick={() => window.location.href = "/gallery"} data-testid="visit-gallery">
+                Visit Gallery
+              </Button>
+            </CardContent>
+          </Card>
         </div>
 
         {/* Quick Actions */}
