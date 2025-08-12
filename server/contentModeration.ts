@@ -241,7 +241,7 @@ Respond ONLY with JSON format:
   // Anthropic text content scanning
   private async performAnthropicScan(content: string, contentType: string): Promise<ModerationResult> {
     try {
-      const response = await this.anthropic!.messages.create({
+      const response: any = await this.anthropic!.messages.create({
         model: "claude-sonnet-4-20250514", // Latest Claude model
         max_tokens: 500,
         messages: [
@@ -270,7 +270,8 @@ Respond ONLY with JSON format:
         ]
       });
 
-      const result = JSON.parse(response.content[0].text);
+      const responseContent: any = response.content[0];
+      const result = JSON.parse(responseContent.type === 'text' ? responseContent.text : '{}');
       
       return {
         isViolation: result.violation || false,
@@ -295,7 +296,7 @@ Respond ONLY with JSON format:
   // Anthropic image content scanning
   private async performAnthropicImageScan(imageBase64: string, filename?: string): Promise<ModerationResult> {
     try {
-      const response = await this.anthropic!.messages.create({
+      const response: any = await this.anthropic!.messages.create({
         model: "claude-sonnet-4-20250514", // Latest Claude model with vision
         max_tokens: 500,
         messages: [
@@ -336,7 +337,8 @@ Respond ONLY with JSON format:
         ]
       });
 
-      const result = JSON.parse(response.content[0].text);
+      const content = response.content[0];
+      const result = JSON.parse(content.type === 'text' ? content.text : '{}');
       
       return {
         isViolation: result.violation || false,
