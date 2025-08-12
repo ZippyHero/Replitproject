@@ -1,299 +1,349 @@
 import { useState } from "react";
-import { ObjectUploader } from "@/components/ObjectUploader";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { useToast } from "@/hooks/use-toast";
-import { Play, Upload, Clock, FileVideo, Image, Music, File } from "lucide-react";
-import type { UploadResult } from "@uppy/core";
+import { Checkbox } from "@/components/ui/checkbox";
+import { 
+  Upload, 
+  X, 
+  File, 
+  Image, 
+  Video, 
+  Music, 
+  FileText,
+  AlertCircle,
+  CheckCircle,
+  Loader2
+} from "lucide-react";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 
-export interface MediaUploaderProps {
-  onUploadComplete?: (media: any) => void;
+interface MediaUploaderProps {
+  portfolioId: string;
+  onClose: () => void;
+  onUploadComplete: () => void;
 }
 
-export function MediaUploader({ onUploadComplete }: MediaUploaderProps) {
+interface FileWithMetadata {
+  file: File;
+  title: string;
+  description: string;
+  category: string;
+  isPublic: boolean;
+  preview?: string;
+}
+
+export function MediaUploader({ portfolioId, onClose, onUploadComplete }: MediaUploaderProps) {
+  const [files, setFiles] = useState<FileWithMetadata[]>([]);
   const [isUploading, setIsUploading] = useState(false);
-  const [mediaType, setMediaType] = useState<"video" | "image" | "audio">("video");
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [category, setCategory] = useState("");
-  const [tags, setTags] = useState("");
-  const { toast } = useToast();
+  const [uploadProgress, setUploadProgress] = useState<{ [key: string]: number }>({});
 
-  const handleGetUploadParameters = async () => {
-    try {
-      const response = await fetch("/api/objects/upload", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+  const uploadMutation = useMutation({
+    mutationFn: async (fileData: FileWithMetadata) => {
+      const formData = new FormData();
+      formData.append('file', fileData.file);
+      formData.append('title', fileData.title);
+      formData.append('description', fileData.description);
+      formData.append('category', fileData.category);
+      formData.append('isPublic', fileData.isPublic.toString());
+
+      return await apiRequest(`/api/portfolios/${portfolioId}/files`, {
+        method: 'POST',
+        body: formData
       });
-      
-      if (!response.ok) throw new Error("Failed to get upload URL");
-      
-      const { uploadURL } = await response.json();
-      return {
-        method: "PUT" as const,
-        url: uploadURL,
-      };
-    } catch (error) {
-      toast({
-        title: "Upload Error",
-        description: "Failed to prepare upload. Please try again.",
-        variant: "destructive",
-      });
-      throw error;
     }
-  };
+  });
 
-  const handleUploadComplete = async (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
-    setIsUploading(true);
-    try {
-      const uploadedFile = result.successful?.[0];
-      if (!uploadedFile?.uploadURL) {
-        throw new Error("No upload URL found");
+  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const selectedFiles = Array.from(event.target.files || []);
+    
+    selectedFiles.forEach((file) => {
+      // Check file type and size
+      if (file.size > 100 * 1024 * 1024) { // 100MB limit
+        alert(`File ${file.name} is too large. Maximum size is 100MB.`);
+        return;
       }
 
-      // Create media entry
-      const response = await fetch("/api/media", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          mediaUrl: uploadedFile.uploadURL,
-          title: title || uploadedFile.name,
-          description,
-          type: mediaType,
-          category,
-          tags: tags.split(",").map(tag => tag.trim()).filter(Boolean),
-          fileName: uploadedFile.name,
-          fileSize: uploadedFile.size,
-        }),
-      });
+      const fileWithMetadata: FileWithMetadata = {
+        file,
+        title: file.name.split('.')[0], // Remove extension
+        description: '',
+        category: getFileCategory(file.type),
+        isPublic: true,
+        preview: file.type.startsWith('image/') ? URL.createObjectURL(file) : undefined
+      };
 
-      if (!response.ok) throw new Error("Failed to save media");
+      setFiles(prev => [...prev, fileWithMetadata]);
+    });
+  };
 
-      const mediaData = await response.json();
+  const getFileCategory = (mimeType: string): string => {
+    if (mimeType.startsWith('image/')) return 'image';
+    if (mimeType.startsWith('video/')) return 'video';
+    if (mimeType.startsWith('audio/')) return 'audio';
+    return 'document';
+  };
+
+  const getFileIcon = (mimeType: string) => {
+    if (mimeType.startsWith('image/')) return Image;
+    if (mimeType.startsWith('video/')) return Video;
+    if (mimeType.startsWith('audio/')) return Music;
+    return FileText;
+  };
+
+  const formatFileSize = (bytes: number) => {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+  };
+
+  const updateFileMetadata = (index: number, field: keyof FileWithMetadata, value: any) => {
+    setFiles(prev => prev.map((f, i) => i === index ? { ...f, [field]: value } : f));
+  };
+
+  const removeFile = (index: number) => {
+    setFiles(prev => {
+      const newFiles = [...prev];
+      if (newFiles[index].preview) {
+        URL.revokeObjectURL(newFiles[index].preview!);
+      }
+      newFiles.splice(index, 1);
+      return newFiles;
+    });
+  };
+
+  const handleUpload = async () => {
+    if (files.length === 0) return;
+
+    setIsUploading(true);
+    
+    try {
+      for (let i = 0; i < files.length; i++) {
+        const fileData = files[i];
+        setUploadProgress(prev => ({ ...prev, [i]: 0 }));
+        
+        await uploadMutation.mutateAsync(fileData);
+        
+        setUploadProgress(prev => ({ ...prev, [i]: 100 }));
+      }
       
-      toast({
-        title: "Success!",
-        description: `${mediaType.charAt(0).toUpperCase() + mediaType.slice(1)} uploaded successfully`,
-      });
-
-      // Reset form
-      setTitle("");
-      setDescription("");
-      setCategory("");
-      setTags("");
-      
-      onUploadComplete?.(mediaData);
+      onUploadComplete();
     } catch (error) {
-      toast({
-        title: "Upload Failed",
-        description: "Failed to save media. Please try again.",
-        variant: "destructive",
-      });
+      console.error('Upload failed:', error);
     } finally {
       setIsUploading(false);
     }
   };
 
-  const getFileTypeAccept = () => {
-    switch (mediaType) {
-      case "video":
-        return ".mp4,.avi,.mov,.wmv,.mkv,.webm";
-      case "image":
-        return ".jpg,.jpeg,.png,.gif,.webp,.bmp,.tiff";
-      case "audio":
-        return ".mp3,.wav,.ogg,.aac,.flac,.m4a";
-      default:
-        return "*";
-    }
-  };
-
-  const getMediaIcon = () => {
-    switch (mediaType) {
-      case "video":
-        return <FileVideo className="w-5 h-5" />;
-      case "image":
-        return <Image className="w-5 h-5" />;
-      case "audio":
-        return <Music className="w-5 h-5" />;
-      default:
-        return <File className="w-5 h-5" />;
-    }
-  };
-
-  const getMaxFileSize = () => {
-    switch (mediaType) {
-      case "video":
-        return 100 * 1024 * 1024; // 100MB for videos
-      case "image":
-        return 10 * 1024 * 1024; // 10MB for images
-      case "audio":
-        return 50 * 1024 * 1024; // 50MB for audio
-      default:
-        return 10 * 1024 * 1024;
-    }
-  };
+  const categories = [
+    { value: 'image', label: 'Image' },
+    { value: 'video', label: 'Video' },
+    { value: 'audio', label: 'Audio' },
+    { value: 'document', label: 'Document' },
+    { value: 'process', label: 'Work Process' },
+    { value: 'tutorial', label: 'Tutorial' },
+  ];
 
   return (
-    <Card className="w-full max-w-2xl" data-testid="media-uploader-card">
-      <CardHeader>
-        <CardTitle className="flex items-center space-x-2">
-          {getMediaIcon()}
-          <span>Upload Media</span>
-        </CardTitle>
-        <CardDescription>
-          Share your creative work with videos, images, and audio
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-6">
-        {/* Media Type Selection */}
-        <div className="space-y-2">
-          <Label htmlFor="media-type">Media Type</Label>
-          <Select value={mediaType} onValueChange={(value: "video" | "image" | "audio") => setMediaType(value)}>
-            <SelectTrigger data-testid="select-media-type">
-              <SelectValue placeholder="Select media type" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="video" data-testid="option-video">
-                <div className="flex items-center space-x-2">
-                  <FileVideo className="w-4 h-4" />
-                  <span>Video</span>
-                </div>
-              </SelectItem>
-              <SelectItem value="image" data-testid="option-image">
-                <div className="flex items-center space-x-2">
-                  <Image className="w-4 h-4" />
-                  <span>Image</span>
-                </div>
-              </SelectItem>
-              <SelectItem value="audio" data-testid="option-audio">
-                <div className="flex items-center space-x-2">
-                  <Music className="w-4 h-4" />
-                  <span>Audio</span>
-                </div>
-              </SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-
-        {/* Title */}
-        <div className="space-y-2">
-          <Label htmlFor="title">Title</Label>
-          <Input
-            id="title"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="Enter a title for your media"
-            data-testid="input-media-title"
-          />
-        </div>
-
-        {/* Description */}
-        <div className="space-y-2">
-          <Label htmlFor="description">Description</Label>
-          <Textarea
-            id="description"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="Describe your creative work..."
-            rows={3}
-            data-testid="textarea-media-description"
-          />
-        </div>
-
-        {/* Category */}
-        <div className="space-y-2">
-          <Label htmlFor="category">Category</Label>
-          <Select value={category} onValueChange={setCategory}>
-            <SelectTrigger data-testid="select-media-category">
-              <SelectValue placeholder="Select a category" />
-            </SelectTrigger>
-            <SelectContent>
-              {mediaType === "video" && (
-                <>
-                  <SelectItem value="timelapse">Time-lapse</SelectItem>
-                  <SelectItem value="process">Work Process</SelectItem>
-                  <SelectItem value="tutorial">Tutorial</SelectItem>
-                  <SelectItem value="showcase">Showcase</SelectItem>
-                  <SelectItem value="commission">Commission Work</SelectItem>
-                </>
-              )}
-              {mediaType === "image" && (
-                <>
-                  <SelectItem value="portfolio">Portfolio</SelectItem>
-                  <SelectItem value="sketch">Sketch</SelectItem>
-                  <SelectItem value="finished">Finished Work</SelectItem>
-                  <SelectItem value="commission">Commission</SelectItem>
-                  <SelectItem value="concept">Concept Art</SelectItem>
-                </>
-              )}
-              {mediaType === "audio" && (
-                <>
-                  <SelectItem value="original">Original Composition</SelectItem>
-                  <SelectItem value="cover">Cover</SelectItem>
-                  <SelectItem value="instrumental">Instrumental</SelectItem>
-                  <SelectItem value="voice">Voice Work</SelectItem>
-                  <SelectItem value="podcast">Podcast</SelectItem>
-                </>
-              )}
-            </SelectContent>
-          </Select>
-        </div>
-
-        {/* Tags */}
-        <div className="space-y-2">
-          <Label htmlFor="tags">Tags</Label>
-          <Input
-            id="tags"
-            value={tags}
-            onChange={(e) => setTags(e.target.value)}
-            placeholder="Enter tags separated by commas"
-            data-testid="input-media-tags"
-          />
-          <p className="text-sm text-gray-500">
-            Add tags to help people discover your work
-          </p>
-        </div>
-
-        {/* File Upload */}
-        <div className="space-y-4">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+      <Card className="w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+        <CardHeader>
           <div className="flex items-center justify-between">
-            <Label>Upload File</Label>
-            <Badge variant="outline" className="text-xs">
-              Max {Math.round(getMaxFileSize() / (1024 * 1024))}MB
-            </Badge>
-          </div>
-          
-          <ObjectUploader
-            maxNumberOfFiles={1}
-            maxFileSize={getMaxFileSize()}
-            onGetUploadParameters={handleGetUploadParameters}
-            onComplete={handleUploadComplete}
-            buttonClassName="w-full"
-          >
-            <div className="flex items-center justify-center space-x-2 py-4">
+            <CardTitle className="flex items-center space-x-2">
               <Upload className="w-5 h-5" />
-              <span>Choose {mediaType} file</span>
-            </div>
-          </ObjectUploader>
-          
-          <p className="text-sm text-gray-500">
-            Supported formats: {getFileTypeAccept().replace(/\./g, "").toUpperCase()}
-          </p>
-        </div>
-
-        {/* Upload Status */}
-        {isUploading && (
-          <div className="flex items-center space-x-2 text-blue-600">
-            <Clock className="w-4 h-4 animate-spin" />
-            <span>Processing upload...</span>
+              <span>Upload Media Files</span>
+            </CardTitle>
+            <Button variant="ghost" size="sm" onClick={onClose}>
+              <X className="w-4 h-4" />
+            </Button>
           </div>
-        )}
-      </CardContent>
-    </Card>
+        </CardHeader>
+        
+        <CardContent className="space-y-6">
+          {/* File Selection */}
+          <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
+            <Upload className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+            <h3 className="text-lg font-semibold text-gray-900 mb-2">
+              Choose files to upload
+            </h3>
+            <p className="text-gray-600 mb-4">
+              Supports images, videos, audio files, and documents up to 100MB each
+            </p>
+            <input
+              type="file"
+              multiple
+              accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.txt"
+              onChange={handleFileSelect}
+              className="hidden"
+              id="file-upload"
+              data-testid="input-file-upload"
+            />
+            <Label htmlFor="file-upload">
+              <Button variant="outline" className="cursor-pointer">
+                <File className="w-4 h-4 mr-2" />
+                Select Files
+              </Button>
+            </Label>
+          </div>
+
+          {/* File List */}
+          {files.length > 0 && (
+            <div className="space-y-4">
+              <h4 className="font-semibold text-gray-900">
+                Files to Upload ({files.length})
+              </h4>
+              
+              {files.map((fileData, index) => {
+                const FileIcon = getFileIcon(fileData.file.type);
+                const progress = uploadProgress[index] || 0;
+                
+                return (
+                  <Card key={index} className="p-4">
+                    <div className="flex items-start space-x-4">
+                      {/* File Preview/Icon */}
+                      <div className="flex-shrink-0">
+                        {fileData.preview ? (
+                          <img 
+                            src={fileData.preview} 
+                            alt={fileData.file.name}
+                            className="w-16 h-16 object-cover rounded-lg"
+                          />
+                        ) : (
+                          <div className="w-16 h-16 bg-gray-100 rounded-lg flex items-center justify-center">
+                            <FileIcon className="w-8 h-8 text-gray-400" />
+                          </div>
+                        )}
+                      </div>
+                      
+                      {/* File Info and Metadata */}
+                      <div className="flex-1 space-y-3">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="font-medium text-gray-900">{fileData.file.name}</p>
+                            <p className="text-sm text-gray-600">
+                              {formatFileSize(fileData.file.size)} • {fileData.file.type}
+                            </p>
+                          </div>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => removeFile(index)}
+                            className="text-red-600 hover:text-red-700"
+                          >
+                            <X className="w-4 h-4" />
+                          </Button>
+                        </div>
+                        
+                        {/* Upload Progress */}
+                        {isUploading && progress > 0 && (
+                          <div className="w-full bg-gray-200 rounded-full h-2">
+                            <div 
+                              className="bg-purple-600 h-2 rounded-full transition-all duration-300"
+                              style={{ width: `${progress}%` }}
+                            />
+                          </div>
+                        )}
+                        
+                        {/* Metadata Form */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div>
+                            <Label htmlFor={`title-${index}`}>Title</Label>
+                            <Input
+                              id={`title-${index}`}
+                              value={fileData.title}
+                              onChange={(e) => updateFileMetadata(index, 'title', e.target.value)}
+                              placeholder="Enter a descriptive title"
+                              data-testid={`input-file-title-${index}`}
+                            />
+                          </div>
+                          
+                          <div>
+                            <Label htmlFor={`category-${index}`}>Category</Label>
+                            <select
+                              id={`category-${index}`}
+                              value={fileData.category}
+                              onChange={(e) => updateFileMetadata(index, 'category', e.target.value)}
+                              className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                              data-testid={`select-file-category-${index}`}
+                            >
+                              {categories.map((cat) => (
+                                <option key={cat.value} value={cat.value}>
+                                  {cat.label}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                          
+                          <div className="md:col-span-2">
+                            <Label htmlFor={`description-${index}`}>Description (Optional)</Label>
+                            <Textarea
+                              id={`description-${index}`}
+                              value={fileData.description}
+                              onChange={(e) => updateFileMetadata(index, 'description', e.target.value)}
+                              placeholder="Describe your work, techniques used, or inspiration"
+                              rows={2}
+                              data-testid={`textarea-file-description-${index}`}
+                            />
+                          </div>
+                          
+                          <div className="md:col-span-2 flex items-center space-x-2">
+                            <Checkbox
+                              id={`public-${index}`}
+                              checked={fileData.isPublic}
+                              onCheckedChange={(checked) => updateFileMetadata(index, 'isPublic', checked)}
+                              data-testid={`checkbox-file-public-${index}`}
+                            />
+                            <Label htmlFor={`public-${index}`} className="text-sm">
+                              Make this file public in the gallery
+                            </Label>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </Card>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Upload Actions */}
+          {files.length > 0 && (
+            <div className="flex items-center justify-between pt-4 border-t">
+              <div className="text-sm text-gray-600">
+                {files.length} file{files.length !== 1 ? 's' : ''} ready to upload
+              </div>
+              <div className="flex space-x-2">
+                <Button variant="outline" onClick={onClose} disabled={isUploading}>
+                  Cancel
+                </Button>
+                <Button 
+                  onClick={handleUpload} 
+                  disabled={isUploading || files.length === 0}
+                  className="bg-purple-600 hover:bg-purple-700"
+                  data-testid="button-start-upload"
+                >
+                  {isUploading ? (
+                    <>
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      Uploading...
+                    </>
+                  ) : (
+                    <>
+                      <Upload className="w-4 h-4 mr-2" />
+                      Upload Files
+                    </>
+                  )}
+                </Button>
+              </div>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
   );
 }
