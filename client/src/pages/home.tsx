@@ -70,8 +70,8 @@ function UserGallerySection() {
   ];
 
   const filteredFiles = selectedCategory === "all" 
-    ? mediaFiles 
-    : mediaFiles.filter((file: any) => file.fileType?.startsWith(selectedCategory));
+    ? (mediaFiles as any[] || []) 
+    : (mediaFiles as any[] || []).filter((file: any) => file.fileType?.startsWith(selectedCategory));
 
   const getFileIcon = (fileType: string) => {
     if (fileType?.startsWith('image/')) return Image;
@@ -463,29 +463,13 @@ export default function Home() {
                     queryKey: ['/api/portfolios', 'demo-portfolio-123', 'files']
                   });
                 }}
+                onClose={() => setShowUploader(false)}
               />
             </div>
           </div>
         )}
 
-        <div className="mb-8">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center space-x-2">
-                <Palette className="w-5 h-5" />
-                <span>Community Gallery</span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-neutral-600 mb-4">
-                Explore amazing work from our verified artist community.
-              </p>
-              <Button onClick={() => window.location.href = "/public-gallery"} data-testid="visit-public-gallery">
-                Browse Public Gallery
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
+
 
         {/* Quick Actions */}
         <div className="grid md:grid-cols-3 gap-6 mb-8" data-testid="quick-actions">
