@@ -3,6 +3,8 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import Navigation from "@/components/navigation";
+import AIAssistant from "@/components/ai-assistant";
 
 import { 
   Plus, 
@@ -98,7 +100,9 @@ export default function UserGallery() {
 
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-purple-50 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-purple-50">
+        <Navigation />
+        <div className="flex items-center justify-center min-h-screen">
         <Card className="max-w-md w-full mx-4">
           <CardContent className="text-center p-8">
             <div className="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -113,6 +117,8 @@ export default function UserGallery() {
             </Button>
           </CardContent>
         </Card>
+        </div>
+        <AIAssistant />
       </div>
     );
   }
@@ -152,6 +158,7 @@ export default function UserGallery() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-purple-50">
+      <Navigation />
       <div className="max-w-7xl mx-auto px-4 py-8">
         {/* Header */}
         <div className="mb-8">
@@ -343,6 +350,7 @@ export default function UserGallery() {
           }}
         />
       )}
+      <AIAssistant />
     </div>
   );
 }

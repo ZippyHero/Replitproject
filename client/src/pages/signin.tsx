@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
+import AIAssistant from "@/components/ai-assistant";
 import { Palette, Users, Shield, Mail, Lock, ArrowRight, CheckCircle } from "lucide-react";
 import { Link, useLocation } from "wouter";
 
@@ -233,6 +234,7 @@ export default function SignIn() {
           </Card>
         </div>
       </div>
+      <AIAssistant />
     </div>
   );
 }

@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { Shield, Users, FileText, AlertTriangle, Ban, CheckCircle, Settings } from "lucide-react";
 import Navigation from "@/components/navigation";
+import AIAssistant from "@/components/ai-assistant";
 
 interface ModerationItem {
   id: string;
@@ -488,6 +489,7 @@ export default function AdminDashboard() {
           </TabsContent>
         </Tabs>
       </div>
+      <AIAssistant />
     </div>
   );
 }

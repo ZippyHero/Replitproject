@@ -4,6 +4,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import Navigation from "@/components/navigation";
+import AIAssistant from "@/components/ai-assistant";
 import { 
   Image, 
   Video, 
@@ -159,6 +161,7 @@ export default function PublicGallery() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-purple-50">
+      <Navigation />
       <div className="max-w-7xl mx-auto px-4 py-8">
         {/* Header */}
         <div className="text-center mb-8">
@@ -359,6 +362,7 @@ export default function PublicGallery() {
           </Card>
         )}
       </div>
+      <AIAssistant />
     </div>
   );
 }
