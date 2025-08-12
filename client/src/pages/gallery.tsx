@@ -73,60 +73,45 @@ export default function Gallery() {
             </CardContent>
           </Card>
 
-          {/* User Gallery */}
+          {/* Artist Resources */}
           <Card className="group hover:shadow-xl transition-all duration-300 cursor-pointer border-2 hover:border-emerald-200">
             <CardHeader className="text-center pb-4">
               <div className="w-20 h-20 bg-gradient-to-br from-emerald-100 to-purple-100 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-105 transition-transform">
-                <Lock className="w-10 h-10 text-emerald-600" />
+                <Palette className="w-10 h-10 text-emerald-600" />
               </div>
-              <CardTitle className="text-2xl text-gray-900">My Gallery</CardTitle>
+              <CardTitle className="text-2xl text-gray-900">Artist Resources</CardTitle>
               <p className="text-gray-600">
-                {isAuthenticated 
-                  ? "Manage your personal creative collection and portfolio"
-                  : "Sign in to access your personal gallery and uploads"
-                }
+                Tools, tips, and guidance for creative professionals
               </p>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-2 gap-4 text-sm text-gray-600">
                 <div className="flex items-center space-x-2">
                   <Upload className="w-4 h-4 text-emerald-600" />
-                  <span>Upload Media</span>
+                  <span>Portfolio Tips</span>
                 </div>
                 <div className="flex items-center space-x-2">
                   <Eye className="w-4 h-4 text-purple-600" />
-                  <span>Private/Public</span>
+                  <span>Career Guidance</span>
                 </div>
                 <div className="flex items-center space-x-2">
                   <Palette className="w-4 h-4 text-rose-600" />
-                  <span>Organize Work</span>
+                  <span>Creative Tools</span>
                 </div>
                 <div className="flex items-center space-x-2">
                   <Users className="w-4 h-4 text-blue-600" />
-                  <span>Portfolio Showcase</span>
+                  <span>Community Support</span>
                 </div>
               </div>
               
-              {isAuthenticated ? (
-                <Button 
-                  className="w-full bg-emerald-600 hover:bg-emerald-700 group"
-                  onClick={() => window.location.href = "/user-gallery"}
-                  data-testid="button-user-gallery"
-                >
-                  <span>Open My Gallery</span>
-                  <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
-                </Button>
-              ) : (
-                <Button 
-                  variant="outline"
-                  className="w-full border-emerald-300 text-emerald-700 hover:bg-emerald-50 group"
-                  onClick={() => window.location.href = "/api/login"}
-                  data-testid="button-sign-in-gallery"
-                >
-                  <span>Sign In to Access</span>
-                  <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
-                </Button>
-              )}
+              <Button 
+                className="w-full bg-emerald-600 hover:bg-emerald-700 group"
+                onClick={() => window.location.href = "/promotion"}
+                data-testid="button-artist-resources"
+              >
+                <span>Explore Resources</span>
+                <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
+              </Button>
             </CardContent>
           </Card>
         </div>

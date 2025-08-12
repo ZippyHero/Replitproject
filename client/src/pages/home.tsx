@@ -12,13 +12,230 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
-import { Palette, Briefcase, MessageSquare, TrendingUp, Star, Users, Clock, Save, Search } from "lucide-react";
+import { MediaUploader } from "@/components/MediaUploader";
+import { Palette, Briefcase, MessageSquare, TrendingUp, Star, Users, Clock, Save, Search, Image, Upload, Eye, EyeOff, Trash2, Download, Plus, Video, Music, FileText } from "lucide-react";
+
+// User Gallery Component for the profile page
+function UserGallerySection() {
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const [selectedCategory, setSelectedCategory] = useState("all");
+
+  // Fetch user's media files
+  const defaultPortfolioId = 'demo-portfolio-123';
+  const { data: mediaFiles = [], isLoading: filesLoading } = useQuery({
+    queryKey: ['/api/portfolios', defaultPortfolioId, 'files'],
+    enabled: !!user?.id
+  });
+
+  const deleteFileMutation = useMutation({
+    mutationFn: async (fileId: string) => {
+      const response = await fetch(`/api/portfolios/${defaultPortfolioId}/files/${fileId}`, {
+        method: 'DELETE'
+      });
+      if (!response.ok) throw new Error('Failed to delete file');
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ['/api/portfolios', defaultPortfolioId, 'files']
+      });
+    }
+  });
+
+  const toggleVisibilityMutation = useMutation({
+    mutationFn: async ({ fileId, isPublic }: { fileId: string; isPublic: boolean }) => {
+      const response = await fetch(`/api/portfolios/${defaultPortfolioId}/files/${fileId}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ isPublic })
+      });
+      if (!response.ok) throw new Error('Failed to update visibility');
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ['/api/portfolios', defaultPortfolioId, 'files']
+      });
+    }
+  });
+
+  const categories = [
+    { value: "all", label: "All", icon: FileText },
+    { value: "image", label: "Images", icon: Image },
+    { value: "video", label: "Videos", icon: Video },
+    { value: "audio", label: "Audio", icon: Music },
+  ];
+
+  const filteredFiles = selectedCategory === "all" 
+    ? mediaFiles 
+    : mediaFiles.filter((file: any) => file.fileType?.startsWith(selectedCategory));
+
+  const getFileIcon = (fileType: string) => {
+    if (fileType?.startsWith('image/')) return Image;
+    if (fileType?.startsWith('video/')) return Video;
+    if (fileType?.startsWith('audio/')) return Music;
+    return FileText;
+  };
+
+  const formatFileSize = (bytes: number) => {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+  };
+
+  return (
+    <div className="space-y-4">
+      {/* Category Filters */}
+      <div className="flex flex-wrap gap-2">
+        {categories.map((category) => {
+          const Icon = category.icon;
+          return (
+            <Button
+              key={category.value}
+              variant={selectedCategory === category.value ? "default" : "outline"}
+              size="sm"
+              onClick={() => setSelectedCategory(category.value)}
+              className="flex items-center space-x-2"
+            >
+              <Icon className="w-3 h-3" />
+              <span>{category.label}</span>
+            </Button>
+          );
+        })}
+      </div>
+
+      {/* Media Grid */}
+      {filesLoading ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {[...Array(6)].map((_, i) => (
+            <Card key={i} className="animate-pulse">
+              <div className="h-32 bg-gray-200 rounded-t-lg"></div>
+              <CardContent className="p-3">
+                <div className="h-4 bg-gray-200 rounded mb-2"></div>
+                <div className="h-3 bg-gray-200 rounded w-3/4"></div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      ) : filteredFiles.length > 0 ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {filteredFiles.map((file: any) => {
+            const FileIcon = getFileIcon(file.fileType);
+            
+            return (
+              <Card key={file.id} className="group hover:shadow-md transition-shadow">
+                <div className="relative">
+                  {file.fileType?.startsWith('image/') ? (
+                    <img 
+                      src={file.fileUrl} 
+                      alt={file.fileName}
+                      className="w-full h-32 object-cover rounded-t-lg"
+                    />
+                  ) : file.fileType?.startsWith('video/') ? (
+                    <video 
+                      src={file.fileUrl}
+                      className="w-full h-32 object-cover rounded-t-lg"
+                      controls
+                    />
+                  ) : (
+                    <div className="w-full h-32 bg-gradient-to-br from-gray-100 to-gray-200 rounded-t-lg flex items-center justify-center">
+                      <FileIcon className="w-12 h-12 text-gray-400" />
+                    </div>
+                  )}
+                  
+                  {/* Visibility indicator */}
+                  <div className="absolute top-2 right-2">
+                    <Badge variant={file.isPublic ? "secondary" : "outline"} className="bg-white/90 text-xs">
+                      {file.isPublic ? <Eye className="w-2 h-2 mr-1" /> : <EyeOff className="w-2 h-2 mr-1" />}
+                      {file.isPublic ? 'Public' : 'Private'}
+                    </Badge>
+                  </div>
+                </div>
+                
+                <CardContent className="p-3">
+                  <h3 className="font-medium text-gray-900 mb-1 truncate text-sm">
+                    {file.title || file.fileName}
+                  </h3>
+                  <p className="text-xs text-gray-600 mb-2">
+                    {formatFileSize(file.fileSize)} • {new Date(file.uploadedAt).toLocaleDateString()}
+                  </p>
+                  
+                  {/* Action buttons */}
+                  <div className="flex items-center justify-between">
+                    <div className="flex space-x-1">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="h-6 w-6 p-0"
+                        onClick={() => toggleVisibilityMutation.mutate({
+                          fileId: file.id,
+                          isPublic: !file.isPublic
+                        })}
+                      >
+                        {file.isPublic ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="h-6 w-6 p-0"
+                        onClick={() => window.open(file.fileUrl, '_blank')}
+                      >
+                        <Download className="w-3 h-3" />
+                      </Button>
+                    </div>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="h-6 w-6 p-0 text-red-600 hover:text-red-700"
+                      onClick={() => deleteFileMutation.mutate(file.id)}
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      ) : (
+        <Card className="text-center py-8 border-dashed">
+          <CardContent>
+            <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-3">
+              <Image className="w-6 h-6 text-gray-400" />
+            </div>
+            <h3 className="text-sm font-medium text-gray-900 mb-1">
+              No {selectedCategory === 'all' ? 'media files' : selectedCategory + ' files'} yet
+            </h3>
+            <p className="text-xs text-gray-600">
+              Upload your creative work to start building your gallery
+            </p>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* View All Link */}
+      {filteredFiles.length > 6 && (
+        <div className="text-center">
+          <Button variant="outline" onClick={() => window.location.href = "/user-gallery"}>
+            View All Files ({filteredFiles.length})
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function Home() {
   const { user, isAuthenticated, isLoading } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [bio, setBio] = useState("");
+  const [showUploader, setShowUploader] = useState(false);
 
   // Load existing bio from user profile
   useEffect(() => {
@@ -204,21 +421,67 @@ export default function Home() {
           </Card>
         </div>
 
-        {/* Portfolio Gallery Section - Now handled by Gallery page */}
-        <div className="mb-8" data-testid="gallery-section">
+        {/* My Gallery Section */}
+        <div className="mb-8">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between">
+              <CardTitle className="flex items-center space-x-2">
+                <Image className="w-5 h-5" />
+                <span>My Gallery</span>
+              </CardTitle>
+              <Button 
+                size="sm" 
+                onClick={() => setShowUploader(true)}
+                className="bg-purple-600 hover:bg-purple-700"
+                data-testid="button-upload-media"
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                Upload Media
+              </Button>
+            </CardHeader>
+            <CardContent>
+              <UserGallerySection />
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Media Upload Modal */}
+        {showUploader && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" onClick={() => setShowUploader(false)}>
+            <div className="bg-white rounded-lg p-6 max-w-2xl w-full mx-4" onClick={(e) => e.stopPropagation()}>
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-xl font-bold">Upload Media</h2>
+                <Button variant="ghost" size="sm" onClick={() => setShowUploader(false)}>
+                  ✕
+                </Button>
+              </div>
+              <MediaUploader
+                portfolioId="demo-portfolio-123"
+                onUploadComplete={() => {
+                  setShowUploader(false);
+                  queryClient.invalidateQueries({
+                    queryKey: ['/api/portfolios', 'demo-portfolio-123', 'files']
+                  });
+                }}
+              />
+            </div>
+          </div>
+        )}
+
+        <div className="mb-8">
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center space-x-2">
                 <Palette className="w-5 h-5" />
-                <span>Your Creative Portfolio</span>
+                <span>Community Gallery</span>
               </CardTitle>
             </CardHeader>
             <CardContent>
               <p className="text-neutral-600 mb-4">
-                Share your creative work with the world through our comprehensive Gallery system.
+                Explore amazing work from our verified artist community.
               </p>
-              <Button onClick={() => window.location.href = "/gallery"} data-testid="visit-gallery">
-                Visit Gallery
+              <Button onClick={() => window.location.href = "/public-gallery"} data-testid="visit-public-gallery">
+                Browse Public Gallery
               </Button>
             </CardContent>
           </Card>
