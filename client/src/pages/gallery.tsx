@@ -1,6 +1,8 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
+import Navigation from "@/components/navigation";
+import AIAssistant from "@/components/ai-assistant";
 import { 
   Image, 
   Users, 
@@ -8,8 +10,7 @@ import {
   ArrowRight, 
   Eye,
   Upload,
-  Globe,
-  Lock
+  Globe
 } from "lucide-react";
 
 export default function Gallery() {
@@ -17,6 +18,8 @@ export default function Gallery() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-purple-50">
+      <AIAssistant />
+      <Navigation />
       <div className="max-w-6xl mx-auto px-4 py-8">
         {/* Header */}
         <div className="text-center mb-12">
@@ -106,10 +109,10 @@ export default function Gallery() {
               
               <Button 
                 className="w-full bg-emerald-600 hover:bg-emerald-700 group"
-                onClick={() => window.location.href = "/promotion"}
-                data-testid="button-artist-resources"
+                onClick={() => window.location.href = isAuthenticated ? "/" : "/api/login"}
+                data-testid="button-user-gallery"
               >
-                <span>Explore Resources</span>
+                <span>{isAuthenticated ? "Go to Profile" : "Sign In to Access"}</span>
                 <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
               </Button>
             </CardContent>
