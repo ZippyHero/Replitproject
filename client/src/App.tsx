@@ -21,6 +21,8 @@ import Promotion from "@/pages/promotion";
 import Sources from "@/pages/sources";
 import Rules from "@/pages/rules";
 import Gallery from "@/pages/gallery";
+import UserGallery from "@/pages/user-gallery";
+import PublicGallery from "@/pages/public-gallery";
 import SignIn from "@/pages/signin";
 import ModerationDemo from "@/pages/moderation-demo";
 import AdminDashboard from "@/pages/admin-dashboard";
@@ -41,6 +43,8 @@ function Router() {
       <Route path="/sources" component={Sources} />
       <Route path="/rules" component={Rules} />
       <Route path="/gallery" component={Gallery} />
+      <Route path="/user-gallery" component={UserGallery} />
+      <Route path="/public-gallery" component={PublicGallery} />
       <Route path="/moderation-demo" component={ModerationDemo} />
       <Route path="/admin" component={AdminDashboard} />
       <Route path="/artist/:userId" component={ArtistProfile} />
