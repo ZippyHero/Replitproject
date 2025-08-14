@@ -13,6 +13,11 @@ import { Label } from "@/components/ui/label";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { MediaUploader } from "@/components/MediaUploader";
+import { BadgeDisplay } from "@/components/BadgeDisplay";
+import { PremiumBanner } from "@/components/PremiumBanner";
+import { SubscriptionTier } from "@/components/SubscriptionTier";
+import { FeaturedPromotionSlot } from "@/components/FeaturedPromotionSlot";
+import { PremiumContentSlot } from "@/components/PremiumContentSlot";
 import { Palette, Briefcase, MessageSquare, TrendingUp, Star, Users, Clock, Save, Search, Image, Upload, Eye, EyeOff, Trash2, Download, Plus, Video, Music, FileText } from "lucide-react";
 
 // User Gallery Component for the profile page
@@ -363,16 +368,26 @@ export default function Home() {
       <Navigation />
       
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Revenue Template Spaces */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+          <PremiumBanner hasAccess={false} />
+          <FeaturedPromotionSlot isFeatured={false} creditsRemaining={0} />
+        </div>
+
         {/* Welcome Section */}
         <div className="mb-8" data-testid="welcome-section">
           <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-3xl font-inter font-bold text-neutral-800 mb-2" data-testid="welcome-title">
-                {dashboardContent.title}
-              </h1>
-              <p className="text-lg text-neutral-600" data-testid="welcome-subtitle">
+            <div className="flex-1">
+              <div className="flex items-center justify-between mb-2">
+                <h1 className="text-3xl font-inter font-bold text-neutral-800" data-testid="welcome-title">
+                  {dashboardContent.title}
+                </h1>
+                <SubscriptionTier tier="free" />
+              </div>
+              <p className="text-lg text-neutral-600 mb-3" data-testid="welcome-subtitle">
                 {dashboardContent.subtitle}
               </p>
+              <BadgeDisplay badges={[]} maxDisplay={3} />
             </div>
             {user.userType === 'artist' && !user.isVerified && (
               <Badge variant="outline" className="text-yellow-600 border-yellow-600" data-testid="verification-status">
@@ -595,6 +610,11 @@ export default function Home() {
               </Button>
             </CardContent>
           </Card>
+        </div>
+
+        {/* Premium Content Section */}
+        <div className="mt-8">
+          <PremiumContentSlot hasContent={false} contentItems={[]} />
         </div>
 
         {/* Platform Stats */}

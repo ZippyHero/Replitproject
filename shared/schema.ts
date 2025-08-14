@@ -36,6 +36,12 @@ export const users = pgTable("users", {
   role: varchar("role").default("user").notNull(), // 'user', 'admin', 'moderator'
   isVerified: boolean("is_verified").default(false),
   isActive: boolean("is_active").default(true).notNull(),
+  // Revenue Features
+  subscriptionTier: varchar("subscription_tier").default("free"), // 'free', 'pro', 'enterprise'
+  subscriptionEndDate: timestamp("subscription_end_date"),
+  badgeSlots: integer("badge_slots").default(3), // Number of badges user can display
+  bannerSlot: boolean("banner_slot").default(false), // Premium banner space access
+  featuredListingCredits: integer("featured_listing_credits").default(0), // Credits for promoting posts/profiles
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -53,6 +59,11 @@ export const artistProfiles = pgTable("artist_profiles", {
   availability: varchar("availability"), // 'full_time', 'part_time', 'project_based'
   skills: text("skills").array(), // array of skill tags
   socialLinks: jsonb("social_links"), // {website, instagram, behance, etc}
+  // Revenue Features
+  activeBadges: jsonb("active_badges"), // Array of badge IDs currently displayed
+  bannerImageUrl: varchar("banner_image_url"), // Premium banner image
+  featuredUntil: timestamp("featured_until"), // When featured promotion expires
+  profileBoosts: integer("profile_boosts").default(0), // Remaining boost credits
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -132,6 +143,62 @@ export const messages = pgTable("messages", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Badges system for achievements and premium features
+export const badges = pgTable("badges", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: varchar("name").notNull(),
+  description: text("description"),
+  iconUrl: varchar("icon_url"),
+  badgeType: varchar("badge_type").notNull(), // 'achievement', 'premium', 'skill', 'verified'
+  rarity: varchar("rarity").default("common"), // 'common', 'rare', 'epic', 'legendary'
+  isActive: boolean("is_active").default(true),
+  requirements: jsonb("requirements"), // Criteria to earn this badge
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// User badges junction table
+export const userBadges = pgTable("user_badges", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  badgeId: varchar("badge_id").notNull().references(() => badges.id, { onDelete: 'cascade' }),
+  earnedAt: timestamp("earned_at").defaultNow(),
+  isDisplayed: boolean("is_displayed").default(false), // Whether user chose to display this badge
+});
+
+// Subscription plans
+export const subscriptionPlans = pgTable("subscription_plans", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: varchar("name").notNull(),
+  description: text("description"),
+  price: decimal("price", { precision: 10, scale: 2 }).notNull(),
+  billingCycle: varchar("billing_cycle").notNull(), // 'monthly', 'yearly'
+  features: jsonb("features"), // Array of feature descriptions
+  badgeSlots: integer("badge_slots").default(3),
+  bannerAccess: boolean("banner_access").default(false),
+  featuredCredits: integer("featured_credits").default(0), // Monthly featured listing credits
+  prioritySupport: boolean("priority_support").default(false),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Premium content/courses for education revenue
+export const premiumContent = pgTable("premium_content", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  creatorId: varchar("creator_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  title: varchar("title").notNull(),
+  description: text("description"),
+  contentType: varchar("content_type").notNull(), // 'course', 'tutorial', 'template', 'preset'
+  price: decimal("price", { precision: 10, scale: 2 }),
+  thumbnailUrl: varchar("thumbnail_url"),
+  tags: text("tags").array(),
+  difficulty: varchar("difficulty"), // 'beginner', 'intermediate', 'advanced'
+  estimatedDuration: integer("estimated_duration"), // in minutes
+  isPublished: boolean("is_published").default(false),
+  purchaseCount: integer("purchase_count").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Relations
 export const usersRelations = relations(users, ({ one, many }) => ({
   artistProfile: one(artistProfiles, {
@@ -143,6 +210,8 @@ export const usersRelations = relations(users, ({ one, many }) => ({
   sentMessages: many(messages, {
     relationName: 'sentMessages',
   }),
+  userBadges: many(userBadges),
+  premiumContent: many(premiumContent),
   receivedMessages: many(messages, {
     relationName: 'receivedMessages',
   }),
@@ -324,5 +393,24 @@ export type InsertApplication = z.infer<typeof insertApplicationSchema>;
 export type Application = typeof applications.$inferSelect;
 export type InsertCommission = z.infer<typeof insertCommissionSchema>;
 export type Commission = typeof commissions.$inferSelect;
+
+// Badge schemas
+export const insertBadgeSchema = createInsertSchema(badges);
+export type InsertBadge = z.infer<typeof insertBadgeSchema>;
+export type Badge = typeof badges.$inferSelect;
+
+export const insertUserBadgeSchema = createInsertSchema(userBadges);
+export type InsertUserBadge = z.infer<typeof insertUserBadgeSchema>;
+export type UserBadge = typeof userBadges.$inferSelect;
+
+// Subscription schemas
+export const insertSubscriptionPlanSchema = createInsertSchema(subscriptionPlans);
+export type InsertSubscriptionPlan = z.infer<typeof insertSubscriptionPlanSchema>;
+export type SubscriptionPlan = typeof subscriptionPlans.$inferSelect;
+
+// Premium content schemas
+export const insertPremiumContentSchema = createInsertSchema(premiumContent);
+export type InsertPremiumContent = z.infer<typeof insertPremiumContentSchema>;
+export type PremiumContent = typeof premiumContent.$inferSelect;
 export type InsertMessage = z.infer<typeof insertMessageSchema>;
 export type Message = typeof messages.$inferSelect;

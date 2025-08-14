@@ -10,6 +10,11 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
+import { BadgeDisplay } from "@/components/BadgeDisplay";
+import { PremiumBanner } from "@/components/PremiumBanner";
+import { SubscriptionTier } from "@/components/SubscriptionTier";
+import { FeaturedPromotionSlot } from "@/components/FeaturedPromotionSlot";
+import { PremiumContentSlot } from "@/components/PremiumContentSlot";
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "wouter";
 import { 
@@ -162,9 +167,20 @@ export default function ArtistProfile() {
 
   return (
     <div className="min-h-screen bg-neutral-50" data-testid="artist-profile-page">
+      <AIAssistant />
       <Navigation />
       
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Revenue Template Spaces */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+          <PremiumBanner hasAccess={true} bannerImageUrl={artistProfile?.bannerImageUrl} />
+          <FeaturedPromotionSlot 
+            isFeatured={artistProfile?.featuredUntil ? new Date(artistProfile.featuredUntil) > new Date() : false}
+            featuredUntil={artistProfile?.featuredUntil ? new Date(artistProfile.featuredUntil) : undefined}
+            creditsRemaining={artistProfile?.profileBoosts || 0}
+          />
+        </div>
+
         {/* Artist Header */}
         <Card className="mb-8" data-testid="artist-header">
           <CardContent className="p-8">
@@ -180,27 +196,35 @@ export default function ArtistProfile() {
               
               <div className="flex-1">
                 <div className="flex items-start justify-between mb-4">
-                  <div>
-                    <div className="flex items-center space-x-3 mb-2">
-                      <h1 className="text-3xl font-inter font-bold text-neutral-800" data-testid="artist-name">
-                        {artistProfile.displayName}
-                      </h1>
-                      {artistProfile.user?.isVerified && (
-                        <Badge className="bg-accent/10 text-accent" data-testid="verified-badge">
-                          <Shield className="w-4 h-4 mr-1" />
-                          Verified
-                        </Badge>
-                      )}
+                  <div className="flex-1">
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center space-x-3">
+                        <h1 className="text-3xl font-inter font-bold text-neutral-800" data-testid="artist-name">
+                          {artistProfile.displayName}
+                        </h1>
+                        {artistProfile.user?.isVerified && (
+                          <Badge className="bg-accent/10 text-accent" data-testid="verified-badge">
+                            <Shield className="w-4 h-4 mr-1" />
+                            Verified
+                          </Badge>
+                        )}
+                      </div>
+                      <SubscriptionTier tier={artistProfile.user?.subscriptionTier || "free"} />
                     </div>
                     <p className="text-xl text-neutral-600 mb-2" data-testid="artist-specialty">
                       {formatSpecialty(artistProfile.specialty)}
                     </p>
                     {artistProfile.location && (
-                      <p className="text-neutral-500 flex items-center" data-testid="artist-location">
+                      <p className="text-neutral-500 flex items-center mb-3" data-testid="artist-location">
                         <MapPin className="w-4 h-4 mr-1" />
                         {artistProfile.location}
                       </p>
                     )}
+                    {/* Badge Display */}
+                    <BadgeDisplay 
+                      badges={artistProfile.activeBadges || []} 
+                      maxDisplay={artistProfile.user?.badgeSlots || 3}
+                    />
                   </div>
                   
                   <div className="flex space-x-3">
