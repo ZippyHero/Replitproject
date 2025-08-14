@@ -134,7 +134,10 @@ export function MediaUploader({ portfolioId, onClose, onUploadComplete }: MediaU
       
       onUploadComplete();
     } catch (error) {
-      console.error('Upload failed:', error);
+      // Log error for development debugging
+      if (process.env.NODE_ENV === 'development') {
+        console.error('Upload failed:', error);
+      }
     } finally {
       setIsUploading(false);
     }

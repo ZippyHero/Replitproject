@@ -33,7 +33,10 @@ export function ContentModerationDemo() {
       const data = await response.json();
       setServiceStatus(data);
     } catch (error) {
-      console.error('Failed to check service status:', error);
+      // Log error for development debugging
+      if (process.env.NODE_ENV === 'development') {
+        console.error('Failed to check service status:', error);
+      }
       setServiceStatus({ available: false, message: 'Service unavailable' });
     }
   };
@@ -52,7 +55,10 @@ export function ContentModerationDemo() {
       const result = await response.json();
       setTextResult(result);
     } catch (error) {
-      console.error('Text moderation failed:', error);
+      // Log error for development debugging
+      if (process.env.NODE_ENV === 'development') {
+        console.error('Text moderation failed:', error);
+      }
       setTextResult({
         isViolation: false,
         confidence: 0,
@@ -88,7 +94,10 @@ export function ContentModerationDemo() {
       const data = await response.json();
       setFileResults(data.results);
     } catch (error) {
-      console.error('File moderation failed:', error);
+      // Log error for development debugging
+      if (process.env.NODE_ENV === 'development') {
+        console.error('File moderation failed:', error);
+      }
       setFileResults([{
         isViolation: false,
         confidence: 0,
