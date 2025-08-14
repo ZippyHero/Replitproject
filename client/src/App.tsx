@@ -26,6 +26,9 @@ import PublicGallery from "@/pages/public-gallery";
 import SignIn from "@/pages/signin";
 import ModerationDemo from "@/pages/moderation-demo";
 import AdminDashboard from "@/pages/admin-dashboard";
+import MonetizationStrategy from "@/pages/monetization-strategy";
+import OperationalCosts from "@/pages/operational-costs";
+import BootstrapStrategy from "@/pages/bootstrap-strategy";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -47,6 +50,9 @@ function Router() {
       <Route path="/public-gallery" component={PublicGallery} />
       <Route path="/moderation-demo" component={ModerationDemo} />
       <Route path="/admin" component={AdminDashboard} />
+      <Route path="/monetization-strategy" component={MonetizationStrategy} />
+      <Route path="/operational-costs" component={OperationalCosts} />
+      <Route path="/bootstrap-strategy" component={BootstrapStrategy} />
       <Route path="/artist/:userId" component={ArtistProfile} />
       
       {/* Main landing page route - always shows for everyone */}
