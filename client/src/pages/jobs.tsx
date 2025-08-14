@@ -1004,10 +1004,10 @@ export default function Jobs() {
                 Create your profile and start applying today!
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Button size="lg" onClick={() => window.location.href = "/api/login"}>
+                <Button size="lg" onClick={() => document.location.href = "/api/login"}>
                   Get Started Today
                 </Button>
-                <Button size="lg" variant="outline" onClick={() => window.location.href = "#featured"}>
+                <Button size="lg" variant="outline" onClick={() => document.location.href = "#featured"}>
                   Learn More
                 </Button>
               </div>

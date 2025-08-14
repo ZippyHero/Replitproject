@@ -13,11 +13,11 @@ export default function About() {
   const { isAuthenticated, user } = useAuth();
   
   const handleGetStarted = async () => {
-    window.location.href = "/";
+    document.location.href = "/";
   };
 
   const handleSignIn = () => {
-    window.location.href = "/api/login";
+    document.location.href = "/api/login";
   };
   const teamMembers = [
     {
@@ -306,7 +306,7 @@ export default function About() {
               please review our comprehensive guidelines.
             </p>
             <Button 
-              onClick={() => window.location.href = "/rules"}
+              onClick={() => document.location.href = "/rules"}
               className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8 py-3"
               data-testid="view-full-rules-button"
             >

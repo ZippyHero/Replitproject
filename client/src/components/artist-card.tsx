@@ -45,12 +45,12 @@ export default function ArtistCard({ artist }: ArtistCardProps) {
   };
 
   const handleViewProfile = () => {
-    window.location.href = `/artist/${artist.userId}`;
+    document.location.href = `/artist/${artist.userId}`;
   };
 
   const handleContact = () => {
     // Navigate to messages with this artist
-    window.location.href = `/messages?contact=${artist.userId}`;
+    document.location.href = `/messages?contact=${artist.userId}`;
   };
 
   return (

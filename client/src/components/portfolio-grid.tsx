@@ -50,7 +50,7 @@ export default function PortfolioGrid({ portfolioItems, isOwner = false }: Portf
           variant: "destructive",
         });
         setTimeout(() => {
-          window.location.href = "/api/login";
+          document.location.href = "/api/login";
         }, 500);
         return;
       }
@@ -89,7 +89,7 @@ export default function PortfolioGrid({ portfolioItems, isOwner = false }: Portf
           }
         </p>
         {isOwner && (
-          <Button onClick={() => window.location.href = "/create-profile"} data-testid="add-first-item-button">
+          <Button onClick={() => document.location.href = "/create-profile"} data-testid="add-first-item-button">
             <Plus className="w-4 h-4 mr-2" />
             Add Portfolio Item
           </Button>
@@ -207,7 +207,7 @@ export default function PortfolioGrid({ portfolioItems, isOwner = false }: Portf
         {/* Add New Item Card (for owners) */}
         {isOwner && (
           <Card className="border-2 border-dashed border-neutral-300 hover:border-primary transition-colors cursor-pointer" data-testid="add-portfolio-item">
-            <div className="aspect-square flex flex-col items-center justify-center p-6" onClick={() => window.location.href = "/create-profile"}>
+            <div className="aspect-square flex flex-col items-center justify-center p-6" onClick={() => document.location.href = "/create-profile"}>
               <div className="w-12 h-12 bg-neutral-100 rounded-full flex items-center justify-center mb-3">
                 <Plus className="w-6 h-6 text-neutral-400" />
               </div>

@@ -73,6 +73,7 @@ export class ContentModerationService {
         return await this.performOpenAICustomScan(content, contentType);
 
       } catch (error) {
+        // Log moderation error for debugging
         console.error("OpenAI moderation error:", error);
         // Fall back to Anthropic if OpenAI fails
         if (this.anthropic) {

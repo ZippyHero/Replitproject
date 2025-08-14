@@ -112,7 +112,7 @@ export default function UserGallery() {
             <p className="text-gray-600 mb-4">
               Sign in to view and manage your personal media gallery
             </p>
-            <Button onClick={() => window.location.href = "/api/login"} className="w-full">
+            <Button onClick={() => document.location.href = "/api/login"} className="w-full">
               Sign In
             </Button>
           </CardContent>

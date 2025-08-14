@@ -67,7 +67,7 @@ export default function Gallery() {
               
               <Button 
                 className="w-full bg-purple-600 hover:bg-purple-700 group"
-                onClick={() => window.location.href = "/public-gallery"}
+                onClick={() => document.location.href = "/public-gallery"}
                 data-testid="button-public-gallery"
               >
                 <span>Explore Public Gallery</span>
@@ -109,7 +109,7 @@ export default function Gallery() {
               
               <Button 
                 className="w-full bg-emerald-600 hover:bg-emerald-700 group"
-                onClick={() => window.location.href = isAuthenticated ? "/" : "/api/login"}
+                onClick={() => document.location.href = isAuthenticated ? "/" : "/api/login"}
                 data-testid="button-user-gallery"
               >
                 <span>{isAuthenticated ? "Go to Profile" : "Sign In to Access"}</span>
@@ -156,10 +156,10 @@ export default function Gallery() {
                 Upload your creative work to share with the community or keep private for portfolio use.
               </p>
               <div className="flex justify-center space-x-4">
-                <Button variant="outline" onClick={() => window.location.href = "/about"}>
+                <Button variant="outline" onClick={() => document.location.href = "/about"}>
                   Learn More
                 </Button>
-                <Button variant="outline" onClick={() => window.location.href = "/promotion"}>
+                <Button variant="outline" onClick={() => document.location.href = "/promotion"}>
                   Artist Tips
                 </Button>
               </div>

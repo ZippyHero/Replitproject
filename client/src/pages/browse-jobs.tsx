@@ -28,7 +28,7 @@ export default function BrowseJobs() {
         variant: "destructive",
       });
       setTimeout(() => {
-        window.location.href = "/api/login";
+        document.location.href = "/api/login";
       }, 500);
       return;
     }
@@ -70,7 +70,7 @@ export default function BrowseJobs() {
         variant: "destructive",
       });
       setTimeout(() => {
-        window.location.href = "/api/login";
+        document.location.href = "/api/login";
       }, 500);
     }
   }, [error, toast]);

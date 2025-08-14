@@ -41,7 +41,7 @@ export default function SignIn() {
           title: "Welcome to ArtConnect!",
           description: `Logged in as ${userType}`,
         });
-        window.location.href = "/home";
+        document.location.href = "/home";
       } else {
         throw new Error("Login failed");
       }
@@ -69,7 +69,7 @@ export default function SignIn() {
           title: "Admin Access Granted",
           description: "Welcome to ArtConnect Admin Dashboard",
         });
-        window.location.href = "/home";
+        document.location.href = "/home";
       } else {
         throw new Error("Admin login failed");
       }
