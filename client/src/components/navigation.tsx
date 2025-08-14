@@ -59,10 +59,10 @@ export default function Navigation() {
                 <UserDropdown user={user} onLogout={async () => {
                   try {
                     await fetch("/api/demo-logout", { method: "POST" });
-                    window.location.href = "/";
+                    document.location.href = "/";
                   } catch (error) {
                     // Fallback to OIDC logout
-                    window.location.href = "/api/logout";
+                    document.location.href = "/api/logout";
                   }
                 }} />
               </>
@@ -142,7 +142,7 @@ export default function Navigation() {
                       Messages
                     </Link>
                     <button
-                      onClick={() => window.location.href = "/api/logout"}
+                      onClick={() => document.location.href = "/api/logout"}
                       className="w-full text-left px-3 py-2 text-base font-medium text-red-600 hover:text-red-700 hover:bg-red-50 rounded-md transition-colors"
                       data-testid="mobile-nav-logout"
                     >

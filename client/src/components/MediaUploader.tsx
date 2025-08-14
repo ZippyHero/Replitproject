@@ -50,10 +50,16 @@ export function MediaUploader({ portfolioId, onClose, onUploadComplete }: MediaU
       formData.append('category', fileData.category);
       formData.append('isPublic', fileData.isPublic.toString());
 
-      return await apiRequest(`/api/portfolios/${portfolioId}/files`, {
+      const response = await fetch(`/api/portfolios/${portfolioId}/files`, {
         method: 'POST',
         body: formData
       });
+      
+      if (!response.ok) {
+        throw new Error(`Upload failed: ${response.statusText}`);
+      }
+      
+      return await response.json();
     }
   });
 
@@ -136,6 +142,7 @@ export function MediaUploader({ portfolioId, onClose, onUploadComplete }: MediaU
     } catch (error) {
       // Log error for development debugging
       if (process.env.NODE_ENV === 'development') {
+        // Log upload error for debugging
         console.error('Upload failed:', error);
       }
     } finally {

@@ -98,7 +98,7 @@ export default function JobCard({ job, userType }: JobCardProps) {
           variant: "destructive",
         });
         setTimeout(() => {
-          window.location.href = "/api/login";
+          document.location.href = "/api/login";
         }, 500);
         return;
       }
@@ -124,7 +124,7 @@ export default function JobCard({ job, userType }: JobCardProps) {
 
   const handleViewDetails = () => {
     // Navigate to job details page (could be implemented later)
-    window.location.href = `/jobs/${job.id}`;
+    document.location.href = `/jobs/${job.id}`;
   };
 
   const handleSave = () => {

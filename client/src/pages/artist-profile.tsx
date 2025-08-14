@@ -39,7 +39,7 @@ export default function ArtistProfile() {
         variant: "destructive",
       });
       setTimeout(() => {
-        window.location.href = "/api/login";
+        document.location.href = "/api/login";
       }, 500);
       return;
     }
@@ -68,7 +68,7 @@ export default function ArtistProfile() {
         variant: "destructive",
       });
       setTimeout(() => {
-        window.location.href = "/api/login";
+        document.location.href = "/api/login";
       }, 500);
     }
   }, [error, toast]);
@@ -132,7 +132,7 @@ export default function ArtistProfile() {
                 ? "Please log in to view artist profiles" 
                 : "Artist profile not found or failed to load."}
             </p>
-            <Button onClick={() => window.location.href = "/browse-artists"} data-testid="back-button">
+            <Button onClick={() => document.location.href = "/browse-artists"} data-testid="back-button">
               Back to Artists
             </Button>
           </div>
@@ -149,7 +149,7 @@ export default function ArtistProfile() {
           <div className="text-center py-12" data-testid="not-found">
             <h3 className="text-lg font-semibold text-neutral-800 mb-2">Artist profile not found</h3>
             <p className="text-neutral-600 mb-4">This artist may not have completed their profile yet.</p>
-            <Button onClick={() => window.location.href = "/browse-artists"} data-testid="back-button">
+            <Button onClick={() => document.location.href = "/browse-artists"} data-testid="back-button">
               Back to Artists
             </Button>
           </div>
@@ -217,7 +217,7 @@ export default function ArtistProfile() {
                       </>
                     )}
                     {isOwnProfile && (
-                      <Button onClick={() => window.location.href = "/create-profile"} data-testid="edit-profile-button">
+                      <Button onClick={() => document.location.href = "/create-profile"} data-testid="edit-profile-button">
                         Edit Profile
                       </Button>
                     )}
@@ -322,7 +322,7 @@ export default function ArtistProfile() {
               Portfolio
             </h2>
             {isOwnProfile && (
-              <Button variant="outline" onClick={() => window.location.href = "/create-profile"} data-testid="manage-portfolio-button">
+              <Button variant="outline" onClick={() => document.location.href = "/create-profile"} data-testid="manage-portfolio-button">
                 Manage Portfolio
               </Button>
             )}

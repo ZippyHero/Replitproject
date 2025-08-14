@@ -55,7 +55,7 @@ export default function PostJob() {
         variant: "destructive",
       });
       setTimeout(() => {
-        window.location.href = "/api/login";
+        document.location.href = "/api/login";
       }, 500);
       return;
     }
@@ -134,7 +134,7 @@ export default function PostJob() {
       queryClient.invalidateQueries({ queryKey: ["/api/jobs"] });
       resetJob();
       setSkills([]);
-      window.location.href = "/browse-jobs";
+      document.location.href = "/browse-jobs";
     },
     onError: (error) => {
       if (isUnauthorizedError(error as Error)) {
@@ -144,7 +144,7 @@ export default function PostJob() {
           variant: "destructive",
         });
         setTimeout(() => {
-          window.location.href = "/api/login";
+          document.location.href = "/api/login";
         }, 500);
         return;
       }
@@ -171,7 +171,7 @@ export default function PostJob() {
       });
       queryClient.invalidateQueries({ queryKey: ["/api/commissions"] });
       resetCommission();
-      window.location.href = "/browse-artists";
+      document.location.href = "/browse-artists";
     },
     onError: (error) => {
       if (isUnauthorizedError(error as Error)) {
@@ -181,7 +181,7 @@ export default function PostJob() {
           variant: "destructive",
         });
         setTimeout(() => {
-          window.location.href = "/api/login";
+          document.location.href = "/api/login";
         }, 500);
         return;
       }
@@ -267,7 +267,7 @@ export default function PostJob() {
           <div className="text-center py-12" data-testid="not-allowed-message">
             <h3 className="text-lg font-semibold text-neutral-800 mb-2">Artists Cannot Post Jobs</h3>
             <p className="text-neutral-600 mb-4">Artists can apply to jobs but cannot post them. Switch to an employer or client account to post opportunities.</p>
-            <Button onClick={() => window.location.href = "/browse-jobs"} data-testid="browse-jobs-button">
+            <Button onClick={() => document.location.href = "/browse-jobs"} data-testid="browse-jobs-button">
               Browse Jobs Instead
             </Button>
           </div>
@@ -526,7 +526,7 @@ export default function PostJob() {
               <Button 
                 type="button" 
                 variant="outline" 
-                onClick={() => window.location.href = "/"}
+                onClick={() => document.location.href = "/"}
                 data-testid="cancel-job-button"
               >
                 Cancel
@@ -638,7 +638,7 @@ export default function PostJob() {
               <Button 
                 type="button" 
                 variant="outline" 
-                onClick={() => window.location.href = "/"}
+                onClick={() => document.location.href = "/"}
                 data-testid="cancel-commission-button"
               >
                 Cancel

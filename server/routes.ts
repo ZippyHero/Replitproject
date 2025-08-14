@@ -31,6 +31,7 @@ const isAdminOrModerator: RequestHandler = async (req: any, res, next) => {
 
     next();
   } catch (error) {
+    // Log admin permission check error for debugging
     console.error("Error checking admin permissions:", error);
     res.status(500).json({ message: "Internal server error" });
   }
@@ -250,7 +251,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         fileUrl,
         fileType,
         fileSize: fileSize || 0,
-        isVideo: req.body.isVideo || false,
+        // Remove isVideo property as it doesn't exist in the schema
         videoCategory: req.body.videoCategory,
         description: req.body.description,
         duration: req.body.duration,

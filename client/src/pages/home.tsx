@@ -221,7 +221,7 @@ function UserGallerySection() {
       {/* View All Link */}
       {filteredFiles.length > 6 && (
         <div className="text-center">
-          <Button variant="outline" onClick={() => window.location.href = "/user-gallery"}>
+          <Button variant="outline" onClick={() => document.location.href = "/user-gallery"}>
             View All Files ({filteredFiles.length})
           </Button>
         </div>
@@ -280,7 +280,7 @@ export default function Home() {
         variant: "destructive",
       });
       setTimeout(() => {
-        window.location.href = "/api/login";
+        document.location.href = "/api/login";
       }, 500);
       return;
     }
@@ -485,7 +485,7 @@ export default function Home() {
                       {action.label}
                     </h3>
                   </div>
-                  <Button variant="ghost" size="sm" onClick={() => window.location.href = action.href} data-testid={`action-button-${index}`}>
+                  <Button variant="ghost" size="sm" onClick={() => document.location.href = action.href} data-testid={`action-button-${index}`}>
                     →
                   </Button>
                 </div>
@@ -539,7 +539,7 @@ export default function Home() {
                   No recent jobs available
                 </p>
               )}
-              <Button variant="outline" className="w-full mt-4" onClick={() => window.location.href = "/browse-jobs"} data-testid="view-all-jobs">
+              <Button variant="outline" className="w-full mt-4" onClick={() => document.location.href = "/browse-jobs"} data-testid="view-all-jobs">
                 View All Jobs
               </Button>
             </CardContent>
@@ -590,7 +590,7 @@ export default function Home() {
                 </div>
               </div>
 
-              <Button className="w-full mt-4" onClick={() => window.location.href = "/create-profile"} data-testid="enhance-profile">
+              <Button className="w-full mt-4" onClick={() => document.location.href = "/create-profile"} data-testid="enhance-profile">
                 Enhance Your Profile
               </Button>
             </CardContent>

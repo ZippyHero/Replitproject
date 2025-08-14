@@ -53,7 +53,7 @@ export default function CreateProfile() {
         variant: "destructive",
       });
       setTimeout(() => {
-        window.location.href = "/";
+        document.location.href = "/";
       }, 500);
       return;
     }
@@ -142,7 +142,7 @@ export default function CreateProfile() {
           variant: "destructive",
         });
         setTimeout(() => {
-          window.location.href = "/api/login";
+          document.location.href = "/api/login";
         }, 500);
         return;
       }
@@ -259,7 +259,7 @@ export default function CreateProfile() {
           <div className="text-center py-12" data-testid="not-artist-message">
             <h3 className="text-lg font-semibold text-neutral-800 mb-2">Artist Profile Only</h3>
             <p className="text-neutral-600 mb-4">Only artists can create artist profiles.</p>
-            <Button onClick={() => window.location.href = "/"} data-testid="back-home-button">
+            <Button onClick={() => document.location.href = "/"} data-testid="back-home-button">
               Back to Home
             </Button>
           </div>
@@ -573,7 +573,7 @@ export default function CreateProfile() {
             <Button 
               type="button" 
               variant="outline" 
-              onClick={() => window.location.href = "/"}
+              onClick={() => document.location.href = "/"}
               data-testid="cancel-button"
             >
               Cancel
