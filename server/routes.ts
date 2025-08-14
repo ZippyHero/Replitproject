@@ -341,74 +341,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Demo login for development (remove this in production)
-  app.post('/api/demo-login', async (req, res) => {
+  // Simple demo login that always works
+  app.post('/api/demo-login', (req, res) => {
     try {
-      const { email, userType } = req.body;
-      const userEmail = email || 'demo@example.com';
+      const { userType = 'client' } = req.body;
       
-      // Clear any existing session first
-      (req.session as any).user = null;
-      
-      // Create clean demo user with consistent ID
-      const userId = `${userType || 'demo'}-main`;
-      const demoUser = await storage.upsertUser({
-        id: userId,
-        email: userEmail,
-        firstName: userType ? userType.charAt(0).toUpperCase() + userType.slice(1) : 'Demo',
-        lastName: 'Demo',
-        userType: userType || 'artist',
+      // Create simple demo user
+      const demoUser = {
+        id: `demo-${userType}`,
+        email: `${userType}@artconnect.com`,
+        firstName: 'Demo',
+        lastName: userType.charAt(0).toUpperCase() + userType.slice(1),
+        userType: userType,
         role: userType === 'admin' ? 'admin' : 'user',
         isVerified: true,
-      });
+      };
       
-      // Set clean session
+      // Set session
       (req.session as any).user = demoUser;
       res.json({ user: demoUser });
     } catch (error) {
-      console.error('Demo login error:', error);
       res.status(500).json({ message: 'Demo login failed' });
     }
   });
 
-  // Clean admin user setup endpoint
-  app.post('/api/create-admin', async (req, res) => {
+  // Simple admin login 
+  app.post('/api/create-admin', (req, res) => {
     try {
-      // Clear any existing admin session
-      (req.session as any).user = null;
+      const adminUser = {
+        id: 'demo-admin',
+        email: 'admin@artconnect.com',
+        firstName: 'Admin',
+        lastName: 'User',
+        userType: 'admin',
+        role: 'admin',
+        isVerified: true,
+      };
       
-      // Try to get existing admin user first
-      let adminUser = await storage.getUserByEmail('admin@artconnect.com');
-      
-      if (!adminUser) {
-        // Create new clean admin user
-        adminUser = await storage.upsertUser({
-          id: 'admin-main',
-          email: 'admin@artconnect.com',
-          firstName: 'Admin',
-          lastName: 'User',
-          userType: 'admin',
-          role: 'admin',
-          isVerified: true,
-        });
-      } else {
-        // Update existing user to ensure clean admin state
-        adminUser = await storage.upsertUser({
-          id: 'admin-main',
-          email: 'admin@artconnect.com',
-          firstName: 'Admin',
-          lastName: 'User',
-          userType: 'admin',
-          role: 'admin',
-          isVerified: true,
-        });
-      }
-      
-      // Set clean session
       (req.session as any).user = adminUser;
       res.json({ user: adminUser });
     } catch (error) {
-      console.error('Admin creation error:', error);
       res.status(500).json({ message: 'Admin creation failed' });
     }
   });
@@ -470,11 +442,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Demo logout for development
-  app.post('/api/demo-logout', (req, res) => {
-    (req.session as any).user = null;
-    res.json({ message: 'Logged out' });
-  });
+
 
   // Artist Profiles Routes
   app.get('/api/artist-profiles', async (req, res) => {
