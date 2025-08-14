@@ -5,7 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import Navigation from "@/components/navigation";
 import AIAssistant from "@/components/ai-assistant";
-import { Play, Briefcase, BarChart3, Palette, Music, Camera, Video, Shield, Zap, Heart, Users, BookOpen, Lightbulb, ChevronLeft, ChevronRight } from "lucide-react";
+import { Play, Briefcase, BarChart3, Palette, Music, Camera, Video, Shield, Zap, Heart, Users, BookOpen, Lightbulb, ChevronLeft, ChevronRight, GraduationCap, ArrowRight, Star } from "lucide-react";
 
 export default function Landing() {
   const { isAuthenticated, user } = useAuth();
@@ -227,6 +227,64 @@ export default function Landing() {
               <Heart className="w-5 h-5 mr-2" />
               Create Impact
             </Button>
+          </div>
+        </div>
+      </section>
+
+      {/* Why Choose ArtConnect Section */}
+      <section className="py-16 bg-gradient-to-r from-emerald-50 via-blue-50 to-purple-50" data-testid="differentiation-section">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="text-3xl font-bold text-center text-gray-900 mb-4">
+            Why ArtConnect is Different
+          </h2>
+          <p className="text-center text-gray-600 mb-12 text-lg">
+            Unlike exclusive, transactional platforms - we're building a community where art creates lasting impact
+          </p>
+          
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
+            <Card className="text-center p-6 border-2 border-emerald-200 bg-white hover:shadow-lg transition-all">
+              <CardContent className="pt-6">
+                <Users className="w-12 h-12 text-emerald-600 mx-auto mb-4" />
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">Open Access</h3>
+                <p className="text-gray-600 text-sm">No invite codes needed. Welcome all authentic human artists to join and thrive.</p>
+                <div className="mt-3 text-xs text-emerald-600 font-medium bg-emerald-50 px-2 py-1 rounded-full">
+                  vs. Invite-Only Platforms
+                </div>
+              </CardContent>
+            </Card>
+            
+            <Card className="text-center p-6 border-2 border-purple-200 bg-white hover:shadow-lg transition-all">
+              <CardContent className="pt-6">
+                <GraduationCap className="w-12 h-12 text-purple-600 mx-auto mb-4" />
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">Career Growth</h3>
+                <p className="text-gray-600 text-sm">Tutorials, mentorship, skill-building workshops - not just transactions.</p>
+                <div className="mt-3 text-xs text-purple-600 font-medium bg-purple-50 px-2 py-1 rounded-full">
+                  vs. Pure Marketplaces
+                </div>
+              </CardContent>
+            </Card>
+            
+            <Card className="text-center p-6 border-2 border-rose-200 bg-white hover:shadow-lg transition-all">
+              <CardContent className="pt-6">
+                <Heart className="w-12 h-12 text-rose-600 mx-auto mb-4" />
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">Social Impact</h3>
+                <p className="text-gray-600 text-sm">20% of projects support nonprofits, education, and community initiatives.</p>
+                <div className="mt-3 text-xs text-rose-600 font-medium bg-rose-50 px-2 py-1 rounded-full">
+                  vs. Profit-Only Focus
+                </div>
+              </CardContent>
+            </Card>
+            
+            <Card className="text-center p-6 border-2 border-blue-200 bg-white hover:shadow-lg transition-all">
+              <CardContent className="pt-6">
+                <Palette className="w-12 h-12 text-blue-600 mx-auto mb-4" />
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">All Art Forms</h3>
+                <p className="text-gray-600 text-sm">Traditional art, music, photography, video - not just digital/anime styles.</p>
+                <div className="mt-3 text-xs text-blue-600 font-medium bg-blue-50 px-2 py-1 rounded-full">
+                  vs. Niche Categories
+                </div>
+              </CardContent>
+            </Card>
           </div>
         </div>
       </section>

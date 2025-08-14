@@ -8,12 +8,14 @@ ArtConnect is a unique, purpose-driven creative freelance platform that differen
 
 **Implementation Status:** ✅ Complete - Gallery system fully integrated with user profile pages. Personal gallery management moved to profile page (home.tsx) for easier access. Three-tier system: Gallery hub (/gallery) for navigation, Public Gallery (/public-gallery) for community browsing, and integrated profile galleries for personal media management. MediaUploader supports images, videos, audio, documents with full metadata and visibility controls.
 
-**Key Differentiators:**
+**Key Differentiators from VGen & Competitors:**
+- **Open Access Model**: No invite codes or exclusivity barriers - welcome all authentic human artists vs VGen's invite-only system
 - **Human-Only Art Verification**: Every artist undergoes verification to ensure 100% authentic human creativity, explicitly excluding AI-generated content
-- **Educational Focus**: Artists share techniques, offer tutorials, and mentor newcomers while clients learn about the creative process
-- **Social Impact Integration**: 20% of projects support nonprofits, education, or community initiatives with dedicated impact tracking
-- **Learning & Teaching Platform**: Master classes, mentorship programs, and skill-sharing opportunities
-- **Community-Driven Approach**: Verified community with quality-focused job postings and collaborative projects
+- **Educational & Career Focus**: Tutorials, mentorship, skill-building workshops - not just transactional marketplace like competitors
+- **Social Impact Integration**: 20% of projects support nonprofits, education, or community initiatives with dedicated impact tracking (unique to ArtConnect)
+- **All Art Forms Welcome**: Traditional art, music, photography, video - not limited to digital/anime styles like VGen
+- **Purpose-Driven Community**: "Where Art Meets Purpose" - connecting artists with meaningful work vs purely commercial platforms
+- **Career Development Platform**: Portfolio building, skill development, and professional growth support at every career stage
 
 ## User Preferences
 
