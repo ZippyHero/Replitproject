@@ -88,7 +88,10 @@ export default function AdminDashboard() {
         setSiteContent(contentData);
       }
     } catch (error) {
-      console.error('Error fetching admin data:', error);
+      // Log error for development debugging
+      if (process.env.NODE_ENV === 'development') {
+        console.error('Error fetching admin data:', error);
+      }
       toast({
         title: "Error",
         description: "Failed to load admin data",

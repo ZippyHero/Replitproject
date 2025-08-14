@@ -126,7 +126,8 @@ export default function AiAssistant({ context, initialMessage }: AiAssistantProp
         className="fixed bottom-6 right-6 h-14 w-14 rounded-full shadow-lg hover:shadow-xl transition-all duration-200 z-50"
         data-testid="ai-assistant-trigger"
       >
-        <MessageCircle className="w-6 h-6" />
+        <MessageCircle className="w-6 h-6" aria-hidden="true" />
+        <span className="sr-only">Open AI Career Assistant</span>
       </Button>
     );
   }
@@ -141,7 +142,7 @@ export default function AiAssistant({ context, initialMessage }: AiAssistantProp
       <CardHeader className="pb-3 bg-gradient-to-r from-purple-500 to-blue-500 text-white rounded-t-lg">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-2">
-            <Bot className="w-5 h-5" />
+            <Bot className="w-5 h-5" aria-hidden="true" />
             <CardTitle className="text-lg">Career Assistant</CardTitle>
           </div>
           <div className="flex items-center space-x-2">
