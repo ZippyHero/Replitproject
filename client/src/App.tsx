@@ -49,9 +49,6 @@ function Router() {
       <Route path="/admin" component={AdminDashboard} />
       <Route path="/artist/:userId" component={ArtistProfile} />
       
-      {/* Landing page route available to everyone */}
-      <Route path="/landing" component={Landing} />
-      
       {/* Main landing page route - always shows for everyone */}
       <Route path="/" component={Landing} />
       
