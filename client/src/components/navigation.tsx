@@ -32,6 +32,7 @@ export default function Navigation() {
               <a href="/about" className="text-neutral-600 hover:text-primary px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap" data-testid="nav-about-us">About Us</a>
               {user?.role === 'admin' && (
                 <>
+                  <a href="/admin" className="text-neutral-600 hover:text-primary px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap" data-testid="nav-admin-dashboard">Admin</a>
                   <a href="/moderation-demo" className="text-neutral-600 hover:text-primary px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap" data-testid="nav-moderation-demo">Safety Demo</a>
                 </>
               )}
@@ -108,6 +109,7 @@ export default function Navigation() {
               <a href="/about" className="block px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors" data-testid="mobile-nav-about-us">About Us</a>
               {user?.role === 'admin' && (
                 <>
+                  <a href="/admin" className="block px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors" data-testid="mobile-nav-admin-dashboard">Admin</a>
                   <a href="/moderation-demo" className="block px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors" data-testid="mobile-nav-moderation-demo">Safety Demo</a>
                 </>
               )}
