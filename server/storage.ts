@@ -148,8 +148,16 @@ export class DatabaseStorage implements IStorage {
     const [profile] = await db
       .select()
       .from(artistProfiles)
+      .leftJoin(users, eq(artistProfiles.userId, users.id))
       .where(eq(artistProfiles.userId, userId));
-    return profile;
+    
+    if (!profile) return undefined;
+    
+    // Transform the result to match expected structure
+    return {
+      ...profile.artist_profiles,
+      user: profile.users
+    } as any;
   }
 
   async updateArtistProfile(userId: string, profile: Partial<InsertArtistProfile>): Promise<ArtistProfile> {
