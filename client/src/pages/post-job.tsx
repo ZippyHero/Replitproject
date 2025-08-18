@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
-import { isUnauthorizedError } from "@/lib/authUtils";
+import { useAuthErrorHandler } from "@/hooks/useAuthErrorHandler";
 import Navigation from "@/components/navigation";
 import AIAssistant from "@/components/ai-assistant";
 import { Button } from "@/components/ui/button";
@@ -42,6 +42,7 @@ type CommissionForm = z.infer<typeof commissionFormSchema>;
 export default function PostJob() {
   const { user, isAuthenticated, isLoading } = useAuth();
   const { toast } = useToast();
+  const { handleAuthError } = useAuthErrorHandler();
   const queryClient = useQueryClient();
   const [postType, setPostType] = useState<"job" | "commission">("job");
   const [currentSkill, setCurrentSkill] = useState("");
@@ -137,17 +138,7 @@ export default function PostJob() {
       document.location.href = "/browse-jobs";
     },
     onError: (error) => {
-      if (isUnauthorizedError(error as Error)) {
-        toast({
-          title: "Unauthorized",
-          description: "You are logged out. Logging in again...",
-          variant: "destructive",
-        });
-        setTimeout(() => {
-          document.location.href = "/api/login";
-        }, 500);
-        return;
-      }
+      if (handleAuthError(error)) return;
       toast({
         title: "Error",
         description: "Failed to post job. Please try again.",
@@ -174,17 +165,7 @@ export default function PostJob() {
       document.location.href = "/browse-artists";
     },
     onError: (error) => {
-      if (isUnauthorizedError(error as Error)) {
-        toast({
-          title: "Unauthorized",
-          description: "You are logged out. Logging in again...",
-          variant: "destructive",
-        });
-        setTimeout(() => {
-          document.location.href = "/api/login";
-        }, 500);
-        return;
-      }
+      if (handleAuthError(error)) return;
       toast({
         title: "Error",
         description: "Failed to post commission. Please try again.",

@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { isUnauthorizedError } from "@/lib/authUtils";
+import { useAuthErrorHandler } from "@/hooks/useAuthErrorHandler";
 import { Trash2, Eye, Plus, Image as ImageIcon } from "lucide-react";
 
 interface PortfolioItem {
@@ -27,6 +27,7 @@ interface PortfolioGridProps {
 
 export default function PortfolioGrid({ portfolioItems, isOwner = false }: PortfolioGridProps) {
   const { toast } = useToast();
+  const { handleAuthError } = useAuthErrorHandler();
   const queryClient = useQueryClient();
   const [selectedItem, setSelectedItem] = useState<PortfolioItem | null>(null);
 
@@ -43,17 +44,7 @@ export default function PortfolioGrid({ portfolioItems, isOwner = false }: Portf
       queryClient.invalidateQueries({ queryKey: ["/api/artist-profiles"] });
     },
     onError: (error) => {
-      if (isUnauthorizedError(error as Error)) {
-        toast({
-          title: "Unauthorized",
-          description: "You are logged out. Logging in again...",
-          variant: "destructive",
-        });
-        setTimeout(() => {
-          document.location.href = "/api/login";
-        }, 500);
-        return;
-      }
+      if (handleAuthError(error)) return;
       toast({
         title: "Error",
         description: "Failed to delete portfolio item. Please try again.",

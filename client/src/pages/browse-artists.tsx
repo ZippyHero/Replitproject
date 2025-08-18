@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
-import { isUnauthorizedError } from "@/lib/authUtils";
+import { useAuthErrorHandler } from "@/hooks/useAuthErrorHandler";
 import Navigation from "@/components/navigation";
 import AIAssistant from "@/components/ai-assistant";
 import ArtistCard from "@/components/artist-card";
@@ -15,6 +15,7 @@ import { Search, Filter } from "lucide-react";
 export default function BrowseArtists() {
   const { isAuthenticated, isLoading, user } = useAuth();
   const { toast } = useToast();
+  const { handleAuthError } = useAuthErrorHandler();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedSpecialty, setSelectedSpecialty] = useState("all");
   const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -160,9 +161,7 @@ export default function BrowseArtists() {
           ) : error ? (
             <div className="text-center py-12" data-testid="error-state">
               <p className="text-neutral-500 mb-4">
-                {isUnauthorizedError(error as Error) 
-                  ? "Please log in to browse artists" 
-                  : "Failed to load artists. Please try again."}
+                Failed to load artists. Please try again.
               </p>
               <Button onClick={() => window.location.reload()} data-testid="retry-button">
                 Try Again
