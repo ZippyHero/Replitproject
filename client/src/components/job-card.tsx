@@ -5,7 +5,7 @@ import { Clock, Users, MapPin, DollarSign, Bookmark, Building } from "lucide-rea
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { isUnauthorizedError } from "@/lib/authUtils";
+import { useAuthErrorHandler } from "@/hooks/useAuthErrorHandler";
 import { format } from "date-fns";
 
 interface JobCardProps {
@@ -33,6 +33,7 @@ interface JobCardProps {
 
 export default function JobCard({ job, userType }: JobCardProps) {
   const { toast } = useToast();
+  const { handleAuthError } = useAuthErrorHandler();
   const queryClient = useQueryClient();
 
   const formatJobType = (jobType: string) => {
@@ -91,17 +92,7 @@ export default function JobCard({ job, userType }: JobCardProps) {
       queryClient.invalidateQueries({ queryKey: ["/api/jobs"] });
     },
     onError: (error) => {
-      if (isUnauthorizedError(error as Error)) {
-        toast({
-          title: "Unauthorized",
-          description: "You are logged out. Logging in again...",
-          variant: "destructive",
-        });
-        setTimeout(() => {
-          document.location.href = "/api/login";
-        }, 500);
-        return;
-      }
+      if (handleAuthError(error)) return;
       toast({
         title: "Error",
         description: "Failed to submit application. Please try again.",
