@@ -588,46 +588,38 @@ export default function Jobs() {
                         </div>
                       </div>
 
-                      {/* Popular Roles - Clickable */}
+                      {/* Popular Roles - Simple Clickable Titles */}
                       <div>
                         <h4 className="font-medium text-neutral-800 mb-3 flex items-center">
                           <Award className="w-4 h-4 mr-2" />
                           Popular Roles - Click to Learn More
                         </h4>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div className="space-y-1">
                           {field.roles.slice(0, 6).map((role, roleIndex) => {
                             const roleTitle = role.split(' (')[0]; // Extract title before salary
                             const salaryMatch = role.match(/\(([^)]+)\)/);
                             const salary = salaryMatch ? salaryMatch[1] : '';
                             
                             return (
-                              <Link key={roleIndex} href={`/jobs/${encodeURIComponent(roleTitle)}`}>
-                                <Card 
-                                  className="h-full cursor-pointer transition-all duration-200 hover:shadow-md hover:border-purple-300 hover:bg-purple-50 group"
+                              <div key={roleIndex} className="flex items-center justify-between">
+                                <Link 
+                                  href={`/jobs/${encodeURIComponent(roleTitle)}`}
+                                  className="text-blue-600 hover:text-blue-800 hover:underline font-medium text-sm cursor-pointer"
                                   data-testid={`job-role-${roleIndex}`}
                                 >
-                                  <CardContent className="p-3">
-                                    <div className="flex items-center justify-between">
-                                      <div className="flex-1 min-w-0">
-                                        <h5 className="font-medium text-sm text-neutral-800 group-hover:text-purple-700 truncate">
-                                          {roleTitle}
-                                        </h5>
-                                        {salary && (
-                                          <p className="text-xs text-green-600 font-medium mt-1">
-                                            {salary}
-                                          </p>
-                                        )}
-                                      </div>
-                                      <ArrowRight className="w-3 h-3 text-neutral-400 group-hover:text-purple-600 ml-2" />
-                                    </div>
-                                  </CardContent>
-                                </Card>
-                              </Link>
+                                  {roleTitle}
+                                </Link>
+                                {salary && (
+                                  <span className="text-xs text-green-600 font-medium ml-2">
+                                    {salary}
+                                  </span>
+                                )}
+                              </div>
                             );
                           })}
                         </div>
                         {field.roles.length > 6 && (
-                          <div className="mt-2 text-center">
+                          <div className="mt-2">
                             <p className="text-xs text-neutral-500">
                               +{field.roles.length - 6} more roles available
                             </p>
