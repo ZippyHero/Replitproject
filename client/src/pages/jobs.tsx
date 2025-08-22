@@ -31,7 +31,11 @@ import {
   Lightbulb,
   Database,
   ArrowRight,
-  ExternalLink
+  ExternalLink,
+  Plus,
+  Edit,
+  Check,
+  X as XIcon
 } from "lucide-react";
 import { Link } from "wouter";
 import { getAllJobTitles } from "@shared/jobData";
@@ -41,6 +45,9 @@ export default function Jobs() {
   const [searchQuery, setSearchQuery] = useState("");
   const [careerSearchQuery, setCareerSearchQuery] = useState("");
   const [expandedFields, setExpandedFields] = useState<Set<number>>(new Set());
+  const [editingField, setEditingField] = useState<number | null>(null);
+  const [newJobTitle, setNewJobTitle] = useState("");
+  const [customJobTitles, setCustomJobTitles] = useState<{[key: number]: string[]}>({});
 
   const { data: jobs, isLoading: jobsLoading } = useQuery({
     queryKey: ["/api/jobs"],
@@ -588,13 +595,80 @@ export default function Jobs() {
                         </div>
                       </div>
 
-                      {/* Popular Roles - Simple Clickable Titles */}
+                      {/* Popular Roles - Simple Clickable Titles with Edit Feature */}
                       <div>
-                        <h4 className="font-medium text-neutral-800 mb-3 flex items-center">
-                          <Award className="w-4 h-4 mr-2" />
-                          Popular Roles - Click to Learn More
+                        <h4 className="font-medium text-neutral-800 mb-3 flex items-center justify-between">
+                          <div className="flex items-center">
+                            <Award className="w-4 h-4 mr-2" />
+                            Popular Roles - Click to Learn More
+                          </div>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => {
+                              setEditingField(editingField === index ? null : index);
+                              setNewJobTitle("");
+                            }}
+                            className="text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 p-1 h-auto"
+                            data-testid={`edit-roles-${index}`}
+                          >
+                            <Edit className="w-3 h-3 mr-1" />
+                            Add Role
+                          </Button>
                         </h4>
+                        
+                        {/* Add New Job Title Form */}
+                        {editingField === index && (
+                          <div className="mb-4 p-3 bg-emerald-50 border border-emerald-200 rounded-md">
+                            <div className="flex items-center gap-2 mb-2">
+                              <Input
+                                type="text"
+                                placeholder="Enter new job title..."
+                                value={newJobTitle}
+                                onChange={(e) => setNewJobTitle(e.target.value)}
+                                className="flex-1 text-sm"
+                                data-testid={`new-job-input-${index}`}
+                              />
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => {
+                                  if (newJobTitle.trim()) {
+                                    const currentCustom = customJobTitles[index] || [];
+                                    setCustomJobTitles({
+                                      ...customJobTitles,
+                                      [index]: [...currentCustom, newJobTitle.trim()]
+                                    });
+                                    setNewJobTitle("");
+                                    setEditingField(null);
+                                  }
+                                }}
+                                className="text-green-600 hover:text-green-700 hover:bg-green-50 p-1"
+                                data-testid={`add-job-confirm-${index}`}
+                              >
+                                <Check className="w-4 h-4" />
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => {
+                                  setEditingField(null);
+                                  setNewJobTitle("");
+                                }}
+                                className="text-red-600 hover:text-red-700 hover:bg-red-50 p-1"
+                                data-testid={`add-job-cancel-${index}`}
+                              >
+                                <XIcon className="w-4 h-4" />
+                              </Button>
+                            </div>
+                            <p className="text-xs text-emerald-700">
+                              Add custom job titles that users can explore. Type a job title and click the checkmark to add it.
+                            </p>
+                          </div>
+                        )}
+
                         <div className="space-y-1">
+                          {/* Display original roles */}
                           {(expandedFields.has(index) ? field.roles : field.roles.slice(0, 6)).map((role, roleIndex) => {
                             const roleTitle = role.split(' (')[0]; // Extract title before salary
                             const salaryMatch = role.match(/\(([^)]+)\)/);
@@ -617,7 +691,24 @@ export default function Jobs() {
                               </div>
                             );
                           })}
+                          
+                          {/* Display custom added roles */}
+                          {customJobTitles[index]?.map((customRole, customIndex) => (
+                            <div key={`custom-${customIndex}`} className="flex items-center justify-between bg-emerald-50 px-2 py-1 rounded">
+                              <Link 
+                                href={`/jobs/${encodeURIComponent(customRole)}`}
+                                className="text-emerald-700 hover:text-emerald-800 hover:underline font-medium text-sm cursor-pointer"
+                                data-testid={`custom-job-role-${customIndex}`}
+                              >
+                                {customRole}
+                              </Link>
+                              <span className="text-xs text-emerald-600 font-medium ml-2">
+                                User Added
+                              </span>
+                            </div>
+                          ))}
                         </div>
+                        
                         {field.roles.length > 6 && (
                           <div className="mt-3">
                             <Button
