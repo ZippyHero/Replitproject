@@ -349,14 +349,7 @@ export default function Jobs() {
               </p>
             </div>
             
-            <div className="mt-4 lg:mt-0">
-              <Link href="/post-job">
-                <Button className="flex items-center space-x-2" data-testid="post-job-button">
-                  <Briefcase className="w-4 h-4" />
-                  <span>Post a Job</span>
-                </Button>
-              </Link>
-            </div>
+
           </div>
 
           {/* Tabs for Job Seekers vs Career Education */}
@@ -761,27 +754,12 @@ export default function Jobs() {
                         </ul>
                       </div>
 
-                      {/* Education Path - Smaller with Add Role Button */}
+                      {/* Education Path - Smaller */}
                       <div className="bg-neutral-50 p-2 rounded-lg">
-                        <div className="flex items-center justify-between mb-1">
-                          <h4 className="font-medium text-neutral-800 text-sm flex items-center">
-                            <GraduationCap className="w-3 h-3 mr-1" />
-                            How to Get Started
-                          </h4>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => {
-                              setEditingField(editingField === index ? null : index);
-                              setNewJobTitle("");
-                            }}
-                            className="text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 p-1 h-auto text-xs"
-                            data-testid={`add-role-education-${index}`}
-                          >
-                            <Plus className="w-3 h-3 mr-1" />
-                            Add Role
-                          </Button>
-                        </div>
+                        <h4 className="font-medium text-neutral-800 text-sm flex items-center mb-1">
+                          <GraduationCap className="w-3 h-3 mr-1" />
+                          How to Get Started
+                        </h4>
                         <p className="text-xs text-neutral-600">{field.education}</p>
                       </div>
                     </CardContent>
