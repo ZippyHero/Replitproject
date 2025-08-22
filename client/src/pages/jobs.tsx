@@ -349,16 +349,14 @@ export default function Jobs() {
               </p>
             </div>
             
-            {isAuthenticated && (
-              <div className="mt-4 lg:mt-0">
-                <Link href="/post-job">
-                  <Button className="flex items-center space-x-2" data-testid="post-job-button">
-                    <Briefcase className="w-4 h-4" />
-                    <span>Post a Job</span>
-                  </Button>
-                </Link>
-              </div>
-            )}
+            <div className="mt-4 lg:mt-0">
+              <Link href="/post-job">
+                <Button className="flex items-center space-x-2" data-testid="post-job-button">
+                  <Briefcase className="w-4 h-4" />
+                  <span>Post a Job</span>
+                </Button>
+              </Link>
+            </div>
           </div>
 
           {/* Tabs for Job Seekers vs Career Education */}
@@ -815,7 +813,7 @@ export default function Jobs() {
 
             {/* Job Listings Tab */}
             <TabsContent value="jobs" className="space-y-6" data-testid="job-listings">
-              {/* For Job Seekers - Quick Access */}
+              {/* For Job Seekers - Quick Access with Post Job Button */}
               <Card className="bg-gradient-to-r from-green-50 to-blue-50 border-green-200">
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
@@ -827,7 +825,15 @@ export default function Jobs() {
                         Find immediate opportunities that match your skills and experience level.
                       </p>
                     </div>
-                    <Briefcase className="w-12 h-12 text-green-600" />
+                    <div className="flex items-center gap-4">
+                      <Link href="/post-job">
+                        <Button className="flex items-center space-x-2" data-testid="post-job-button-find-jobs">
+                          <Plus className="w-4 h-4" />
+                          <span>Post a Job</span>
+                        </Button>
+                      </Link>
+                      <Briefcase className="w-12 h-12 text-green-600" />
+                    </div>
                   </div>
                 </CardContent>
               </Card>
