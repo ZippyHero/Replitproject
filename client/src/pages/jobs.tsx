@@ -371,25 +371,24 @@ export default function Jobs() {
             <TabsContent value="learn" className="space-y-6" data-testid="career-education">
               {/* Intro Section */}
               <Card className="bg-gradient-to-r from-purple-50 to-blue-50 border-purple-200">
-                <CardContent className="p-6">
-                  <div className="flex items-start space-x-4">
-                    <div className="p-3 bg-purple-100 rounded-lg">
-                      <Lightbulb className="w-6 h-6 text-purple-600" />
+                <CardContent className="p-4">
+                  <div className="flex items-center space-x-3">
+                    <div className="p-2 bg-purple-100 rounded-lg">
+                      <Lightbulb className="w-5 h-5 text-purple-600" />
                     </div>
-                    <div>
-                      <h2 className="text-xl font-semibold text-neutral-800 mb-2">
+                    <div className="flex-1">
+                      <h2 className="text-lg font-semibold text-neutral-800 mb-1">
                         Discover Your Creative Path
                       </h2>
-                      <p className="text-neutral-600 mb-4">
-                        The creative industry offers diverse career opportunities beyond traditional art. 
-                        Explore different fields, understand job requirements, and learn what it takes to succeed in creative professions.
+                      <p className="text-neutral-600 text-sm mb-3">
+                        Explore diverse creative career opportunities and learn what it takes to succeed.
                       </p>
                       <div className="flex flex-wrap gap-2 items-center">
-                        <Badge variant="secondary" className="bg-purple-100 text-purple-800">Career Planning</Badge>
-                        <Badge variant="secondary" className="bg-blue-100 text-blue-800">Skill Development</Badge>
-                        <Badge variant="secondary" className="bg-green-100 text-green-800">Industry Insights</Badge>
+                        <Badge variant="secondary" className="bg-purple-100 text-purple-800 text-xs">Career Planning</Badge>
+                        <Badge variant="secondary" className="bg-blue-100 text-blue-800 text-xs">Skill Development</Badge>
+                        <Badge variant="secondary" className="bg-green-100 text-green-800 text-xs">Industry Insights</Badge>
                         <Link href="/sources">
-                          <Button variant="link" size="sm" className="text-purple-600 hover:text-purple-700 p-0 h-auto">
+                          <Button variant="link" size="sm" className="text-purple-600 hover:text-purple-700 p-0 h-auto text-xs">
                             <Database className="w-3 h-3 mr-1" />
                             View Data Sources
                           </Button>
@@ -402,18 +401,18 @@ export default function Jobs() {
 
               {/* Combined Search Bar and Quick Filters */}
               <Card className="border-2 border-emerald-200 bg-emerald-50">
-                <CardContent className="p-4">
-                  <div className="space-y-4">
+                <CardContent className="p-3">
+                  <div className="space-y-3">
                     {/* Search Bar */}
-                    <div className="flex items-center space-x-4">
+                    <div className="flex items-center space-x-3">
                       <div className="relative flex-1">
                         <Search className="w-4 h-4 text-neutral-500 absolute left-3 top-1/2 transform -translate-y-1/2" />
                         <Input
                           type="text"
-                          placeholder="Search by genre, field, role, or skill... (e.g., 'Traditional & Fine Arts', 'Digital Art & Design', 'photography')"
+                          placeholder="Search careers, roles, or skills..."
                           value={careerSearchQuery}
                           onChange={(e) => setCareerSearchQuery(e.target.value)}
-                          className="pl-10 pr-4 bg-white"
+                          className="pl-10 pr-4 bg-white text-sm"
                           data-testid="career-search-input"
                         />
                       </div>
@@ -430,9 +429,9 @@ export default function Jobs() {
                     </div>
 
                     {/* Quick Filters */}
-                    <div className="flex flex-col gap-3">
-                      <span className="text-sm font-medium text-neutral-700">Quick Filters - Popular Creative Careers:</span>
-                      <div className="flex flex-wrap gap-2">
+                    <div className="flex flex-col gap-2">
+                      <span className="text-xs font-medium text-neutral-700">Quick Filters:</span>
+                      <div className="flex flex-wrap gap-1">
                         <Button
                           variant="outline"
                           size="sm"
