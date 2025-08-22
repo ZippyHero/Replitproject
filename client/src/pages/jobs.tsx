@@ -40,6 +40,7 @@ export default function Jobs() {
   const { isAuthenticated, isLoading, user } = useAuth();
   const [searchQuery, setSearchQuery] = useState("");
   const [careerSearchQuery, setCareerSearchQuery] = useState("");
+  const [expandedFields, setExpandedFields] = useState<Set<number>>(new Set());
 
   const { data: jobs, isLoading: jobsLoading } = useQuery({
     queryKey: ["/api/jobs"],
@@ -595,7 +596,7 @@ export default function Jobs() {
                           Popular Roles - Click to Learn More
                         </h4>
                         <div className="space-y-1">
-                          {field.roles.slice(0, 6).map((role, roleIndex) => {
+                          {(expandedFields.has(index) ? field.roles : field.roles.slice(0, 6)).map((role, roleIndex) => {
                             const roleTitle = role.split(' (')[0]; // Extract title before salary
                             const salaryMatch = role.match(/\(([^)]+)\)/);
                             const salary = salaryMatch ? salaryMatch[1] : '';
@@ -619,10 +620,27 @@ export default function Jobs() {
                           })}
                         </div>
                         {field.roles.length > 6 && (
-                          <div className="mt-2">
-                            <p className="text-xs text-neutral-500">
-                              +{field.roles.length - 6} more roles available
-                            </p>
+                          <div className="mt-3">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => {
+                                const newExpanded = new Set(expandedFields);
+                                if (expandedFields.has(index)) {
+                                  newExpanded.delete(index);
+                                } else {
+                                  newExpanded.add(index);
+                                }
+                                setExpandedFields(newExpanded);
+                              }}
+                              className="text-blue-600 hover:text-blue-800 hover:bg-blue-50 p-0 h-auto font-medium"
+                              data-testid={`expand-roles-${index}`}
+                            >
+                              {expandedFields.has(index) 
+                                ? `Show Less` 
+                                : `+${field.roles.length - 6} more roles available - Show More`
+                              }
+                            </Button>
                           </div>
                         )}
                       </div>
