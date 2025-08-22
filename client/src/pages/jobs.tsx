@@ -761,13 +761,28 @@ export default function Jobs() {
                         </ul>
                       </div>
 
-                      {/* Education Path */}
-                      <div className="bg-neutral-50 p-3 rounded-lg">
-                        <h4 className="font-medium text-neutral-800 mb-1 flex items-center">
-                          <GraduationCap className="w-4 h-4 mr-2" />
-                          How to Get Started
-                        </h4>
-                        <p className="text-sm text-neutral-600">{field.education}</p>
+                      {/* Education Path - Smaller with Add Role Button */}
+                      <div className="bg-neutral-50 p-2 rounded-lg">
+                        <div className="flex items-center justify-between mb-1">
+                          <h4 className="font-medium text-neutral-800 text-sm flex items-center">
+                            <GraduationCap className="w-3 h-3 mr-1" />
+                            How to Get Started
+                          </h4>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => {
+                              setEditingField(editingField === index ? null : index);
+                              setNewJobTitle("");
+                            }}
+                            className="text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 p-1 h-auto text-xs"
+                            data-testid={`add-role-education-${index}`}
+                          >
+                            <Plus className="w-3 h-3 mr-1" />
+                            Add Role
+                          </Button>
+                        </div>
+                        <p className="text-xs text-neutral-600">{field.education}</p>
                       </div>
                     </CardContent>
                   </Card>
