@@ -73,7 +73,10 @@ export default function ArtistCard({ artist }: ArtistCardProps) {
         {/* Artist Info */}
         <div className="flex items-start space-x-3 mb-4">
           <Avatar className="w-12 h-12" data-testid="artist-avatar">
-            <AvatarImage src={artist.user?.profileImageUrl} alt={artist.displayName} />
+            <AvatarImage 
+              src={artist.user?.profileImageUrl} 
+              alt={`${artist.displayName} profile picture`}
+            />
             <AvatarFallback>{getUserInitials()}</AvatarFallback>
           </Avatar>
           <div className="flex-1 min-w-0">
