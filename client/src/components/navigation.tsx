@@ -16,41 +16,39 @@ export default function Navigation() {
         <div className="flex justify-between items-center h-16">
           {/* Logo - Always links to main page */}
           <div className="flex items-center">
-            <Link href="/">
-              <a className="cursor-pointer hover:opacity-80 transition-opacity" data-testid="logo-link">
-                <h1 className="text-2xl font-inter font-bold text-primary" data-testid="logo">ArtConnect</h1>
-              </a>
+            <Link href="/" className="cursor-pointer hover:opacity-80 transition-opacity" data-testid="logo-link">
+              <h1 className="text-2xl font-inter font-bold text-primary" data-testid="logo">ArtConnect</h1>
             </Link>
           </div>
 
           {/* Desktop Navigation - Evenly spaced buttons */}
           <div className="hidden md:flex items-center flex-1 justify-center max-w-3xl mx-4">
             <div className="flex items-center justify-between w-full">
-              <Link href="/browse-artists">
-                <a className="text-neutral-600 hover:text-primary px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap" data-testid="nav-browse-artists">Browse Artists</a>
+              <Link href="/browse-artists" className="text-neutral-600 hover:text-primary px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap" data-testid="nav-browse-artists">
+                Browse Artists
               </Link>
-              <Link href="/jobs">
-                <a className="text-neutral-600 hover:text-primary px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap" data-testid="nav-find-jobs">Job Board</a>
+              <Link href="/jobs" className="text-neutral-600 hover:text-primary px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap" data-testid="nav-find-jobs">
+                Job Board
               </Link>
-              <Link href="/commission">
-                <a className="text-neutral-600 hover:text-primary px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap" data-testid="nav-post-commission">Commission Work</a>
+              <Link href="/commission" className="text-neutral-600 hover:text-primary px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap" data-testid="nav-post-commission">
+                Commission Work
               </Link>
-              <Link href="/gallery">
-                <a className="text-neutral-600 hover:text-primary px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap" data-testid="nav-gallery">Gallery</a>
+              <Link href="/gallery" className="text-neutral-600 hover:text-primary px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap" data-testid="nav-gallery">
+                Gallery
               </Link>
-              <Link href="/promotion">
-                <a className="text-neutral-600 hover:text-primary px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap" data-testid="nav-promotion">Artist Tips</a>
+              <Link href="/promotion" className="text-neutral-600 hover:text-primary px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap" data-testid="nav-promotion">
+                Artist Tips
               </Link>
-              <Link href="/about">
-                <a className="text-neutral-600 hover:text-primary px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap" data-testid="nav-about-us">About Us</a>
+              <Link href="/about" className="text-neutral-600 hover:text-primary px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap" data-testid="nav-about-us">
+                About Us
               </Link>
               {user?.role === 'admin' && (
                 <>
-                  <Link href="/admin">
-                    <a className="text-neutral-600 hover:text-primary px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap" data-testid="nav-admin-dashboard">Admin</a>
+                  <Link href="/admin" className="text-neutral-600 hover:text-primary px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap" data-testid="nav-admin-dashboard">
+                    Admin
                   </Link>
-                  <Link href="/moderation-demo">
-                    <a className="text-neutral-600 hover:text-primary px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap" data-testid="nav-moderation-demo">Safety Demo</a>
+                  <Link href="/moderation-demo" className="text-neutral-600 hover:text-primary px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap" data-testid="nav-moderation-demo">
+                    Safety Demo
                   </Link>
                 </>
               )}
@@ -119,16 +117,16 @@ export default function Navigation() {
         {mobileMenuOpen && (
           <div className="md:hidden border-t border-neutral-200" data-testid="mobile-menu">
             <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
-              <a href="/browse-artists" className="block px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors" data-testid="mobile-nav-browse-artists">Browse Artists</a>
-              <a href="/jobs" className="block px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors" data-testid="mobile-nav-find-jobs">Job Board</a>
-              <a href="/commission" className="block px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors" data-testid="mobile-nav-post-commission">Commission Work</a>
-              <a href="/gallery" className="block px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors" data-testid="mobile-nav-gallery">Gallery</a>
-              <a href="/promotion" className="block px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors" data-testid="mobile-nav-promotion">Artist Tips</a>
-              <a href="/about" className="block px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors" data-testid="mobile-nav-about-us">About Us</a>
+              <Link href="/browse-artists" className="block px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors" data-testid="mobile-nav-browse-artists">Browse Artists</Link>
+              <Link href="/jobs" className="block px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors" data-testid="mobile-nav-find-jobs">Job Board</Link>
+              <Link href="/commission" className="block px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors" data-testid="mobile-nav-post-commission">Commission Work</Link>
+              <Link href="/gallery" className="block px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors" data-testid="mobile-nav-gallery">Gallery</Link>
+              <Link href="/promotion" className="block px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors" data-testid="mobile-nav-promotion">Artist Tips</Link>
+              <Link href="/about" className="block px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors" data-testid="mobile-nav-about-us">About Us</Link>
               {user?.role === 'admin' && (
                 <>
-                  <a href="/admin" className="block px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors" data-testid="mobile-nav-admin-dashboard">Admin</a>
-                  <a href="/moderation-demo" className="block px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors" data-testid="mobile-nav-moderation-demo">Safety Demo</a>
+                  <Link href="/admin" className="block px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors" data-testid="mobile-nav-admin-dashboard">Admin</Link>
+                  <Link href="/moderation-demo" className="block px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors" data-testid="mobile-nav-moderation-demo">Safety Demo</Link>
                 </>
               )}
               
