@@ -252,7 +252,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         fileType,
         fileSize: fileSize || 0,
         // Remove isVideo property as it doesn't exist in the schema
-        videoCategory: req.body.videoCategory,
+        category: req.body.videoCategory,
         description: req.body.description,
         duration: req.body.duration,
         thumbnailUrl: req.body.thumbnailUrl,
