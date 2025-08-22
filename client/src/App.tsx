@@ -12,6 +12,7 @@ import Home from "@/pages/home";
 import BrowseArtists from "@/pages/browse-artists";
 import BrowseJobs from "@/pages/browse-jobs";
 import Jobs from "@/pages/jobs";
+import JobDetail from "@/pages/job-detail";
 import ArtistProfile from "@/pages/artist-profile";
 import CreateProfile from "@/pages/create-profile";
 import PostJob from "@/pages/post-job";
@@ -39,6 +40,7 @@ function Router() {
       {/* Public routes available to everyone */}
       <Route path="/signin" component={SignIn} />
       <Route path="/jobs" component={Jobs} />
+      <Route path="/jobs/:jobTitle" component={JobDetail} />
       <Route path="/browse-artists" component={BrowseArtists} />
       <Route path="/commission" component={Commission} />
       <Route path="/about" component={About} />
