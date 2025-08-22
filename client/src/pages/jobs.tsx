@@ -29,9 +29,12 @@ import {
   Video,
   Camera,
   Lightbulb,
-  Database
+  Database,
+  ArrowRight,
+  ExternalLink
 } from "lucide-react";
 import { Link } from "wouter";
+import { getAllJobTitles } from "@shared/jobData";
 
 export default function Jobs() {
   const { isAuthenticated, isLoading, user } = useAuth();
@@ -585,19 +588,51 @@ export default function Jobs() {
                         </div>
                       </div>
 
-                      {/* Common Roles */}
+                      {/* Popular Roles - Clickable */}
                       <div>
-                        <h4 className="font-medium text-neutral-800 mb-2 flex items-center">
+                        <h4 className="font-medium text-neutral-800 mb-3 flex items-center">
                           <Award className="w-4 h-4 mr-2" />
-                          Popular Roles
+                          Popular Roles - Click to Learn More
                         </h4>
-                        <div className="flex flex-wrap gap-1">
-                          {field.roles.map((role, roleIndex) => (
-                            <Badge key={roleIndex} variant="outline" className="text-xs">
-                              {role}
-                            </Badge>
-                          ))}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          {field.roles.slice(0, 6).map((role, roleIndex) => {
+                            const roleTitle = role.split(' (')[0]; // Extract title before salary
+                            const salaryMatch = role.match(/\(([^)]+)\)/);
+                            const salary = salaryMatch ? salaryMatch[1] : '';
+                            
+                            return (
+                              <Link key={roleIndex} href={`/jobs/${encodeURIComponent(roleTitle)}`}>
+                                <Card 
+                                  className="h-full cursor-pointer transition-all duration-200 hover:shadow-md hover:border-purple-300 hover:bg-purple-50 group"
+                                  data-testid={`job-role-${roleIndex}`}
+                                >
+                                  <CardContent className="p-3">
+                                    <div className="flex items-center justify-between">
+                                      <div className="flex-1 min-w-0">
+                                        <h5 className="font-medium text-sm text-neutral-800 group-hover:text-purple-700 truncate">
+                                          {roleTitle}
+                                        </h5>
+                                        {salary && (
+                                          <p className="text-xs text-green-600 font-medium mt-1">
+                                            {salary}
+                                          </p>
+                                        )}
+                                      </div>
+                                      <ArrowRight className="w-3 h-3 text-neutral-400 group-hover:text-purple-600 ml-2" />
+                                    </div>
+                                  </CardContent>
+                                </Card>
+                              </Link>
+                            );
+                          })}
                         </div>
+                        {field.roles.length > 6 && (
+                          <div className="mt-2 text-center">
+                            <p className="text-xs text-neutral-500">
+                              +{field.roles.length - 6} more roles available
+                            </p>
+                          </div>
+                        )}
                       </div>
 
                       {/* Required Skills */}
