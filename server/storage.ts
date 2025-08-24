@@ -42,6 +42,7 @@ export interface IStorage {
   updateUser(id: string, userData: Partial<User>): Promise<User | undefined>;
   deleteUnverifiedUsers(olderThanDate: Date): Promise<User[]>;
   getUnverifiedUsers(olderThanDate: Date): Promise<User[]>;
+  deleteUserByEmail(email: string): Promise<User | undefined>;
   
   // Artist profile operations
   createArtistProfile(profile: InsertArtistProfile): Promise<ArtistProfile>;
@@ -153,6 +154,14 @@ export class DatabaseStorage implements IStorage {
       )
       .orderBy(desc(users.createdAt));
     return unverifiedUsers;
+  }
+
+  async deleteUserByEmail(email: string): Promise<User | undefined> {
+    const [deletedUser] = await db
+      .delete(users)
+      .where(eq(users.email, email))
+      .returning();
+    return deletedUser;
   }
 
   async upsertUser(userData: UpsertUser): Promise<User> {
