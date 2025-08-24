@@ -575,6 +575,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Delete specific user by email (admin only)
+  app.delete('/api/admin/user/:email', isAdminOrModerator, async (req, res) => {
+    try {
+      const { email } = req.params;
+      
+      if (!email) {
+        return res.status(400).json({ message: 'Email is required' });
+      }
+
+      const deletedUser = await storage.deleteUserByEmail(email);
+      
+      if (!deletedUser) {
+        return res.status(404).json({ message: 'User not found' });
+      }
+
+      res.json({ 
+        message: `Successfully deleted user: ${deletedUser.email}`,
+        deletedUser: {
+          id: deletedUser.id,
+          email: deletedUser.email,
+          firstName: deletedUser.firstName,
+          lastName: deletedUser.lastName,
+          isVerified: deletedUser.isVerified
+        }
+      });
+    } catch (error) {
+      console.error('User deletion error:', error);
+      res.status(500).json({ message: 'Failed to delete user' });
+    }
+  });
+
   // Simple demo login that always works
   app.post('/api/demo-login', (req, res) => {
     try {
