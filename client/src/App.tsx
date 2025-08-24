@@ -29,6 +29,7 @@ import SignUp from "@/pages/signup";
 import VerifyEmail from "@/pages/verify-email";
 import ModerationDemo from "@/pages/moderation-demo";
 import AdminDashboard from "@/pages/admin-dashboard";
+import AdminCleanup from "@/pages/admin-cleanup";
 import MonetizationStrategy from "@/pages/monetization-strategy";
 import OperationalCosts from "@/pages/operational-costs";
 import BootstrapStrategy from "@/pages/bootstrap-strategy";
@@ -56,6 +57,7 @@ function Router() {
       <Route path="/public-gallery" component={PublicGallery} />
       <Route path="/moderation-demo" component={ModerationDemo} />
       <Route path="/admin" component={AdminDashboard} />
+      <Route path="/admin/cleanup" component={AdminCleanup} />
       <Route path="/monetization-strategy" component={MonetizationStrategy} />
       <Route path="/operational-costs" component={OperationalCosts} />
       <Route path="/bootstrap-strategy" component={BootstrapStrategy} />

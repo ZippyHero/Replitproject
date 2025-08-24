@@ -40,6 +40,8 @@ export interface IStorage {
   getUserByVerificationToken(token: string): Promise<User | undefined>;
   upsertUser(user: UpsertUser): Promise<User>;
   updateUser(id: string, userData: Partial<User>): Promise<User | undefined>;
+  deleteUnverifiedUsers(olderThanDate: Date): Promise<User[]>;
+  getUnverifiedUsers(olderThanDate: Date): Promise<User[]>;
   
   // Artist profile operations
   createArtistProfile(profile: InsertArtistProfile): Promise<ArtistProfile>;
@@ -124,6 +126,33 @@ export class DatabaseStorage implements IStorage {
       .where(eq(users.id, id))
       .returning();
     return user;
+  }
+
+  async deleteUnverifiedUsers(olderThanDate: Date): Promise<User[]> {
+    const deletedUsers = await db
+      .delete(users)
+      .where(
+        and(
+          eq(users.isVerified, false),
+          sql`${users.createdAt} < ${olderThanDate}`
+        )
+      )
+      .returning();
+    return deletedUsers;
+  }
+
+  async getUnverifiedUsers(olderThanDate: Date): Promise<User[]> {
+    const unverifiedUsers = await db
+      .select()
+      .from(users)
+      .where(
+        and(
+          eq(users.isVerified, false),
+          sql`${users.createdAt} < ${olderThanDate}`
+        )
+      )
+      .orderBy(desc(users.createdAt));
+    return unverifiedUsers;
   }
 
   async upsertUser(userData: UpsertUser): Promise<User> {

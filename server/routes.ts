@@ -531,6 +531,50 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Cleanup endpoint to delete old unverified users
+  app.delete('/api/cleanup/unverified-users', isAdminOrModerator, async (req, res) => {
+    try {
+      const { olderThanDays = 7 } = req.query;
+      const cutoffDate = new Date(Date.now() - (Number(olderThanDays) * 24 * 60 * 60 * 1000));
+      
+      const deletedUsers = await storage.deleteUnverifiedUsers(cutoffDate);
+      
+      res.json({ 
+        message: `Successfully deleted ${deletedUsers.length} unverified users older than ${olderThanDays} days`,
+        deletedCount: deletedUsers.length,
+        deletedUserIds: deletedUsers.map(u => u.id)
+      });
+    } catch (error) {
+      console.error('Cleanup error:', error);
+      res.status(500).json({ message: 'Failed to cleanup unverified users' });
+    }
+  });
+
+  // Get list of unverified users (for admin review)
+  app.get('/api/admin/unverified-users', isAdminOrModerator, async (req, res) => {
+    try {
+      const { olderThanDays = 1 } = req.query;
+      const cutoffDate = new Date(Date.now() - (Number(olderThanDays) * 24 * 60 * 60 * 1000));
+      
+      const unverifiedUsers = await storage.getUnverifiedUsers(cutoffDate);
+      
+      res.json({
+        users: unverifiedUsers.map(user => ({
+          id: user.id,
+          email: user.email,
+          firstName: user.firstName,
+          lastName: user.lastName,
+          createdAt: user.createdAt,
+          daysSinceCreated: user.createdAt ? Math.floor((Date.now() - new Date(user.createdAt).getTime()) / (24 * 60 * 60 * 1000)) : 0
+        })),
+        totalCount: unverifiedUsers.length
+      });
+    } catch (error) {
+      console.error('Error fetching unverified users:', error);
+      res.status(500).json({ message: 'Failed to fetch unverified users' });
+    }
+  });
+
   // Simple demo login that always works
   app.post('/api/demo-login', (req, res) => {
     try {
