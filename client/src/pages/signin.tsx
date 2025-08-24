@@ -147,6 +147,24 @@ export default function SignIn() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
+              {/* Sign Up Call to Action */}
+              <div className="text-center p-4 bg-blue-50 rounded-lg border border-blue-200">
+                <p className="text-sm text-blue-700 mb-3">
+                  New to ArtConnect? Create your account to unlock all features!
+                </p>
+                <Link href="/signup">
+                  <Button 
+                    variant="outline" 
+                    className="w-full border-blue-200 text-blue-700 hover:bg-blue-100"
+                    data-testid="signup-link-button"
+                  >
+                    Create Account
+                  </Button>
+                </Link>
+              </div>
+
+              <Separator className="my-6" />
+
               {/* Email Input */}
               <div className="space-y-2">
                 <Label htmlFor="email" className="text-sm font-medium text-gray-700">

@@ -84,6 +84,15 @@ export default function Navigation() {
               </>
             ) : (
               <div className="flex items-center space-x-2">
+                <Link href="/signup">
+                  <Button 
+                    variant="outline"
+                    className="border-blue-600 text-blue-600 hover:bg-blue-50" 
+                    data-testid="button-sign-up"
+                  >
+                    Sign Up
+                  </Button>
+                </Link>
                 <Link href="/signin">
                   <Button 
                     className="bg-blue-600 hover:bg-blue-700 text-white" 

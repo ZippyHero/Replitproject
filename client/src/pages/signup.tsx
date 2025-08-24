@@ -1,0 +1,247 @@
+import { useState } from "react";
+import { useLocation } from "wouter";
+import { useAuth } from "@/hooks/useAuth";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useToast } from "@/hooks/use-toast";
+import { Mail, Lock, User, ArrowLeft, UserPlus } from "lucide-react";
+import { Link } from "wouter";
+
+export default function SignUp() {
+  const { isAuthenticated } = useAuth();
+  const [, navigate] = useLocation();
+  const { toast } = useToast();
+  
+  const [isLoading, setIsLoading] = useState(false);
+  const [formData, setFormData] = useState({
+    email: "",
+    password: "",
+    firstName: "",
+    lastName: "",
+    userType: ""
+  });
+
+  // Redirect if already authenticated
+  if (isAuthenticated) {
+    navigate("/home");
+    return null;
+  }
+
+  const handleInputChange = (field: string, value: string) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+  };
+
+  const handleSignup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!formData.email || !formData.password || !formData.firstName || !formData.lastName || !formData.userType) {
+      toast({
+        title: "Missing Information",
+        description: "Please fill in all required fields",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (formData.password.length < 6) {
+      toast({
+        title: "Password Too Short",
+        description: "Password must be at least 6 characters long",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const response = await fetch("/api/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+
+      const result = await response.json();
+
+      if (response.ok) {
+        toast({
+          title: "Account Created Successfully!",
+          description: `Welcome to ArtConnect, ${formData.firstName}!`,
+        });
+        document.location.href = "/home";
+      } else {
+        toast({
+          title: "Signup Failed",
+          description: result.message || "Please try again",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Network Error",
+        description: "Please check your connection and try again",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50">
+      {/* Background Pattern */}
+      <div className="absolute inset-0 opacity-50" style={{
+        backgroundImage: `url("data:image/svg+xml,%3Csvg width='20' height='20' xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3Cpattern id='grid' width='20' height='20' patternUnits='userSpaceOnUse'%3E%3Cpath d='M 20 0 L 0 0 0 20' fill='none' stroke='%23f1f5f9' stroke-width='1'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='100%25' height='100%25' fill='url(%23grid)'/%3E%3C/svg%3E")`
+      }}></div>
+      
+      <div className="relative z-10 flex items-center justify-center min-h-screen p-4">
+        <div className="w-full max-w-lg space-y-6">
+          {/* Back to Sign In Link */}
+          <div className="text-center">
+            <Link href="/signin" className="inline-flex items-center text-sm text-gray-600 hover:text-blue-600 transition-colors">
+              <ArrowLeft className="w-4 h-4 mr-1" />
+              Back to Sign In
+            </Link>
+          </div>
+
+          <Card className="w-full shadow-xl border-0 bg-white/80 backdrop-blur-sm" data-testid="signup-card">
+            <CardHeader className="text-center space-y-2">
+              <CardTitle className="text-2xl font-bold text-gray-900" data-testid="card-title">
+                Create Your Account
+              </CardTitle>
+              <CardDescription className="text-gray-600" data-testid="card-description">
+                Join ArtConnect and start your creative journey
+              </CardDescription>
+            </CardHeader>
+            
+            <CardContent>
+              <form onSubmit={handleSignup} className="space-y-4">
+                {/* Name Fields */}
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="firstName" className="text-sm font-medium text-gray-700">
+                      First Name
+                    </Label>
+                    <div className="relative">
+                      <User className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                      <Input
+                        id="firstName"
+                        type="text"
+                        placeholder="John"
+                        value={formData.firstName}
+                        onChange={(e) => handleInputChange("firstName", e.target.value)}
+                        className="pl-10 border-gray-200 focus:border-blue-500 focus:ring-blue-500"
+                        data-testid="first-name-input"
+                        required
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="lastName" className="text-sm font-medium text-gray-700">
+                      Last Name
+                    </Label>
+                    <div className="relative">
+                      <User className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                      <Input
+                        id="lastName"
+                        type="text"
+                        placeholder="Doe"
+                        value={formData.lastName}
+                        onChange={(e) => handleInputChange("lastName", e.target.value)}
+                        className="pl-10 border-gray-200 focus:border-blue-500 focus:ring-blue-500"
+                        data-testid="last-name-input"
+                        required
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Email Field */}
+                <div className="space-y-2">
+                  <Label htmlFor="email" className="text-sm font-medium text-gray-700">
+                    Email Address
+                  </Label>
+                  <div className="relative">
+                    <Mail className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                    <Input
+                      id="email"
+                      type="email"
+                      placeholder="john@example.com"
+                      value={formData.email}
+                      onChange={(e) => handleInputChange("email", e.target.value)}
+                      className="pl-10 border-gray-200 focus:border-blue-500 focus:ring-blue-500"
+                      data-testid="email-input"
+                      required
+                    />
+                  </div>
+                </div>
+
+                {/* Password Field */}
+                <div className="space-y-2">
+                  <Label htmlFor="password" className="text-sm font-medium text-gray-700">
+                    Password
+                  </Label>
+                  <div className="relative">
+                    <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                    <Input
+                      id="password"
+                      type="password"
+                      placeholder="At least 6 characters"
+                      value={formData.password}
+                      onChange={(e) => handleInputChange("password", e.target.value)}
+                      className="pl-10 border-gray-200 focus:border-blue-500 focus:ring-blue-500"
+                      data-testid="password-input"
+                      required
+                      minLength={6}
+                    />
+                  </div>
+                </div>
+
+                {/* User Type Selection */}
+                <div className="space-y-2">
+                  <Label htmlFor="userType" className="text-sm font-medium text-gray-700">
+                    I am joining as a...
+                  </Label>
+                  <Select value={formData.userType} onValueChange={(value) => handleInputChange("userType", value)}>
+                    <SelectTrigger className="border-gray-200 focus:border-blue-500 focus:ring-blue-500" data-testid="user-type-select">
+                      <SelectValue placeholder="Select your role" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="artist">Artist - Showcase and sell my work</SelectItem>
+                      <SelectItem value="client">Client - Commission custom artwork</SelectItem>
+                      <SelectItem value="employer">Employer - Hire artists for projects</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Submit Button */}
+                <Button
+                  type="submit"
+                  disabled={isLoading}
+                  className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-medium py-2.5"
+                  data-testid="signup-button"
+                >
+                  <UserPlus className="w-4 h-4 mr-2" />
+                  {isLoading ? "Creating Account..." : "Create Account"}
+                </Button>
+              </form>
+
+              {/* Sign In Link */}
+              <div className="mt-6 text-center">
+                <p className="text-sm text-gray-600">
+                  Already have an account?{" "}
+                  <Link href="/signin" className="font-medium text-blue-600 hover:text-blue-500">
+                    Sign in here
+                  </Link>
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+}
