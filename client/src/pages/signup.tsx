@@ -73,7 +73,7 @@ export default function SignUp() {
             description: "Please check your email to verify your account before signing in.",
           });
           // Show verification message instead of redirecting
-          setFormData({ firstName: '', lastName: '', email: '', password: '', confirmPassword: '', userType: 'client' });
+          setFormData({ firstName: '', lastName: '', email: '', password: '', userType: 'client' });
           setVerificationSent(true);
         } else {
           toast({
