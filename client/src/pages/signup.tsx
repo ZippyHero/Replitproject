@@ -16,6 +16,7 @@ export default function SignUp() {
   const { toast } = useToast();
   
   const [isLoading, setIsLoading] = useState(false);
+  const [verificationSent, setVerificationSent] = useState(false);
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -66,11 +67,21 @@ export default function SignUp() {
       const result = await response.json();
 
       if (response.ok) {
-        toast({
-          title: "Account Created Successfully!",
-          description: `Welcome to ArtConnect, ${formData.firstName}!`,
-        });
-        document.location.href = "/home";
+        if (result.requiresVerification) {
+          toast({
+            title: "Account Created Successfully!",
+            description: "Please check your email to verify your account before signing in.",
+          });
+          // Show verification message instead of redirecting
+          setFormData({ firstName: '', lastName: '', email: '', password: '', confirmPassword: '', userType: 'client' });
+          setVerificationSent(true);
+        } else {
+          toast({
+            title: "Account Created Successfully!",
+            description: `Welcome to ArtConnect, ${formData.firstName}!`,
+          });
+          document.location.href = "/home";
+        }
       } else {
         toast({
           title: "Signup Failed",
@@ -88,6 +99,48 @@ export default function SignUp() {
       setIsLoading(false);
     }
   };
+
+  if (verificationSent) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-blue-50 flex items-center justify-center p-4">
+        <Card className="w-full max-w-lg shadow-xl border-0 bg-white/80 backdrop-blur-sm">
+          <CardHeader className="text-center space-y-2">
+            <div className="mx-auto mb-4 w-16 h-16 bg-green-100 rounded-full flex items-center justify-center">
+              <Mail className="w-8 h-8 text-green-600" />
+            </div>
+            <CardTitle className="text-2xl font-bold text-gray-900">Check Your Email!</CardTitle>
+            <CardDescription className="text-gray-600">
+              We've sent a verification link to your email address. Please click the link to activate your account.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4 text-center">
+            <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
+              <p className="text-sm text-blue-700">
+                <strong>What's next?</strong><br />
+                1. Check your email inbox<br />
+                2. Click the verification link<br />
+                3. Sign in to your new account
+              </p>
+            </div>
+            <div className="space-y-2">
+              <Link href="/signin">
+                <Button variant="outline" className="w-full">
+                  Go to Sign In Page
+                </Button>
+              </Link>
+              <Button 
+                variant="ghost" 
+                onClick={() => setVerificationSent(false)}
+                className="w-full"
+              >
+                Create Another Account
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50">

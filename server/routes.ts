@@ -6,6 +6,7 @@ import multer from "multer";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
+import crypto from "crypto";
 
 // Admin middleware to check if user has admin or moderator role
 const isAdminOrModerator: RequestHandler = async (req: any, res, next) => {
@@ -376,7 +377,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const saltRounds = 10;
       const hashedPassword = await bcrypt.hash(password, saltRounds);
 
-      // Create user
+      // Generate verification token
+      const verificationToken = crypto.randomUUID();
+      const verificationTokenExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
+
+      // Create user (inactive until verified)
       const user = await storage.upsertUser({
         email,
         password: hashedPassword,
@@ -385,7 +390,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         userType,
         role: 'user',
         isVerified: false,
-        isActive: true
+        isActive: false, // Require verification before activation
+        verificationToken,
+        verificationTokenExpiry
       });
 
       // Set session (same as demo login)
@@ -400,7 +407,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       };
 
       res.status(201).json({ 
-        message: 'Account created successfully',
+        message: 'Account created successfully! Please check your email to verify your account before signing in.',
+        requiresVerification: true,
+        verificationUrl: `/verify-email?token=${verificationToken}`,
         user: {
           id: user.id,
           email: user.email,
@@ -441,9 +450,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: 'Invalid email or password' });
       }
 
-      // Check if user is active
-      if (!user.isActive) {
-        return res.status(401).json({ message: 'Account is deactivated' });
+      // Check if user is verified and active
+      if (!user.isVerified || !user.isActive) {
+        return res.status(401).json({ 
+          message: 'Please verify your email address before signing in. Check your email for a verification link.',
+          requiresVerification: true
+        });
       }
 
       // Set session
@@ -478,6 +490,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       console.error('Login error:', error);
       res.status(500).json({ message: 'Login failed' });
+    }
+  });
+
+  // Email verification route
+  app.get('/api/verify-email', async (req, res) => {
+    try {
+      const { token } = req.query;
+      
+      if (!token || typeof token !== 'string') {
+        return res.status(400).json({ message: 'Invalid verification token' });
+      }
+
+      // Find user by verification token
+      const user = await storage.getUserByVerificationToken(token);
+      if (!user) {
+        return res.status(400).json({ message: 'Invalid or expired verification token' });
+      }
+
+      // Check if token is expired
+      if (user.verificationTokenExpiry && new Date() > user.verificationTokenExpiry) {
+        return res.status(400).json({ message: 'Verification token has expired. Please request a new verification email.' });
+      }
+
+      // Update user to verified and active
+      await storage.updateUser(user.id, {
+        isVerified: true,
+        isActive: true,
+        verificationToken: null,
+        verificationTokenExpiry: null
+      });
+
+      res.json({ 
+        message: 'Email verified successfully! You can now sign in to your account.',
+        success: true
+      });
+    } catch (error) {
+      console.error('Email verification error:', error);
+      res.status(500).json({ message: 'Failed to verify email' });
     }
   });
 

@@ -37,6 +37,8 @@ export const users = pgTable("users", {
   role: varchar("role").default("user").notNull(), // 'user', 'admin', 'moderator'
   isVerified: boolean("is_verified").default(false),
   isActive: boolean("is_active").default(true).notNull(),
+  verificationToken: varchar("verification_token"),
+  verificationTokenExpiry: timestamp("verification_token_expiry"),
   // Revenue Features
   subscriptionTier: varchar("subscription_tier").default("free"), // 'free', 'pro', 'enterprise'
   subscriptionEndDate: timestamp("subscription_end_date"),
