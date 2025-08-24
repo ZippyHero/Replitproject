@@ -26,6 +26,7 @@ import UserGallery from "@/pages/user-gallery";
 import PublicGallery from "@/pages/public-gallery";
 import SignIn from "@/pages/signin";
 import SignUp from "@/pages/signup";
+import VerifyEmail from "@/pages/verify-email";
 import ModerationDemo from "@/pages/moderation-demo";
 import AdminDashboard from "@/pages/admin-dashboard";
 import MonetizationStrategy from "@/pages/monetization-strategy";
@@ -41,6 +42,7 @@ function Router() {
       {/* Public routes available to everyone */}
       <Route path="/signin" component={SignIn} />
       <Route path="/signup" component={SignUp} />
+      <Route path="/verify-email" component={VerifyEmail} />
       <Route path="/jobs" component={Jobs} />
       <Route path="/jobs/:jobTitle" component={JobDetail} />
       <Route path="/browse-artists" component={BrowseArtists} />
