@@ -231,12 +231,11 @@ export default function CreateProfile() {
     createProfileMutation.mutate(data);
   };
 
-  // Add form error debugging
-  const formErrors = form.formState.errors;
+  // Add form error debugging  
   console.log('🔍 Frontend: Form validation state:', {
-    isValid: form.formState.isValid,
-    errors: Object.keys(formErrors),
-    errorDetails: formErrors
+    isValid: formState.isValid,
+    errors: Object.keys(errors),
+    errorDetails: errors
   });
 
   const specialties = [
