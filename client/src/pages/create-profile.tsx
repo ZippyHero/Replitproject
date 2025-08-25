@@ -223,12 +223,19 @@ export default function CreateProfile() {
     console.log('🔄 Frontend: Form submission triggered!', { 
       formData: data, 
       portfolioFilesCount: portfolioFiles.length,
-      portfolioItemsCount: portfolioItems.length 
+      portfolioItemsCount: portfolioItems.length,
+      userId: user?.id
     });
+    
+    // Add userId to form data before mutation
+    const dataWithUserId = {
+      ...data,
+      userId: user?.id
+    };
     
     // TODO: Portfolio files are currently NOT being uploaded!
     // The form only sends JSON data, not files
-    createProfileMutation.mutate(data);
+    createProfileMutation.mutate(dataWithUserId);
   };
 
   // Add form error debugging with correct variable names
