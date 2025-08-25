@@ -823,7 +823,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { userId } = req.params;
       const sessionUser = (req.session as any)?.user;
       
-      console.log('Profile update attempt:', { userId, sessionUserId: sessionUser?.id, body: req.body });
+      console.log('🔄 Backend: Profile update attempt:', { 
+        userId, 
+        sessionUserId: sessionUser?.id, 
+        bodyKeys: Object.keys(req.body),
+        hasFiles: req.files ? 'YES' : 'NO',
+        contentType: req.headers['content-type']
+      });
       
       if (!sessionUser || sessionUser.id !== userId) {
         console.log('Authorization failed:', { sessionUser: !!sessionUser, userMatch: sessionUser?.id === userId });
