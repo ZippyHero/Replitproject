@@ -204,20 +204,23 @@ export function MediaUploader({ portfolioId, onClose, onUploadComplete }: MediaU
               id="file-upload"
               data-testid="input-file-upload"
             />
-            <Label htmlFor="file-upload" className="cursor-pointer">
-              <Button 
-                type="button" 
-                variant="outline" 
-                className="cursor-pointer"
-                onClick={() => {
-                  console.log('Button clicked'); // Debug log
-                  document.getElementById('file-upload')?.click();
-                }}
-              >
-                <File className="w-4 h-4 mr-2" />
-                Select Files
-              </Button>
-            </Label>
+            <Button 
+              type="button" 
+              variant="outline" 
+              className="cursor-pointer"
+              onClick={() => {
+                console.log('🔄 Frontend: Select Files button clicked');
+                const fileInput = document.getElementById('file-upload') as HTMLInputElement;
+                if (fileInput) {
+                  fileInput.click();
+                } else {
+                  console.error('❌ File input not found!');
+                }
+              }}
+            >
+              <File className="w-4 h-4 mr-2" />
+              Select Files
+            </Button>
           </div>
 
           {/* File List */}
