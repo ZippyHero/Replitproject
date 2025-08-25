@@ -243,7 +243,10 @@ export default function CreateProfile() {
   console.log('🔍 Frontend: Form validation state:', {
     hasErrors: Object.keys(errors).length > 0,
     errorFields: Object.keys(errors),
-    errorDetails: errors
+    errorDetails: errors,
+    userIdValue: user?.id,
+    userIdType: typeof user?.id,
+    watchedUserId: watch("userId")
   });
 
   const specialties = [
