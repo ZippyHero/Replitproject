@@ -122,6 +122,8 @@ export default function CreateProfile() {
         userId: user?.id,
       };
 
+      console.log('🔄 Frontend: Saving profile...', { isUpdate: !!existingProfile, userId: user?.id, payload });
+      
       if (existingProfile) {
         return await apiRequest("PATCH", `/api/artist-profiles/${user?.id}`, payload);
       } else {
