@@ -49,6 +49,7 @@ import {
 } from "@shared/schema";
 
 import path from 'path';
+import express from 'express';
 
 // Configure multer for file uploads
 const upload = multer({
@@ -72,6 +73,9 @@ const upload = multer({
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
   await setupAuth(app);
+  
+  // Serve uploaded files statically
+  app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 
   // Object storage routes for file uploads
   const {
@@ -239,7 +243,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/portfolios/:id/files', isAuthenticated, async (req, res) => {
+  // File upload with FormData for portfolios
+  app.post('/api/portfolios/:id/files', upload.single('file'), isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const uploadedFile = req.file;
+      
+      if (!uploadedFile) {
+        return res.status(400).json({ error: "No file uploaded" });
+      }
+
+      // Get file metadata from form data
+      const { title, description, category, isPublic } = req.body;
+      
+      // Create file record in database
+      const file = await storage.addPortfolioFile({
+        portfolioId: id,
+        fileName: uploadedFile.originalname,
+        fileUrl: `/uploads/${uploadedFile.filename}`,
+        fileType: uploadedFile.mimetype,
+        fileSize: uploadedFile.size,
+        title: title || uploadedFile.originalname,
+        description: description || '',
+        category: category || 'image'
+      });
+      
+      res.json(file);
+    } catch (error) {
+      console.error("Error uploading portfolio file:", error);
+      res.status(500).json({ message: "Failed to upload portfolio file" });
+    }
+  });
+
+  // Original metadata-only endpoint (for compatibility)
+  app.post('/api/portfolios/:id/files/metadata', isAuthenticated, async (req, res) => {
     try {
       const { id } = req.params;
       const { fileName, fileUrl, fileType, fileSize } = req.body;
@@ -254,8 +291,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         fileUrl,
         fileType,
         fileSize: fileSize || 0,
-        // Remove isVideo property as it doesn't exist in the schema
-        category: req.body.videoCategory,
+        category: req.body.category || 'image',
         description: req.body.description,
         duration: req.body.duration,
         thumbnailUrl: req.body.thumbnailUrl,
