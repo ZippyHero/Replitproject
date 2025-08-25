@@ -64,10 +64,10 @@ export function MediaUploader({ portfolioId, onClose, onUploadComplete }: MediaU
   });
 
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
-    console.log('handleFileSelect called'); // Debug log
+    console.log('🔄 Frontend: handleFileSelect called'); // Debug log
     const selectedFiles = Array.from(event.target.files || []);
     
-    console.log('Files selected:', selectedFiles.length); // Debug log
+    console.log('🔄 Frontend: Files selected:', selectedFiles.length); // Debug log
     
     selectedFiles.forEach((file) => {
       // Check file type and size
@@ -85,7 +85,11 @@ export function MediaUploader({ portfolioId, onClose, onUploadComplete }: MediaU
         preview: file.type.startsWith('image/') ? URL.createObjectURL(file) : undefined
       };
 
-      setFiles(prev => [...prev, fileWithMetadata]);
+      setFiles(prev => {
+        const updated = [...prev, fileWithMetadata];
+        console.log('🔄 Frontend: Files state updated, total files:', updated.length);
+        return updated;
+      });
     });
   };
 
