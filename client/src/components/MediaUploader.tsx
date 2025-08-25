@@ -127,27 +127,31 @@ export function MediaUploader({ portfolioId, onClose, onUploadComplete }: MediaU
   };
 
   const handleUpload = async () => {
-    if (files.length === 0) return;
+    console.log('🔄 Frontend: Upload button clicked!', { filesCount: files.length, portfolioId });
+    
+    if (files.length === 0) {
+      console.warn('⚠️ No files selected for upload');
+      return;
+    }
 
     setIsUploading(true);
     
     try {
       for (let i = 0; i < files.length; i++) {
         const fileData = files[i];
+        console.log(`🔄 Frontend: Uploading file ${i + 1}/${files.length}:`, fileData.title);
         setUploadProgress(prev => ({ ...prev, [i]: 0 }));
         
         await uploadMutation.mutateAsync(fileData);
         
         setUploadProgress(prev => ({ ...prev, [i]: 100 }));
+        console.log(`✅ Frontend: File ${i + 1} uploaded successfully`);
       }
       
+      console.log('✅ Frontend: All files uploaded successfully!');
       onUploadComplete();
     } catch (error) {
-      // Log error for development debugging
-      if (process.env.NODE_ENV === 'development') {
-        // Log upload error for debugging
-        console.error('Upload failed:', error);
-      }
+      console.error('❌ Frontend: Upload failed:', error);
     } finally {
       setIsUploading(false);
     }
