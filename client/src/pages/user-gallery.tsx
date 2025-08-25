@@ -81,6 +81,7 @@ export default function UserGallery() {
 
   const toggleVisibilityMutation = useMutation({
     mutationFn: async ({ fileId, isPublic }: { fileId: string; isPublic: boolean }) => {
+      console.log('🔄 Frontend: Updating file visibility...', { fileId, isPublic, portfolioId: defaultPortfolioId });
       const response = await fetch(`/api/portfolios/${defaultPortfolioId}/files/${fileId}`, {
         method: 'PATCH',
         headers: {
