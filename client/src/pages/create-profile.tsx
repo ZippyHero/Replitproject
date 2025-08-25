@@ -18,6 +18,8 @@ import { apiRequest } from "@/lib/queryClient";
 import { insertArtistProfileSchema, insertPortfolioItemSchema } from "@shared/schema";
 import { z } from "zod";
 import { X, Plus, Upload, Loader2 } from "lucide-react";
+import { ObjectUploader } from "@/components/ObjectUploader";
+import type { UploadResult } from "@uppy/core";
 
 const createProfileSchema = insertArtistProfileSchema.extend({
   skills: z.array(z.string()).optional(),
@@ -126,8 +128,7 @@ export default function CreateProfile() {
       console.log('🔄 Frontend: Saving profile...', { 
         isUpdate: !!existingProfile, 
         userId: user?.id, 
-        payloadKeys: Object.keys(payload),
-        hasPortfolioFiles: portfolioFiles.length > 0 ? 'YES - BUT NOT INCLUDED!' : 'NO'
+        portfolioFiles: portfolioFiles.length
       });
       
       if (existingProfile) {
@@ -181,31 +182,56 @@ export default function CreateProfile() {
     setSocialLinks(newLinks);
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    console.log('🔄 Frontend: Profile file selection triggered');
-    if (e.target.files) {
-      const newFiles = Array.from(e.target.files);
-      console.log('🔄 Frontend: Profile files selected:', newFiles.length);
-      
-      setPortfolioFiles(prev => {
-        const updated = [...prev, ...newFiles];
-        console.log('🔄 Frontend: Portfolio files state updated, total:', updated.length);
-        return updated;
+  // Portfolio file upload handlers using ObjectUploader
+  const handlePortfolioUploadParameters = async () => {
+    try {
+      const response = await apiRequest("POST", "/api/objects/upload");
+      return {
+        method: "PUT" as const,
+        url: response.uploadURL,
+      };
+    } catch (error) {
+      console.error('Failed to get upload parameters:', error);
+      toast({
+        title: "Error",
+        description: "Failed to prepare file upload. Please try again.",
+        variant: "destructive",
       });
+      throw error;
+    }
+  };
+
+  const handlePortfolioUploadComplete = (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
+    console.log('🔄 Frontend: Portfolio upload completed!', result);
+    
+    if (result.successful && result.successful.length > 0) {
+      const uploadedFiles = result.successful;
       
-      // Add corresponding portfolio items
-      const newItems = newFiles.map(file => ({
-        title: file.name.split('.')[0],
+      // Create portfolio items for uploaded files  
+      const newItems: PortfolioItemForm[] = uploadedFiles.map((file) => ({
+        title: (file.meta?.name as string)?.split('.')[0] || "Uploaded File",
         description: "",
         category: "artwork",
       }));
-      setPortfolioItems(prev => {
-        const updated = [...prev, ...newItems];
-        console.log('🔄 Frontend: Portfolio items state updated, total:', updated.length);
-        return updated;
+
+      // Store the uploaded file URLs
+      const fileUrls = uploadedFiles.map(file => file.uploadURL);
+      
+      setPortfolioItems([...portfolioItems, ...newItems]);
+      setPortfolioFiles(fileUrls as any); // Store URLs instead of File objects
+      
+      toast({
+        title: "Success",
+        description: `${uploadedFiles.length} file(s) uploaded successfully!`,
       });
+      
+      console.log('🔄 Frontend: Portfolio files uploaded to object storage:', fileUrls);
     } else {
-      console.warn('⚠️ No files found in file input');
+      toast({
+        title: "Error", 
+        description: "File upload failed. Please try again.",
+        variant: "destructive",
+      });
     }
   };
 
@@ -222,31 +248,24 @@ export default function CreateProfile() {
 
   const onSubmit = async (data: CreateProfileForm) => {
     console.log('🔄 Frontend: Form submission triggered!', { 
-      formData: data, 
-      portfolioFilesCount: portfolioFiles.length,
-      portfolioItemsCount: portfolioItems.length,
-      userId: user?.id
+      portfolioFilesCount: portfolioFiles.length
     });
     
-    // Add userId to form data before mutation
+    // Add userId and portfolio data to form data before mutation
     const dataWithUserId = {
       ...data,
-      userId: user?.id
+      userId: user?.id,
+      portfolioUrls: portfolioFiles // Include uploaded file URLs
     };
     
-    // TODO: Portfolio files are currently NOT being uploaded!
-    // The form only sends JSON data, not files
+    // Portfolio files are uploaded to object storage via ObjectUploader
     createProfileMutation.mutate(dataWithUserId);
   };
 
-  // Add form error debugging with correct variable names
+  // Form validation debugging
   console.log('🔍 Frontend: Form validation state:', {
     hasErrors: Object.keys(errors).length > 0,
-    errorFields: Object.keys(errors),
-    errorDetails: errors,
-    userIdValue: user?.id,
-    userIdType: typeof user?.id,
-    watchedUserId: watch("userId")
+    errorFields: Object.keys(errors)
   });
 
   const specialties = [
@@ -535,21 +554,18 @@ export default function CreateProfile() {
                 <div className="border-2 border-dashed border-neutral-300 rounded-lg p-8 text-center">
                   <Upload className="w-12 h-12 text-neutral-400 mx-auto mb-4" />
                   <p className="text-neutral-600 mb-2">Upload your portfolio images</p>
-                  <p className="text-sm text-neutral-500 mb-4">Supported formats: JPG, PNG, GIF, WebP</p>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    multiple
-                    onChange={handleFileChange}
-                    className="hidden"
-                    id="portfolio-upload"
-                    data-testid="portfolio-upload-input"
-                  />
-                  <Label htmlFor="portfolio-upload" className="cursor-pointer">
-                    <Button type="button" asChild data-testid="portfolio-upload-button">
-                      <span>Choose Files</span>
-                    </Button>
-                  </Label>
+                  <p className="text-sm text-neutral-500 mb-4">Supported formats: JPG, PNG, GIF, WebP (up to 10MB each)</p>
+                  
+                  <ObjectUploader
+                    maxNumberOfFiles={5}
+                    maxFileSize={10485760} // 10MB
+                    onGetUploadParameters={handlePortfolioUploadParameters}
+                    onComplete={handlePortfolioUploadComplete}
+                    buttonClassName="bg-neutral-600 hover:bg-neutral-700"
+                  >
+                    <Upload className="w-4 h-4 mr-2" />
+                    Upload Portfolio Files
+                  </ObjectUploader>
                 </div>
 
                 {portfolioFiles.length > 0 && (
