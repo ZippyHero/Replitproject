@@ -823,11 +823,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { userId } = req.params;
       const sessionUser = (req.session as any)?.user;
       
+      console.log('Profile update attempt:', { userId, sessionUserId: sessionUser?.id, body: req.body });
+      
       if (!sessionUser || sessionUser.id !== userId) {
+        console.log('Authorization failed:', { sessionUser: !!sessionUser, userMatch: sessionUser?.id === userId });
         return res.status(401).json({ message: 'Unauthorized' });
       }
 
       const profile = await storage.updateArtistProfile(userId, req.body);
+      console.log('Profile updated successfully:', profile.id);
       res.json(profile);
     } catch (error) {
       console.error('Error updating artist profile:', error);
