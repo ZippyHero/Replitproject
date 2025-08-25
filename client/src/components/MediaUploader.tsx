@@ -66,6 +66,8 @@ export function MediaUploader({ portfolioId, onClose, onUploadComplete }: MediaU
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFiles = Array.from(event.target.files || []);
     
+    console.log('Files selected:', selectedFiles.length); // Debug log
+    
     selectedFiles.forEach((file) => {
       // Check file type and size
       if (file.size > 100 * 1024 * 1024) { // 100MB limit
@@ -193,8 +195,8 @@ export function MediaUploader({ portfolioId, onClose, onUploadComplete }: MediaU
               id="file-upload"
               data-testid="input-file-upload"
             />
-            <Label htmlFor="file-upload">
-              <Button variant="outline" className="cursor-pointer">
+            <Label htmlFor="file-upload" className="cursor-pointer">
+              <Button type="button" variant="outline" className="cursor-pointer">
                 <File className="w-4 h-4 mr-2" />
                 Select Files
               </Button>
