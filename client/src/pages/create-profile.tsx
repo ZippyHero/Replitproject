@@ -123,7 +123,7 @@ export default function CreateProfile() {
       };
 
       if (existingProfile) {
-        return await apiRequest("PATCH", "/api/artist-profiles", payload);
+        return await apiRequest("PATCH", `/api/artist-profiles/${user?.id}`, payload);
       } else {
         return await apiRequest("POST", "/api/artist-profiles", payload);
       }
