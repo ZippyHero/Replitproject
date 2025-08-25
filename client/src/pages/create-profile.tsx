@@ -89,6 +89,7 @@ export default function CreateProfile() {
       experience: "",
       hourlyRate: "",
       availability: "",
+      userId: user?.id || "", // Add userId to default values
     },
   });
 
