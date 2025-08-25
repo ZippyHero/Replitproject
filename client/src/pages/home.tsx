@@ -259,6 +259,7 @@ export default function Home() {
   // Mutation to save bio
   const saveBioMutation = useMutation({
     mutationFn: async (newBio: string) => {
+      console.log('🔄 Frontend: Saving bio...', { userId: user?.id, newBio });
       return await apiRequest('PATCH', `/api/artist-profiles/${user?.id}`, { bio: newBio });
     },
     onSuccess: () => {
