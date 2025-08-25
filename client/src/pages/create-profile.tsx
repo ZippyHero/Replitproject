@@ -521,7 +521,7 @@ export default function CreateProfile() {
                   </Label>
                 </div>
 
-                {console.log('🔄 Frontend: Checking portfolioFiles.length:', portfolioFiles.length) || portfolioFiles.length > 0 && (
+                {portfolioFiles.length > 0 && (
                   <div key={portfolioFiles.length} className="space-y-4" data-testid="portfolio-items">
                     {portfolioFiles.map((file, index) => (
                       <div key={index} className="p-4 border border-neutral-200 rounded-lg" data-testid={`portfolio-item-${index}`}>
