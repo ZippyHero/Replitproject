@@ -64,6 +64,7 @@ export function MediaUploader({ portfolioId, onClose, onUploadComplete }: MediaU
   });
 
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    console.log('handleFileSelect called'); // Debug log
     const selectedFiles = Array.from(event.target.files || []);
     
     console.log('Files selected:', selectedFiles.length); // Debug log
@@ -196,7 +197,15 @@ export function MediaUploader({ portfolioId, onClose, onUploadComplete }: MediaU
               data-testid="input-file-upload"
             />
             <Label htmlFor="file-upload" className="cursor-pointer">
-              <Button type="button" variant="outline" className="cursor-pointer">
+              <Button 
+                type="button" 
+                variant="outline" 
+                className="cursor-pointer"
+                onClick={() => {
+                  console.log('Button clicked'); // Debug log
+                  document.getElementById('file-upload')?.click();
+                }}
+              >
                 <File className="w-4 h-4 mr-2" />
                 Select Files
               </Button>
