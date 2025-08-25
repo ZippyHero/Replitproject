@@ -122,7 +122,12 @@ export default function CreateProfile() {
         userId: user?.id,
       };
 
-      console.log('🔄 Frontend: Saving profile...', { isUpdate: !!existingProfile, userId: user?.id, payload });
+      console.log('🔄 Frontend: Saving profile...', { 
+        isUpdate: !!existingProfile, 
+        userId: user?.id, 
+        payloadKeys: Object.keys(payload),
+        hasPortfolioFiles: portfolioFiles.length > 0 ? 'YES - BUT NOT INCLUDED!' : 'NO'
+      });
       
       if (existingProfile) {
         return await apiRequest("PATCH", `/api/artist-profiles/${user?.id}`, payload);
@@ -215,6 +220,14 @@ export default function CreateProfile() {
   };
 
   const onSubmit = async (data: CreateProfileForm) => {
+    console.log('🔄 Frontend: Form submission triggered!', { 
+      formData: data, 
+      portfolioFilesCount: portfolioFiles.length,
+      portfolioItemsCount: portfolioItems.length 
+    });
+    
+    // TODO: Portfolio files are currently NOT being uploaded!
+    // The form only sends JSON data, not files
     createProfileMutation.mutate(data);
   };
 
