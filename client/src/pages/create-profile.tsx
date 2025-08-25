@@ -176,9 +176,16 @@ export default function CreateProfile() {
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    console.log('🔄 Frontend: Profile file selection triggered');
     if (e.target.files) {
       const newFiles = Array.from(e.target.files);
-      setPortfolioFiles([...portfolioFiles, ...newFiles]);
+      console.log('🔄 Frontend: Profile files selected:', newFiles.length);
+      
+      setPortfolioFiles(prev => {
+        const updated = [...prev, ...newFiles];
+        console.log('🔄 Frontend: Portfolio files state updated, total:', updated.length);
+        return updated;
+      });
       
       // Add corresponding portfolio items
       const newItems = newFiles.map(file => ({
@@ -186,7 +193,13 @@ export default function CreateProfile() {
         description: "",
         category: "artwork",
       }));
-      setPortfolioItems([...portfolioItems, ...newItems]);
+      setPortfolioItems(prev => {
+        const updated = [...prev, ...newItems];
+        console.log('🔄 Frontend: Portfolio items state updated, total:', updated.length);
+        return updated;
+      });
+    } else {
+      console.warn('⚠️ No files found in file input');
     }
   };
 
