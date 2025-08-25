@@ -231,6 +231,14 @@ export default function CreateProfile() {
     createProfileMutation.mutate(data);
   };
 
+  // Add form error debugging
+  const formErrors = form.formState.errors;
+  console.log('🔍 Frontend: Form validation state:', {
+    isValid: form.formState.isValid,
+    errors: Object.keys(formErrors),
+    errorDetails: formErrors
+  });
+
   const specialties = [
     "digital_art",
     "traditional_art",
