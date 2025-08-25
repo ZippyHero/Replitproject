@@ -231,10 +231,10 @@ export default function CreateProfile() {
     createProfileMutation.mutate(data);
   };
 
-  // Add form error debugging  
+  // Add form error debugging with correct variable names
   console.log('🔍 Frontend: Form validation state:', {
-    isValid: formState.isValid,
-    errors: Object.keys(errors),
+    hasErrors: Object.keys(errors).length > 0,
+    errorFields: Object.keys(errors),
     errorDetails: errors
   });
 
