@@ -317,6 +317,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Update portfolio file metadata
+  app.patch('/api/portfolios/:portfolioId/files/:fileId', isAuthenticated, async (req, res) => {
+    try {
+      const { portfolioId, fileId } = req.params;
+      const updates = req.body;
+      
+      const updatedFile = await storage.updatePortfolioFile(fileId, portfolioId, updates);
+      res.json(updatedFile);
+    } catch (error) {
+      console.error("Error updating portfolio file:", error);
+      res.status(500).json({ message: "Failed to update portfolio file" });
+    }
+  });
+
   app.delete('/api/portfolios/:portfolioId/files/:fileId', isAuthenticated, async (req, res) => {
     try {
       const { portfolioId, fileId } = req.params;

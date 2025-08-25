@@ -349,6 +349,18 @@ export class DatabaseStorage implements IStorage {
     return file;
   }
 
+  async updatePortfolioFile(id: string, portfolioId: string, updates: Partial<InsertPortfolioFile>): Promise<PortfolioFile> {
+    const [updatedFile] = await db
+      .update(portfolioFiles)
+      .set(updates)
+      .where(and(
+        eq(portfolioFiles.id, id),
+        eq(portfolioFiles.portfolioId, portfolioId)
+      ))
+      .returning();
+    return updatedFile;
+  }
+
   async deletePortfolioFile(id: string, portfolioId: string): Promise<void> {
     await db
       .delete(portfolioFiles)
