@@ -51,25 +51,24 @@ export default function BrowseArtists() {
   // Handle errors (but not authentication errors since this is a public page)
 
   const specialties = [
-    "digital_art",
-    "traditional_art", 
-    "illustration",
-    "graphic_design",
-    "ui_ux_design",
-    "3d_modeling",
-    "animation",
-    "photography",
-    "music",
-    "video_editing",
-    "web_design",
-    "brand_design"
+    "Digital Art",
+    "Traditional Art", 
+    "Illustration",
+    "Graphic Design",
+    "UI/UX Design",
+    "3D Modeling",
+    "Animation",
+    "Photography",
+    "Music Production",
+    "Video Production",
+    "Web Design",
+    "Sculpture",
+    "Ceramics"
   ];
 
   const formatSpecialtyLabel = (specialty: string) => {
-    return specialty
-      .split('_')
-      .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-      .join(' ');
+    // Just return the specialty as-is since we're now using properly formatted names
+    return specialty;
   };
 
   if (isLoading) {
