@@ -4,11 +4,28 @@ import { Button } from "@/components/ui/button";
 import { UserDropdown } from "@/components/UserDropdown";
 import GlobalSearch from "@/components/global-search";
 import { Menu, X, MessageSquare, Search, Users } from "lucide-react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 
 export default function Navigation() {
   const { user, isAuthenticated } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [location] = useLocation();
+
+  const isActive = (path: string) => {
+    return location === path;
+  };
+
+  const getNavLinkClass = (path: string, isMobile = false) => {
+    const baseClass = isMobile 
+      ? "block px-3 py-2 text-base font-medium rounded-md transition-colors"
+      : "px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap";
+    
+    if (isActive(path)) {
+      return `${baseClass} text-primary bg-primary/10 font-semibold`;
+    }
+    
+    return `${baseClass} text-neutral-600 hover:text-primary ${isMobile ? 'hover:bg-neutral-100' : ''}`;
+  };
 
   return (
     <nav className="bg-white shadow-sm border-b border-neutral-200 sticky top-0 z-50" data-testid="navigation">
@@ -24,30 +41,30 @@ export default function Navigation() {
           {/* Desktop Navigation - Evenly spaced buttons */}
           <div className="hidden md:flex items-center flex-1 justify-center max-w-3xl mx-4">
             <div className="flex items-center justify-between w-full">
-              <Link href="/browse-artists" className="text-neutral-600 hover:text-primary px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap" data-testid="nav-browse-artists">
+              <Link href="/browse-artists" className={getNavLinkClass("/browse-artists")} data-testid="nav-browse-artists">
                 Browse Artists
               </Link>
-              <Link href="/jobs" className="text-neutral-600 hover:text-primary px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap" data-testid="nav-find-jobs">
+              <Link href="/jobs" className={getNavLinkClass("/jobs")} data-testid="nav-find-jobs">
                 Job Board
               </Link>
-              <Link href="/commission" className="text-neutral-600 hover:text-primary px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap" data-testid="nav-post-commission">
+              <Link href="/commission" className={getNavLinkClass("/commission")} data-testid="nav-post-commission">
                 Commission Work
               </Link>
-              <Link href="/gallery" className="text-neutral-600 hover:text-primary px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap" data-testid="nav-gallery">
+              <Link href="/gallery" className={getNavLinkClass("/gallery")} data-testid="nav-gallery">
                 Gallery
               </Link>
-              <Link href="/promotion" className="text-neutral-600 hover:text-primary px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap" data-testid="nav-promotion">
+              <Link href="/promotion" className={getNavLinkClass("/promotion")} data-testid="nav-promotion">
                 Artist Tips
               </Link>
-              <Link href="/about" className="text-neutral-600 hover:text-primary px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap" data-testid="nav-about-us">
+              <Link href="/about" className={getNavLinkClass("/about")} data-testid="nav-about-us">
                 About Us
               </Link>
               {user?.role === 'admin' && (
                 <>
-                  <Link href="/admin" className="text-neutral-600 hover:text-primary px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap" data-testid="nav-admin-dashboard">
+                  <Link href="/admin" className={getNavLinkClass("/admin")} data-testid="nav-admin-dashboard">
                     Admin
                   </Link>
-                  <Link href="/moderation-demo" className="text-neutral-600 hover:text-primary px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap" data-testid="nav-moderation-demo">
+                  <Link href="/moderation-demo" className={getNavLinkClass("/moderation-demo")} data-testid="nav-moderation-demo">
                     Safety Demo
                   </Link>
                 </>
@@ -126,16 +143,16 @@ export default function Navigation() {
         {mobileMenuOpen && (
           <div className="md:hidden border-t border-neutral-200" data-testid="mobile-menu">
             <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
-              <Link href="/browse-artists" className="block px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors" data-testid="mobile-nav-browse-artists">Browse Artists</Link>
-              <Link href="/jobs" className="block px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors" data-testid="mobile-nav-find-jobs">Job Board</Link>
-              <Link href="/commission" className="block px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors" data-testid="mobile-nav-post-commission">Commission Work</Link>
-              <Link href="/gallery" className="block px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors" data-testid="mobile-nav-gallery">Gallery</Link>
-              <Link href="/promotion" className="block px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors" data-testid="mobile-nav-promotion">Artist Tips</Link>
-              <Link href="/about" className="block px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors" data-testid="mobile-nav-about-us">About Us</Link>
+              <Link href="/browse-artists" className={getNavLinkClass("/browse-artists", true)} data-testid="mobile-nav-browse-artists">Browse Artists</Link>
+              <Link href="/jobs" className={getNavLinkClass("/jobs", true)} data-testid="mobile-nav-find-jobs">Job Board</Link>
+              <Link href="/commission" className={getNavLinkClass("/commission", true)} data-testid="mobile-nav-post-commission">Commission Work</Link>
+              <Link href="/gallery" className={getNavLinkClass("/gallery", true)} data-testid="mobile-nav-gallery">Gallery</Link>
+              <Link href="/promotion" className={getNavLinkClass("/promotion", true)} data-testid="mobile-nav-promotion">Artist Tips</Link>
+              <Link href="/about" className={getNavLinkClass("/about", true)} data-testid="mobile-nav-about-us">About Us</Link>
               {user?.role === 'admin' && (
                 <>
-                  <Link href="/admin" className="block px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors" data-testid="mobile-nav-admin-dashboard">Admin</Link>
-                  <Link href="/moderation-demo" className="block px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors" data-testid="mobile-nav-moderation-demo">Safety Demo</Link>
+                  <Link href="/admin" className={getNavLinkClass("/admin", true)} data-testid="mobile-nav-admin-dashboard">Admin</Link>
+                  <Link href="/moderation-demo" className={getNavLinkClass("/moderation-demo", true)} data-testid="mobile-nav-moderation-demo">Safety Demo</Link>
                 </>
               )}
               

@@ -776,9 +776,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Artist Profiles Routes
   app.get('/api/artist-profiles', async (req, res) => {
     try {
-      const limit = req.query.limit ? parseInt(req.query.limit as string) : undefined;
-      const profiles = await storage.getArtistProfiles(limit);
-      res.json(profiles);
+      const { search, specialty, limit } = req.query;
+      const limitNumber = limit ? parseInt(limit as string) : undefined;
+      
+      // If search or specialty filters are provided, use search function
+      if (search || specialty) {
+        const profiles = await storage.searchArtistProfiles(
+          search as string || '',
+          specialty as string
+        );
+        res.json(profiles);
+      } else {
+        // Otherwise get all profiles with limit
+        const profiles = await storage.getArtistProfiles(limitNumber);
+        res.json(profiles);
+      }
     } catch (error) {
       console.error('Error fetching artist profiles:', error);
       res.status(500).json({ message: 'Failed to fetch artist profiles' });

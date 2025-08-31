@@ -14,8 +14,10 @@ interface BadgeDisplayProps {
 }
 
 export function BadgeDisplay({ badges = [], maxDisplay = 3, className = "" }: BadgeDisplayProps) {
-  const displayBadges = badges.slice(0, maxDisplay);
-  const remainingCount = badges.length - maxDisplay;
+  // Ensure badges is always an array to prevent .slice errors
+  const safeBadges = Array.isArray(badges) ? badges : [];
+  const displayBadges = safeBadges.slice(0, maxDisplay);
+  const remainingCount = safeBadges.length - maxDisplay;
 
   const getBadgeIcon = (badgeType: string, rarity: string) => {
     switch (badgeType) {
@@ -43,7 +45,7 @@ export function BadgeDisplay({ badges = [], maxDisplay = 3, className = "" }: Ba
     }
   };
 
-  if (badges.length === 0) {
+  if (safeBadges.length === 0) {
     return (
       <div className={`flex items-center space-x-2 ${className}`}>
         {/* Empty badge slots for template */}
