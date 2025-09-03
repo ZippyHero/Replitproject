@@ -188,7 +188,7 @@ export default function CreateProfile() {
       const response = await apiRequest("POST", "/api/objects/upload");
       return {
         method: "PUT" as const,
-        url: response.uploadURL || response.url,
+        url: (response as any).uploadURL || (response as any).url,
       };
     } catch (error) {
       console.error('Failed to get upload parameters:', error);
