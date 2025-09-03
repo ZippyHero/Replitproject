@@ -64,10 +64,7 @@ export function MediaUploader({ portfolioId, onClose, onUploadComplete }: MediaU
   });
 
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
-    console.log('🔄 Frontend: handleFileSelect called'); // Debug log
     const selectedFiles = Array.from(event.target.files || []);
-    
-    console.log('🔄 Frontend: Files selected:', selectedFiles.length); // Debug log
     
     selectedFiles.forEach((file) => {
       // Check file type and size
@@ -85,11 +82,7 @@ export function MediaUploader({ portfolioId, onClose, onUploadComplete }: MediaU
         preview: file.type.startsWith('image/') ? URL.createObjectURL(file) : undefined
       };
 
-      setFiles(prev => {
-        const updated = [...prev, fileWithMetadata];
-        console.log('🔄 Frontend: Files state updated, total files:', updated.length);
-        return updated;
-      });
+      setFiles(prev => [...prev, fileWithMetadata]);
     });
   };
 
@@ -131,7 +124,6 @@ export function MediaUploader({ portfolioId, onClose, onUploadComplete }: MediaU
   };
 
   const handleUpload = async () => {
-    console.log('🔄 Frontend: Upload button clicked!', { filesCount: files.length, portfolioId });
     
     if (files.length === 0) {
       console.warn('⚠️ No files selected for upload');
@@ -143,19 +135,16 @@ export function MediaUploader({ portfolioId, onClose, onUploadComplete }: MediaU
     try {
       for (let i = 0; i < files.length; i++) {
         const fileData = files[i];
-        console.log(`🔄 Frontend: Uploading file ${i + 1}/${files.length}:`, fileData.title);
         setUploadProgress(prev => ({ ...prev, [i]: 0 }));
         
         await uploadMutation.mutateAsync(fileData);
         
         setUploadProgress(prev => ({ ...prev, [i]: 100 }));
-        console.log(`✅ Frontend: File ${i + 1} uploaded successfully`);
       }
       
-      console.log('✅ Frontend: All files uploaded successfully!');
       onUploadComplete();
     } catch (error) {
-      console.error('❌ Frontend: Upload failed:', error);
+      console.error('Upload failed:', error);
     } finally {
       setIsUploading(false);
     }
@@ -209,12 +198,11 @@ export function MediaUploader({ portfolioId, onClose, onUploadComplete }: MediaU
               variant="outline" 
               className="cursor-pointer"
               onClick={() => {
-                console.log('🔄 Frontend: Select Files button clicked');
                 const fileInput = document.getElementById('file-upload') as HTMLInputElement;
                 if (fileInput) {
                   fileInput.click();
                 } else {
-                  console.error('❌ File input not found!');
+                  console.error('File input not found!');
                 }
               }}
             >

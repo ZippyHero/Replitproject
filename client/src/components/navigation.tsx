@@ -167,7 +167,7 @@ export default function Navigation() {
                   <>
                     <Link
                       href="/home"
-                      className="flex items-center px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors"
+                      className={`flex items-center ${getNavLinkClass("/home", true)}`}
                       onClick={() => setMobileMenuOpen(false)}
                       data-testid="mobile-nav-dashboard"
                     >
@@ -176,7 +176,7 @@ export default function Navigation() {
                     </Link>
                     <Link
                       href="/messages"
-                      className="flex items-center px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors"
+                      className={`flex items-center ${getNavLinkClass("/messages", true)}`}
                       onClick={() => setMobileMenuOpen(false)}
                       data-testid="mobile-nav-messages"
                     >
