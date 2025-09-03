@@ -188,7 +188,7 @@ export default function CreateProfile() {
       const response = await apiRequest("POST", "/api/objects/upload");
       return {
         method: "PUT" as const,
-        url: response.uploadURL,
+        url: response.uploadURL || response.url,
       };
     } catch (error) {
       console.error('Failed to get upload parameters:', error);
@@ -215,7 +215,7 @@ export default function CreateProfile() {
       }));
 
       // Store the uploaded file URLs
-      const fileUrls = uploadedFiles.map(file => file.uploadURL);
+      const fileUrls = uploadedFiles.map(file => (file as any).uploadURL || (file as any).url);
       
       setPortfolioItems([...portfolioItems, ...newItems]);
       setPortfolioFiles(fileUrls as any); // Store URLs instead of File objects
@@ -225,7 +225,6 @@ export default function CreateProfile() {
         description: `${uploadedFiles.length} file(s) uploaded successfully!`,
       });
       
-      console.log('🔄 Frontend: Portfolio files uploaded to object storage:', fileUrls);
     } else {
       toast({
         title: "Error", 
@@ -247,14 +246,11 @@ export default function CreateProfile() {
   };
 
   const onSubmit = async (data: CreateProfileForm) => {
-    console.log('🔄 Frontend: Form submission triggered!', { 
-      portfolioFilesCount: portfolioFiles.length
-    });
     
     // Add userId and portfolio data to form data before mutation
     const dataWithUserId = {
       ...data,
-      userId: user?.id,
+      userId: user?.id || '',
       portfolioUrls: portfolioFiles // Include uploaded file URLs
     };
     
@@ -262,11 +258,6 @@ export default function CreateProfile() {
     createProfileMutation.mutate(dataWithUserId);
   };
 
-  // Form validation debugging
-  console.log('🔍 Frontend: Form validation state:', {
-    hasErrors: Object.keys(errors).length > 0,
-    errorFields: Object.keys(errors)
-  });
 
   const specialties = [
     "digital_art",
