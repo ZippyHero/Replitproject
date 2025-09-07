@@ -35,7 +35,7 @@ import {
   Plus,
   Edit,
   Check,
-  X as XIcon
+  X as CloseIcon
 } from "lucide-react";
 import { Link } from "wouter";
 import { getAllJobTitles } from "@shared/jobData";
