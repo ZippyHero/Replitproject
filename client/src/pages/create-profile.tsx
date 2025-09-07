@@ -125,11 +125,7 @@ export default function CreateProfile() {
         userId: user?.id,
       };
 
-      console.log('🔄 Frontend: Saving profile...', { 
-        isUpdate: !!existingProfile, 
-        userId: user?.id, 
-        portfolioFiles: portfolioFiles.length
-      });
+      // Profile save initiated
       
       if (existingProfile) {
         return await apiRequest("PATCH", `/api/artist-profiles/${user?.id}`, payload);
@@ -202,7 +198,7 @@ export default function CreateProfile() {
   };
 
   const handlePortfolioUploadComplete = (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
-    console.log('🔄 Frontend: Portfolio upload completed!', result);
+    // Portfolio upload completed successfully
     
     if (result.successful && result.successful.length > 0) {
       const uploadedFiles = result.successful;
