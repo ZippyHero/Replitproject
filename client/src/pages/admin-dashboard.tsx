@@ -90,7 +90,7 @@ export default function AdminDashboard() {
     } catch (error) {
       // Log error for development debugging
       if (process.env.NODE_ENV === 'development') {
-        console.error('Error fetching admin data:', error);
+        // Error fetching admin data - handled gracefully
       }
       toast({
         title: "Error",

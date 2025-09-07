@@ -649,7 +649,7 @@ export default function Jobs() {
                                 className="text-red-600 hover:text-red-700 hover:bg-red-50 p-1"
                                 data-testid={`add-job-cancel-${index}`}
                               >
-                                <XIcon className="w-4 h-4" />
+                                <CloseIcon className="w-4 h-4" />
                               </Button>
                             </div>
                             <p className="text-xs text-emerald-700">

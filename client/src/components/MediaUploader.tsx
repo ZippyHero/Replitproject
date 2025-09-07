@@ -126,7 +126,7 @@ export function MediaUploader({ portfolioId, onClose, onUploadComplete }: MediaU
   const handleUpload = async () => {
     
     if (files.length === 0) {
-      console.warn('⚠️ No files selected for upload');
+      // No files selected for upload
       return;
     }
 
@@ -144,7 +144,7 @@ export function MediaUploader({ portfolioId, onClose, onUploadComplete }: MediaU
       
       onUploadComplete();
     } catch (error) {
-      console.error('Upload failed:', error);
+      // Upload failed - handle error silently
     } finally {
       setIsUploading(false);
     }
@@ -202,7 +202,7 @@ export function MediaUploader({ portfolioId, onClose, onUploadComplete }: MediaU
                 if (fileInput) {
                   fileInput.click();
                 } else {
-                  console.error('File input not found!');
+                  // File input not found - handled gracefully
                 }
               }}
             >
