@@ -187,7 +187,7 @@ export default function CreateProfile() {
         url: (response as any).uploadURL || (response as any).url,
       };
     } catch (error) {
-      console.error('Failed to get upload parameters:', error);
+      // Failed to get upload parameters - error handled
       toast({
         title: "Error",
         description: "Failed to prepare file upload. Please try again.",

@@ -35,7 +35,7 @@ export function ContentModerationDemo() {
     } catch (error) {
       // Log error for development debugging
       if (process.env.NODE_ENV === 'development') {
-        console.error('Failed to check service status:', error);
+        // Service status check failed
       }
       setServiceStatus({ available: false, message: 'Service unavailable' });
     }
@@ -57,7 +57,7 @@ export function ContentModerationDemo() {
     } catch (error) {
       // Log error for development debugging
       if (process.env.NODE_ENV === 'development') {
-        console.error('Text moderation failed:', error);
+        // Text moderation failed
       }
       setTextResult({
         isViolation: false,
@@ -96,7 +96,7 @@ export function ContentModerationDemo() {
     } catch (error) {
       // Log error for development debugging
       if (process.env.NODE_ENV === 'development') {
-        console.error('File moderation failed:', error);
+        // File moderation failed
       }
       setFileResults([{
         isViolation: false,
