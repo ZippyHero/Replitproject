@@ -5,6 +5,7 @@ import { useAuthErrorHandler } from "@/hooks/useAuthErrorHandler";
 import Navigation from "@/components/navigation";
 import AIAssistant from "@/components/ai-assistant";
 import { Button } from "@/components/ui/button";
+import { useLocation } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -47,6 +48,7 @@ export default function PostJob() {
   const [postType, setPostType] = useState<"job" | "commission">("job");
   const [currentSkill, setCurrentSkill] = useState("");
   const [skills, setSkills] = useState<string[]>([]);
+  const [, setLocation] = useLocation();
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
@@ -56,7 +58,7 @@ export default function PostJob() {
         variant: "destructive",
       });
       setTimeout(() => {
-        document.location.href = "/api/login";
+        window.location.href = "/api/login";
       }, 500);
       return;
     }
@@ -135,7 +137,7 @@ export default function PostJob() {
       queryClient.invalidateQueries({ queryKey: ["/api/jobs"] });
       resetJob();
       setSkills([]);
-      document.location.href = "/browse-jobs";
+      setLocation("/browse-jobs");
     },
     onError: (error) => {
       if (handleAuthError(error)) return;
@@ -162,7 +164,7 @@ export default function PostJob() {
       });
       queryClient.invalidateQueries({ queryKey: ["/api/commissions"] });
       resetCommission();
-      document.location.href = "/browse-artists";
+      setLocation("/browse-artists");
     },
     onError: (error) => {
       if (handleAuthError(error)) return;
@@ -248,7 +250,7 @@ export default function PostJob() {
           <div className="text-center py-12" data-testid="not-allowed-message">
             <h3 className="text-lg font-semibold text-neutral-800 mb-2">Artists Cannot Post Jobs</h3>
             <p className="text-neutral-600 mb-4">Artists can apply to jobs but cannot post them. Switch to an employer or client account to post opportunities.</p>
-            <Button onClick={() => document.location.href = "/browse-jobs"} data-testid="browse-jobs-button">
+            <Button onClick={() => setLocation("/browse-jobs")} data-testid="browse-jobs-button">
               Browse Jobs Instead
             </Button>
           </div>
@@ -507,7 +509,7 @@ export default function PostJob() {
               <Button 
                 type="button" 
                 variant="outline" 
-                onClick={() => document.location.href = "/"}
+                onClick={() => setLocation("/")}
                 data-testid="cancel-job-button"
               >
                 Cancel
@@ -619,7 +621,7 @@ export default function PostJob() {
               <Button 
                 type="button" 
                 variant="outline" 
-                onClick={() => document.location.href = "/"}
+                onClick={() => setLocation("/")}
                 data-testid="cancel-commission-button"
               >
                 Cancel

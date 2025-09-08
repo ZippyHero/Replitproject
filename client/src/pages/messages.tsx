@@ -68,7 +68,7 @@ export default function Messages() {
         variant: "destructive",
       });
       setTimeout(() => {
-        document.location.href = "/api/login";
+        window.location.href = "/api/login";
       }, 500);
       return;
     }
@@ -113,7 +113,7 @@ export default function Messages() {
         variant: "destructive",
       });
       setTimeout(() => {
-        document.location.href = "/api/login";
+        window.location.href = "/api/login";
       }, 500);
     }
   }, [error, toast]);
@@ -138,7 +138,7 @@ export default function Messages() {
           variant: "destructive",
         });
         setTimeout(() => {
-          document.location.href = "/api/login";
+          window.location.href = "/api/login";
         }, 500);
         return;
       }

@@ -5,6 +5,7 @@ import { useAuthErrorHandler } from "@/hooks/useAuthErrorHandler";
 import Navigation from "@/components/navigation";
 import AIAssistant from "@/components/ai-assistant";
 import { Button } from "@/components/ui/button";
+import { useLocation } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -47,6 +48,7 @@ export default function CreateProfile() {
   const [newSocialUrl, setNewSocialUrl] = useState("");
   const [portfolioFiles, setPortfolioFiles] = useState<File[]>([]);
   const [portfolioItems, setPortfolioItems] = useState<PortfolioItemForm[]>([]);
+  const [, setLocation] = useLocation();
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
@@ -56,7 +58,7 @@ export default function CreateProfile() {
         variant: "destructive",
       });
       setTimeout(() => {
-        document.location.href = "/";
+        setLocation("/");
       }, 500);
       return;
     }
@@ -302,7 +304,7 @@ export default function CreateProfile() {
           <div className="text-center py-12" data-testid="not-artist-message">
             <h3 className="text-lg font-semibold text-neutral-800 mb-2">Artist Profile Only</h3>
             <p className="text-neutral-600 mb-4">Only artists can create artist profiles.</p>
-            <Button onClick={() => document.location.href = "/"} data-testid="back-home-button">
+            <Button onClick={() => setLocation("/")} data-testid="back-home-button">
               Back to Home
             </Button>
           </div>
@@ -613,7 +615,7 @@ export default function CreateProfile() {
             <Button 
               type="button" 
               variant="outline" 
-              onClick={() => document.location.href = "/"}
+              onClick={() => setLocation("/")}
               data-testid="cancel-button"
             >
               Cancel
