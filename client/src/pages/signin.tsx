@@ -190,7 +190,7 @@ export default function SignIn() {
             <CardHeader className="text-center space-y-2">
               <CardTitle className="text-2xl font-bold text-gray-900" data-testid="card-title">Sign In</CardTitle>
               <CardDescription className="text-gray-600" data-testid="card-description">
-                Choose your account type to get started
+                Welcome back to ArtConnect
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -265,43 +265,24 @@ export default function SignIn() {
 
               <Separator className="my-6" />
 
-              {/* Demo Login Options */}
+              {/* Demo Login Option */}
               <div className="space-y-4">
-                <h3 className="text-sm font-medium text-gray-700 text-center">Demo Login Options</h3>
+                <h3 className="text-sm font-medium text-gray-700 text-center">Demo Account</h3>
                 
-                <Button
-                  onClick={() => handleDemoLogin("artist")}
-                  disabled={isLoading}
-                  className="w-full bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white"
-                  data-testid="artist-login-button"
-                >
-                  <Users className="w-4 h-4 mr-2" />
-                  Continue as Artist
-                  <ArrowRight className="w-4 h-4 ml-2" />
-                </Button>
-
                 <Button
                   onClick={() => handleDemoLogin("client")}
                   disabled={isLoading}
                   className="w-full bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white"
-                  data-testid="client-login-button"
-                >
-                  <Palette className="w-4 h-4 mr-2" />
-                  Continue as Client
-                  <ArrowRight className="w-4 h-4 ml-2" />
-                </Button>
-
-                <Button
-                  onClick={() => handleDemoLogin("employer")}
-                  disabled={isLoading}
-                  variant="outline"
-                  className="w-full border-purple-200 text-purple-700 hover:bg-purple-50"
-                  data-testid="employer-login-button"
+                  data-testid="demo-login-button"
                 >
                   <Users className="w-4 h-4 mr-2" />
-                  Continue as Employer
+                  Try Demo Account
                   <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
+                
+                <p className="text-xs text-gray-500 text-center">
+                  Demo account lets you explore all features. You can change your role (Artist, Client, Employer) from your profile page.
+                </p>
 
                 <Separator className="my-4" />
 
