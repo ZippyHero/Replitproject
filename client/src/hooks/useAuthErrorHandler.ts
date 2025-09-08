@@ -16,7 +16,7 @@ export function useAuthErrorHandler() {
         variant: "destructive",
       });
       setTimeout(() => {
-        document.location.href = "/api/login";
+        window.location.href = "/api/login";
       }, 500);
       return true; // Indicates auth error was handled
     }

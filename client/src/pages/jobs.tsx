@@ -5,6 +5,7 @@ import Navigation from "@/components/navigation";
 import AIAssistant from "@/components/ai-assistant";
 import { UserDropdown } from "@/components/UserDropdown";
 import { Button } from "@/components/ui/button";
+import { useLocation } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -48,6 +49,7 @@ export default function Jobs() {
   const [editingField, setEditingField] = useState<number | null>(null);
   const [newJobTitle, setNewJobTitle] = useState("");
   const [customJobTitles, setCustomJobTitles] = useState<{[key: number]: string[]}>({});
+  const [, setLocation] = useLocation();
 
   const { data: jobs, isLoading: jobsLoading } = useQuery({
     queryKey: ["/api/jobs"],
@@ -1138,10 +1140,10 @@ export default function Jobs() {
                 Create your profile and start applying today!
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Button size="lg" onClick={() => document.location.href = "/api/login"}>
+                <Button size="lg" onClick={() => window.location.href = "/api/login"}>
                   Get Started Today
                 </Button>
-                <Button size="lg" variant="outline" onClick={() => document.location.href = "#featured"}>
+                <Button size="lg" variant="outline" onClick={() => setLocation("#featured")}>
                   Learn More
                 </Button>
               </div>

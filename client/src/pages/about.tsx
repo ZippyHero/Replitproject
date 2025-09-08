@@ -7,17 +7,18 @@ import { useAuth } from "@/hooks/useAuth";
 import Navigation from "@/components/navigation";
 import AIAssistant from "@/components/ai-assistant";
 import { Shield, Users, Heart, Target, Zap, Globe, Search, Play } from "lucide-react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 
 export default function About() {
   const { isAuthenticated, user } = useAuth();
+  const [, setLocation] = useLocation();
   
   const handleGetStarted = async () => {
-    document.location.href = "/";
+    setLocation("/");
   };
 
   const handleSignIn = () => {
-    document.location.href = "/api/login";
+    window.location.href = "/api/login";
   };
   const teamMembers = [
     {
@@ -306,7 +307,7 @@ export default function About() {
               please review our comprehensive guidelines.
             </p>
             <Button 
-              onClick={() => document.location.href = "/rules"}
+              onClick={() => setLocation("/rules")}
               className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8 py-3"
               data-testid="view-full-rules-button"
             >

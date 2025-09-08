@@ -6,6 +6,7 @@ import Navigation from "@/components/navigation";
 import AIAssistant from "@/components/ai-assistant";
 import PortfolioGrid from "@/components/portfolio-grid";
 import { Button } from "@/components/ui/button";
+import { useLocation } from "wouter";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -35,6 +36,7 @@ export default function ArtistProfile() {
   const { userId } = useParams<{ userId: string }>();
   const { user, isAuthenticated, isLoading } = useAuth();
   const { toast } = useToast();
+  const [, setLocation] = useLocation();
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
@@ -44,7 +46,7 @@ export default function ArtistProfile() {
         variant: "destructive",
       });
       setTimeout(() => {
-        document.location.href = "/api/login";
+        window.location.href = "/api/login";
       }, 500);
       return;
     }
@@ -73,7 +75,7 @@ export default function ArtistProfile() {
         variant: "destructive",
       });
       setTimeout(() => {
-        document.location.href = "/api/login";
+        window.location.href = "/api/login";
       }, 500);
     }
   }, [error, toast]);
@@ -137,7 +139,7 @@ export default function ArtistProfile() {
                 ? "Please log in to view artist profiles" 
                 : "Artist profile not found or failed to load."}
             </p>
-            <Button onClick={() => document.location.href = "/browse-artists"} data-testid="back-button">
+            <Button onClick={() => setLocation("/browse-artists")} data-testid="back-button">
               Back to Artists
             </Button>
           </div>
@@ -154,7 +156,7 @@ export default function ArtistProfile() {
           <div className="text-center py-12" data-testid="not-found">
             <h3 className="text-lg font-semibold text-neutral-800 mb-2">Artist profile not found</h3>
             <p className="text-neutral-600 mb-4">This artist may not have completed their profile yet.</p>
-            <Button onClick={() => document.location.href = "/browse-artists"} data-testid="back-button">
+            <Button onClick={() => setLocation("/browse-artists")} data-testid="back-button">
               Back to Artists
             </Button>
           </div>
@@ -241,7 +243,7 @@ export default function ArtistProfile() {
                       </>
                     )}
                     {isOwnProfile && (
-                      <Button onClick={() => document.location.href = "/create-profile"} data-testid="edit-profile-button">
+                      <Button onClick={() => setLocation("/create-profile")} data-testid="edit-profile-button">
                         Edit Profile
                       </Button>
                     )}
@@ -346,7 +348,7 @@ export default function ArtistProfile() {
               Portfolio
             </h2>
             {isOwnProfile && (
-              <Button variant="outline" onClick={() => document.location.href = "/create-profile"} data-testid="manage-portfolio-button">
+              <Button variant="outline" onClick={() => setLocation("/create-profile")} data-testid="manage-portfolio-button">
                 Manage Portfolio
               </Button>
             )}
