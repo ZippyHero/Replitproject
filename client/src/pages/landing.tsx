@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
+import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -9,6 +10,7 @@ import { Play, Briefcase, BarChart3, Palette, Music, Camera, Video, Shield, Zap,
 
 export default function Landing() {
   const { isAuthenticated, user } = useAuth();
+  const [, setLocation] = useLocation();
 
   // Featured creators with unique ArtConnect specialties
   const featuredCreators = [
@@ -79,21 +81,21 @@ export default function Landing() {
     { id: 4, type: "music", category: "Music" }
   ];
 
-  // Use proper navigation instead of direct window.location
+  // Use proper React navigation with wouter
   const handleExplorePortfolios = () => {
-    document.location.href = "/browse-artists";
+    setLocation("/browse-artists");
   };
 
   const handleSellYourArt = () => {
-    document.location.href = "/create-profile";
+    setLocation("/create-profile");
   };
 
   const handleHireTalent = () => {
-    document.location.href = "/post-job";
+    setLocation("/post-job");
   };
 
   const handleViewPortfolio = (artistId: number) => {
-    document.location.href = `/artist/${artistId}`;
+    setLocation(`/artist/${artistId}`);
   };
 
   return (
@@ -112,7 +114,7 @@ export default function Landing() {
                   key={item.id}
                   className={`aspect-square bg-gradient-to-br ${item.gradient} rounded-lg overflow-hidden cursor-pointer hover:scale-105 transition-transform duration-300`}
                   data-testid={`gallery-item-${index}`}
-                  onClick={() => document.location.href = "/browse-artists"}
+                  onClick={() => setLocation("/browse-artists")}
                 >
                   <div className="h-full flex items-center justify-center relative">
                     <div className="absolute inset-0 bg-black/10"></div>
@@ -256,7 +258,7 @@ export default function Landing() {
           <div className="grid md:grid-cols-3 gap-8 mb-16">
             <Card 
               className="text-center p-6 border-2 border-emerald-200 hover:border-emerald-400 transition-colors cursor-pointer"
-              onClick={() => document.location.href = "/browse-artists"}
+              onClick={() => setLocation("/browse-artists")}
               data-testid="skill-building-card"
             >
               <CardContent className="pt-6">
@@ -271,7 +273,7 @@ export default function Landing() {
             
             <Card 
               className="text-center p-6 border-2 border-purple-200 hover:border-purple-400 transition-colors cursor-pointer"
-              onClick={() => document.location.href = "/create-profile"}
+              onClick={() => setLocation("/create-profile")}
               data-testid="portfolio-showcase-card"
             >
               <CardContent className="pt-6">
@@ -286,7 +288,7 @@ export default function Landing() {
             
             <Card 
               className="text-center p-6 border-2 border-rose-200 hover:border-rose-400 transition-colors cursor-pointer"
-              onClick={() => document.location.href = "/jobs"}
+              onClick={() => setLocation("/jobs")}
               data-testid="meaningful-work-card"
             >
               <CardContent className="pt-6">
@@ -378,7 +380,7 @@ export default function Landing() {
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
             <Card 
               className="overflow-hidden hover:shadow-lg transition-shadow duration-300 cursor-pointer"
-              onClick={() => document.location.href = "/commission"}
+              onClick={() => setLocation("/commission")}
               data-testid="education-project-card"
             >
               <div className="aspect-square bg-gradient-to-br from-green-500 via-emerald-500 to-teal-500 flex items-center justify-center">
@@ -392,7 +394,7 @@ export default function Landing() {
             
             <Card 
               className="overflow-hidden hover:shadow-lg transition-shadow duration-300 cursor-pointer"
-              onClick={() => document.location.href = "/commission"}
+              onClick={() => setLocation("/commission")}
               data-testid="mental-health-project-card"
             >
               <div className="aspect-square bg-gradient-to-br from-blue-500 via-indigo-500 to-purple-500 flex items-center justify-center">
@@ -406,7 +408,7 @@ export default function Landing() {
             
             <Card 
               className="overflow-hidden hover:shadow-lg transition-shadow duration-300 cursor-pointer"
-              onClick={() => document.location.href = "/commission"}
+              onClick={() => setLocation("/commission")}
               data-testid="community-project-card"
             >
               <div className="aspect-square bg-gradient-to-br from-orange-500 via-red-500 to-pink-500 flex items-center justify-center">
@@ -420,7 +422,7 @@ export default function Landing() {
             
             <Card 
               className="overflow-hidden hover:shadow-lg transition-shadow duration-300 cursor-pointer"
-              onClick={() => document.location.href = "/commission"}
+              onClick={() => setLocation("/commission")}
               data-testid="innovation-project-card"
             >
               <div className="aspect-square bg-gradient-to-br from-purple-500 via-pink-500 to-rose-500 flex items-center justify-center">
@@ -448,7 +450,7 @@ export default function Landing() {
                 key={artwork.id} 
                 className="aspect-square rounded-lg overflow-hidden hover:shadow-lg transition-shadow duration-300 cursor-pointer" 
                 data-testid={`artwork-${index}`}
-                onClick={() => document.location.href = "/browse-artists"}
+                onClick={() => setLocation("/browse-artists")}
               >
                 {artwork.type === "painting" && (
                   <div className="w-full h-full bg-gradient-to-br from-orange-500 via-red-500 to-pink-500 flex items-center justify-center">
@@ -489,7 +491,7 @@ export default function Landing() {
             <Card 
               className="bg-gradient-to-br from-purple-800 to-indigo-800 text-white overflow-hidden cursor-pointer hover:shadow-2xl transition-all duration-300 border-0" 
               data-testid="learning-hub-card"
-              onClick={() => document.location.href = "/browse-artists"}
+              onClick={() => setLocation("/browse-artists")}
             >
               <CardContent className="p-8">
                 <div className="flex items-center mb-4">
@@ -516,7 +518,7 @@ export default function Landing() {
             <Card 
               className="bg-gradient-to-br from-emerald-800 to-teal-800 text-white overflow-hidden cursor-pointer hover:shadow-2xl transition-all duration-300 border-0" 
               data-testid="impact-projects-card"
-              onClick={() => document.location.href = "/commission"}
+              onClick={() => setLocation("/commission")}
             >
               <CardContent className="p-8">
                 <div className="flex items-center mb-4">
@@ -543,7 +545,7 @@ export default function Landing() {
             <Card 
               className="bg-gradient-to-br from-rose-800 to-pink-800 text-white overflow-hidden cursor-pointer hover:shadow-2xl transition-all duration-300 border-0" 
               data-testid="community-stats-card"
-              onClick={() => document.location.href = "/jobs"}
+              onClick={() => setLocation("/jobs")}
             >
               <CardContent className="p-8">
                 <div className="flex items-center mb-4">
