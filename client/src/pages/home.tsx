@@ -6,6 +6,7 @@ import Navigation from "@/components/navigation";
 import AIAssistant from "@/components/ai-assistant";
 import { UserDropdown } from "@/components/UserDropdown";
 import { Button } from "@/components/ui/button";
+import { useLocation } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
@@ -158,6 +159,7 @@ function UserGallerySection() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [selectedCategory, setSelectedCategory] = useState("all");
+  const [, setLocation] = useLocation();
 
   // Fetch user's media files
   const defaultPortfolioId = 'demo-portfolio-123';
@@ -359,7 +361,7 @@ function UserGallerySection() {
       {/* View All Link */}
       {filteredFiles.length > 6 && (
         <div className="text-center">
-          <Button variant="outline" onClick={() => document.location.href = "/user-gallery"}>
+          <Button variant="outline" onClick={() => setLocation("/user-gallery")}>
             View All Files ({filteredFiles.length})
           </Button>
         </div>
@@ -374,6 +376,7 @@ export default function Home() {
   const queryClient = useQueryClient();
   const [bio, setBio] = useState("");
   const [showUploader, setShowUploader] = useState(false);
+  const [, setLocation] = useLocation();
 
   // Load existing bio from user profile
   useEffect(() => {
@@ -418,7 +421,7 @@ export default function Home() {
         variant: "destructive",
       });
       setTimeout(() => {
-        document.location.href = "/api/login";
+        window.location.href = "/api/login";
       }, 500);
       return;
     }
@@ -636,7 +639,7 @@ export default function Home() {
                       {action.label}
                     </h3>
                   </div>
-                  <Button variant="ghost" size="sm" onClick={() => document.location.href = action.href} data-testid={`action-button-${index}`}>
+                  <Button variant="ghost" size="sm" onClick={() => setLocation(action.href)} data-testid={`action-button-${index}`}>
                     →
                   </Button>
                 </div>
@@ -690,7 +693,7 @@ export default function Home() {
                   No recent jobs available
                 </p>
               )}
-              <Button variant="outline" className="w-full mt-4" onClick={() => document.location.href = "/browse-jobs"} data-testid="view-all-jobs">
+              <Button variant="outline" className="w-full mt-4" onClick={() => setLocation("/browse-jobs")} data-testid="view-all-jobs">
                 View All Jobs
               </Button>
             </CardContent>
@@ -741,7 +744,7 @@ export default function Home() {
                 </div>
               </div>
 
-              <Button className="w-full mt-4" onClick={() => document.location.href = "/create-profile"} data-testid="enhance-profile">
+              <Button className="w-full mt-4" onClick={() => setLocation("/create-profile")} data-testid="enhance-profile">
                 Enhance Your Profile
               </Button>
             </CardContent>

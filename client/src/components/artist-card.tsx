@@ -3,6 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Star, Shield, MapPin, DollarSign } from "lucide-react";
+import { useLocation } from "wouter";
 
 interface ArtistCardProps {
   artist: {
@@ -27,6 +28,8 @@ interface ArtistCardProps {
 }
 
 export default function ArtistCard({ artist }: ArtistCardProps) {
+  const [, setLocation] = useLocation();
+  
   const formatSpecialty = (specialty: string) => {
     return specialty
       .split('_')
@@ -45,12 +48,12 @@ export default function ArtistCard({ artist }: ArtistCardProps) {
   };
 
   const handleViewProfile = () => {
-    document.location.href = `/artist/${artist.userId}`;
+    setLocation(`/artist/${artist.userId}`);
   };
 
   const handleContact = () => {
     // Navigate to messages with this artist
-    document.location.href = `/messages?contact=${artist.userId}`;
+    setLocation(`/messages?contact=${artist.userId}`);
   };
 
   return (
