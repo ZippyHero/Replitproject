@@ -18,30 +18,32 @@ import {
   Layers,
   Mic,
   Film,
-  Aperture
+  Aperture,
+  Heart,
+  MessageCircle
 } from "lucide-react";
 
 export default function Gallery() {
   const { isAuthenticated } = useAuth();
 
-  // 4x4 Gallery grid items (16 total)
+  // 4x4 Gallery grid items (16 total) with engagement stats
   const galleryItems = [
-    { id: 1, title: "Digital Art", artist: "Maya Chen", gradient: "from-purple-600 via-pink-600 to-red-500", icon: Palette },
-    { id: 2, title: "Photography", artist: "Street Stories", gradient: "from-blue-600 via-cyan-500 to-teal-500", icon: Camera },
-    { id: 3, title: "Video Art", artist: "Motion Poetry", gradient: "from-orange-600 via-yellow-500 to-green-500", icon: Video },
-    { id: 4, title: "Music", artist: "Jazz Collective", gradient: "from-indigo-600 via-purple-500 to-pink-500", icon: Music },
-    { id: 5, title: "Illustration", artist: "Luna Portrait", gradient: "from-rose-600 via-pink-500 to-orange-500", icon: Brush },
-    { id: 6, title: "Sculpture", artist: "Stone Artist", gradient: "from-green-600 via-emerald-500 to-teal-500", icon: Layers },
-    { id: 7, title: "Animation", artist: "Pixel Dreams", gradient: "from-cyan-600 via-blue-500 to-indigo-500", icon: Film },
-    { id: 8, title: "Design", artist: "Creative Studio", gradient: "from-amber-600 via-yellow-500 to-orange-500", icon: PenTool },
-    { id: 9, title: "Street Art", artist: "Urban Canvas", gradient: "from-red-600 via-rose-500 to-pink-500", icon: Brush },
-    { id: 10, title: "Documentary", artist: "Truth Lens", gradient: "from-gray-700 via-gray-600 to-gray-500", icon: Camera },
-    { id: 11, title: "Fashion", artist: "Style Frame", gradient: "from-purple-700 via-indigo-600 to-blue-500", icon: Scissors },
-    { id: 12, title: "Audio Art", artist: "Sound Lab", gradient: "from-teal-600 via-cyan-500 to-blue-500", icon: Mic },
-    { id: 13, title: "Watercolor", artist: "Flow Artist", gradient: "from-blue-500 via-purple-400 to-pink-400", icon: Brush },
-    { id: 14, title: "3D Art", artist: "Dimension Studio", gradient: "from-yellow-500 via-orange-500 to-red-500", icon: Layers },
-    { id: 15, title: "Nature Photo", artist: "Wild Eye", gradient: "from-green-700 via-emerald-600 to-teal-600", icon: Aperture },
-    { id: 16, title: "Mixed Media", artist: "Fusion Art", gradient: "from-amber-700 via-orange-600 to-red-600", icon: Palette }
+    { id: 1, title: "Digital Art", artist: "Maya Chen", gradient: "from-purple-600 via-pink-600 to-red-500", icon: Palette, likes: 127, comments: 23 },
+    { id: 2, title: "Photography", artist: "Street Stories", gradient: "from-blue-600 via-cyan-500 to-teal-500", icon: Camera, likes: 89, comments: 12 },
+    { id: 3, title: "Video Art", artist: "Motion Poetry", gradient: "from-orange-600 via-yellow-500 to-green-500", icon: Video, likes: 156, comments: 34 },
+    { id: 4, title: "Music", artist: "Jazz Collective", gradient: "from-indigo-600 via-purple-500 to-pink-500", icon: Music, likes: 203, comments: 45 },
+    { id: 5, title: "Illustration", artist: "Luna Portrait", gradient: "from-rose-600 via-pink-500 to-orange-500", icon: Brush, likes: 78, comments: 16 },
+    { id: 6, title: "Sculpture", artist: "Stone Artist", gradient: "from-green-600 via-emerald-500 to-teal-500", icon: Layers, likes: 134, comments: 28 },
+    { id: 7, title: "Animation", artist: "Pixel Dreams", gradient: "from-cyan-600 via-blue-500 to-indigo-500", icon: Film, likes: 245, comments: 67 },
+    { id: 8, title: "Design", artist: "Creative Studio", gradient: "from-amber-600 via-yellow-500 to-orange-500", icon: PenTool, likes: 92, comments: 19 },
+    { id: 9, title: "Street Art", artist: "Urban Canvas", gradient: "from-red-600 via-rose-500 to-pink-500", icon: Brush, likes: 167, comments: 41 },
+    { id: 10, title: "Documentary", artist: "Truth Lens", gradient: "from-gray-700 via-gray-600 to-gray-500", icon: Camera, likes: 113, comments: 25 },
+    { id: 11, title: "Fashion", artist: "Style Frame", gradient: "from-purple-700 via-indigo-600 to-blue-500", icon: Scissors, likes: 186, comments: 52 },
+    { id: 12, title: "Audio Art", artist: "Sound Lab", gradient: "from-teal-600 via-cyan-500 to-blue-500", icon: Mic, likes: 98, comments: 21 },
+    { id: 13, title: "Watercolor", artist: "Flow Artist", gradient: "from-blue-500 via-purple-400 to-pink-400", icon: Brush, likes: 142, comments: 33 },
+    { id: 14, title: "3D Art", artist: "Dimension Studio", gradient: "from-yellow-500 via-orange-500 to-red-500", icon: Layers, likes: 178, comments: 39 },
+    { id: 15, title: "Nature Photo", artist: "Wild Eye", gradient: "from-green-700 via-emerald-600 to-teal-600", icon: Aperture, likes: 221, comments: 58 },
+    { id: 16, title: "Mixed Media", artist: "Fusion Art", gradient: "from-amber-700 via-orange-600 to-red-600", icon: Palette, likes: 105, comments: 24 }
   ];
 
   return (
@@ -61,12 +63,42 @@ export default function Gallery() {
                 data-testid={`gallery-item-${index}`}
                 onClick={() => document.location.href = "/public-gallery"}
               >
-                <div className="h-full flex items-center justify-center relative p-4">
+                <div className="h-full flex flex-col relative p-3">
                   <div className="absolute inset-0 bg-black/10 group-hover:bg-black/5 transition-colors"></div>
-                  <div className="text-center text-white relative z-10">
-                    <IconComponent className="w-8 h-8 mx-auto mb-2 text-white/90" />
-                    <p className="text-xs font-medium truncate px-1">{item.title}</p>
-                    <p className="text-xs text-white/70 truncate px-1 mt-1">{item.artist}</p>
+                  
+                  {/* Heart Favorite Button */}
+                  <div className="absolute top-2 right-2 z-20">
+                    <button 
+                      className="p-1 rounded-full bg-black/20 hover:bg-black/40 transition-colors"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        // Favorite functionality would go here
+                      }}
+                      data-testid={`favorite-${item.id}`}
+                    >
+                      <Heart className="w-4 h-4 text-white/90 hover:text-red-400 transition-colors" />
+                    </button>
+                  </div>
+
+                  {/* Main Content */}
+                  <div className="flex-1 flex items-center justify-center text-center text-white relative z-10">
+                    <div>
+                      <IconComponent className="w-8 h-8 mx-auto mb-2 text-white/90" />
+                      <p className="text-xs font-medium truncate px-1">{item.title}</p>
+                      <p className="text-xs text-white/70 truncate px-1 mt-1">{item.artist}</p>
+                    </div>
+                  </div>
+
+                  {/* Engagement Stats */}
+                  <div className="flex justify-between items-center text-white/80 text-xs relative z-10">
+                    <div className="flex items-center gap-1">
+                      <Heart className="w-3 h-3 fill-white/60" />
+                      <span>{item.likes}</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <MessageCircle className="w-3 h-3" />
+                      <span>{item.comments}</span>
+                    </div>
                   </div>
                 </div>
               </div>
