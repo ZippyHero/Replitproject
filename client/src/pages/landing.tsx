@@ -5,11 +5,10 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import Navigation from "@/components/navigation";
 import AIAssistant from "@/components/ai-assistant";
-import { Play, Briefcase, BarChart3, Palette, Music, Camera, Video, Shield, Zap, Heart, Users, BookOpen, Lightbulb, ChevronLeft, ChevronRight, GraduationCap, ArrowRight, Star } from "lucide-react";
+import { Play, Briefcase, BarChart3, Palette, Music, Camera, Video, Shield, Zap, Heart, Users, BookOpen, Lightbulb, GraduationCap, ArrowRight, Star } from "lucide-react";
 
 export default function Landing() {
   const { isAuthenticated, user } = useAuth();
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
   // Featured creators with unique ArtConnect specialties
   const featuredCreators = [
@@ -51,45 +50,26 @@ export default function Landing() {
     }
   ];
 
-  // Art gallery images for cycling
-  const galleryImages = [
-    {
-      id: 1,
-      title: "Digital Masterpiece",
-      artist: "Maya Chen",
-      gradient: "from-purple-600 via-pink-600 to-red-500",
-      icon: Palette
-    },
-    {
-      id: 2,
-      title: "Community Mural",
-      artist: "Street Stories",
-      gradient: "from-blue-600 via-cyan-500 to-teal-500",
-      icon: Camera
-    },
-    {
-      id: 3,
-      title: "Educational Video",
-      artist: "Motion Poetry",
-      gradient: "from-orange-600 via-yellow-500 to-green-500",
-      icon: Video
-    },
-    {
-      id: 4,
-      title: "Live Performance",
-      artist: "Jazz Collective",
-      gradient: "from-indigo-600 via-purple-500 to-pink-500",
-      icon: Music
-    }
+  // 4x4 Gallery grid items (16 total)
+  const galleryItems = [
+    { id: 1, title: "Digital Masterpiece", artist: "Maya Chen", gradient: "from-purple-600 via-pink-600 to-red-500", icon: Palette },
+    { id: 2, title: "Community Mural", artist: "Street Stories", gradient: "from-blue-600 via-cyan-500 to-teal-500", icon: Camera },
+    { id: 3, title: "Educational Video", artist: "Motion Poetry", gradient: "from-orange-600 via-yellow-500 to-green-500", icon: Video },
+    { id: 4, title: "Live Performance", artist: "Jazz Collective", gradient: "from-indigo-600 via-purple-500 to-pink-500", icon: Music },
+    { id: 5, title: "Portrait Series", artist: "Luna Portrait", gradient: "from-rose-600 via-pink-500 to-orange-500", icon: Camera },
+    { id: 6, title: "Landscape Photography", artist: "Nature Lens", gradient: "from-green-600 via-emerald-500 to-teal-500", icon: Camera },
+    { id: 7, title: "Abstract Digital", artist: "Pixel Dreams", gradient: "from-cyan-600 via-blue-500 to-indigo-500", icon: Palette },
+    { id: 8, title: "Classical Music", artist: "Symphony Studio", gradient: "from-amber-600 via-yellow-500 to-orange-500", icon: Music },
+    { id: 9, title: "Street Art", artist: "Urban Canvas", gradient: "from-red-600 via-rose-500 to-pink-500", icon: Palette },
+    { id: 10, title: "Documentary Film", artist: "Truth Lens", gradient: "from-gray-700 via-gray-600 to-gray-500", icon: Video },
+    { id: 11, title: "Fashion Photography", artist: "Style Frame", gradient: "from-purple-700 via-indigo-600 to-blue-500", icon: Camera },
+    { id: 12, title: "Electronic Music", artist: "Beat Lab", gradient: "from-teal-600 via-cyan-500 to-blue-500", icon: Music },
+    { id: 13, title: "Watercolor Art", artist: "Flow Artist", gradient: "from-blue-500 via-purple-400 to-pink-400", icon: Palette },
+    { id: 14, title: "Animation", artist: "Motion Magic", gradient: "from-yellow-500 via-orange-500 to-red-500", icon: Video },
+    { id: 15, title: "Wildlife Photography", artist: "Nature Eye", gradient: "from-green-700 via-emerald-600 to-teal-600", icon: Camera },
+    { id: 16, title: "Acoustic Sessions", artist: "String Theory", gradient: "from-amber-700 via-orange-600 to-red-600", icon: Music }
   ];
 
-  // Auto-cycle through images
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentImageIndex((prev) => (prev + 1) % galleryImages.length);
-    }, 4000);
-    return () => clearInterval(interval);
-  }, [galleryImages.length]);
 
   // Artwork gallery for bottom section
   const artworks = [
@@ -120,10 +100,33 @@ export default function Landing() {
     <div className="min-h-screen bg-gray-50" data-testid="landing-page">
       <Navigation />
       
-      {/* Hero Section with Text First */}
+      {/* Hero Section with 4x4 Gallery */}
       <section className="relative" data-testid="hero-section">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          {/* Unique Value Proposition - Now at Top */}
+          {/* 4x4 Art Gallery Grid */}
+          <div className="grid grid-cols-4 gap-4 mb-8" data-testid="hero-art-gallery">
+            {galleryItems.map((item, index) => {
+              const IconComponent = item.icon;
+              return (
+                <div 
+                  key={item.id}
+                  className={`aspect-square bg-gradient-to-br ${item.gradient} rounded-lg overflow-hidden cursor-pointer hover:scale-105 transition-transform duration-300`}
+                  data-testid={`gallery-item-${index}`}
+                  onClick={() => document.location.href = "/browse-artists"}
+                >
+                  <div className="h-full flex items-center justify-center relative">
+                    <div className="absolute inset-0 bg-black/10"></div>
+                    <div className="text-center text-white relative z-10">
+                      <IconComponent className="w-8 h-8 mx-auto mb-2 text-white/90" />
+                      <p className="text-xs font-medium truncate px-2">{item.title}</p>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Unique Value Proposition - Now Below Gallery */}
           <div className="text-center mb-8">
             <div className="bg-white/95 backdrop-blur-sm rounded-3xl p-8 mx-4 shadow-2xl">
               <h1 className="text-4xl lg:text-6xl font-bold text-gray-900 mb-4">
@@ -148,56 +151,6 @@ export default function Landing() {
                   <Heart className="w-4 h-4" />
                   <span>Purpose-Driven Work</span>
                 </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Cycling Art Gallery */}
-          <div className="relative h-80 rounded-2xl mb-8 overflow-hidden" data-testid="hero-art-gallery">
-            <div className={`absolute inset-0 bg-gradient-to-br ${galleryImages[currentImageIndex].gradient} transition-all duration-1000 ease-in-out`}>
-              <div className="absolute inset-0 bg-black/10"></div>
-              
-              {/* Art Content */}
-              <div className="relative h-full flex items-center justify-center">
-                <div className="text-center text-white">
-                  {(() => {
-                    const IconComponent = galleryImages[currentImageIndex].icon;
-                    return <IconComponent className="w-20 h-20 mx-auto mb-4 text-white/90" />;
-                  })()}
-                  <h3 className="text-2xl font-bold mb-2">{galleryImages[currentImageIndex].title}</h3>
-                  <p className="text-white/90">by {galleryImages[currentImageIndex].artist}</p>
-                </div>
-              </div>
-
-              {/* Navigation Arrows */}
-              <button
-                onClick={() => setCurrentImageIndex((prev) => (prev - 1 + galleryImages.length) % galleryImages.length)}
-                className="absolute left-4 top-1/2 transform -translate-y-1/2 text-white/80 hover:text-white p-2 rounded-full bg-black/20 hover:bg-black/40 transition-colors"
-                data-testid="gallery-prev"
-              >
-                <ChevronLeft className="w-6 h-6" />
-              </button>
-              
-              <button
-                onClick={() => setCurrentImageIndex((prev) => (prev + 1) % galleryImages.length)}
-                className="absolute right-4 top-1/2 transform -translate-y-1/2 text-white/80 hover:text-white p-2 rounded-full bg-black/20 hover:bg-black/40 transition-colors"
-                data-testid="gallery-next"
-              >
-                <ChevronRight className="w-6 h-6" />
-              </button>
-
-              {/* Dots Indicator */}
-              <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex space-x-2">
-                {galleryImages.map((_, index) => (
-                  <button
-                    key={index}
-                    onClick={() => setCurrentImageIndex(index)}
-                    className={`w-3 h-3 rounded-full transition-colors ${
-                      index === currentImageIndex ? 'bg-white' : 'bg-white/50'
-                    }`}
-                    data-testid={`gallery-dot-${index}`}
-                  />
-                ))}
               </div>
             </div>
           </div>
