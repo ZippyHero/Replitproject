@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/useAuth";
+import { useLocation } from "wouter";
 import Navigation from "@/components/navigation";
 import AIAssistant from "@/components/ai-assistant";
 import { 
@@ -29,6 +30,7 @@ import {
 
 export default function Gallery() {
   const { isAuthenticated } = useAuth();
+  const [, setLocation] = useLocation();
   const [loadingMore, setLoadingMore] = useState(false);
   const [displayedItems, setDisplayedItems] = useState(16);
   const [searchQuery, setSearchQuery] = useState("");
@@ -172,7 +174,7 @@ export default function Gallery() {
                 key={item.id}
                 className={`aspect-square bg-gradient-to-br ${item.gradient} rounded-lg overflow-hidden cursor-pointer hover:scale-105 transition-transform duration-300 group`}
                 data-testid={`gallery-item-${index}`}
-                onClick={() => document.location.href = "/public-gallery"}
+                onClick={() => setLocation("/public-gallery")}
               >
                 <div className="h-full flex flex-col relative p-3">
                   <div className="absolute inset-0 bg-black/10 group-hover:bg-black/5 transition-colors"></div>
