@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
@@ -25,6 +26,8 @@ import {
 
 export default function Gallery() {
   const { isAuthenticated } = useAuth();
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [showLoadMore, setShowLoadMore] = useState(true);
 
   // 4x4 Gallery grid items (16 total) with engagement stats
   const galleryItems = [
@@ -131,35 +134,26 @@ export default function Gallery() {
           </div>
         </div>
 
-        {/* Navigation Links */}
-        <div className="mt-12 text-center">
-          <Card className="bg-gradient-to-r from-purple-50 to-emerald-50 border-purple-200">
-            <CardContent className="p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                Explore More
-              </h3>
-              <p className="text-gray-600 mb-4">
-                Discover creative communities, get tips from professionals, and connect with fellow artists.
-              </p>
-              <div className="flex justify-center space-x-4">
-                <Button 
-                  className="bg-purple-600 hover:bg-purple-700 text-white"
-                  onClick={() => document.location.href = "/public-gallery"}
-                >
-                  <Globe className="w-4 h-4 mr-2" />
-                  Public Gallery
-                </Button>
-                <Button 
-                  variant="outline" 
-                  onClick={() => document.location.href = "/promotion"}
-                >
-                  <Users className="w-4 h-4 mr-2" />
-                  Community Forum
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+        {/* Load More Button */}
+        {showLoadMore && (
+          <div className="mt-12 text-center">
+            <Button 
+              className="bg-purple-600 hover:bg-purple-700 text-white px-8 py-3 text-lg"
+              onClick={() => {
+                setLoadingMore(true);
+                // Simulate loading delay
+                setTimeout(() => {
+                  setLoadingMore(false);
+                  setShowLoadMore(false);
+                }, 1500);
+              }}
+              disabled={loadingMore}
+              data-testid="load-more-button"
+            >
+              {loadingMore ? "Loading more artwork..." : "Load more"}
+            </Button>
+          </div>
+        )}
       </div>
     </div>
   );
