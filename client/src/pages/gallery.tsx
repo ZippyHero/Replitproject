@@ -99,21 +99,21 @@ export default function Gallery() {
       <AIAssistant />
       <Navigation />
       <div className="max-w-6xl mx-auto px-4 py-8">
-        {/* Search Widget */}
-        <div className="bg-white rounded-lg shadow-sm border p-6 mb-8" data-testid="search-widget">
-          <div className="flex flex-col gap-4">
+        {/* Search Bar Widget */}
+        <div className="bg-white rounded-lg shadow-sm border p-3 mb-6" data-testid="search-widget">
+          <div className="flex flex-col md:flex-row gap-3 items-start md:items-center">
             {/* Search Bar */}
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+            <div className="relative flex-1 min-w-0">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
               <Input
                 type="text"
                 placeholder="Search artwork or artists..."
                 value={searchQuery}
                 onChange={(e) => {
                   setSearchQuery(e.target.value);
-                  setDisplayedItems(16); // Reset display count when searching
+                  setDisplayedItems(16);
                 }}
-                className="pl-10 pr-10 py-3 text-lg"
+                className="pl-9 pr-8 py-2 text-sm w-full"
                 data-testid="search-input"
               />
               {searchQuery && (
@@ -122,16 +122,16 @@ export default function Gallery() {
                     setSearchQuery("");
                     setDisplayedItems(16);
                   }}
-                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  className="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
                   data-testid="clear-search"
                 >
-                  <X className="w-5 h-5" />
+                  <X className="w-4 h-4" />
                 </button>
               )}
             </div>
             
             {/* Category Filters */}
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-1">
               {categories.map((category) => {
                 const IconComponent = category.icon;
                 return (
@@ -141,27 +141,26 @@ export default function Gallery() {
                     size="sm"
                     onClick={() => {
                       setSelectedCategory(category.id);
-                      setDisplayedItems(16); // Reset display count when filtering
+                      setDisplayedItems(16);
                     }}
-                    className="flex items-center gap-2"
+                    className="flex items-center gap-1 px-2 py-1 text-xs h-8"
                     data-testid={`category-${category.id}`}
                   >
-                    <IconComponent className="w-4 h-4" />
+                    <IconComponent className="w-3 h-3" />
                     {category.name}
                   </Button>
                 );
               })}
             </div>
-            
-            {/* Results Info */}
-            {(searchQuery || selectedCategory !== "all") && (
-              <div className="text-sm text-gray-600">
-                Found {filteredItems.length} artwork{filteredItems.length !== 1 ? 's' : ''}
-                {searchQuery && ` matching "${searchQuery}"`}
-                {selectedCategory !== "all" && ` in ${categories.find(c => c.id === selectedCategory)?.name}`}
-              </div>
-            )}
           </div>
+          
+          {/* Results Info */}
+          {(searchQuery || selectedCategory !== "all") && (
+            <div className="text-xs text-gray-500 mt-2">
+              {filteredItems.length} result{filteredItems.length !== 1 ? 's' : ''}
+              {searchQuery && ` for "${searchQuery}"`}
+            </div>
+          )}
         </div>
 
         {/* 4x4 Gallery Grid */}
