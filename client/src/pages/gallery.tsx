@@ -27,10 +27,10 @@ import {
 export default function Gallery() {
   const { isAuthenticated } = useAuth();
   const [loadingMore, setLoadingMore] = useState(false);
-  const [showLoadMore, setShowLoadMore] = useState(true);
+  const [displayedItems, setDisplayedItems] = useState(16);
 
-  // 4x4 Gallery grid items (16 total) with engagement stats
-  const galleryItems = [
+  // All gallery items (expandable collection)
+  const allGalleryItems = [
     { id: 1, title: "Digital Art", artist: "Maya Chen", gradient: "from-purple-600 via-pink-600 to-red-500", icon: Palette, likes: 127, comments: 23 },
     { id: 2, title: "Photography", artist: "Street Stories", gradient: "from-blue-600 via-cyan-500 to-teal-500", icon: Camera, likes: 89, comments: 12 },
     { id: 3, title: "Video Art", artist: "Motion Poetry", gradient: "from-orange-600 via-yellow-500 to-green-500", icon: Video, likes: 156, comments: 34 },
@@ -46,8 +46,29 @@ export default function Gallery() {
     { id: 13, title: "Watercolor", artist: "Flow Artist", gradient: "from-blue-500 via-purple-400 to-pink-400", icon: Brush, likes: 142, comments: 33 },
     { id: 14, title: "3D Art", artist: "Dimension Studio", gradient: "from-yellow-500 via-orange-500 to-red-500", icon: Layers, likes: 178, comments: 39 },
     { id: 15, title: "Nature Photo", artist: "Wild Eye", gradient: "from-green-700 via-emerald-600 to-teal-600", icon: Aperture, likes: 221, comments: 58 },
-    { id: 16, title: "Mixed Media", artist: "Fusion Art", gradient: "from-amber-700 via-orange-600 to-red-600", icon: Palette, likes: 105, comments: 24 }
+    { id: 16, title: "Mixed Media", artist: "Fusion Art", gradient: "from-amber-700 via-orange-600 to-red-600", icon: Palette, likes: 105, comments: 24 },
+    // Additional items for loading more
+    { id: 17, title: "Oil Painting", artist: "Classic Arts", gradient: "from-emerald-600 via-green-500 to-lime-500", icon: Brush, likes: 156, comments: 31 },
+    { id: 18, title: "Jazz Music", artist: "Smooth Sounds", gradient: "from-slate-600 via-gray-500 to-neutral-500", icon: Music, likes: 134, comments: 42 },
+    { id: 19, title: "Portrait Art", artist: "Face Studies", gradient: "from-pink-600 via-rose-500 to-red-500", icon: Camera, likes: 198, comments: 27 },
+    { id: 20, title: "Motion Graphics", artist: "Dynamic Visual", gradient: "from-violet-600 via-purple-500 to-fuchsia-500", icon: Film, likes: 223, comments: 48 },
+    { id: 21, title: "Textile Art", artist: "Fiber Works", gradient: "from-orange-600 via-amber-500 to-yellow-500", icon: Scissors, likes: 87, comments: 19 },
+    { id: 22, title: "Podcast Art", artist: "Audio Visual", gradient: "from-sky-600 via-blue-500 to-indigo-500", icon: Mic, likes: 145, comments: 36 },
+    { id: 23, title: "Sketch Art", artist: "Pencil Master", gradient: "from-stone-600 via-zinc-500 to-gray-500", icon: PenTool, likes: 176, comments: 29 },
+    { id: 24, title: "Installation", artist: "Space Artist", gradient: "from-cyan-600 via-teal-500 to-emerald-500", icon: Layers, likes: 267, comments: 54 }
   ];
+
+  // Get currently displayed items
+  const galleryItems = allGalleryItems.slice(0, displayedItems);
+
+  // Function to load more items
+  const loadMoreItems = () => {
+    setLoadingMore(true);
+    setTimeout(() => {
+      setDisplayedItems(prev => Math.min(prev + 8, allGalleryItems.length));
+      setLoadingMore(false);
+    }, 1500);
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-purple-50">
@@ -135,23 +156,19 @@ export default function Gallery() {
         </div>
 
         {/* Load More Button */}
-        {showLoadMore && (
+        {displayedItems < allGalleryItems.length && (
           <div className="mt-12 text-center">
             <Button 
               className="bg-purple-600 hover:bg-purple-700 text-white px-8 py-3 text-lg"
-              onClick={() => {
-                setLoadingMore(true);
-                // Simulate loading delay
-                setTimeout(() => {
-                  setLoadingMore(false);
-                  setShowLoadMore(false);
-                }, 1500);
-              }}
+              onClick={loadMoreItems}
               disabled={loadingMore}
               data-testid="load-more-button"
             >
-              {loadingMore ? "Loading more artwork..." : "Load more"}
+              {loadingMore ? "Loading more artwork..." : "Load more artwork"}
             </Button>
+            <p className="text-gray-500 text-sm mt-2">
+              Showing {displayedItems} of {allGalleryItems.length} artworks
+            </p>
           </div>
         )}
       </div>
