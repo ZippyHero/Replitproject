@@ -12,13 +12,146 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { MediaUploader } from "@/components/MediaUploader";
 import { BadgeDisplay } from "@/components/BadgeDisplay";
 import { PremiumBanner } from "@/components/PremiumBanner";
 import { SubscriptionTier } from "@/components/SubscriptionTier";
 import { FeaturedPromotionSlot } from "@/components/FeaturedPromotionSlot";
 import { PremiumContentSlot } from "@/components/PremiumContentSlot";
-import { Palette, Briefcase, MessageSquare, TrendingUp, Star, Users, Clock, Save, Search, Image, Upload, Eye, EyeOff, Trash2, Download, Plus, Video, Music, FileText } from "lucide-react";
+import { Palette, Briefcase, MessageSquare, TrendingUp, Star, Users, Clock, Save, Search, Image, Upload, Eye, EyeOff, Trash2, Download, Plus, Video, Music, FileText, UserCheck, Settings } from "lucide-react";
+
+// Role Switcher Component
+function RoleSwitcher() {
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [isUpdating, setIsUpdating] = useState(false);
+
+  const updateRoleMutation = useMutation({
+    mutationFn: async (newRole: string) => {
+      const response = await apiRequest("PATCH", "/api/user/role", { userType: newRole });
+      return response;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
+      toast({
+        title: "Role Updated",
+        description: "Your account role has been successfully changed.",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Update Failed",
+        description: "Failed to update your role. Please try again.",
+        variant: "destructive",
+      });
+    }
+  });
+
+  const handleRoleChange = async (newRole: string) => {
+    if (newRole === user?.userType) return;
+    
+    setIsUpdating(true);
+    try {
+      await updateRoleMutation.mutateAsync(newRole);
+    } finally {
+      setIsUpdating(false);
+    }
+  };
+
+  const getRoleDescription = (role: string) => {
+    switch (role) {
+      case 'artist':
+        return 'Showcase your work, apply to jobs, and sell your creative services';
+      case 'client':
+        return 'Commission custom artwork and hire artists for personal projects';
+      case 'employer':
+        return 'Post job listings and hire artists for business projects';
+      default:
+        return '';
+    }
+  };
+
+  const getRoleIcon = (role: string) => {
+    switch (role) {
+      case 'artist':
+        return Palette;
+      case 'client':
+        return Users;
+      case 'employer':
+        return Briefcase;
+      default:
+        return UserCheck;
+    }
+  };
+
+  return (
+    <Card className="mb-8" data-testid="role-switcher">
+      <CardHeader>
+        <CardTitle className="flex items-center space-x-2">
+          <Settings className="w-5 h-5" />
+          <span>Account Role</span>
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="space-y-2">
+          <Label htmlFor="role-select" className="text-sm font-medium">
+            Current Role: <span className="capitalize font-semibold text-primary">{user?.userType}</span>
+          </Label>
+          <Select 
+            value={user?.userType || 'client'} 
+            onValueChange={handleRoleChange}
+            disabled={isUpdating}
+          >
+            <SelectTrigger className="w-full" data-testid="role-select">
+              <SelectValue placeholder="Select your role" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="artist">
+                <div className="flex items-center space-x-2">
+                  <Palette className="w-4 h-4" />
+                  <span>Artist</span>
+                </div>
+              </SelectItem>
+              <SelectItem value="client">
+                <div className="flex items-center space-x-2">
+                  <Users className="w-4 h-4" />
+                  <span>Client</span>
+                </div>
+              </SelectItem>
+              <SelectItem value="employer">
+                <div className="flex items-center space-x-2">
+                  <Briefcase className="w-4 h-4" />
+                  <span>Employer</span>
+                </div>
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        
+        {user?.userType && (
+          <div className="p-3 bg-neutral-50 rounded-lg border">
+            <div className="flex items-start space-x-3">
+              {(() => {
+                const IconComponent = getRoleIcon(user.userType);
+                return <IconComponent className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />;
+              })()}
+              <div>
+                <h4 className="font-medium text-neutral-800 capitalize">{user.userType} Account</h4>
+                <p className="text-sm text-neutral-600">{getRoleDescription(user.userType)}</p>
+              </div>
+            </div>
+          </div>
+        )}
+        
+        <div className="text-xs text-neutral-500">
+          <strong>Note:</strong> You can change your role anytime. Your profile and portfolio will remain the same.
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
 
 // User Gallery Component for the profile page
 function UserGallerySection() {
@@ -396,6 +529,9 @@ export default function Home() {
             )}
           </div>
         </div>
+
+        {/* Role Switcher */}
+        <RoleSwitcher />
 
         {/* Bio Section */}
         <div className="mb-8" data-testid="bio-section">
