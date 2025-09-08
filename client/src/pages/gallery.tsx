@@ -49,16 +49,6 @@ export default function Gallery() {
       <AIAssistant />
       <Navigation />
       <div className="max-w-6xl mx-auto px-4 py-8">
-        {/* Header */}
-        <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold text-gray-900 mb-4">
-            Gallery Hub
-          </h1>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-            Explore creative collections from our verified artist community. Choose between 
-            browsing public showcases or managing your personal gallery.
-          </p>
-        </div>
 
         {/* 4x4 Gallery Grid */}
         <div className="grid grid-cols-4 gap-4 mb-12" data-testid="gallery-grid">
