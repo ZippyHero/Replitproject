@@ -123,6 +123,64 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Update user role endpoint
+  app.patch("/api/user/role", isAuthenticated, async (req: any, res) => {
+    try {
+      const roleSchema = z.object({
+        userType: z.enum(['artist', 'client', 'employer'])
+      });
+
+      const { userType } = roleSchema.parse(req.body);
+      
+      // Get current user
+      const sessionUser = (req.session as any)?.user;
+      let userId: string;
+      
+      if (sessionUser) {
+        userId = sessionUser.id;
+      } else {
+        userId = req.user?.claims?.sub;
+      }
+
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      // Update user role in storage
+      const updatedUser = await storage.updateUser(userId, { userType });
+      
+      if (!updatedUser) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Update session if it's a demo user
+      if (sessionUser) {
+        (req.session as any).user = { ...sessionUser, userType };
+      }
+
+      res.json({ 
+        message: "Role updated successfully", 
+        user: {
+          id: updatedUser.id,
+          email: updatedUser.email,
+          firstName: updatedUser.firstName,
+          lastName: updatedUser.lastName,
+          userType: updatedUser.userType,
+          role: updatedUser.role
+        }
+      });
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ 
+          message: "Validation error", 
+          errors: error.errors 
+        });
+      }
+      
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   // The endpoint for getting the upload URL for an object entity
   app.post("/api/objects/upload", isAuthenticated, async (req, res) => {
     const objectStorageService = new ObjectStorageService();
