@@ -149,8 +149,8 @@ export default function Gallery() {
               <div className="text-sm text-gray-600">Media Categories</div>
             </div>
             <div>
-              <div className="text-2xl font-bold text-blue-600">24/7</div>
-              <div className="text-sm text-gray-600">New Uploads</div>
+              <div className="text-2xl font-bold text-blue-600">18</div>
+              <div className="text-sm text-gray-600">Uploaded Today</div>
             </div>
           </div>
         </div>
