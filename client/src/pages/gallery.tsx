@@ -7,14 +7,42 @@ import {
   Image, 
   Users, 
   Palette, 
-  ArrowRight, 
   Eye,
-  Upload,
-  Globe
+  Globe,
+  Camera,
+  Video,
+  Music,
+  Brush,
+  Scissors,
+  PenTool,
+  Layers,
+  Mic,
+  Film,
+  Aperture
 } from "lucide-react";
 
 export default function Gallery() {
   const { isAuthenticated } = useAuth();
+
+  // 4x4 Gallery grid items (16 total)
+  const galleryItems = [
+    { id: 1, title: "Digital Art", artist: "Maya Chen", gradient: "from-purple-600 via-pink-600 to-red-500", icon: Palette },
+    { id: 2, title: "Photography", artist: "Street Stories", gradient: "from-blue-600 via-cyan-500 to-teal-500", icon: Camera },
+    { id: 3, title: "Video Art", artist: "Motion Poetry", gradient: "from-orange-600 via-yellow-500 to-green-500", icon: Video },
+    { id: 4, title: "Music", artist: "Jazz Collective", gradient: "from-indigo-600 via-purple-500 to-pink-500", icon: Music },
+    { id: 5, title: "Illustration", artist: "Luna Portrait", gradient: "from-rose-600 via-pink-500 to-orange-500", icon: Brush },
+    { id: 6, title: "Sculpture", artist: "Stone Artist", gradient: "from-green-600 via-emerald-500 to-teal-500", icon: Layers },
+    { id: 7, title: "Animation", artist: "Pixel Dreams", gradient: "from-cyan-600 via-blue-500 to-indigo-500", icon: Film },
+    { id: 8, title: "Design", artist: "Creative Studio", gradient: "from-amber-600 via-yellow-500 to-orange-500", icon: PenTool },
+    { id: 9, title: "Street Art", artist: "Urban Canvas", gradient: "from-red-600 via-rose-500 to-pink-500", icon: Brush },
+    { id: 10, title: "Documentary", artist: "Truth Lens", gradient: "from-gray-700 via-gray-600 to-gray-500", icon: Camera },
+    { id: 11, title: "Fashion", artist: "Style Frame", gradient: "from-purple-700 via-indigo-600 to-blue-500", icon: Scissors },
+    { id: 12, title: "Audio Art", artist: "Sound Lab", gradient: "from-teal-600 via-cyan-500 to-blue-500", icon: Mic },
+    { id: 13, title: "Watercolor", artist: "Flow Artist", gradient: "from-blue-500 via-purple-400 to-pink-400", icon: Brush },
+    { id: 14, title: "3D Art", artist: "Dimension Studio", gradient: "from-yellow-500 via-orange-500 to-red-500", icon: Layers },
+    { id: 15, title: "Nature Photo", artist: "Wild Eye", gradient: "from-green-700 via-emerald-600 to-teal-600", icon: Aperture },
+    { id: 16, title: "Mixed Media", artist: "Fusion Art", gradient: "from-amber-700 via-orange-600 to-red-600", icon: Palette }
+  ];
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-purple-50">
@@ -32,91 +60,28 @@ export default function Gallery() {
           </p>
         </div>
 
-        {/* Gallery Options */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
-          {/* Public Gallery */}
-          <Card className="group hover:shadow-xl transition-all duration-300 cursor-pointer border-2 hover:border-purple-200">
-            <CardHeader className="text-center pb-4">
-              <div className="w-20 h-20 bg-gradient-to-br from-purple-100 to-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-105 transition-transform">
-                <Globe className="w-10 h-10 text-purple-600" />
-              </div>
-              <CardTitle className="text-2xl text-gray-900">Public Gallery</CardTitle>
-              <p className="text-gray-600">
-                Discover amazing creative work from verified artists worldwide
-              </p>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-2 gap-4 text-sm text-gray-600">
-                <div className="flex items-center space-x-2">
-                  <Image className="w-4 h-4 text-emerald-600" />
-                  <span>Featured Artwork</span>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Users className="w-4 h-4 text-purple-600" />
-                  <span>Community Showcase</span>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Palette className="w-4 h-4 text-rose-600" />
-                  <span>All Media Types</span>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Eye className="w-4 h-4 text-blue-600" />
-                  <span>Browse & Discover</span>
-                </div>
-              </div>
-              
-              <Button 
-                className="w-full bg-purple-600 hover:bg-purple-700 group"
+        {/* 4x4 Gallery Grid */}
+        <div className="grid grid-cols-4 gap-4 mb-12" data-testid="gallery-grid">
+          {galleryItems.map((item, index) => {
+            const IconComponent = item.icon;
+            return (
+              <div 
+                key={item.id}
+                className={`aspect-square bg-gradient-to-br ${item.gradient} rounded-lg overflow-hidden cursor-pointer hover:scale-105 transition-transform duration-300 group`}
+                data-testid={`gallery-item-${index}`}
                 onClick={() => document.location.href = "/public-gallery"}
-                data-testid="button-public-gallery"
               >
-                <span>Explore Public Gallery</span>
-                <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
-              </Button>
-            </CardContent>
-          </Card>
-
-          {/* Artist Resources */}
-          <Card className="group hover:shadow-xl transition-all duration-300 cursor-pointer border-2 hover:border-emerald-200">
-            <CardHeader className="text-center pb-4">
-              <div className="w-20 h-20 bg-gradient-to-br from-emerald-100 to-purple-100 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-105 transition-transform">
-                <Palette className="w-10 h-10 text-emerald-600" />
-              </div>
-              <CardTitle className="text-2xl text-gray-900">Artist Resources</CardTitle>
-              <p className="text-gray-600">
-                Tools, tips, and guidance for creative professionals
-              </p>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-2 gap-4 text-sm text-gray-600">
-                <div className="flex items-center space-x-2">
-                  <Upload className="w-4 h-4 text-emerald-600" />
-                  <span>Portfolio Tips</span>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Eye className="w-4 h-4 text-purple-600" />
-                  <span>Career Guidance</span>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Palette className="w-4 h-4 text-rose-600" />
-                  <span>Creative Tools</span>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Users className="w-4 h-4 text-blue-600" />
-                  <span>Community Support</span>
+                <div className="h-full flex items-center justify-center relative p-4">
+                  <div className="absolute inset-0 bg-black/10 group-hover:bg-black/5 transition-colors"></div>
+                  <div className="text-center text-white relative z-10">
+                    <IconComponent className="w-8 h-8 mx-auto mb-2 text-white/90" />
+                    <p className="text-xs font-medium truncate px-1">{item.title}</p>
+                    <p className="text-xs text-white/70 truncate px-1 mt-1">{item.artist}</p>
+                  </div>
                 </div>
               </div>
-              
-              <Button 
-                className="w-full bg-emerald-600 hover:bg-emerald-700 group"
-                onClick={() => document.location.href = isAuthenticated ? "/" : "/api/login"}
-                data-testid="button-user-gallery"
-              >
-                <span>{isAuthenticated ? "Go to Profile" : "Sign In to Access"}</span>
-                <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
-              </Button>
-            </CardContent>
-          </Card>
+            );
+          })}
         </div>
 
         {/* Quick Stats */}
@@ -144,23 +109,30 @@ export default function Gallery() {
           </div>
         </div>
 
-        {/* Help Section */}
+        {/* Navigation Links */}
         <div className="mt-12 text-center">
           <Card className="bg-gradient-to-r from-purple-50 to-emerald-50 border-purple-200">
             <CardContent className="p-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                Need Help Getting Started?
+                Explore More
               </h3>
               <p className="text-gray-600 mb-4">
-                Our gallery system supports images, videos, audio files, and documents. 
-                Upload your creative work to share with the community or keep private for portfolio use.
+                Discover creative communities, get tips from professionals, and connect with fellow artists.
               </p>
               <div className="flex justify-center space-x-4">
-                <Button variant="outline" onClick={() => document.location.href = "/about"}>
-                  Learn More
+                <Button 
+                  className="bg-purple-600 hover:bg-purple-700 text-white"
+                  onClick={() => document.location.href = "/public-gallery"}
+                >
+                  <Globe className="w-4 h-4 mr-2" />
+                  Public Gallery
                 </Button>
-                <Button variant="outline" onClick={() => document.location.href = "/promotion"}>
-                  Artist Tips
+                <Button 
+                  variant="outline" 
+                  onClick={() => document.location.href = "/promotion"}
+                >
+                  <Users className="w-4 h-4 mr-2" />
+                  Community Forum
                 </Button>
               </div>
             </CardContent>
