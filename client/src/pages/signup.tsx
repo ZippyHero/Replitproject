@@ -22,7 +22,7 @@ export default function SignUp() {
     password: "",
     firstName: "",
     lastName: "",
-    userType: ""
+    userType: "client" // Default role, can be changed later
   });
 
   // Redirect if already authenticated
@@ -38,7 +38,7 @@ export default function SignUp() {
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!formData.email || !formData.password || !formData.firstName || !formData.lastName || !formData.userType) {
+    if (!formData.email || !formData.password || !formData.firstName || !formData.lastName) {
       toast({
         title: "Missing Information",
         description: "Please fill in all required fields",
@@ -253,21 +253,11 @@ export default function SignUp() {
                   </div>
                 </div>
 
-                {/* User Type Selection */}
-                <div className="space-y-2">
-                  <Label htmlFor="userType" className="text-sm font-medium text-gray-700">
-                    I am joining as a...
-                  </Label>
-                  <Select value={formData.userType} onValueChange={(value) => handleInputChange("userType", value)}>
-                    <SelectTrigger className="border-gray-200 focus:border-blue-500 focus:ring-blue-500" data-testid="user-type-select">
-                      <SelectValue placeholder="Select your role" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="artist">Artist - Showcase and sell my work</SelectItem>
-                      <SelectItem value="client">Client - Commission custom artwork</SelectItem>
-                      <SelectItem value="employer">Employer - Hire artists for projects</SelectItem>
-                    </SelectContent>
-                  </Select>
+                {/* Note about role selection */}
+                <div className="p-3 bg-blue-50 rounded-lg border border-blue-200">
+                  <p className="text-sm text-blue-700">
+                    <strong>Note:</strong> You can choose your role (Artist, Client, or Employer) after signing up from your profile page.
+                  </p>
                 </div>
 
                 {/* Submit Button */}
