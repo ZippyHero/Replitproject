@@ -7,6 +7,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useAuthErrorHandler } from "@/hooks/useAuthErrorHandler";
 import { format } from "date-fns";
+import { useLocation } from "wouter";
 
 interface JobCardProps {
   job: {
@@ -35,6 +36,7 @@ export default function JobCard({ job, userType }: JobCardProps) {
   const { toast } = useToast();
   const { handleAuthError } = useAuthErrorHandler();
   const queryClient = useQueryClient();
+  const [, setLocation] = useLocation();
 
   const formatJobType = (jobType: string) => {
     return jobType
@@ -115,7 +117,7 @@ export default function JobCard({ job, userType }: JobCardProps) {
 
   const handleViewDetails = () => {
     // Navigate to job details page (could be implemented later)
-    document.location.href = `/jobs/${job.id}`;
+    setLocation(`/jobs/${job.id}`);
   };
 
   const handleSave = () => {

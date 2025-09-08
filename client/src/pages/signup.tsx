@@ -80,7 +80,7 @@ export default function SignUp() {
             title: "Account Created Successfully!",
             description: `Welcome to ArtConnect, ${formData.firstName}!`,
           });
-          document.location.href = "/home";
+          navigate("/home");
         }
       } else {
         toast({
