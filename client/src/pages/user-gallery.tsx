@@ -214,7 +214,7 @@ export default function UserGallery() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {[...Array(6)].map((_, i) => (
                 <Card key={i} className="animate-pulse">
-                  <div className="h-48 bg-gray-200 rounded-t-lg"></div>
+                  <div className="aspect-[4/3] bg-gray-200 rounded-t-lg"></div>
                   <CardContent className="p-4">
                     <div className="h-4 bg-gray-200 rounded mb-2"></div>
                     <div className="h-3 bg-gray-200 rounded w-3/4"></div>
@@ -231,19 +231,23 @@ export default function UserGallery() {
                   <Card key={file.id} className="group hover:shadow-lg transition-shadow">
                     <div className="relative">
                       {file.fileType.startsWith('image/') ? (
-                        <img 
-                          src={file.fileUrl} 
-                          alt={file.fileName}
-                          className="w-full h-48 object-cover rounded-t-lg"
-                        />
+                        <div className="relative w-full aspect-[4/3] overflow-hidden rounded-t-lg">
+                          <img 
+                            src={file.fileUrl} 
+                            alt={file.fileName}
+                            className="w-full h-full object-contain bg-gray-50"
+                          />
+                        </div>
                       ) : file.fileType.startsWith('video/') ? (
-                        <video 
-                          src={file.fileUrl}
-                          className="w-full h-48 object-cover rounded-t-lg"
-                          controls
-                        />
+                        <div className="relative w-full aspect-video overflow-hidden rounded-t-lg">
+                          <video 
+                            src={file.fileUrl}
+                            className="w-full h-full object-contain bg-gray-50"
+                            controls
+                          />
+                        </div>
                       ) : (
-                        <div className="w-full h-48 bg-gradient-to-br from-gray-100 to-gray-200 rounded-t-lg flex items-center justify-center">
+                        <div className="w-full aspect-[4/3] bg-gradient-to-br from-gray-100 to-gray-200 rounded-t-lg flex items-center justify-center">
                           <FileIcon className="w-16 h-16 text-gray-400" />
                         </div>
                       )}
