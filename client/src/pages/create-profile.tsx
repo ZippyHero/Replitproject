@@ -95,7 +95,9 @@ export default function CreateProfile() {
     queryKey: ["/api/portfolios", currentPortfolioId, "files"],
     queryFn: async () => {
       if (!currentPortfolioId) return [];
-      const res = await fetch(`/api/portfolios/${currentPortfolioId}/files`);
+      const res = await fetch(`/api/portfolios/${currentPortfolioId}/files`, {
+        credentials: 'include'
+      });
       if (!res.ok) return [];
       return res.json();
     },
@@ -268,7 +270,8 @@ export default function CreateProfile() {
     if (fileToRemove && fileToRemove.id && currentPortfolioId) {
       try {
         const response = await fetch(`/api/portfolios/${currentPortfolioId}/files/${fileToRemove.id}`, {
-          method: 'DELETE'
+          method: 'DELETE',
+          credentials: 'include'
         });
         if (response.ok) {
           // Refetch files after deletion
