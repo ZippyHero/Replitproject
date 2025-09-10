@@ -635,9 +635,9 @@ export default function CreateProfile() {
                       <div key={file.portfolioFileId || index} className="p-4 border border-neutral-200 rounded-lg" data-testid={`portfolio-item-${index}`}>
                         <div className="flex items-start justify-between mb-3">
                           <div>
-                            <h4 className="font-medium">{file.name}</h4>
+                            <h4 className="font-medium">{file.fileName || file.name}</h4>
                             <p className="text-sm text-neutral-500">
-                              {Math.round(file.size / 1024)} KB • {file.type}
+                              {file.fileSize ? Math.round(file.fileSize / 1024) : 0} KB • {file.fileType || file.type}
                             </p>
                           </div>
                           <Button
@@ -653,10 +653,10 @@ export default function CreateProfile() {
                         
                         {file.url && (
                           <div className="mt-2">
-                            {file.type.startsWith('image/') && (
+                            {(file.fileType || file.type)?.startsWith('image/') && (
                               <img 
-                                src={file.url} 
-                                alt={file.name}
+                                src={file.fileUrl || file.url} 
+                                alt={file.fileName || file.name}
                                 className="w-24 h-24 object-cover rounded border"
                               />
                             )}
