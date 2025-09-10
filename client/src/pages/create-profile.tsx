@@ -19,8 +19,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { insertArtistProfileSchema, insertPortfolioItemSchema } from "@shared/schema";
 import { z } from "zod";
 import { X, Plus, Upload, Loader2 } from "lucide-react";
-import { ObjectUploader } from "@/components/ObjectUploader";
-import type { UploadResult } from "@uppy/core";
+import { MediaUploader } from "@/components/MediaUploader";
 
 const createProfileSchema = insertArtistProfileSchema.extend({
   skills: z.array(z.string()).optional(),
@@ -46,7 +45,8 @@ export default function CreateProfile() {
   const [socialLinks, setSocialLinks] = useState<Record<string, string>>({});
   const [newSocialPlatform, setNewSocialPlatform] = useState("");
   const [newSocialUrl, setNewSocialUrl] = useState("");
-  const [portfolioFiles, setPortfolioFiles] = useState<File[]>([]);
+  const [showPortfolioUploader, setShowPortfolioUploader] = useState(false);
+  const [currentPortfolioId, setCurrentPortfolioId] = useState<string | null>(null);
   const [portfolioItems, setPortfolioItems] = useState<PortfolioItemForm[]>([]);
   const [, setLocation] = useLocation();
 
@@ -76,6 +76,60 @@ export default function CreateProfile() {
     retry: false,
     enabled: !!user?.id,
   });
+
+  // Fetch user's portfolios
+  const { data: portfolios = [] } = useQuery<Array<{ id: string; name: string; description: string; userId: string }>>({
+    queryKey: ["/api/portfolios"],
+    enabled: !!user?.id,
+  });
+
+  // Set currentPortfolioId when portfolios load
+  useEffect(() => {
+    if (portfolios.length > 0 && !currentPortfolioId) {
+      setCurrentPortfolioId(portfolios[0].id);
+    }
+  }, [portfolios, currentPortfolioId]);
+
+  // Fetch portfolio files for display
+  const { data: portfolioFiles = [], refetch: refetchPortfolioFiles } = useQuery({
+    queryKey: ["/api/portfolios", currentPortfolioId, "files"],
+    queryFn: async () => {
+      if (!currentPortfolioId) return [];
+      const res = await fetch(`/api/portfolios/${currentPortfolioId}/files`);
+      if (!res.ok) return [];
+      return res.json();
+    },
+    enabled: !!currentPortfolioId,
+  });
+
+  // Get or create a default portfolio for this user
+  const createPortfolioMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest("POST", "/api/portfolios", {
+        name: "Profile Portfolio",
+        description: "Portfolio for artist profile"
+      });
+      return await response.json(); // Parse JSON here and return the parsed object
+    },
+    onSuccess: (newPortfolio) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/portfolios"] });
+      // Set the current portfolio ID when a new portfolio is created
+      setCurrentPortfolioId(newPortfolio.id);
+    }
+  });
+
+  // Get portfolio ID - either existing or create new
+  const getPortfolioId = async (): Promise<string> => {
+    if (portfolios.length > 0) {
+      const portfolioId = portfolios[0].id;
+      setCurrentPortfolioId(portfolioId);
+      return portfolioId;
+    }
+    
+    const newPortfolio = await createPortfolioMutation.mutateAsync();
+    setCurrentPortfolioId(newPortfolio.id);
+    return newPortfolio.id;
+  };
 
   const {
     register,
@@ -140,7 +194,8 @@ export default function CreateProfile() {
         title: "Success",
         description: "Profile saved successfully",
       });
-      queryClient.invalidateQueries({ queryKey: ["/api/artist-profiles"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/artist-profiles", user?.id] });
+      queryClient.invalidateQueries({ queryKey: ["/api/portfolios"] });
     },
     onError: (error) => {
       if (handleAuthError(error)) return;
@@ -180,60 +235,61 @@ export default function CreateProfile() {
     setSocialLinks(newLinks);
   };
 
-  // Portfolio file upload handlers using ObjectUploader
-  const handlePortfolioUploadParameters = async () => {
-    try {
-      const response = await apiRequest("POST", "/api/objects/upload");
-      return {
-        method: "PUT" as const,
-        url: (response as any).uploadURL || (response as any).url,
-      };
-    } catch (error) {
-      // Failed to get upload parameters - error handled
-      toast({
-        title: "Error",
-        description: "Failed to prepare file upload. Please try again.",
-        variant: "destructive",
-      });
-      throw error;
-    }
-  };
-
-  const handlePortfolioUploadComplete = (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
-    // Portfolio upload completed successfully
+  // Portfolio file upload handler using MediaUploader
+  const handlePortfolioUploadComplete = async () => {
+    setShowPortfolioUploader(false);
     
-    if (result.successful && result.successful.length > 0) {
-      const uploadedFiles = result.successful;
-      
-      // Create portfolio items for uploaded files  
-      const newItems: PortfolioItemForm[] = uploadedFiles.map((file) => ({
-        title: (file.meta?.name as string)?.split('.')[0] || "Uploaded File",
-        description: "",
-        category: "artwork",
-      }));
-
-      // Store the uploaded file URLs
-      const fileUrls = uploadedFiles.map(file => (file as any).uploadURL || (file as any).url);
-      
-      setPortfolioItems([...portfolioItems, ...newItems]);
-      setPortfolioFiles(fileUrls as any); // Store URLs instead of File objects
+    try {
+      // Use currentPortfolioId instead of portfolios[0] to avoid race conditions
+      if (currentPortfolioId) {
+        // Invalidate queries to trigger refetch of portfolio files
+        queryClient.invalidateQueries({ queryKey: ["/api/portfolios", currentPortfolioId, "files"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/portfolios"] });
+        // Also trigger a direct refetch for immediate UI update
+        refetchPortfolioFiles();
+      }
       
       toast({
         title: "Success",
-        description: `${uploadedFiles.length} file(s) uploaded successfully!`,
+        description: "Portfolio files uploaded successfully!",
       });
-      
-    } else {
+    } catch (error) {
+      console.error("Error invalidating queries after upload:", error);
       toast({
-        title: "Error", 
-        description: "File upload failed. Please try again.",
+        title: "Warning",
+        description: "Files uploaded but couldn't refresh the list",
         variant: "destructive",
       });
     }
   };
 
-  const removePortfolioItem = (index: number) => {
-    setPortfolioFiles(portfolioFiles.filter((_, i) => i !== index));
+  const removePortfolioItem = async (index: number) => {
+    const fileToRemove = portfolioFiles[index];
+    if (fileToRemove && fileToRemove.id && currentPortfolioId) {
+      try {
+        const response = await fetch(`/api/portfolios/${currentPortfolioId}/files/${fileToRemove.id}`, {
+          method: 'DELETE'
+        });
+        if (response.ok) {
+          // Refetch files after deletion
+          queryClient.invalidateQueries({ queryKey: ["/api/portfolios", currentPortfolioId, "files"] });
+          refetchPortfolioFiles();
+          toast({
+            title: "Success",
+            description: "File removed successfully",
+          });
+        } else {
+          throw new Error('Failed to delete file');
+        }
+      } catch (error) {
+        console.error("Error removing file:", error);
+        toast({
+          title: "Error",
+          description: "Failed to remove file",
+          variant: "destructive",
+        });
+      }
+    }
     setPortfolioItems(portfolioItems.filter((_, i) => i !== index));
   };
 
@@ -244,16 +300,14 @@ export default function CreateProfile() {
   };
 
   const onSubmit = async (data: CreateProfileForm) => {
-    
-    // Add userId and portfolio data to form data before mutation
-    const dataWithUserId = {
+    // Remove portfolioUrls since it's not part of the artist profile schema
+    // Portfolio files are managed separately via the MediaUploader
+    const profileData = {
       ...data,
       userId: user?.id || '',
-      portfolioUrls: portfolioFiles // Include uploaded file URLs
     };
     
-    // Portfolio files are uploaded to object storage via ObjectUploader
-    createProfileMutation.mutate(dataWithUserId);
+    createProfileMutation.mutate(profileData);
   };
 
 
@@ -545,24 +599,47 @@ export default function CreateProfile() {
                   <p className="text-neutral-600 mb-2">Upload your portfolio images</p>
                   <p className="text-sm text-neutral-500 mb-4">Supported formats: JPG, PNG, GIF, WebP (up to 10MB each)</p>
                   
-                  <ObjectUploader
-                    maxNumberOfFiles={5}
-                    maxFileSize={10485760} // 10MB
-                    onGetUploadParameters={handlePortfolioUploadParameters}
-                    onComplete={handlePortfolioUploadComplete}
-                    buttonClassName="bg-neutral-600 hover:bg-neutral-700"
+                  <Button 
+                    type="button"
+                    onClick={async () => {
+                      try {
+                        const portfolioId = await getPortfolioId();
+                        setCurrentPortfolioId(portfolioId);
+                        setShowPortfolioUploader(true);
+                      } catch (error) {
+                        toast({
+                          title: "Error",
+                          description: "Failed to prepare portfolio. Please try again.",
+                          variant: "destructive",
+                        });
+                      }
+                    }}
+                    className="bg-neutral-600 hover:bg-neutral-700"
+                    disabled={createPortfolioMutation.isPending}
                   >
-                    <Upload className="w-4 h-4 mr-2" />
+                    {createPortfolioMutation.isPending ? (
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    ) : (
+                      <Upload className="w-4 h-4 mr-2" />
+                    )}
                     Upload Portfolio Files
-                  </ObjectUploader>
+                  </Button>
                 </div>
 
                 {portfolioFiles.length > 0 && (
-                  <div key={portfolioFiles.length} className="space-y-4" data-testid="portfolio-items">
-                    {portfolioFiles.map((file, index) => (
-                      <div key={index} className="p-4 border border-neutral-200 rounded-lg" data-testid={`portfolio-item-${index}`}>
+                  <div className="space-y-4" data-testid="portfolio-items">
+                    <h4 className="font-medium text-neutral-800">
+                      Uploaded Files ({portfolioFiles.length})
+                    </h4>
+                    {portfolioFiles.map((file: any, index: number) => (
+                      <div key={file.portfolioFileId || index} className="p-4 border border-neutral-200 rounded-lg" data-testid={`portfolio-item-${index}`}>
                         <div className="flex items-start justify-between mb-3">
-                          <h4 className="font-medium">{file.name}</h4>
+                          <div>
+                            <h4 className="font-medium">{file.name}</h4>
+                            <p className="text-sm text-neutral-500">
+                              {Math.round(file.size / 1024)} KB • {file.type}
+                            </p>
+                          </div>
                           <Button
                             type="button"
                             variant="ghost"
@@ -574,34 +651,17 @@ export default function CreateProfile() {
                           </Button>
                         </div>
                         
-                        <div className="grid md:grid-cols-2 gap-4">
-                          <div>
-                            <Label>Title</Label>
-                            <Input
-                              value={portfolioItems[index]?.title || ""}
-                              onChange={(e) => updatePortfolioItem(index, "title", e.target.value)}
-                              data-testid={`portfolio-title-${index}`}
-                            />
+                        {file.url && (
+                          <div className="mt-2">
+                            {file.type.startsWith('image/') && (
+                              <img 
+                                src={file.url} 
+                                alt={file.name}
+                                className="w-24 h-24 object-cover rounded border"
+                              />
+                            )}
                           </div>
-                          <div>
-                            <Label>Category</Label>
-                            <Input
-                              value={portfolioItems[index]?.category || ""}
-                              onChange={(e) => updatePortfolioItem(index, "category", e.target.value)}
-                              data-testid={`portfolio-category-${index}`}
-                            />
-                          </div>
-                        </div>
-                        
-                        <div className="mt-4">
-                          <Label>Description</Label>
-                          <Textarea
-                            value={portfolioItems[index]?.description || ""}
-                            onChange={(e) => updatePortfolioItem(index, "description", e.target.value)}
-                            rows={2}
-                            data-testid={`portfolio-description-${index}`}
-                          />
-                        </div>
+                        )}
                       </div>
                     ))}
                   </div>
@@ -631,6 +691,17 @@ export default function CreateProfile() {
           </div>
         </form>
       </main>
+
+      {/* Portfolio Media Uploader Modal */}
+      {showPortfolioUploader && currentPortfolioId && (
+        <MediaUploader
+          portfolioId={currentPortfolioId}
+          onClose={() => setShowPortfolioUploader(false)}
+          onUploadComplete={handlePortfolioUploadComplete}
+        />
+      )}
+      
+      <AIAssistant />
     </div>
   );
 }
