@@ -97,12 +97,12 @@ export default function PortfolioGrid({ portfolioItems, isOwner = false }: Portf
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {portfolioItems.map((item, index) => (
           <Card key={item.id} className="group overflow-hidden hover:shadow-lg transition-shadow" data-testid={`portfolio-item-${index}`}>
-            <div className="relative aspect-square overflow-hidden">
+            <div className="relative aspect-[4/3] overflow-hidden">
               {/* Portfolio Image */}
               <img
                 src={item.imageUrl}
                 alt={item.title}
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                className="w-full h-full object-contain bg-gray-50 group-hover:scale-105 transition-transform duration-300"
                 onError={(e) => {
                   // Fallback for broken images
                   (e.target as HTMLImageElement).src = `data:image/svg+xml;base64,${btoa(
