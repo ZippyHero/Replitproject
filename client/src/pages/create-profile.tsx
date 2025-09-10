@@ -210,15 +210,9 @@ export default function CreateProfile() {
   });
 
   const addSkill = () => {
-    console.log("addSkill called with:", currentSkill);
-    console.log("current skills:", skills);
     if (currentSkill.trim() && !skills.includes(currentSkill.trim())) {
-      const newSkills = [...skills, currentSkill.trim()];
-      console.log("adding skill, new skills:", newSkills);
-      setSkills(newSkills);
+      setSkills([...skills, currentSkill.trim()]);
       setCurrentSkill("");
-    } else {
-      console.log("skill not added - empty or duplicate");
     }
   };
 
@@ -519,10 +513,7 @@ export default function CreateProfile() {
                 <div className="flex space-x-2">
                   <Input
                     value={currentSkill}
-                    onChange={(e) => {
-                      console.log("Input changed to:", e.target.value);
-                      setCurrentSkill(e.target.value);
-                    }}
+                    onChange={(e) => setCurrentSkill(e.target.value)}
                     placeholder="Add a skill"
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') {
@@ -586,7 +577,14 @@ export default function CreateProfile() {
                     <div key={platform} className="flex items-center justify-between p-3 bg-neutral-50 rounded-lg" data-testid={`social-link-${index}`}>
                       <div>
                         <span className="font-medium capitalize">{platform}: </span>
-                        <span className="text-neutral-600">{url}</span>
+                        <a 
+                          href={url.startsWith('http') ? url : `https://${url}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-blue-600 hover:text-blue-800 underline"
+                        >
+                          {url}
+                        </a>
                       </div>
                       <Button
                         type="button"
