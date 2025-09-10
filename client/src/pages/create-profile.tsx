@@ -578,26 +578,38 @@ export default function CreateProfile() {
                       <div>
                         <span className="font-medium capitalize">{platform}: </span>
                         <a 
-                          href={(() => {
-                            // If URL already has protocol, use it
-                            if (url.startsWith('http://') || url.startsWith('https://')) {
-                              return url;
-                            }
-                            // Default to HTTPS for security
-                            return `https://${url}`;
-                          })()}
+                          href={url.startsWith('http://') || url.startsWith('https://') ? url : `https://${url}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="text-blue-600 hover:text-blue-800 underline"
                           onClick={(e) => {
-                            // Warn user if opening HTTP link from HTTPS site
-                            if (url.startsWith('http://') && window.location.protocol === 'https:') {
-                              const confirmed = window.confirm(
-                                `This link (${url}) is not secure (HTTP). Continue?`
-                              );
-                              if (!confirmed) {
-                                e.preventDefault();
+                            e.preventDefault();
+                            const finalUrl = url.startsWith('http://') || url.startsWith('https://') ? url : `https://${url}`;
+                            
+                            // Try HTTPS first, fallback to HTTP if it fails
+                            const tryOpenLink = (linkUrl: string) => {
+                              const newWindow = window.open(linkUrl, '_blank', 'noopener,noreferrer');
+                              if (!newWindow) {
+                                alert('Pop-up blocked. Please allow pop-ups for this site.');
                               }
+                            };
+                            
+                            // If it doesn't have a protocol, try HTTPS first
+                            if (!url.startsWith('http://') && !url.startsWith('https://')) {
+                              const httpsUrl = `https://${url}`;
+                              const httpUrl = `http://${url}`;
+                              
+                              const choice = window.confirm(
+                                `Try opening "${url}" with HTTPS (secure)?\n\nClick OK for HTTPS or Cancel to use HTTP (not secure)`
+                              );
+                              
+                              if (choice) {
+                                tryOpenLink(httpsUrl);
+                              } else {
+                                tryOpenLink(httpUrl);
+                              }
+                            } else {
+                              tryOpenLink(finalUrl);
                             }
                           }}
                         >
