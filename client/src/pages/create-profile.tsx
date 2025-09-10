@@ -519,9 +519,17 @@ export default function CreateProfile() {
                 <div className="flex space-x-2">
                   <Input
                     value={currentSkill}
-                    onChange={(e) => setCurrentSkill(e.target.value)}
+                    onChange={(e) => {
+                      console.log("Input changed to:", e.target.value);
+                      setCurrentSkill(e.target.value);
+                    }}
                     placeholder="Add a skill"
-                    onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addSkill())}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        addSkill();
+                      }
+                    }}
                     data-testid="skill-input"
                   />
                   <Button type="button" onClick={addSkill} data-testid="add-skill-button">
