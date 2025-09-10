@@ -68,12 +68,12 @@ export function MediaGallery({ mediaFiles = [], onDelete, onPlay, isLoading }: M
     switch (media.type) {
       case "video":
         return (
-          <div className="relative w-full h-48 bg-gray-100 rounded-lg overflow-hidden group">
+          <div className="relative w-full aspect-video bg-gray-100 rounded-lg overflow-hidden group">
             {media.thumbnailUrl ? (
               <img 
                 src={media.thumbnailUrl} 
                 alt={media.title}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-contain bg-gray-50"
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-purple-100 to-blue-100">
@@ -100,11 +100,11 @@ export function MediaGallery({ mediaFiles = [], onDelete, onPlay, isLoading }: M
 
       case "image":
         return (
-          <div className="relative w-full h-48 bg-gray-100 rounded-lg overflow-hidden group cursor-pointer">
+          <div className="relative w-full aspect-[4/3] bg-gray-100 rounded-lg overflow-hidden group cursor-pointer">
             <img 
               src={media.url} 
               alt={media.title}
-              className="w-full h-full object-cover transition-transform group-hover:scale-105"
+              className="w-full h-full object-contain bg-gray-50 transition-transform group-hover:scale-105"
               onClick={() => setSelectedMedia(media)}
             />
             <div className="absolute inset-0 bg-black bg-opacity-20 opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -113,7 +113,7 @@ export function MediaGallery({ mediaFiles = [], onDelete, onPlay, isLoading }: M
 
       case "audio":
         return (
-          <div className="relative w-full h-48 bg-gradient-to-br from-green-100 to-blue-100 rounded-lg overflow-hidden group flex items-center justify-center">
+          <div className="relative w-full aspect-[4/3] bg-gradient-to-br from-green-100 to-blue-100 rounded-lg overflow-hidden group flex items-center justify-center">
             <div className="text-center">
               <Music className="w-16 h-16 text-green-600 mx-auto mb-4" />
               <Button
@@ -136,7 +136,7 @@ export function MediaGallery({ mediaFiles = [], onDelete, onPlay, isLoading }: M
 
       default:
         return (
-          <div className="w-full h-48 bg-gray-100 rounded-lg flex items-center justify-center">
+          <div className="w-full aspect-[4/3] bg-gray-100 rounded-lg flex items-center justify-center">
             <File className="w-16 h-16 text-gray-400" />
           </div>
         );
@@ -149,7 +149,7 @@ export function MediaGallery({ mediaFiles = [], onDelete, onPlay, isLoading }: M
         {[...Array(6)].map((_, i) => (
           <Card key={i} className="animate-pulse">
             <CardContent className="p-4">
-              <div className="w-full h-48 bg-gray-200 rounded-lg mb-4" />
+              <div className="w-full aspect-[4/3] bg-gray-200 rounded-lg mb-4" />
               <div className="space-y-2">
                 <div className="h-4 bg-gray-200 rounded w-3/4" />
                 <div className="h-3 bg-gray-200 rounded w-1/2" />
