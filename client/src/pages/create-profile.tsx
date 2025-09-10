@@ -210,9 +210,15 @@ export default function CreateProfile() {
   });
 
   const addSkill = () => {
+    console.log("addSkill called with:", currentSkill);
+    console.log("current skills:", skills);
     if (currentSkill.trim() && !skills.includes(currentSkill.trim())) {
-      setSkills([...skills, currentSkill.trim()]);
+      const newSkills = [...skills, currentSkill.trim()];
+      console.log("adding skill, new skills:", newSkills);
+      setSkills(newSkills);
       setCurrentSkill("");
+    } else {
+      console.log("skill not added - empty or duplicate");
     }
   };
 
