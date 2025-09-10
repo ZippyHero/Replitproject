@@ -578,10 +578,28 @@ export default function CreateProfile() {
                       <div>
                         <span className="font-medium capitalize">{platform}: </span>
                         <a 
-                          href={url.startsWith('http') ? url : `https://${url}`}
+                          href={(() => {
+                            // If URL already has protocol, use it
+                            if (url.startsWith('http://') || url.startsWith('https://')) {
+                              return url;
+                            }
+                            // Default to HTTPS for security
+                            return `https://${url}`;
+                          })()}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="text-blue-600 hover:text-blue-800 underline"
+                          onClick={(e) => {
+                            // Warn user if opening HTTP link from HTTPS site
+                            if (url.startsWith('http://') && window.location.protocol === 'https:') {
+                              const confirmed = window.confirm(
+                                `This link (${url}) is not secure (HTTP). Continue?`
+                              );
+                              if (!confirmed) {
+                                e.preventDefault();
+                              }
+                            }
+                          }}
                         >
                           {url}
                         </a>
