@@ -654,7 +654,7 @@ export default function CreateProfile() {
                           </Button>
                         </div>
                         
-                        {file.url && (
+                        {(file.fileUrl || file.url) && (
                           <div className="mt-2">
                             {(file.fileType || file.type)?.startsWith('image/') && (
                               <img 
