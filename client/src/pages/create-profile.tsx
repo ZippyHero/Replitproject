@@ -241,9 +241,6 @@ export default function CreateProfile() {
 
   // Profile image upload handler
   const handleAvatarUploadComplete = async () => {
-    // For now, just close the uploader and refresh the user data
-    // The MediaUploader handles the actual upload via portfolio files
-    // We'll need to modify this to handle profile images separately
     setShowAvatarUploader(false);
     
     // Refresh user data to get any updates
@@ -252,8 +249,68 @@ export default function CreateProfile() {
     
     toast({
       title: "Upload Complete",
-      description: "File uploaded successfully. Note: Profile picture functionality is still being implemented.",
+      description: "Profile picture uploaded successfully!",
     });
+  };
+
+  // Handle file selection for profile picture
+  const handleProfilePictureUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    // Validate file type
+    if (!file.type.startsWith('image/')) {
+      toast({
+        title: "Invalid File",
+        description: "Please select an image file.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Validate file size (max 10MB)
+    if (file.size > 10 * 1024 * 1024) {
+      toast({
+        title: "File Too Large",
+        description: "Please select an image smaller than 10MB.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    try {
+      const formData = new FormData();
+      formData.append('profileImage', file);
+
+      const response = await fetch(`/api/users/${user?.id}/profile-image`, {
+        method: 'POST',
+        body: formData,
+        credentials: 'include'
+      });
+
+      if (!response.ok) {
+        throw new Error('Upload failed');
+      }
+
+      const result = await response.json();
+      
+      // Update the user data immediately
+      queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/artist-profiles", user?.id] });
+      
+      toast({
+        title: "Success",
+        description: "Profile picture updated successfully!",
+      });
+
+    } catch (error) {
+      console.error('Profile picture upload error:', error);
+      toast({
+        title: "Upload Failed",
+        description: "Failed to upload profile picture. Please try again.",
+        variant: "destructive",
+      });
+    }
   };
 
   const getUserInitials = () => {
@@ -442,27 +499,24 @@ export default function CreateProfile() {
               </div>
               
               {showAvatarUploader && (
-                <div className="mt-4 p-4 border rounded-lg bg-amber-50 border-amber-200">
-                  <p className="text-sm text-amber-800 mb-4">
-                    <strong>Coming Soon:</strong> Profile picture upload is currently being implemented. 
-                    For now, the demo artists use initials as placeholders.
+                <div className="mt-4 p-4 border rounded-lg bg-blue-50 border-blue-200">
+                  <h4 className="font-medium text-blue-900 mb-2">Upload Profile Picture</h4>
+                  <p className="text-sm text-blue-800 mb-4">
+                    Choose a professional photo that represents you. Max file size: 10MB.
                   </p>
-                  <div className="flex space-x-2">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleProfilePictureUpload}
+                    className="block w-full text-sm text-neutral-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+                  />
+                  <div className="flex space-x-2 mt-4">
                     <Button 
                       type="button" 
                       variant="outline" 
                       onClick={() => setShowAvatarUploader(false)}
                     >
-                      Close
-                    </Button>
-                    <Button 
-                      type="button" 
-                      onClick={() => {
-                        // Simulate upload complete
-                        handleAvatarUploadComplete();
-                      }}
-                    >
-                      OK, Got It
+                      Cancel
                     </Button>
                   </div>
                 </div>

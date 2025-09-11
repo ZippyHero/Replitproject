@@ -90,6 +90,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Serve uploaded files statically
   app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
+  app.use('/uploads/profiles', express.static(path.join(process.cwd(), 'uploads/profiles')));
 
   // Object storage routes for file uploads
   const {
@@ -245,6 +246,89 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       console.error("Error updating user:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Profile image specific multer config - only allow images
+  const profileImageUpload = multer({
+    dest: 'uploads/profiles/',
+    limits: {
+      fileSize: 10 * 1024 * 1024, // 10MB limit for profile images
+    },
+    fileFilter: (req, file, cb) => {
+      // Only allow images for profile pictures
+      const allowedMimeTypes = [
+        'image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/bmp', 'image/tiff'
+      ];
+      
+      if (allowedMimeTypes.includes(file.mimetype)) {
+        return cb(null, true);
+      } else {
+        cb(new Error(`Invalid file type for profile image. Only images are allowed. Your file: ${file.mimetype}`));
+      }
+    }
+  });
+
+  // Profile image upload endpoint
+  app.post("/api/users/:userId/profile-image", isAuthenticated, profileImageUpload.single('profileImage'), async (req: any, res) => {
+    try {
+      const { userId } = req.params;
+      const file = req.file;
+      
+      if (!file) {
+        return res.status(400).json({ message: "No file uploaded" });
+      }
+
+      // Get current user
+      const sessionUser = (req.session as any)?.user;
+      let currentUserId: string;
+      
+      if (sessionUser) {
+        currentUserId = sessionUser.id;
+      } else {
+        currentUserId = req.user?.claims?.sub;
+      }
+
+      if (!currentUserId) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      // Only allow users to update their own profile
+      if (currentUserId !== userId) {
+        return res.status(403).json({ message: "Forbidden: Can only update your own profile" });
+      }
+
+      // Store the file URL (in production, this would be uploaded to cloud storage)
+      const profileImageUrl = `/uploads/profiles/${file.filename}`;
+      
+      // Update user profile image in storage
+      const updatedUser = await storage.updateUser(userId, { profileImageUrl });
+      
+      if (!updatedUser) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Update session if it's a demo user
+      if (sessionUser) {
+        (req.session as any).user = { ...sessionUser, profileImageUrl };
+      }
+
+      res.json({ 
+        message: "Profile image updated successfully", 
+        profileImageUrl,
+        user: {
+          id: updatedUser.id,
+          email: updatedUser.email,
+          firstName: updatedUser.firstName,
+          lastName: updatedUser.lastName,
+          profileImageUrl: updatedUser.profileImageUrl,
+          userType: updatedUser.userType,
+          role: updatedUser.role
+        }
+      });
+    } catch (error) {
+      console.error("Error uploading profile image:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });
