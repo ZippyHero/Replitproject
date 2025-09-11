@@ -18,8 +18,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { insertArtistProfileSchema, insertPortfolioItemSchema } from "@shared/schema";
 import { z } from "zod";
-import { X, Plus, Upload, Loader2 } from "lucide-react";
+import { X, Plus, Upload, Loader2, Camera, User } from "lucide-react";
 import { MediaUploader } from "@/components/MediaUploader";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 
 const createProfileSchema = insertArtistProfileSchema.extend({
   skills: z.array(z.string()).optional(),
@@ -46,6 +47,7 @@ export default function CreateProfile() {
   const [newSocialPlatform, setNewSocialPlatform] = useState("");
   const [newSocialUrl, setNewSocialUrl] = useState("");
   const [showPortfolioUploader, setShowPortfolioUploader] = useState(false);
+  const [showAvatarUploader, setShowAvatarUploader] = useState(false);
   const [currentPortfolioId, setCurrentPortfolioId] = useState<string | null>(null);
   const [portfolioItems, setPortfolioItems] = useState<PortfolioItemForm[]>([]);
   const [, setLocation] = useLocation();
@@ -237,6 +239,33 @@ export default function CreateProfile() {
     setSocialLinks(newLinks);
   };
 
+  // Profile image upload handler
+  const handleAvatarUploadComplete = async () => {
+    // For now, just close the uploader and refresh the user data
+    // The MediaUploader handles the actual upload via portfolio files
+    // We'll need to modify this to handle profile images separately
+    setShowAvatarUploader(false);
+    
+    // Refresh user data to get any updates
+    queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+    queryClient.invalidateQueries({ queryKey: ["/api/artist-profiles", user?.id] });
+    
+    toast({
+      title: "Upload Complete",
+      description: "File uploaded successfully. Note: Profile picture functionality is still being implemented.",
+    });
+  };
+
+  const getUserInitials = () => {
+    if (user?.firstName && user?.lastName) {
+      return `${user.firstName.charAt(0)}${user.lastName.charAt(0)}`;
+    }
+    if (user?.email) {
+      return user.email.charAt(0).toUpperCase();
+    }
+    return 'U';
+  };
+
   // Portfolio file upload handler using MediaUploader
   const handlePortfolioUploadComplete = async () => {
     setShowPortfolioUploader(false);
@@ -385,6 +414,62 @@ export default function CreateProfile() {
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-8" data-testid="profile-form">
+          {/* Profile Picture */}
+          <Card data-testid="profile-picture-card">
+            <CardHeader>
+              <CardTitle>Profile Picture</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="flex items-center space-x-4">
+                <Avatar className="w-20 h-20">
+                  <AvatarImage src={user?.profileImageUrl || undefined} alt="Profile picture" />
+                  <AvatarFallback className="text-lg">{getUserInitials()}</AvatarFallback>
+                </Avatar>
+                <div className="space-y-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setShowAvatarUploader(true)}
+                    data-testid="upload-avatar-button"
+                  >
+                    <Camera className="w-4 h-4 mr-2" />
+                    {user?.profileImageUrl ? 'Change Picture' : 'Upload Picture'}
+                  </Button>
+                  <p className="text-sm text-neutral-500">
+                    Upload a profile picture to help clients recognize you
+                  </p>
+                </div>
+              </div>
+              
+              {showAvatarUploader && (
+                <div className="mt-4 p-4 border rounded-lg bg-amber-50 border-amber-200">
+                  <p className="text-sm text-amber-800 mb-4">
+                    <strong>Coming Soon:</strong> Profile picture upload is currently being implemented. 
+                    For now, the demo artists use initials as placeholders.
+                  </p>
+                  <div className="flex space-x-2">
+                    <Button 
+                      type="button" 
+                      variant="outline" 
+                      onClick={() => setShowAvatarUploader(false)}
+                    >
+                      Close
+                    </Button>
+                    <Button 
+                      type="button" 
+                      onClick={() => {
+                        // Simulate upload complete
+                        handleAvatarUploadComplete();
+                      }}
+                    >
+                      OK, Got It
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
           {/* Basic Information */}
           <Card data-testid="basic-info-card">
             <CardHeader>
