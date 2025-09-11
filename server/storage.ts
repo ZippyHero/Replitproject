@@ -246,7 +246,12 @@ export class DatabaseStorage implements IStorage {
       conditions.push(
         or(
           ilike(artistProfiles.displayName, `%${query}%`),
-          ilike(artistProfiles.bio, `%${query}%`)
+          ilike(artistProfiles.bio, `%${query}%`),
+          // Search within skills array - check if any skill contains the query
+          sql`EXISTS (
+            SELECT 1 FROM unnest(${artistProfiles.skills}) AS skill 
+            WHERE skill ILIKE ${`%${query}%`}
+          )`
         )
       );
     }
