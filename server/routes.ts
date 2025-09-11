@@ -181,6 +181,74 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.patch("/api/users/:userId", isAuthenticated, async (req: any, res) => {
+    try {
+      const { userId } = req.params;
+      
+      // Get current user
+      const sessionUser = (req.session as any)?.user;
+      let currentUserId: string;
+      
+      if (sessionUser) {
+        currentUserId = sessionUser.id;
+      } else {
+        currentUserId = req.user?.claims?.sub;
+      }
+
+      if (!currentUserId) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      // Only allow users to update their own profile
+      if (currentUserId !== userId) {
+        return res.status(403).json({ message: "Forbidden: Can only update your own profile" });
+      }
+
+      const userUpdateSchema = z.object({
+        firstName: z.string().optional(),
+        lastName: z.string().optional(),
+        profileImageUrl: z.string().optional(),
+      });
+
+      const updateData = userUpdateSchema.parse(req.body);
+      
+      // Update user in storage
+      const updatedUser = await storage.updateUser(userId, updateData);
+      
+      if (!updatedUser) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Update session if it's a demo user
+      if (sessionUser && updateData.profileImageUrl) {
+        (req.session as any).user = { ...sessionUser, profileImageUrl: updateData.profileImageUrl };
+      }
+
+      res.json({ 
+        message: "Profile updated successfully", 
+        user: {
+          id: updatedUser.id,
+          email: updatedUser.email,
+          firstName: updatedUser.firstName,
+          lastName: updatedUser.lastName,
+          profileImageUrl: updatedUser.profileImageUrl,
+          userType: updatedUser.userType,
+          role: updatedUser.role
+        }
+      });
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ 
+          message: "Validation error", 
+          errors: error.errors 
+        });
+      }
+      
+      console.error("Error updating user:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   // The endpoint for getting the upload URL for an object entity
   app.post("/api/objects/upload", isAuthenticated, async (req, res) => {
     const objectStorageService = new ObjectStorageService();
