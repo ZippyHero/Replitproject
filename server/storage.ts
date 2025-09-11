@@ -224,12 +224,19 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getArtistProfiles(limit = 20, offset = 0): Promise<ArtistProfile[]> {
-    return await db
+    const profiles = await db
       .select()
       .from(artistProfiles)
+      .leftJoin(users, eq(artistProfiles.userId, users.id))
       .limit(limit)
       .offset(offset)
       .orderBy(desc(artistProfiles.createdAt));
+    
+    // Transform the result to match expected structure
+    return profiles.map(profile => ({
+      ...profile.artist_profiles,
+      user: profile.users
+    })) as any;
   }
 
   async searchArtistProfiles(query: string, specialty?: string): Promise<ArtistProfile[]> {
@@ -250,11 +257,18 @@ export class DatabaseStorage implements IStorage {
 
     const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
 
-    return await db
+    const profiles = await db
       .select()
       .from(artistProfiles)
+      .leftJoin(users, eq(artistProfiles.userId, users.id))
       .where(whereClause)
       .orderBy(desc(artistProfiles.createdAt));
+    
+    // Transform the result to match expected structure
+    return profiles.map(profile => ({
+      ...profile.artist_profiles,
+      user: profile.users
+    })) as any;
   }
 
   // Portfolio operations
