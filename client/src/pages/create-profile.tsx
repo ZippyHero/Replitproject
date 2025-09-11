@@ -564,12 +564,17 @@ export default function CreateProfile() {
                   <Input
                     value={newSocialUrl}
                     onChange={(e) => setNewSocialUrl(e.target.value)}
-                    placeholder="URL"
+                    placeholder="URL (e.g., https://your-website.com)"
                     data-testid="social-url-input"
                   />
                   <Button type="button" onClick={addSocialLink} data-testid="add-social-button">
                     Add Link
                   </Button>
+                </div>
+                
+                <div className="text-sm text-neutral-600 bg-blue-50 p-3 rounded-lg">
+                  <p className="font-medium mb-1">💡 Tip for secure links:</p>
+                  <p>Include "https://" at the start of your URLs (e.g., "https://yoursite.com") to ensure secure connections. If a website shows "connection is not private", it means that site doesn't have proper security certificates - not an issue with your profile.</p>
                 </div>
                 
                 <div className="space-y-2" data-testid="social-links-list">
@@ -582,36 +587,6 @@ export default function CreateProfile() {
                           target="_blank"
                           rel="noopener noreferrer"
                           className="text-blue-600 hover:text-blue-800 underline"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            const finalUrl = url.startsWith('http://') || url.startsWith('https://') ? url : `https://${url}`;
-                            
-                            // Try HTTPS first, fallback to HTTP if it fails
-                            const tryOpenLink = (linkUrl: string) => {
-                              const newWindow = window.open(linkUrl, '_blank', 'noopener,noreferrer');
-                              if (!newWindow) {
-                                alert('Pop-up blocked. Please allow pop-ups for this site.');
-                              }
-                            };
-                            
-                            // If it doesn't have a protocol, try HTTPS first
-                            if (!url.startsWith('http://') && !url.startsWith('https://')) {
-                              const httpsUrl = `https://${url}`;
-                              const httpUrl = `http://${url}`;
-                              
-                              const choice = window.confirm(
-                                `Try opening "${url}" with HTTPS (secure)?\n\nClick OK for HTTPS or Cancel to use HTTP (not secure)`
-                              );
-                              
-                              if (choice) {
-                                tryOpenLink(httpsUrl);
-                              } else {
-                                tryOpenLink(httpUrl);
-                              }
-                            } else {
-                              tryOpenLink(finalUrl);
-                            }
-                          }}
                         >
                           {url}
                         </a>
