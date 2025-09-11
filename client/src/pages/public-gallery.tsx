@@ -261,21 +261,22 @@ export default function PublicGallery() {
               
               return (
                 <Card key={file.id} className="group hover:shadow-xl transition-all duration-300 cursor-pointer">
-                  <div className="relative overflow-hidden">
+                  <div className="relative overflow-hidden aspect-[4/3] bg-gray-100">
                     {file.fileType.startsWith('image/') ? (
                       <img 
                         src={file.fileUrl} 
                         alt={file.title || file.fileName}
-                        className="w-full h-64 object-cover group-hover:scale-105 transition-transform duration-300"
+                        className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
+                        loading="lazy"
                       />
                     ) : file.fileType.startsWith('video/') ? (
                       <video 
                         src={file.fileUrl}
-                        className="w-full h-64 object-cover"
+                        className="w-full h-full object-contain"
                         poster="/api/video-thumbnail"
                       />
                     ) : (
-                      <div className="w-full h-64 bg-gradient-to-br from-purple-100 to-emerald-100 flex items-center justify-center">
+                      <div className="w-full h-full bg-gradient-to-br from-purple-100 to-emerald-100 flex items-center justify-center">
                         <FileIcon className="w-20 h-20 text-purple-400" />
                       </div>
                     )}
