@@ -150,33 +150,11 @@ export default function PublicGallery() {
               />
             </div>
             
-            <div className="flex flex-wrap justify-center gap-4">
-              <div className="flex flex-wrap gap-2">
-                {categories.map((category) => {
-                  const Icon = category.icon;
-                  const isSelected = selectedCategory === category.value;
-                  return (
-                    <div
-                      key={category.value}
-                      onClick={() => setSelectedCategory(category.value)}
-                      className={`cursor-pointer rounded-lg overflow-hidden transition-all duration-300 hover:scale-105 ${
-                        isSelected ? 'ring-4 ring-white shadow-2xl' : 'hover:shadow-lg'
-                      }`}
-                      data-testid={`button-filter-${category.value}`}
-                    >
-                      <div className={`bg-gradient-to-br ${category.gradient} p-3 flex items-center space-x-2 text-white`}>
-                        <Icon className="w-5 h-5" />
-                        <span className="font-medium">{category.label}</span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-              
+            <div className="flex justify-center">
               <select 
                 value={sortBy} 
                 onChange={(e) => setSortBy(e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-md bg-white"
+                className="px-4 py-2 border border-gray-300 rounded-lg bg-white shadow-sm"
                 data-testid="select-sort-by"
               >
                 {sortOptions.map((option) => (
@@ -189,14 +167,20 @@ export default function PublicGallery() {
           </div>
         </div>
 
-        {/* Statistics */}
+        {/* Statistics - Only show categories with files */}
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-8">
-          {categories.slice(1).map((category) => {
+          {categories.slice(1).filter((category) => {
+            const count = allPublicFiles.filter((file: PublicMediaFile) => file.category === category.value).length;
+            return count > 0;
+          }).map((category) => {
             const count = allPublicFiles.filter((file: PublicMediaFile) => file.category === category.value).length;
             const Icon = category.icon;
+            const isSelected = selectedCategory === category.value;
             
             return (
-              <div key={category.value} className="relative overflow-hidden rounded-lg cursor-pointer hover:scale-105 transition-transform duration-300"
+              <div key={category.value} className={`relative overflow-hidden rounded-lg cursor-pointer hover:scale-105 transition-transform duration-300 ${
+                isSelected ? 'ring-4 ring-white shadow-2xl' : ''
+              }`}
                    onClick={() => setSelectedCategory(category.value)}>
                 <div className={`bg-gradient-to-br ${category.gradient} p-6 text-center text-white`}>
                   <div className="absolute inset-0 bg-black/10"></div>
@@ -209,6 +193,20 @@ export default function PublicGallery() {
               </div>
             );
           })}
+          {/* Show All Work button */}
+          <div className={`relative overflow-hidden rounded-lg cursor-pointer hover:scale-105 transition-transform duration-300 ${
+            selectedCategory === 'all' ? 'ring-4 ring-white shadow-2xl' : ''
+          }`}
+               onClick={() => setSelectedCategory('all')}>
+            <div className={`bg-gradient-to-br from-gray-600 via-gray-500 to-gray-400 p-6 text-center text-white`}>
+              <div className="absolute inset-0 bg-black/10"></div>
+              <div className="relative z-10">
+                <Sparkles className="w-8 h-8 mx-auto mb-3 text-white/90" />
+                <p className="text-2xl font-bold">{allPublicFiles.length}</p>
+                <p className="text-sm font-medium opacity-90">All Work</p>
+              </div>
+            </div>
+          </div>
         </div>
 
         {/* Gallery Grid */}
