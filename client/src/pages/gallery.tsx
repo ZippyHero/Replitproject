@@ -47,8 +47,17 @@ export default function Gallery() {
     { id: "3d", name: "3D Art", icon: Layers }
   ];
 
-  // Gallery items (no mock data)
-  const allGalleryItems = [];
+  // Gallery items (no mock data)  
+  const allGalleryItems: Array<{
+    id: number;
+    title: string;
+    artist: string;
+    gradient: string;
+    icon: any;
+    likes: number;
+    comments: number;
+    category: string;
+  }> = [];
 
   // Filter items based on search and category
   const filteredItems = allGalleryItems.filter(item => {
