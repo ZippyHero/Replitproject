@@ -58,6 +58,7 @@ export interface IStorage {
   
   // User portfolio operations
   createPortfolio(portfolio: InsertPortfolio): Promise<Portfolio>;
+  getPortfolio(id: string): Promise<Portfolio | undefined>;
   getUserPortfolios(userId: string): Promise<Portfolio[]>;
   updatePortfolio(id: string, userId: string, updates: Partial<InsertPortfolio>): Promise<Portfolio>;
   deletePortfolio(id: string, userId: string): Promise<void>;
@@ -66,7 +67,9 @@ export interface IStorage {
   addPortfolioFile(file: InsertPortfolioFile): Promise<PortfolioFile>;
   getPortfolioFiles(portfolioId: string): Promise<PortfolioFile[]>;
   getPortfolioFile(id: string): Promise<PortfolioFile | undefined>;
+  updatePortfolioFile(id: string, portfolioId: string, updates: Partial<InsertPortfolioFile>): Promise<PortfolioFile>;
   deletePortfolioFile(id: string, portfolioId: string): Promise<void>;
+  getPublicPortfolioFiles(category?: string, searchQuery?: string, sortBy?: string, limit?: number): Promise<PortfolioFile[]>;
   
   // User document operations (resumes and cover letters)
   addUserDocument(document: InsertUserDocument): Promise<UserDocument>;
@@ -314,6 +317,14 @@ export class DatabaseStorage implements IStorage {
     return newPortfolio;
   }
 
+  async getPortfolio(id: string): Promise<Portfolio | undefined> {
+    const [portfolio] = await db
+      .select()
+      .from(portfolios)
+      .where(eq(portfolios.id, id));
+    return portfolio;
+  }
+
   async getUserPortfolios(userId: string): Promise<Portfolio[]> {
     return await db
       .select()
@@ -387,6 +398,54 @@ export class DatabaseStorage implements IStorage {
         eq(portfolioFiles.id, id),
         eq(portfolioFiles.portfolioId, portfolioId)
       ));
+  }
+
+  async getPublicPortfolioFiles(category?: string, searchQuery?: string, sortBy?: string, limit: number = 50): Promise<PortfolioFile[]> {
+    // Build where conditions
+    let whereConditions = [eq(portfolioFiles.isPublic, true)];
+
+    // Add category filter
+    if (category && category !== 'all') {
+      whereConditions.push(eq(portfolioFiles.category, category));
+    }
+
+    // Add search filter
+    if (searchQuery) {
+      whereConditions.push(
+        or(
+          ilike(portfolioFiles.title, `%${searchQuery}%`),
+          ilike(portfolioFiles.description, `%${searchQuery}%`),
+          ilike(users.firstName, `%${searchQuery}%`)
+        )!
+      );
+    }
+
+    const query = db
+      .select({
+        id: portfolioFiles.id,
+        portfolioId: portfolioFiles.portfolioId,
+        fileName: portfolioFiles.fileName,
+        fileUrl: portfolioFiles.fileUrl,
+        fileType: portfolioFiles.fileType,
+        fileSize: portfolioFiles.fileSize,
+        duration: portfolioFiles.duration,
+        title: portfolioFiles.title,
+        description: portfolioFiles.description,
+        category: portfolioFiles.category,
+        isPublic: portfolioFiles.isPublic,
+        thumbnailUrl: portfolioFiles.thumbnailUrl,
+        uploadedAt: portfolioFiles.uploadedAt,
+        artistName: users.firstName,
+        artistId: users.id,
+      })
+      .from(portfolioFiles)
+      .innerJoin(portfolios, eq(portfolioFiles.portfolioId, portfolios.id))
+      .innerJoin(users, eq(portfolios.userId, users.id))
+      .where(and(...whereConditions))
+      .orderBy(desc(portfolioFiles.uploadedAt))
+      .limit(limit);
+
+    return await query;
   }
 
   // User document operations

@@ -45,71 +45,19 @@ export default function PublicGallery() {
   const { data: publicFiles = [], isLoading } = useQuery({
     queryKey: ['/api/gallery/public', selectedCategory, searchQuery, sortBy],
     queryFn: async () => {
-      // For now, return sample data - in production this would fetch from API
-      return [
-        {
-          id: '1',
-          fileName: 'sunset_painting.jpg',
-          fileUrl: '/api/sample-media/sunset_painting.jpg',
-          fileType: 'image/jpeg',
-          fileSize: 2048000,
-          category: 'traditional_art',
-          title: 'Golden Hour Landscape',
-          description: 'Oil painting capturing the magical golden hour over rolling hills',
-          artistName: 'Sarah Chen',
-          artistId: 'artist-1',
-          uploadedAt: '2024-01-15T10:30:00Z',
-          likes: 45,
-          views: 234
-        },
-        {
-          id: '2',
-          fileName: 'digital_portrait.png',
-          fileUrl: '/api/sample-media/digital_portrait.png',
-          fileType: 'image/png',
-          fileSize: 3072000,
-          category: 'digital_art',
-          title: 'Character Design Study',
-          description: 'Digital illustration exploring cyberpunk character design',
-          artistName: 'Marcus Rivera',
-          artistId: 'artist-2',
-          uploadedAt: '2024-01-14T15:45:00Z',
-          likes: 78,
-          views: 456
-        },
-        {
-          id: '3',
-          fileName: 'time_lapse_sculpture.mp4',
-          fileUrl: '/api/sample-media/time_lapse_sculpture.mp4',
-          fileType: 'video/mp4',
-          fileSize: 15360000,
-          duration: 180,
-          category: 'sculpture',
-          title: 'Clay Sculpture Process',
-          description: 'Time-lapse of creating a ceramic vase from start to finish',
-          artistName: 'Elena Rodriguez',
-          artistId: 'artist-3',
-          uploadedAt: '2024-01-13T12:00:00Z',
-          likes: 92,
-          views: 567
-        },
-        {
-          id: '4',
-          fileName: 'ambient_composition.mp3',
-          fileUrl: '/api/sample-media/ambient_composition.mp3',
-          fileType: 'audio/mp3',
-          fileSize: 8192000,
-          duration: 240,
-          category: 'music',
-          title: 'Forest Echoes',
-          description: 'Ambient soundscape inspired by early morning forest walks',
-          artistName: 'David Kim',
-          artistId: 'artist-4',
-          uploadedAt: '2024-01-12T09:15:00Z',
-          likes: 34,
-          views: 189
-        }
-      ];
+      const params = new URLSearchParams();
+      if (selectedCategory !== 'all') params.append('category', selectedCategory);
+      if (searchQuery) params.append('search', searchQuery);
+      if (sortBy) params.append('sortBy', sortBy);
+      
+      const url = `/api/gallery/public${params.toString() ? '?' + params.toString() : ''}`;
+      const response = await fetch(url);
+      
+      if (!response.ok) {
+        throw new Error('Failed to fetch public gallery files');
+      }
+      
+      return response.json();
     }
   });
 
