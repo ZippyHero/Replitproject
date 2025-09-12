@@ -1,576 +1,347 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
+import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import Navigation from "@/components/navigation";
 import AIAssistant from "@/components/ai-assistant";
-import { Play, Briefcase, BarChart3, Palette, Music, Camera, Video, Shield, Zap, Heart, Users, BookOpen, Lightbulb, GraduationCap, ArrowRight, Star } from "lucide-react";
+import { 
+  Play, 
+  Search,
+  Heart,
+  Eye,
+  Share2,
+  Sparkles,
+  Image,
+  Video,
+  Music,
+  FileText,
+  Palette,
+  Camera
+} from "lucide-react";
+
+interface PublicMediaFile {
+  id: string;
+  fileName: string;
+  fileUrl: string;
+  fileType: string;
+  fileSize: number;
+  duration?: number;
+  category: string;
+  title?: string;
+  description?: string;
+  artistName: string;
+  artistId: string;
+  uploadedAt: string;
+  likes: number;
+  views: number;
+}
 
 export default function Landing() {
   const { isAuthenticated, user } = useAuth();
   const [, setLocation] = useLocation();
+  const [selectedCategory, setSelectedCategory] = useState("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [sortBy, setSortBy] = useState("recent");
 
-  // Featured creators with unique ArtConnect specialties
-  const featuredCreators = [
-    {
-      id: 1,
-      name: "Maya Chen",
-      specialty: "AI-Enhanced Digital Art",
-      image: "digital-art",
-      category: "Digital Art",
-      uniqueSkill: "Traditional techniques + AI tools",
-      verifiedHuman: true
-    },
-    {
-      id: 2,
-      name: "Jazz Collective", 
-      specialty: "Live Performance Music",
-      image: "music",
-      category: "Music",
-      uniqueSkill: "Real-time collaboration",
-      verifiedHuman: true
-    },
-    {
-      id: 3,
-      name: "Street Stories",
-      specialty: "Documentary Photography", 
-      image: "photography",
-      category: "Photography",
-      uniqueSkill: "Social impact storytelling",
-      verifiedHuman: true
-    },
-    {
-      id: 4,
-      name: "Motion Poetry",
-      specialty: "Educational Video",
-      image: "video", 
-      category: "Video",
-      uniqueSkill: "Learning-focused content",
-      verifiedHuman: true
+  // Fetch ALL public media files for counts (unfiltered)
+  const { data: allPublicFiles = [], isLoading: allFilesLoading } = useQuery({
+    queryKey: ['/api/gallery/public-all'],
+    queryFn: async () => {
+      const response = await fetch('/api/gallery/public');
+      
+      if (!response.ok) {
+        throw new Error('Failed to fetch public gallery files');
+      }
+      
+      return response.json();
     }
+  });
+
+  // Fetch filtered public media files for display
+  const { data: publicFiles = [], isLoading: filteredLoading } = useQuery({
+    queryKey: ['/api/gallery/public', selectedCategory, searchQuery, sortBy],
+    queryFn: async () => {
+      const params = new URLSearchParams();
+      if (selectedCategory !== 'all') params.append('category', selectedCategory);
+      if (searchQuery) params.append('search', searchQuery);
+      if (sortBy) params.append('sortBy', sortBy);
+      
+      const url = `/api/gallery/public${params.toString() ? '?' + params.toString() : ''}`;
+      const response = await fetch(url);
+      
+      if (!response.ok) {
+        throw new Error('Failed to fetch public gallery files');
+      }
+      
+      return response.json();
+    }
+  });
+
+  const isLoading = allFilesLoading || filteredLoading;
+
+  const categories = [
+    { value: "all", label: "All Work", icon: Sparkles, gradient: "from-gray-600 via-gray-500 to-gray-400" },
+    { value: "digital_art", label: "Digital Art", icon: Palette, gradient: "from-purple-600 via-pink-600 to-red-500" },
+    { value: "traditional_art", label: "Traditional Art", icon: Palette, gradient: "from-blue-500 via-purple-400 to-pink-400" },
+    { value: "photography", label: "Photography", icon: Camera, gradient: "from-blue-600 via-cyan-500 to-teal-500" },
+    { value: "video", label: "Video/Animation", icon: Video, gradient: "from-orange-600 via-yellow-500 to-green-500" },
+    { value: "music", label: "Music/Audio", icon: Music, gradient: "from-indigo-600 via-purple-500 to-pink-500" },
+    { value: "sculpture", label: "Sculpture", icon: Palette, gradient: "from-amber-600 via-yellow-500 to-orange-500" },
+    { value: "illustration", label: "Illustration", icon: Palette, gradient: "from-rose-600 via-pink-500 to-orange-500" },
+    { value: "graphic_design", label: "Graphic Design", icon: Palette, gradient: "from-cyan-600 via-blue-500 to-indigo-500" },
+    { value: "concept_art", label: "Concept Art", icon: Palette, gradient: "from-red-600 via-rose-500 to-pink-500" },
+    { value: "mixed_media", label: "Mixed Media", icon: Sparkles, gradient: "from-green-600 via-emerald-500 to-teal-500" },
   ];
 
-  // 4x4 Gallery grid items (16 total)
-  const galleryItems = [
-    { id: 1, title: "Digital Masterpiece", artist: "Maya Chen", gradient: "from-purple-600 via-pink-600 to-red-500", icon: Palette },
-    { id: 2, title: "Community Mural", artist: "Street Stories", gradient: "from-blue-600 via-cyan-500 to-teal-500", icon: Camera },
-    { id: 3, title: "Educational Video", artist: "Motion Poetry", gradient: "from-orange-600 via-yellow-500 to-green-500", icon: Video },
-    { id: 4, title: "Live Performance", artist: "Jazz Collective", gradient: "from-indigo-600 via-purple-500 to-pink-500", icon: Music },
-    { id: 5, title: "Portrait Series", artist: "Luna Portrait", gradient: "from-rose-600 via-pink-500 to-orange-500", icon: Camera },
-    { id: 6, title: "Landscape Photography", artist: "Nature Lens", gradient: "from-green-600 via-emerald-500 to-teal-500", icon: Camera },
-    { id: 7, title: "Abstract Digital", artist: "Pixel Dreams", gradient: "from-cyan-600 via-blue-500 to-indigo-500", icon: Palette },
-    { id: 8, title: "Classical Music", artist: "Symphony Studio", gradient: "from-amber-600 via-yellow-500 to-orange-500", icon: Music },
-    { id: 9, title: "Street Art", artist: "Urban Canvas", gradient: "from-red-600 via-rose-500 to-pink-500", icon: Palette },
-    { id: 10, title: "Documentary Film", artist: "Truth Lens", gradient: "from-gray-700 via-gray-600 to-gray-500", icon: Video },
-    { id: 11, title: "Fashion Photography", artist: "Style Frame", gradient: "from-purple-700 via-indigo-600 to-blue-500", icon: Camera },
-    { id: 12, title: "Electronic Music", artist: "Beat Lab", gradient: "from-teal-600 via-cyan-500 to-blue-500", icon: Music },
-    { id: 13, title: "Watercolor Art", artist: "Flow Artist", gradient: "from-blue-500 via-purple-400 to-pink-400", icon: Palette },
-    { id: 14, title: "Animation", artist: "Motion Magic", gradient: "from-yellow-500 via-orange-500 to-red-500", icon: Video },
-    { id: 15, title: "Wildlife Photography", artist: "Nature Eye", gradient: "from-green-700 via-emerald-600 to-teal-600", icon: Camera },
-    { id: 16, title: "Acoustic Sessions", artist: "String Theory", gradient: "from-amber-700 via-orange-600 to-red-600", icon: Music }
+  const sortOptions = [
+    { value: "recent", label: "Most Recent" },
+    { value: "popular", label: "Most Popular" },
+    { value: "trending", label: "Trending" },
   ];
 
+  // Use the already filtered files from the backend
+  const filteredFiles = publicFiles;
 
-  // Artwork gallery for bottom section
-  const artworks = [
-    { id: 1, type: "painting", category: "Digital Art" },
-    { id: 2, type: "dark", category: "Photography" },
-    { id: 3, type: "portrait", category: "Photography" },
-    { id: 4, type: "music", category: "Music" }
-  ];
-
-  // Use proper React navigation with wouter
-  const handleExplorePortfolios = () => {
-    setLocation("/browse-artists");
+  const getFileIcon = (fileType: string) => {
+    if (fileType.startsWith('image/')) return Image;
+    if (fileType.startsWith('video/')) return Video;
+    if (fileType.startsWith('audio/')) return Music;
+    return FileText;
   };
 
-  const handleSellYourArt = () => {
-    setLocation("/create-profile");
+  const formatFileSize = (bytes: number) => {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
   };
 
-  const handleHireTalent = () => {
-    setLocation("/post-job");
-  };
-
-  const handleViewPortfolio = (artistId: number) => {
-    setLocation(`/artist/${artistId}`);
+  const formatDuration = (seconds?: number) => {
+    if (!seconds) return null;
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
   return (
-    <div className="min-h-screen bg-gray-50" data-testid="landing-page">
+    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-purple-50">
       <Navigation />
-      
-      {/* Hero Section with 4x4 Gallery */}
-      <section className="relative" data-testid="hero-section">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          {/* 4x4 Art Gallery Grid */}
-          <div className="grid grid-cols-4 gap-4 mb-8" data-testid="hero-art-gallery">
-            {galleryItems.map((item, index) => {
-              const IconComponent = item.icon;
-              return (
-                <div 
-                  key={item.id}
-                  className={`aspect-square bg-gradient-to-br ${item.gradient} rounded-lg overflow-hidden cursor-pointer hover:scale-105 transition-transform duration-300`}
-                  data-testid={`gallery-item-${index}`}
-                  onClick={() => setLocation("/browse-artists")}
-                >
-                  <div className="h-full flex items-center justify-center relative">
-                    <div className="absolute inset-0 bg-black/10"></div>
-                    <div className="text-center text-white relative z-10">
-                      <IconComponent className="w-8 h-8 mx-auto mb-2 text-white/90" />
-                      <p className="text-xs font-medium truncate px-2">{item.title}</p>
-                    </div>
+      <div className="max-w-7xl mx-auto px-4 py-8">
+        {/* Header */}
+        <div className="text-center mb-8">
+          <h1 className="text-4xl font-bold text-gray-900 mb-4">
+            ArtConnect Gallery
+          </h1>
+          <p className="text-xl text-gray-600 mb-6">
+            Discover amazing creative work from our verified artist community
+          </p>
+          
+          {/* Search and Filters */}
+          <div className="max-w-4xl mx-auto space-y-4">
+            <div className="relative">
+              <Search className="absolute left-3 top-3 w-5 h-5 text-gray-400" />
+              <Input
+                placeholder="Search artwork, artists, or styles..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-10 py-3 text-lg"
+                data-testid="input-search-gallery"
+              />
+            </div>
+            
+            <div className="flex justify-center">
+              <select 
+                value={sortBy} 
+                onChange={(e) => setSortBy(e.target.value)}
+                className="px-4 py-2 border border-gray-300 rounded-lg bg-white shadow-sm"
+                data-testid="select-sort-by"
+              >
+                {sortOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </div>
+
+        {/* Statistics - Only show categories with files */}
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-8">
+          {categories.slice(1).filter((category) => {
+            const count = allPublicFiles.filter((file: PublicMediaFile) => file.category === category.value).length;
+            return count > 0;
+          }).map((category) => {
+            const count = allPublicFiles.filter((file: PublicMediaFile) => file.category === category.value).length;
+            const Icon = category.icon;
+            const isSelected = selectedCategory === category.value;
+            
+            return (
+              <div key={category.value} className={`relative overflow-hidden rounded-lg cursor-pointer hover:scale-105 transition-transform duration-300 ${
+                isSelected ? 'ring-4 ring-white shadow-2xl' : ''
+              }`}
+                   onClick={() => setSelectedCategory(category.value)}>
+                <div className={`bg-gradient-to-br ${category.gradient} p-6 text-center text-white`}>
+                  <div className="absolute inset-0 bg-black/10"></div>
+                  <div className="relative z-10">
+                    <Icon className="w-8 h-8 mx-auto mb-3 text-white/90" />
+                    <p className="text-2xl font-bold">{count}</p>
+                    <p className="text-sm font-medium opacity-90">{category.label}</p>
                   </div>
                 </div>
-              );
-            })}
-          </div>
-
-          {/* Unique Value Proposition - Now Below Gallery */}
-          <div className="text-center mb-8">
-            <div className="bg-white/95 backdrop-blur-sm rounded-3xl p-8 mx-4 shadow-2xl">
-              <h1 className="text-4xl lg:text-6xl font-bold text-gray-900 mb-4">
-                Where Art Meets Purpose
-              </h1>
-              <p className="text-xl text-gray-800 mb-4 font-medium">
-                Build your creative career with verified human artists and purpose-driven projects
-              </p>
-              <p className="text-lg text-gray-700 mb-4">
-                From portfolio building to skill development - we help artists thrive at every career stage
-              </p>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-gray-700 text-sm font-medium">
-                <div className="flex items-center justify-center gap-2">
-                  <Shield className="w-4 h-4" />
-                  <span>Anti-AI Art Verified</span>
-                </div>
-                <div className="flex items-center justify-center gap-2">
-                  <BookOpen className="w-4 h-4" />
-                  <span>Career Development</span>
-                </div>
-                <div className="flex items-center justify-center gap-2">
-                  <Heart className="w-4 h-4" />
-                  <span>Purpose-Driven Work</span>
-                </div>
+              </div>
+            );
+          })}
+          {/* Show All Work button */}
+          <div className={`relative overflow-hidden rounded-lg cursor-pointer hover:scale-105 transition-transform duration-300 ${
+            selectedCategory === 'all' ? 'ring-4 ring-white shadow-2xl' : ''
+          }`}
+               onClick={() => setSelectedCategory('all')}>
+            <div className={`bg-gradient-to-br from-gray-600 via-gray-500 to-gray-400 p-6 text-center text-white`}>
+              <div className="absolute inset-0 bg-black/10"></div>
+              <div className="relative z-10">
+                <Sparkles className="w-8 h-8 mx-auto mb-3 text-white/90" />
+                <p className="text-2xl font-bold">{allPublicFiles.length}</p>
+                <p className="text-sm font-medium opacity-90">All Work</p>
               </div>
             </div>
           </div>
-
-          {/* Three Unique Action Buttons */}
-          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-16" data-testid="action-buttons">
-            <Button 
-              onClick={handleExplorePortfolios}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white px-8 py-3 rounded-2xl text-lg font-medium min-w-[240px] shadow-lg"
-              data-testid="button-explore-portfolios"
-            >
-              <BookOpen className="w-5 h-5 mr-2" />
-              Build Your Career
-            </Button>
-            <Button 
-              onClick={handleSellYourArt}
-              className="bg-purple-600 hover:bg-purple-700 text-white px-8 py-3 rounded-2xl text-lg font-medium min-w-[240px] shadow-lg"
-              data-testid="button-sell-your-art"
-            >
-              <Lightbulb className="w-5 h-5 mr-2" />
-              Share Your Skills
-            </Button>
-            <Button 
-              onClick={handleHireTalent}
-              className="bg-rose-600 hover:bg-rose-700 text-white px-8 py-3 rounded-2xl text-lg font-medium min-w-[240px] shadow-lg"
-              data-testid="button-hire-talent"
-            >
-              <Heart className="w-5 h-5 mr-2" />
-              Create Impact
-            </Button>
-          </div>
         </div>
-      </section>
 
-      {/* Why Choose ArtConnect Section */}
-      <section className="py-16 bg-gradient-to-r from-emerald-50 via-blue-50 to-purple-50" data-testid="differentiation-section">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold text-center text-gray-900 mb-4">
-            Why ArtConnect is Different
-          </h2>
-          <p className="text-center text-gray-600 mb-12 text-lg">
-            Unlike exclusive, transactional platforms - we're building a community where art creates lasting impact
-          </p>
-          
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
-            <Card className="text-center p-6 border-2 border-emerald-200 bg-white hover:shadow-lg transition-all">
-              <CardContent className="pt-6">
-                <Users className="w-12 h-12 text-emerald-600 mx-auto mb-4" />
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Open Access</h3>
-                <p className="text-gray-600 text-sm">No invite codes needed. Welcome all authentic human artists to join and thrive.</p>
-                <div className="mt-3 text-xs text-emerald-600 font-medium bg-emerald-50 px-2 py-1 rounded-full">
-                  vs. Invite-Only Platforms
-                </div>
-              </CardContent>
-            </Card>
-            
-            <Card className="text-center p-6 border-2 border-purple-200 bg-white hover:shadow-lg transition-all">
-              <CardContent className="pt-6">
-                <GraduationCap className="w-12 h-12 text-purple-600 mx-auto mb-4" />
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Career Growth</h3>
-                <p className="text-gray-600 text-sm">Tutorials, mentorship, skill-building workshops - not just transactions.</p>
-                <div className="mt-3 text-xs text-purple-600 font-medium bg-purple-50 px-2 py-1 rounded-full">
-                  vs. Pure Marketplaces
-                </div>
-              </CardContent>
-            </Card>
-            
-            <Card className="text-center p-6 border-2 border-rose-200 bg-white hover:shadow-lg transition-all">
-              <CardContent className="pt-6">
-                <Heart className="w-12 h-12 text-rose-600 mx-auto mb-4" />
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Social Impact</h3>
-                <p className="text-gray-600 text-sm">20% of projects support nonprofits, education, and community initiatives.</p>
-                <div className="mt-3 text-xs text-rose-600 font-medium bg-rose-50 px-2 py-1 rounded-full">
-                  vs. Profit-Only Focus
-                </div>
-              </CardContent>
-            </Card>
-            
-            <Card className="text-center p-6 border-2 border-blue-200 bg-white hover:shadow-lg transition-all">
-              <CardContent className="pt-6">
-                <Palette className="w-12 h-12 text-blue-600 mx-auto mb-4" />
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">All Art Forms</h3>
-                <p className="text-gray-600 text-sm">Traditional art, music, photography, video - not just digital/anime styles.</p>
-                <div className="mt-3 text-xs text-blue-600 font-medium bg-blue-50 px-2 py-1 rounded-full">
-                  vs. Niche Categories
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-      </section>
-
-      {/* Career Development Focus Section */}
-      <section className="py-16 bg-gradient-to-r from-purple-50 to-blue-50" data-testid="career-development-section">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold text-center text-gray-900 mb-4">
-            Grow Your Creative Career
-          </h2>
-          <p className="text-center text-gray-600 mb-12 text-lg">
-            From beginner to professional - we support artists at every stage of their journey
-          </p>
-          
-          <div className="grid md:grid-cols-3 gap-8 mb-16">
-            <Card 
-              className="text-center p-6 border-2 border-emerald-200 hover:border-emerald-400 transition-colors cursor-pointer"
-              onClick={() => setLocation("/browse-artists")}
-              data-testid="skill-building-card"
-            >
-              <CardContent className="pt-6">
-                <BookOpen className="w-12 h-12 text-emerald-600 mx-auto mb-4" />
-                <h3 className="text-xl font-semibold text-gray-900 mb-3">Skill Building</h3>
-                <p className="text-gray-600">Learn from master artists through tutorials, workshops, and mentorship programs. Build portfolio pieces that stand out.</p>
-                <div className="mt-4 text-emerald-600 font-medium">
-                  500+ Masterclasses • 25K+ Students
-                </div>
-              </CardContent>
-            </Card>
-            
-            <Card 
-              className="text-center p-6 border-2 border-purple-200 hover:border-purple-400 transition-colors cursor-pointer"
-              onClick={() => setLocation("/create-profile")}
-              data-testid="portfolio-showcase-card"
-            >
-              <CardContent className="pt-6">
-                <Palette className="w-12 h-12 text-purple-600 mx-auto mb-4" />
-                <h3 className="text-xl font-semibold text-gray-900 mb-3">Portfolio Showcase</h3>
-                <p className="text-gray-600">Create stunning portfolios that get noticed. Share your unique style and attract the right clients and opportunities.</p>
-                <div className="mt-4 text-purple-600 font-medium">
-                  5K+ Verified Artists • Human-Only
-                </div>
-              </CardContent>
-            </Card>
-            
-            <Card 
-              className="text-center p-6 border-2 border-rose-200 hover:border-rose-400 transition-colors cursor-pointer"
-              onClick={() => setLocation("/jobs")}
-              data-testid="meaningful-work-card"
-            >
-              <CardContent className="pt-6">
-                <Heart className="w-12 h-12 text-rose-600 mx-auto mb-4" />
-                <h3 className="text-xl font-semibold text-gray-900 mb-3">Meaningful Work</h3>
-                <p className="text-gray-600">Find projects that matter. Build your career while making a positive impact on communities and causes you care about.</p>
-                <div className="mt-4 text-rose-600 font-medium">
-                  200+ Nonprofits • $2M+ Raised
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-      </section>
-
-      {/* Featured Creators */}
-      <section className="py-12" data-testid="featured-creators-section">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-2xl font-bold text-gray-900 mb-8" data-testid="featured-creators-title">
-            Master Artists & Mentors
-          </h2>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {featuredCreators.map((creator, index) => (
-              <Card key={creator.id} className="overflow-hidden hover:shadow-lg transition-shadow duration-300" data-testid={`creator-card-${index}`}>
-                <div className="aspect-square relative bg-gradient-to-br from-gray-100 to-gray-200">
-                  {creator.image === "digital-art" && (
-                    <div className="absolute inset-0 bg-gradient-to-br from-blue-500 via-purple-500 to-pink-500 flex items-center justify-center">
-                      <Palette className="w-16 h-16 text-white/80" />
-                    </div>
-                  )}
-                  {creator.image === "music" && (
-                    <div className="absolute inset-0 bg-gradient-to-br from-gray-800 to-gray-900 flex items-center justify-center">
-                      <div className="bg-green-500 rounded-lg p-4">
-                        <Play className="w-8 h-8 text-white" />
-                      </div>
-                    </div>
-                  )}
-                  {creator.image === "photography" && (
-                    <div className="absolute inset-0 bg-gradient-to-br from-yellow-600 to-orange-600 flex items-center justify-center">
-                      <Camera className="w-16 h-16 text-white/80" />
-                    </div>
-                  )}
-                  {creator.image === "video" && (
-                    <div className="absolute inset-0 bg-gradient-to-br from-gray-900 to-black flex items-center justify-center">
-                      <Video className="w-16 h-16 text-white/80" />
-                    </div>
-                  )}
-                </div>
+        {/* Gallery Grid */}
+        {isLoading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {[...Array(8)].map((_, i) => (
+              <Card key={i} className="animate-pulse">
+                <div className="h-64 bg-gray-200 rounded-t-lg"></div>
                 <CardContent className="p-4">
-                  <div className="flex items-center gap-2 mb-2">
-                    <h3 className="font-semibold text-gray-900" data-testid={`creator-name-${index}`}>
-                      {creator.name}
-                    </h3>
-                    <Badge className="bg-green-100 text-green-800 text-xs">
-                      <Shield className="w-3 h-3 mr-1" />
-                      Human Verified
-                    </Badge>
-                  </div>
-                  <p className="text-sm text-gray-600 mb-2" data-testid={`creator-specialty-${index}`}>
-                    {creator.specialty}
-                  </p>
-                  <p className="text-xs text-gray-500 mb-4" data-testid={`creator-skill-${index}`}>
-                    {creator.uniqueSkill}
-                  </p>
-                  <Button 
-                    onClick={() => handleViewPortfolio(creator.id)}
-                    className="w-full bg-purple-600 hover:bg-purple-700 text-white rounded-lg"
-                    data-testid={`button-view-portfolio-${index}`}
-                  >
-                    <BookOpen className="w-4 h-4 mr-2" />
-                    Learn & Connect
-                  </Button>
+                  <div className="h-4 bg-gray-200 rounded mb-2"></div>
+                  <div className="h-3 bg-gray-200 rounded"></div>
                 </CardContent>
               </Card>
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* Impact Projects Showcase */}
-      <section className="py-12 bg-gradient-to-r from-emerald-50 to-teal-50" data-testid="impact-projects-section">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-2xl font-bold text-gray-900 mb-4" data-testid="impact-projects-title">
-            Recent Impact Projects
-          </h2>
-          <p className="text-gray-600 mb-8">Art that makes a difference in communities worldwide</p>
-          
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-            <Card 
-              className="overflow-hidden hover:shadow-lg transition-shadow duration-300 cursor-pointer"
-              onClick={() => setLocation("/commission")}
-              data-testid="education-project-card"
-            >
-              <div className="aspect-square bg-gradient-to-br from-green-500 via-emerald-500 to-teal-500 flex items-center justify-center">
-                <BookOpen className="w-12 h-12 text-white/80" />
+        ) : filteredFiles.length === 0 ? (
+          <div className="text-center py-12">
+            <div className="max-w-md mx-auto">
+              <div className="w-24 h-24 bg-gradient-to-br from-purple-600 to-pink-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                <Sparkles className="w-12 h-12 text-white" />
               </div>
-              <CardContent className="p-3">
-                <h4 className="font-semibold text-sm">Children's Education</h4>
-                <p className="text-xs text-gray-600">Interactive learning materials</p>
-              </CardContent>
-            </Card>
-            
-            <Card 
-              className="overflow-hidden hover:shadow-lg transition-shadow duration-300 cursor-pointer"
-              onClick={() => setLocation("/commission")}
-              data-testid="mental-health-project-card"
-            >
-              <div className="aspect-square bg-gradient-to-br from-blue-500 via-indigo-500 to-purple-500 flex items-center justify-center">
-                <Heart className="w-12 h-12 text-white/80" />
-              </div>
-              <CardContent className="p-3">
-                <h4 className="font-semibold text-sm">Mental Health</h4>
-                <p className="text-xs text-gray-600">Therapeutic art programs</p>
-              </CardContent>
-            </Card>
-            
-            <Card 
-              className="overflow-hidden hover:shadow-lg transition-shadow duration-300 cursor-pointer"
-              onClick={() => setLocation("/commission")}
-              data-testid="community-project-card"
-            >
-              <div className="aspect-square bg-gradient-to-br from-orange-500 via-red-500 to-pink-500 flex items-center justify-center">
-                <Users className="w-12 h-12 text-white/80" />
-              </div>
-              <CardContent className="p-3">
-                <h4 className="font-semibold text-sm">Community Murals</h4>
-                <p className="text-xs text-gray-600">Neighborhood revitalization</p>
-              </CardContent>
-            </Card>
-            
-            <Card 
-              className="overflow-hidden hover:shadow-lg transition-shadow duration-300 cursor-pointer"
-              onClick={() => setLocation("/commission")}
-              data-testid="innovation-project-card"
-            >
-              <div className="aspect-square bg-gradient-to-br from-purple-500 via-pink-500 to-rose-500 flex items-center justify-center">
-                <Lightbulb className="w-12 h-12 text-white/80" />
-              </div>
-              <CardContent className="p-3">
-                <h4 className="font-semibold text-sm">Innovation Labs</h4>
-                <p className="text-xs text-gray-600">Creative problem solving</p>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-      </section>
-
-      {/* Traditional Portfolio Gallery */}
-      <section className="py-12" data-testid="explore-artworks-section">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-2xl font-bold text-gray-900 mb-8" data-testid="explore-artworks-title">
-            Explore Traditional Artworks
-          </h2>
-          
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-            {artworks.map((artwork, index) => (
-              <div 
-                key={artwork.id} 
-                className="aspect-square rounded-lg overflow-hidden hover:shadow-lg transition-shadow duration-300 cursor-pointer" 
-                data-testid={`artwork-${index}`}
-                onClick={() => setLocation("/browse-artists")}
-              >
-                {artwork.type === "painting" && (
-                  <div className="w-full h-full bg-gradient-to-br from-orange-500 via-red-500 to-pink-500 flex items-center justify-center">
-                    <Palette className="w-12 h-12 text-white/80" />
-                  </div>
+              <h3 className="text-xl font-semibold text-gray-900 mb-2">
+                No artwork found
+              </h3>
+              <p className="text-gray-600">
+                {selectedCategory === 'all' ? (
+                  <>Be the first to share your creative work with the community!</>
+                ) : (
+                  <>No artwork in this category yet. Try a different category or search term.</>
                 )}
-                {artwork.type === "dark" && (
-                  <div className="w-full h-full bg-gradient-to-br from-gray-900 to-gray-700 flex items-center justify-center">
-                    <Camera className="w-12 h-12 text-white/80" />
-                  </div>
-                )}
-                {artwork.type === "portrait" && (
-                  <div className="w-full h-full bg-gradient-to-br from-yellow-600 to-orange-600 flex items-center justify-center">
-                    <Camera className="w-12 h-12 text-white/80" />
-                  </div>
-                )}
-                {artwork.type === "music" && (
-                  <div className="w-full h-full bg-gradient-to-br from-yellow-800 to-orange-800 flex items-center justify-center">
-                    <Music className="w-12 h-12 text-white/80" />
-                  </div>
-                )}
-              </div>
-            ))}
+              </p>
+            </div>
           </div>
-        </div>
-      </section>
-
-      {/* Bottom Section - Our Impact */}
-      <section className="py-16 bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900" data-testid="bottom-section">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-white mb-4">Our Growing Impact</h2>
-            <p className="text-indigo-200">Together, we're changing how art connects with the world</p>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {filteredFiles.map((file: PublicMediaFile) => {
+              const FileIcon = getFileIcon(file.fileType);
+              const duration = formatDuration(file.duration);
+              
+              return (
+                <Card key={file.id} className="group hover:shadow-xl transition-all duration-300 overflow-hidden">
+                  <div className="relative aspect-square bg-gradient-to-br from-gray-100 to-gray-200 overflow-hidden">
+                    {file.fileType.startsWith('image/') ? (
+                      <img 
+                        src={file.fileUrl} 
+                        alt={file.title || file.fileName}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        loading="lazy"
+                      />
+                    ) : file.fileType.startsWith('video/') ? (
+                      <div className="relative w-full h-full bg-black flex items-center justify-center">
+                        <video 
+                          src={file.fileUrl} 
+                          className="w-full h-full object-cover"
+                          muted
+                          preload="metadata"
+                        />
+                        <div className="absolute inset-0 bg-black/20 flex items-center justify-center">
+                          <Play className="w-12 h-12 text-white opacity-80" />
+                        </div>
+                        {duration && (
+                          <div className="absolute bottom-2 right-2 bg-black/70 text-white text-xs px-2 py-1 rounded">
+                            {duration}
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100">
+                        <div className="text-center">
+                          <FileIcon className="w-12 h-12 text-gray-400 mx-auto mb-2" />
+                          <p className="text-xs text-gray-500 truncate px-2">
+                            {file.fileName.split('.').pop()?.toUpperCase()}
+                          </p>
+                        </div>
+                      </div>
+                    )}
+                    
+                    {/* Category Badge */}
+                    <div className="absolute top-2 left-2">
+                      <Badge variant="secondary" className="text-xs bg-white/90 text-gray-700">
+                        {categories.find(cat => cat.value === file.category)?.label || file.category}
+                      </Badge>
+                    </div>
+                  </div>
+                  
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-sm font-medium text-gray-900 truncate">
+                      {file.title || file.fileName}
+                    </CardTitle>
+                    <p className="text-xs text-gray-500 truncate">
+                      by {file.artistName}
+                    </p>
+                  </CardHeader>
+                  
+                  <CardContent className="pt-0">
+                    {file.description && (
+                      <p className="text-xs text-gray-600 mb-3 line-clamp-2">
+                        {file.description}
+                      </p>
+                    )}
+                    
+                    <div className="flex items-center justify-between text-xs text-gray-500">
+                      <div className="flex items-center space-x-3">
+                        <div className="flex items-center space-x-1">
+                          <Eye className="w-3 h-3" />
+                          <span>{file.views}</span>
+                        </div>
+                        <div className="flex items-center space-x-1">
+                          <Heart className="w-3 h-3" />
+                          <span>{file.likes}</span>
+                        </div>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <span className="text-xs text-gray-400">
+                          {formatFileSize(file.fileSize)}
+                        </span>
+                        <Share2 className="w-3 h-3 cursor-pointer hover:text-gray-700 transition-colors" />
+                      </div>
+                    </div>
+                    
+                    <div className="mt-2 text-xs text-gray-400">
+                      {new Date(file.uploadedAt).toLocaleDateString()}
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
           </div>
-          
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {/* Learning Hub */}
-            <Card 
-              className="bg-gradient-to-br from-purple-800 to-indigo-800 text-white overflow-hidden cursor-pointer hover:shadow-2xl transition-all duration-300 border-0" 
-              data-testid="learning-hub-card"
-              onClick={() => setLocation("/browse-artists")}
-            >
-              <CardContent className="p-8">
-                <div className="flex items-center mb-4">
-                  <BookOpen className="w-8 h-8 text-purple-300 mr-3" />
-                  <div>
-                    <h3 className="text-xl font-bold">Learning</h3>
-                    <h3 className="text-xl font-bold">Hub</h3>
-                  </div>
-                </div>
-                <div className="space-y-2 text-purple-200">
-                  <div className="flex justify-between">
-                    <span>Master Classes</span>
-                    <span className="font-semibold">500+</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Students Taught</span>
-                    <span className="font-semibold">25K+</span>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Impact Projects */}
-            <Card 
-              className="bg-gradient-to-br from-emerald-800 to-teal-800 text-white overflow-hidden cursor-pointer hover:shadow-2xl transition-all duration-300 border-0" 
-              data-testid="impact-projects-card"
-              onClick={() => setLocation("/commission")}
-            >
-              <CardContent className="p-8">
-                <div className="flex items-center mb-4">
-                  <Heart className="w-8 h-8 text-emerald-300 mr-3" />
-                  <div>
-                    <h3 className="text-xl font-bold">Impact</h3>
-                    <h3 className="text-xl font-bold">Projects</h3>
-                  </div>
-                </div>
-                <div className="space-y-2 text-emerald-200">
-                  <div className="flex justify-between">
-                    <span>Nonprofits Helped</span>
-                    <span className="font-semibold">200+</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Funds Raised</span>
-                    <span className="font-semibold">$2M+</span>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Verified Community */}
-            <Card 
-              className="bg-gradient-to-br from-rose-800 to-pink-800 text-white overflow-hidden cursor-pointer hover:shadow-2xl transition-all duration-300 border-0" 
-              data-testid="community-stats-card"
-              onClick={() => setLocation("/jobs")}
-            >
-              <CardContent className="p-8">
-                <div className="flex items-center mb-4">
-                  <Shield className="w-8 h-8 text-rose-300 mr-3" />
-                  <div>
-                    <h3 className="text-xl font-bold">Verified</h3>
-                    <h3 className="text-xl font-bold">Community</h3>
-                  </div>
-                </div>
-                <div className="space-y-2 text-rose-200">
-                  <div className="flex justify-between">
-                    <span>Human Artists</span>
-                    <span className="font-semibold">5K+</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Quality Jobs</span>
-                    <span className="font-semibold">1.2K+</span>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-      </section>
-
+        )}
+      </div>
+      
       <AIAssistant />
     </div>
   );
