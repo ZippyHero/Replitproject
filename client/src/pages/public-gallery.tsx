@@ -81,8 +81,14 @@ export default function PublicGallery() {
     { value: "all", label: "All Work", icon: Sparkles },
     { value: "digital_art", label: "Digital Art", icon: Image },
     { value: "traditional_art", label: "Traditional Art", icon: FileText },
-    { value: "video", label: "Video", icon: Video },
-    { value: "music", label: "Music", icon: Music },
+    { value: "photography", label: "Photography", icon: Image },
+    { value: "video", label: "Video/Animation", icon: Video },
+    { value: "music", label: "Music/Audio", icon: Music },
+    { value: "sculpture", label: "Sculpture", icon: FileText },
+    { value: "illustration", label: "Illustration", icon: Image },
+    { value: "graphic_design", label: "Graphic Design", icon: FileText },
+    { value: "concept_art", label: "Concept Art", icon: Image },
+    { value: "mixed_media", label: "Mixed Media", icon: Sparkles },
   ];
 
   const sortOptions = [
