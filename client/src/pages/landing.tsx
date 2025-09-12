@@ -78,9 +78,12 @@ export default function Landing() {
         throw new Error('Failed to fetch public gallery files');
       }
       
-      return response.json();
+      const result = await response.json();
+      console.log(`[Frontend DEBUG] Response received: ${result.length} files, first file category:`, result[0]?.category);
+      return result;
     },
-    enabled: true, // Force query to run
+    staleTime: 0, // Always refetch
+    gcTime: 0, // Don't cache
     refetchOnMount: true,
     refetchOnWindowFocus: false
   });
