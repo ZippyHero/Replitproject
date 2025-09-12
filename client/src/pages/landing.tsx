@@ -36,8 +36,6 @@ interface PublicMediaFile {
   artistName: string;
   artistId: string;
   uploadedAt: string;
-  likes: number;
-  views: number;
 }
 
 export default function Landing() {
@@ -313,16 +311,6 @@ export default function Landing() {
                     )}
                     
                     <div className="flex items-center justify-between text-xs text-gray-500">
-                      <div className="flex items-center space-x-3">
-                        <div className="flex items-center space-x-1">
-                          <Eye className="w-3 h-3" />
-                          <span>{file.views}</span>
-                        </div>
-                        <div className="flex items-center space-x-1">
-                          <Heart className="w-3 h-3" />
-                          <span>{file.likes}</span>
-                        </div>
-                      </div>
                       <div className="flex items-center space-x-2">
                         <span className="text-xs text-gray-400">
                           {formatFileSize(file.fileSize)}
