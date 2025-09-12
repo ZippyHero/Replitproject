@@ -703,6 +703,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { category, search, sortBy, limit } = req.query;
       const limitNumber = limit ? parseInt(limit as string) : 50;
       
+      // Debug logging
+      console.log(`[Gallery Filter] category=${category}, search=${search}, sortBy=${sortBy}, limit=${limitNumber}`);
+      
       const publicFiles = await storage.getPublicPortfolioFiles(
         category as string,
         search as string,
@@ -723,9 +726,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         description: file.description || '',
         artistName: file.artistName || 'Unknown Artist',
         artistId: file.artistId,
-        uploadedAt: file.uploadedAt?.toISOString() || new Date().toISOString(),
-        likes: 0, // TODO: Implement likes system
-        views: 0  // TODO: Implement views system
+        uploadedAt: file.uploadedAt?.toISOString() || new Date().toISOString()
       }));
 
       res.json(transformedFiles);
