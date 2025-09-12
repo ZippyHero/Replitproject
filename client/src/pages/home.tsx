@@ -228,6 +228,22 @@ function UserGallerySection() {
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
   };
 
+  const getCategoryLabel = (category: string) => {
+    const categoryMap: { [key: string]: string } = {
+      'digital_art': 'Digital Art',
+      'traditional_art': 'Traditional Art',
+      'photography': 'Photography',
+      'video': 'Video/Animation',
+      'music': 'Music/Audio',
+      'sculpture': 'Sculpture',
+      'illustration': 'Illustration',
+      'graphic_design': 'Graphic Design',
+      'concept_art': 'Concept Art',
+      'mixed_media': 'Mixed Media'
+    };
+    return categoryMap[category] || category;
+  };
+
   return (
     <div className="space-y-4">
       {/* Category Filters */}
@@ -305,6 +321,13 @@ function UserGallerySection() {
                   <h3 className="font-medium text-gray-900 mb-1 truncate text-sm">
                     {file.title || file.fileName}
                   </h3>
+                  {file.category && (
+                    <div className="mb-1">
+                      <Badge variant="secondary" className="text-xs">
+                        {getCategoryLabel(file.category)}
+                      </Badge>
+                    </div>
+                  )}
                   <p className="text-xs text-gray-600 mb-2">
                     {formatFileSize(file.fileSize)} • {new Date(file.uploadedAt).toLocaleDateString()}
                   </p>
