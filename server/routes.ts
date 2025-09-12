@@ -88,9 +88,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
   await setupAuth(app);
   
-  // Serve uploaded files statically
-  app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
+  // Serve profile images statically (these are generally public)
   app.use('/uploads/profiles', express.static(path.join(process.cwd(), 'uploads/profiles')));
+  
+  // NOTE: Portfolio files are served through secure authenticated routes below, not statically
 
   // Object storage routes for file uploads
   const {
@@ -121,6 +122,69 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.sendStatus(404);
       }
       return res.sendStatus(500);
+    }
+  });
+
+  // Secure portfolio file serving route - checks privacy settings and ownership
+  app.get("/api/files/portfolio/:fileId", async (req, res) => {
+    try {
+      const { fileId } = req.params;
+      console.log("🔒 Secure file route hit:", fileId);
+      
+      // Get file info from database
+      const portfolioFile = await storage.getPortfolioFile(fileId);
+      if (!portfolioFile) {
+        return res.status(404).json({ message: "File not found" });
+      }
+
+      // Check if file is public
+      if (portfolioFile.isPublic) {
+        // File is public, serve it
+        const filePath = path.resolve(process.cwd(), portfolioFile.fileUrl.replace(/^\//, ''));
+        return res.sendFile(filePath);
+      }
+
+      // File is private, check authentication and ownership
+      const sessionUser = (req.session as any)?.user;
+      let currentUserId: string | null = null;
+      
+      if (sessionUser) {
+        currentUserId = sessionUser.id;
+      } else if (req.isAuthenticated && req.isAuthenticated() && req.user) {
+        currentUserId = (req.user as any).claims?.sub;
+      }
+
+      if (!currentUserId) {
+        return res.status(401).json({ message: "Authentication required for private files" });
+      }
+
+      // Get the portfolio to check ownership
+      const portfolio = await storage.getPortfolio(portfolioFile.portfolioId);
+      if (!portfolio) {
+        return res.status(404).json({ message: "Portfolio not found" });
+      }
+
+      // Check if current user owns the portfolio
+      if (portfolio.userId !== currentUserId) {
+        return res.status(403).json({ message: "Access denied - you don't own this file" });
+      }
+
+      // User owns the file, serve it - portfolioFile is guaranteed to be defined here
+      const filePath = path.resolve(process.cwd(), portfolioFile.fileUrl.replace(/^\//, ''));
+      
+      // Check if file exists before serving
+      const fs = await import('fs');
+      try {
+        await fs.promises.access(filePath);
+        res.sendFile(filePath);
+      } catch (fileError) {
+        console.error("File not found on disk:", filePath, fileError);
+        res.status(404).json({ message: "File not found on server" });
+      }
+      
+    } catch (error) {
+      console.error("Error serving portfolio file:", error);
+      res.status(500).json({ message: "Internal server error" });
     }
   });
 
@@ -460,7 +524,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const { id } = req.params;
       const files = await storage.getPortfolioFiles(id);
-      res.json(files);
+      
+      // Transform file URLs to use secure endpoints
+      const filesWithSecureUrls = files.map(file => ({
+        ...file,
+        fileUrl: `/api/files/portfolio/${file.id}`
+      }));
+      
+      res.json(filesWithSecureUrls);
     } catch (error) {
       console.error("Error fetching portfolio files:", error);
       res.status(500).json({ message: "Failed to fetch portfolio files" });
@@ -484,7 +555,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const file = await storage.addPortfolioFile({
         portfolioId: id,
         fileName: uploadedFile.originalname,
-        fileUrl: `/uploads/${uploadedFile.filename}`,
+        fileUrl: `/uploads/${uploadedFile.filename}`, // Keep original path for file system access
         fileType: uploadedFile.mimetype,
         fileSize: uploadedFile.size,
         title: title || uploadedFile.originalname,
@@ -492,7 +563,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         category: category || 'image'
       });
       
-      res.json(file);
+      // Return the file with secure URL for API consumers
+      const fileWithSecureUrl = {
+        ...file,
+        fileUrl: `/api/files/portfolio/${file.id}` // Use secure endpoint for client access
+      };
+      
+      res.json(fileWithSecureUrl);
     } catch (error) {
       console.error("Error uploading portfolio file:", error);
       res.status(500).json({ message: "Failed to upload portfolio file" });
@@ -616,6 +693,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error deleting user document:", error);
       res.status(500).json({ error: "Failed to delete document" });
+    }
+  });
+
+  // Public Gallery Route
+  app.get('/api/gallery/public', async (req, res) => {
+    try {
+      const { category, search, sortBy, limit } = req.query;
+      const limitNumber = limit ? parseInt(limit as string) : 50;
+      
+      const publicFiles = await storage.getPublicPortfolioFiles(
+        category as string,
+        search as string,
+        sortBy as string,
+        limitNumber
+      );
+
+      // Transform the data to match frontend interface
+      const transformedFiles = publicFiles.map((file: any) => ({
+        id: file.id,
+        fileName: file.fileName,
+        fileUrl: `/api/files/portfolio/${file.id}`, // Use secure endpoint
+        fileType: file.fileType,
+        fileSize: file.fileSize || 0,
+        duration: file.duration,
+        category: file.category || 'uncategorized',
+        title: file.title || file.fileName,
+        description: file.description || '',
+        artistName: file.artistName || 'Unknown Artist',
+        artistId: file.artistId,
+        uploadedAt: file.uploadedAt?.toISOString() || new Date().toISOString(),
+        likes: 0, // TODO: Implement likes system
+        views: 0  // TODO: Implement views system
+      }));
+
+      res.json(transformedFiles);
+    } catch (error) {
+      console.error('Error fetching public gallery files:', error);
+      res.status(500).json({ message: 'Failed to fetch public gallery files' });
     }
   });
 
