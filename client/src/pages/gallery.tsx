@@ -44,6 +44,39 @@ interface PublicMediaFile {
   uploadedAt: string;
 }
 
+// Helper functions defined first to avoid initialization issues
+const getCategoryGradient = (category: string) => {
+  const gradients: Record<string, string> = {
+    'digital_art': 'from-purple-600 via-pink-600 to-red-500',
+    'photography': 'from-blue-600 via-cyan-500 to-teal-500',
+    'video': 'from-orange-600 via-yellow-500 to-green-500',
+    'music': 'from-indigo-600 via-purple-500 to-pink-500',
+    'traditional_art': 'from-blue-500 via-purple-400 to-pink-400',
+    'sculpture': 'from-green-600 via-emerald-500 to-teal-500',
+    'illustration': 'from-rose-600 via-pink-500 to-orange-500',
+    'graphic_design': 'from-cyan-600 via-blue-500 to-indigo-500',
+    'concept_art': 'from-red-600 via-rose-500 to-pink-500',
+    'mixed_media': 'from-amber-700 via-orange-600 to-red-600'
+  };
+  return gradients[category] || 'from-gray-600 via-gray-500 to-gray-400';
+};
+
+const getCategoryIcon = (category: string) => {
+  const icons: Record<string, any> = {
+    'digital_art': Palette,
+    'photography': Camera,
+    'video': Video,
+    'music': Music,
+    'traditional_art': Brush,
+    'sculpture': Layers,
+    'illustration': Brush,
+    'graphic_design': PenTool,
+    'concept_art': Brush,
+    'mixed_media': Palette
+  };
+  return icons[category] || Palette;
+};
+
 export default function Gallery() {
   const { isAuthenticated } = useAuth();
   const [, setLocation] = useLocation();
@@ -81,39 +114,6 @@ export default function Gallery() {
       return response.json();
     }
   });
-
-  // Helper functions for category styling (defined before use)
-  const getCategoryGradient = (category: string) => {
-    const gradients: Record<string, string> = {
-      'digital_art': 'from-purple-600 via-pink-600 to-red-500',
-      'photography': 'from-blue-600 via-cyan-500 to-teal-500',
-      'video': 'from-orange-600 via-yellow-500 to-green-500',
-      'music': 'from-indigo-600 via-purple-500 to-pink-500',
-      'traditional_art': 'from-blue-500 via-purple-400 to-pink-400',
-      'sculpture': 'from-green-600 via-emerald-500 to-teal-500',
-      'illustration': 'from-rose-600 via-pink-500 to-orange-500',
-      'graphic_design': 'from-cyan-600 via-blue-500 to-indigo-500',
-      'concept_art': 'from-red-600 via-rose-500 to-pink-500',
-      'mixed_media': 'from-amber-700 via-orange-600 to-red-600'
-    };
-    return gradients[category] || 'from-gray-600 via-gray-500 to-gray-400';
-  };
-  
-  const getCategoryIcon = (category: string) => {
-    const icons: Record<string, any> = {
-      'digital_art': Palette,
-      'photography': Camera,
-      'video': Video,
-      'music': Music,
-      'traditional_art': Brush,
-      'sculpture': Layers,
-      'illustration': Brush,
-      'graphic_design': PenTool,
-      'concept_art': Brush,
-      'mixed_media': Palette
-    };
-    return icons[category] || Palette;
-  };
 
   // Transform real data to match gallery display format
   const galleryItems = (publicFiles as PublicMediaFile[]).map((file: PublicMediaFile, index: number) => ({
