@@ -560,7 +560,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         fileSize: uploadedFile.size,
         title: title || uploadedFile.originalname,
         description: description || '',
-        category: category || 'image'
+        category: category || 'digital_art', // Default to digital_art instead of image
+        isPublic: isPublic === 'true' || isPublic === true // Convert string to boolean
       });
       
       // Return the file with secure URL for API consumers
