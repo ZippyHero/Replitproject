@@ -63,6 +63,8 @@ export default function Landing() {
   const { data: publicFiles = [], isLoading: filteredLoading } = useQuery({
     queryKey: ['/api/gallery/public', selectedCategory, searchQuery, sortBy],
     queryFn: async () => {
+      console.log(`[Frontend DEBUG] Query triggered with: selectedCategory=${selectedCategory}, searchQuery=${searchQuery}, sortBy=${sortBy}`);
+      
       const params = new URLSearchParams();
       if (selectedCategory !== 'all') params.append('category', selectedCategory);
       if (searchQuery) params.append('search', searchQuery);
@@ -78,7 +80,9 @@ export default function Landing() {
       
       return response.json();
     },
-    enabled: true // Force query to run
+    enabled: true, // Force query to run
+    refetchOnMount: true,
+    refetchOnWindowFocus: false
   });
 
   const isLoading = allFilesLoading || filteredLoading;
@@ -185,7 +189,10 @@ export default function Landing() {
               <div key={category.value} className={`relative overflow-hidden rounded-lg cursor-pointer hover:scale-105 transition-transform duration-300 ${
                 isSelected ? 'ring-4 ring-white shadow-2xl' : ''
               }`}
-                   onClick={() => setSelectedCategory(category.value)}>
+                   onClick={() => {
+                     console.log(`[Frontend] Category clicked: ${category.value} (was: ${selectedCategory})`);
+                     setSelectedCategory(category.value);
+                   }}>
                 <div className={`bg-gradient-to-br ${category.gradient} p-6 text-center text-white`}>
                   <div className="absolute inset-0 bg-black/10"></div>
                   <div className="relative z-10">
@@ -201,7 +208,10 @@ export default function Landing() {
           <div className={`relative overflow-hidden rounded-lg cursor-pointer hover:scale-105 transition-transform duration-300 ${
             selectedCategory === 'all' ? 'ring-4 ring-white shadow-2xl' : ''
           }`}
-               onClick={() => setSelectedCategory('all')}>
+               onClick={() => {
+                 console.log(`[Frontend] All Work clicked (was: ${selectedCategory})`);
+                 setSelectedCategory('all');
+               }}>
             <div className={`bg-gradient-to-br from-gray-600 via-gray-500 to-gray-400 p-6 text-center text-white`}>
               <div className="absolute inset-0 bg-black/10"></div>
               <div className="relative z-10">
