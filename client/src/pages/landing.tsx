@@ -45,8 +45,6 @@ export default function Landing() {
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("recent");
 
-  // Debug: Log category changes
-  console.log(`[Frontend DEBUG] Current category: ${selectedCategory}`);
 
   // Fetch ALL public media files for counts (unfiltered)
   const { data: allPublicFiles = [], isLoading: allFilesLoading } = useQuery({
