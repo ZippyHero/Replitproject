@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,6 +29,21 @@ import {
   X
 } from "lucide-react";
 
+interface PublicMediaFile {
+  id: string;
+  fileName: string;
+  fileUrl: string;
+  fileType: string;
+  fileSize: number;
+  duration?: number;
+  category: string;
+  title?: string;
+  description?: string;
+  artistName: string;
+  artistId: string;
+  uploadedAt: string;
+}
+
 export default function Gallery() {
   const { isAuthenticated } = useAuth();
   const [, setLocation] = useLocation();
@@ -36,45 +52,90 @@ export default function Gallery() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
 
-  // Category definitions
+  // Category definitions (matching database categories)
   const categories = [
     { id: "all", name: "All", icon: Palette },
-    { id: "digital", name: "Digital Art", icon: Palette },
-    { id: "photo", name: "Photography", icon: Camera },
+    { id: "digital_art", name: "Digital Art", icon: Palette },
+    { id: "photography", name: "Photography", icon: Camera },
     { id: "video", name: "Video", icon: Video },
     { id: "music", name: "Music", icon: Music },
-    { id: "design", name: "Design", icon: PenTool },
-    { id: "3d", name: "3D Art", icon: Layers }
+    { id: "graphic_design", name: "Design", icon: PenTool },
+    { id: "sculpture", name: "3D Art", icon: Layers }
   ];
 
-  // Gallery items (no mock data)  
-  const allGalleryItems: Array<{
-    id: number;
-    title: string;
-    artist: string;
-    gradient: string;
-    icon: any;
-    likes: number;
-    comments: number;
-    category: string;
-  }> = [];
-
-  // Filter items based on search and category
-  const filteredItems = allGalleryItems.filter(item => {
-    const matchesSearch = item.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                         item.artist.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesCategory = selectedCategory === "all" || item.category === selectedCategory;
-    return matchesSearch && matchesCategory;
+  // Fetch real gallery data from database
+  const { data: publicFiles = [], isLoading } = useQuery({
+    queryKey: ['/api/gallery/public', selectedCategory, searchQuery],
+    queryFn: async () => {
+      const params = new URLSearchParams();
+      if (selectedCategory !== 'all') params.append('category', selectedCategory);
+      if (searchQuery) params.append('search', searchQuery);
+      
+      const url = `/api/gallery/public${params.toString() ? '?' + params.toString() : ''}`;
+      const response = await fetch(url);
+      
+      if (!response.ok) {
+        throw new Error('Failed to fetch public gallery files');
+      }
+      
+      return response.json();
+    }
   });
 
-  // Get currently displayed items
-  const galleryItems = filteredItems.slice(0, displayedItems);
+  // Transform real data to match gallery display format
+  const galleryItems = (publicFiles as PublicMediaFile[]).map((file: PublicMediaFile, index: number) => ({
+    id: parseInt(file.id.substring(0, 8), 16) || index + 1, // Convert UUID to number for display
+    title: file.title || file.fileName,
+    artist: file.artistName,
+    category: file.category,
+    gradient: getCategoryGradient(file.category),
+    icon: getCategoryIcon(file.category),
+    likes: Math.floor(Math.random() * 300) + 50, // Placeholder engagement data
+    comments: Math.floor(Math.random() * 100) + 5,
+    fileUrl: file.fileUrl,
+    fileType: file.fileType
+  })).slice(0, displayedItems);
+  
+  const filteredItems = galleryItems;
+
+  // Helper functions for category styling
+  const getCategoryGradient = (category: string) => {
+    const gradients: Record<string, string> = {
+      'digital_art': 'from-purple-600 via-pink-600 to-red-500',
+      'photography': 'from-blue-600 via-cyan-500 to-teal-500',
+      'video': 'from-orange-600 via-yellow-500 to-green-500',
+      'music': 'from-indigo-600 via-purple-500 to-pink-500',
+      'traditional_art': 'from-blue-500 via-purple-400 to-pink-400',
+      'sculpture': 'from-green-600 via-emerald-500 to-teal-500',
+      'illustration': 'from-rose-600 via-pink-500 to-orange-500',
+      'graphic_design': 'from-cyan-600 via-blue-500 to-indigo-500',
+      'concept_art': 'from-red-600 via-rose-500 to-pink-500',
+      'mixed_media': 'from-amber-700 via-orange-600 to-red-600'
+    };
+    return gradients[category] || 'from-gray-600 via-gray-500 to-gray-400';
+  };
+  
+  const getCategoryIcon = (category: string) => {
+    const icons: Record<string, any> = {
+      'digital_art': Palette,
+      'photography': Camera,
+      'video': Video,
+      'music': Music,
+      'traditional_art': Brush,
+      'sculpture': Layers,
+      'illustration': Brush,
+      'graphic_design': PenTool,
+      'concept_art': Brush,
+      'mixed_media': Palette
+    };
+    return icons[category] || Palette;
+  };
 
   // Function to load more items
   const loadMoreItems = () => {
     setLoadingMore(true);
     setTimeout(() => {
-      setDisplayedItems(prev => Math.min(prev + 8, allGalleryItems.length));
+      setDisplayedItems(prev => Math.min(prev + 8, publicFiles.length));
       setLoadingMore(false);
     }, 1500);
   };
