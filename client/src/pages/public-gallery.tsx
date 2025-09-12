@@ -16,7 +16,9 @@ import {
   Eye,
   Share2,
   Filter,
-  Sparkles
+  Sparkles,
+  Palette,
+  Camera
 } from "lucide-react";
 
 interface PublicMediaFile {
@@ -78,17 +80,17 @@ export default function PublicGallery() {
   const isLoading = allFilesLoading || filteredLoading;
 
   const categories = [
-    { value: "all", label: "All Work", icon: Sparkles },
-    { value: "digital_art", label: "Digital Art", icon: Image },
-    { value: "traditional_art", label: "Traditional Art", icon: FileText },
-    { value: "photography", label: "Photography", icon: Image },
-    { value: "video", label: "Video/Animation", icon: Video },
-    { value: "music", label: "Music/Audio", icon: Music },
-    { value: "sculpture", label: "Sculpture", icon: FileText },
-    { value: "illustration", label: "Illustration", icon: Image },
-    { value: "graphic_design", label: "Graphic Design", icon: FileText },
-    { value: "concept_art", label: "Concept Art", icon: Image },
-    { value: "mixed_media", label: "Mixed Media", icon: Sparkles },
+    { value: "all", label: "All Work", icon: Sparkles, gradient: "from-gray-600 via-gray-500 to-gray-400" },
+    { value: "digital_art", label: "Digital Art", icon: Palette, gradient: "from-purple-600 via-pink-600 to-red-500" },
+    { value: "traditional_art", label: "Traditional Art", icon: Palette, gradient: "from-blue-500 via-purple-400 to-pink-400" },
+    { value: "photography", label: "Photography", icon: Camera, gradient: "from-blue-600 via-cyan-500 to-teal-500" },
+    { value: "video", label: "Video/Animation", icon: Video, gradient: "from-orange-600 via-yellow-500 to-green-500" },
+    { value: "music", label: "Music/Audio", icon: Music, gradient: "from-indigo-600 via-purple-500 to-pink-500" },
+    { value: "sculpture", label: "Sculpture", icon: Palette, gradient: "from-amber-600 via-yellow-500 to-orange-500" },
+    { value: "illustration", label: "Illustration", icon: Palette, gradient: "from-rose-600 via-pink-500 to-orange-500" },
+    { value: "graphic_design", label: "Graphic Design", icon: Palette, gradient: "from-cyan-600 via-blue-500 to-indigo-500" },
+    { value: "concept_art", label: "Concept Art", icon: Palette, gradient: "from-red-600 via-rose-500 to-pink-500" },
+    { value: "mixed_media", label: "Mixed Media", icon: Sparkles, gradient: "from-green-600 via-emerald-500 to-teal-500" },
   ];
 
   const sortOptions = [
@@ -152,17 +154,21 @@ export default function PublicGallery() {
               <div className="flex flex-wrap gap-2">
                 {categories.map((category) => {
                   const Icon = category.icon;
+                  const isSelected = selectedCategory === category.value;
                   return (
-                    <Button
+                    <div
                       key={category.value}
-                      variant={selectedCategory === category.value ? "default" : "outline"}
                       onClick={() => setSelectedCategory(category.value)}
-                      className="flex items-center space-x-2"
+                      className={`cursor-pointer rounded-lg overflow-hidden transition-all duration-300 hover:scale-105 ${
+                        isSelected ? 'ring-4 ring-white shadow-2xl' : 'hover:shadow-lg'
+                      }`}
                       data-testid={`button-filter-${category.value}`}
                     >
-                      <Icon className="w-4 h-4" />
-                      <span>{category.label}</span>
-                    </Button>
+                      <div className={`bg-gradient-to-br ${category.gradient} p-3 flex items-center space-x-2 text-white`}>
+                        <Icon className="w-5 h-5" />
+                        <span className="font-medium">{category.label}</span>
+                      </div>
+                    </div>
                   );
                 })}
               </div>
@@ -184,21 +190,23 @@ export default function PublicGallery() {
         </div>
 
         {/* Statistics */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-8">
           {categories.slice(1).map((category) => {
             const count = allPublicFiles.filter((file: PublicMediaFile) => file.category === category.value).length;
             const Icon = category.icon;
             
             return (
-              <Card key={category.value} className="text-center">
-                <CardContent className="p-4">
-                  <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-2">
-                    <Icon className="w-6 h-6 text-purple-600" />
+              <div key={category.value} className="relative overflow-hidden rounded-lg cursor-pointer hover:scale-105 transition-transform duration-300"
+                   onClick={() => setSelectedCategory(category.value)}>
+                <div className={`bg-gradient-to-br ${category.gradient} p-6 text-center text-white`}>
+                  <div className="absolute inset-0 bg-black/10"></div>
+                  <div className="relative z-10">
+                    <Icon className="w-8 h-8 mx-auto mb-3 text-white/90" />
+                    <p className="text-2xl font-bold">{count}</p>
+                    <p className="text-sm font-medium opacity-90">{category.label}</p>
                   </div>
-                  <p className="text-2xl font-bold text-gray-900">{count}</p>
-                  <p className="text-sm text-gray-600">{category.label}</p>
-                </CardContent>
-              </Card>
+                </div>
+              </div>
             );
           })}
         </div>
