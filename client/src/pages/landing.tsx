@@ -69,6 +69,7 @@ export default function Landing() {
       if (sortBy) params.append('sortBy', sortBy);
       
       const url = `/api/gallery/public${params.toString() ? '?' + params.toString() : ''}`;
+      console.log(`[Frontend] Requesting URL: ${url}, selectedCategory: ${selectedCategory}`);
       const response = await fetch(url);
       
       if (!response.ok) {
