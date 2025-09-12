@@ -87,10 +87,9 @@ export function MediaUploader({ portfolioId, onClose, onUploadComplete }: MediaU
   };
 
   const getFileCategory = (mimeType: string): string => {
-    if (mimeType.startsWith('image/')) return 'image';
-    if (mimeType.startsWith('video/')) return 'video';
-    if (mimeType.startsWith('audio/')) return 'audio';
-    return 'document';
+    // Default to digital_art for most files, let user choose the specific art type
+    if (mimeType.startsWith('audio/')) return 'music';
+    return 'digital_art';
   };
 
   const getFileIcon = (mimeType: string) => {
@@ -151,12 +150,16 @@ export function MediaUploader({ portfolioId, onClose, onUploadComplete }: MediaU
   };
 
   const categories = [
-    { value: 'image', label: 'Image' },
-    { value: 'video', label: 'Video' },
-    { value: 'audio', label: 'Audio' },
-    { value: 'document', label: 'Document' },
-    { value: 'process', label: 'Work Process' },
-    { value: 'tutorial', label: 'Tutorial' },
+    { value: 'digital_art', label: 'Digital Art' },
+    { value: 'traditional_art', label: 'Traditional Art' },
+    { value: 'photography', label: 'Photography' },
+    { value: 'video', label: 'Video/Animation' },
+    { value: 'music', label: 'Music/Audio' },
+    { value: 'sculpture', label: 'Sculpture' },
+    { value: 'illustration', label: 'Illustration' },
+    { value: 'graphic_design', label: 'Graphic Design' },
+    { value: 'concept_art', label: 'Concept Art' },
+    { value: 'mixed_media', label: 'Mixed Media' },
   ];
 
   return (

@@ -17,7 +17,8 @@ import {
   Edit,
   Eye,
   EyeOff,
-  Download
+  Download,
+  Sparkles
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -124,15 +125,22 @@ export default function UserGallery() {
   }
 
   const categories = [
-    { value: "all", label: "All Media", icon: FileText },
-    { value: "image", label: "Images", icon: Image },
-    { value: "video", label: "Videos", icon: Video },
-    { value: "audio", label: "Audio", icon: Music },
+    { value: "all", label: "All Work", icon: FileText },
+    { value: "digital_art", label: "Digital Art", icon: Image },
+    { value: "traditional_art", label: "Traditional Art", icon: FileText },
+    { value: "photography", label: "Photography", icon: Image },
+    { value: "video", label: "Video/Animation", icon: Video },
+    { value: "music", label: "Music/Audio", icon: Music },
+    { value: "sculpture", label: "Sculpture", icon: FileText },
+    { value: "illustration", label: "Illustration", icon: Image },
+    { value: "graphic_design", label: "Graphic Design", icon: FileText },
+    { value: "concept_art", label: "Concept Art", icon: Image },
+    { value: "mixed_media", label: "Mixed Media", icon: Sparkles },
   ];
 
   const filteredFiles = selectedCategory === "all" 
     ? mediaFiles 
-    : mediaFiles.filter((file: MediaFile) => file.fileType.startsWith(selectedCategory));
+    : mediaFiles.filter((file: MediaFile) => file.category === selectedCategory);
 
   const getFileIcon = (fileType: string) => {
     if (fileType.startsWith('image/')) return Image;
@@ -184,7 +192,7 @@ export default function UserGallery() {
             {categories.map((category) => {
               const count = category.value === "all" 
                 ? mediaFiles.length 
-                : mediaFiles.filter((file: MediaFile) => file.fileType.startsWith(category.value)).length;
+                : mediaFiles.filter((file: MediaFile) => file.category === category.value).length;
               
               const Icon = category.icon;
               
