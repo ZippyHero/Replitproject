@@ -41,8 +41,22 @@ export default function PublicGallery() {
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("recent");
 
-  // Fetch public media files
-  const { data: publicFiles = [], isLoading } = useQuery({
+  // Fetch ALL public media files for counts (unfiltered)
+  const { data: allPublicFiles = [], isLoading: allFilesLoading } = useQuery({
+    queryKey: ['/api/gallery/public-all'],
+    queryFn: async () => {
+      const response = await fetch('/api/gallery/public');
+      
+      if (!response.ok) {
+        throw new Error('Failed to fetch public gallery files');
+      }
+      
+      return response.json();
+    }
+  });
+
+  // Fetch filtered public media files for display
+  const { data: publicFiles = [], isLoading: filteredLoading } = useQuery({
     queryKey: ['/api/gallery/public', selectedCategory, searchQuery, sortBy],
     queryFn: async () => {
       const params = new URLSearchParams();
@@ -61,6 +75,8 @@ export default function PublicGallery() {
     }
   });
 
+  const isLoading = allFilesLoading || filteredLoading;
+
   const categories = [
     { value: "all", label: "All Work", icon: Sparkles },
     { value: "digital_art", label: "Digital Art", icon: Image },
@@ -75,15 +91,8 @@ export default function PublicGallery() {
     { value: "trending", label: "Trending" },
   ];
 
-  const filteredFiles = publicFiles.filter((file: PublicMediaFile) => {
-    const matchesCategory = selectedCategory === "all" || file.category === selectedCategory;
-    const matchesSearch = !searchQuery || 
-      file.title?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      file.artistName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      file.description?.toLowerCase().includes(searchQuery.toLowerCase());
-    
-    return matchesCategory && matchesSearch;
-  });
+  // Use the already filtered files from the backend
+  const filteredFiles = publicFiles;
 
   const getFileIcon = (fileType: string) => {
     if (fileType.startsWith('image/')) return Image;
@@ -171,7 +180,7 @@ export default function PublicGallery() {
         {/* Statistics */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
           {categories.slice(1).map((category) => {
-            const count = publicFiles.filter((file: PublicMediaFile) => file.category === category.value).length;
+            const count = allPublicFiles.filter((file: PublicMediaFile) => file.category === category.value).length;
             const Icon = category.icon;
             
             return (
