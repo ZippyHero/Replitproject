@@ -82,23 +82,7 @@ export default function Gallery() {
     }
   });
 
-  // Transform real data to match gallery display format
-  const galleryItems = (publicFiles as PublicMediaFile[]).map((file: PublicMediaFile, index: number) => ({
-    id: parseInt(file.id.substring(0, 8), 16) || index + 1, // Convert UUID to number for display
-    title: file.title || file.fileName,
-    artist: file.artistName,
-    category: file.category,
-    gradient: getCategoryGradient(file.category),
-    icon: getCategoryIcon(file.category),
-    likes: Math.floor(Math.random() * 300) + 50, // Placeholder engagement data
-    comments: Math.floor(Math.random() * 100) + 5,
-    fileUrl: file.fileUrl,
-    fileType: file.fileType
-  })).slice(0, displayedItems);
-  
-  const filteredItems = galleryItems;
-
-  // Helper functions for category styling
+  // Helper functions for category styling (defined before use)
   const getCategoryGradient = (category: string) => {
     const gradients: Record<string, string> = {
       'digital_art': 'from-purple-600 via-pink-600 to-red-500',
@@ -130,6 +114,22 @@ export default function Gallery() {
     };
     return icons[category] || Palette;
   };
+
+  // Transform real data to match gallery display format
+  const galleryItems = (publicFiles as PublicMediaFile[]).map((file: PublicMediaFile, index: number) => ({
+    id: parseInt(file.id.substring(0, 8), 16) || index + 1, // Convert UUID to number for display
+    title: file.title || file.fileName,
+    artist: file.artistName,
+    category: file.category,
+    gradient: getCategoryGradient(file.category),
+    icon: getCategoryIcon(file.category),
+    likes: Math.floor(Math.random() * 300) + 50, // Placeholder engagement data
+    comments: Math.floor(Math.random() * 100) + 5,
+    fileUrl: file.fileUrl,
+    fileType: file.fileType
+  })).slice(0, displayedItems);
+  
+  const filteredItems = galleryItems;
 
   // Function to load more items
   const loadMoreItems = () => {
