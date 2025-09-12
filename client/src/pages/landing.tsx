@@ -158,20 +158,6 @@ export default function Landing() {
               />
             </div>
             
-            <div className="flex justify-center">
-              <select 
-                value={sortBy} 
-                onChange={(e) => setSortBy(e.target.value)}
-                className="px-4 py-2 border border-gray-300 rounded-lg bg-white shadow-sm"
-                data-testid="select-sort-by"
-              >
-                {sortOptions.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </div>
           </div>
         </div>
 
