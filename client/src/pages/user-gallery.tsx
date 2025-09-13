@@ -845,7 +845,12 @@ export default function UserGallery() {
 
           {/* Stats */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-            {categories.map((category) => {
+            {categories.filter((category) => {
+              const count = category.value === "all" 
+                ? mediaFiles.length 
+                : mediaFiles.filter((file: MediaFile) => file.category === category.value).length;
+              return count > 0;
+            }).map((category) => {
               const count = category.value === "all" 
                 ? mediaFiles.length 
                 : mediaFiles.filter((file: MediaFile) => file.category === category.value).length;
