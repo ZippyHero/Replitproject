@@ -34,6 +34,7 @@ interface PublicMediaFile {
   artistName: string;
   artistId: string;
   uploadedAt: string;
+  isSold: boolean;
   likes: number;
   views: number;
 }
@@ -247,6 +248,15 @@ export default function PublicGallery() {
                     ) : (
                       <div className="w-full h-full bg-gradient-to-br from-purple-100 to-emerald-100 flex items-center justify-center">
                         <FileIcon className="w-20 h-20 text-purple-400" />
+                      </div>
+                    )}
+                    
+                    {/* Sold Badge */}
+                    {file.isSold && (
+                      <div className="absolute top-2 left-2 z-10">
+                        <Badge className="bg-red-500 text-white font-semibold shadow-lg">
+                          SOLD
+                        </Badge>
                       </div>
                     )}
                     

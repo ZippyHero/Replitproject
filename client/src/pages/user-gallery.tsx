@@ -18,7 +18,9 @@ import {
   Eye,
   EyeOff,
   Download,
-  Sparkles
+  Sparkles,
+  ShoppingCart,
+  CheckCircle
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -35,6 +37,7 @@ interface MediaFile {
   title?: string;
   description?: string;
   isPublic: boolean;
+  isSold: boolean;
   uploadedAt: string;
 }
 
@@ -97,6 +100,36 @@ export default function UserGallery() {
       queryClient.invalidateQueries({
         queryKey: ['/api/portfolios', defaultPortfolioId, 'files']
       });
+    }
+  });
+
+  const toggleSoldMutation = useMutation({
+    mutationFn: async ({ fileId, isSold }: { fileId: string, isSold: boolean }) => {
+      const response = await fetch(`/api/portfolio-files/${fileId}/sold`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ isSold })
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to update sold status');
+      }
+      
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ['/api/portfolios', defaultPortfolioId, 'files']
+      });
+      // Also invalidate public gallery to keep it in sync
+      queryClient.invalidateQueries({
+        queryKey: ['/api/gallery/public']
+      });
+    },
+    onError: (error) => {
+      console.error('Error toggling sold status:', error);
     }
   });
 
@@ -282,7 +315,7 @@ export default function UserGallery() {
                       
                       {/* Action buttons */}
                       <div className="flex items-center justify-between">
-                        <div className="flex space-x-2">
+                        <div className="flex flex-wrap gap-2">
                           <Button
                             size="sm"
                             variant="outline"
@@ -295,6 +328,24 @@ export default function UserGallery() {
                           >
                             {file.isPublic ? <EyeOff className="w-3 h-3 mr-2" /> : <Eye className="w-3 h-3 mr-2" />}
                             {file.isPublic ? 'Make Private' : 'Make Public'}
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => toggleSoldMutation.mutate({ 
+                              fileId: file.id, 
+                              isSold: !file.isSold 
+                            })}
+                            disabled={toggleSoldMutation.isPending}
+                            data-testid={`toggle-sold-${file.id}`}
+                            title={file.isSold ? 'Mark as available' : 'Mark as sold'}
+                          >
+                            {file.isSold ? (
+                              <CheckCircle className="w-3 h-3 mr-2 text-green-600" />
+                            ) : (
+                              <ShoppingCart className="w-3 h-3 mr-2" />
+                            )}
+                            {file.isSold ? 'Available' : 'Mark Sold'}
                           </Button>
                           <Button
                             size="sm"
