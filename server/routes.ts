@@ -663,6 +663,80 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Update portfolio file metadata (title, description, category-specific metadata)
+  app.patch('/api/portfolio-files/:fileId', isAuthenticated, async (req, res) => {
+    try {
+      const { fileId } = req.params;
+      const { title, description, metadata } = req.body;
+      
+      // Import the validation schemas
+      const { updatePortfolioFileSchema, metadataSchemaByCategory } = require("@shared/schema");
+      
+      // Validate basic request body structure
+      const validation = updatePortfolioFileSchema.safeParse({ title, description, metadata });
+      if (!validation.success) {
+        return res.status(400).json({ 
+          message: "Invalid request body", 
+          errors: validation.error.errors 
+        });
+      }
+
+      // Get current user ID
+      const sessionUser = (req.session as any)?.user;
+      let currentUserId: string | null = null;
+      
+      if (sessionUser) {
+        currentUserId = sessionUser.id;
+      } else if (req.isAuthenticated && req.isAuthenticated() && req.user) {
+        currentUserId = (req.user as any).claims?.sub;
+      }
+
+      if (!currentUserId) {
+        return res.status(401).json({ message: "Authentication required" });
+      }
+
+      // Get the current file to check ownership and get category for metadata validation
+      const currentFile = await storage.getPortfolioFile(fileId);
+      if (!currentFile) {
+        return res.status(404).json({ message: "File not found" });
+      }
+
+      // Verify ownership by checking the portfolio ownership
+      const portfolio = await storage.getPortfolio(currentFile.portfolioId);
+      if (!portfolio || portfolio.userId !== currentUserId) {
+        return res.status(403).json({ message: "You don't have permission to modify this file" });
+      }
+
+      // If metadata is provided, validate it against the category-specific schema
+      if (metadata && currentFile.category) {
+        const categorySchema = metadataSchemaByCategory[currentFile.category as keyof typeof metadataSchemaByCategory];
+        if (categorySchema) {
+          const metadataValidation = categorySchema.safeParse(metadata);
+          if (!metadataValidation.success) {
+            return res.status(400).json({ 
+              message: `Invalid metadata for category '${currentFile.category}'`, 
+              errors: metadataValidation.error.errors 
+            });
+          }
+        }
+      }
+
+      // Prepare update data
+      const updateData: any = {};
+      if (title !== undefined) updateData.title = title;
+      if (description !== undefined) updateData.description = description;
+      if (metadata !== undefined) updateData.metadata = metadata;
+
+      // Update the file
+      const updatedFile = await storage.updatePortfolioFile(fileId, currentFile.portfolioId, updateData);
+      
+      res.json(updatedFile);
+    } catch (error) {
+      console.error("Error updating portfolio file metadata:", error);
+      res.status(500).json({ message: "Failed to update file metadata" });
+    }
+  });
+
   app.delete('/api/portfolios/:portfolioId/files/:fileId', isAuthenticated, async (req, res) => {
     try {
       const { portfolioId, fileId } = req.params;
