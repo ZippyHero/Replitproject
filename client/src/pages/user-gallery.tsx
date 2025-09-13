@@ -3,6 +3,12 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
 import Navigation from "@/components/navigation";
 import AIAssistant from "@/components/ai-assistant";
 
@@ -25,6 +31,10 @@ import {
 import { useAuth } from "@/hooks/useAuth";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { MediaUploader } from "@/components/MediaUploader";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { useToast } from "@/hooks/use-toast";
 
 interface MediaFile {
   id: string;
@@ -36,6 +46,7 @@ interface MediaFile {
   category: string;
   title?: string;
   description?: string;
+  metadata?: Record<string, any>;
   isPublic: boolean;
   isSold: boolean;
   uploadedAt: string;
@@ -50,6 +61,617 @@ interface Portfolio {
   createdAt: string;
 }
 
+
+// Category-specific metadata schemas (matching backend)
+const traditionalArtMetadataSchema = z.object({
+  medium: z.string().min(1).max(100).optional(),
+  size: z.object({
+    length: z.number().positive(),
+    width: z.number().positive(),
+    unit: z.enum(['in', 'cm'])
+  }).optional(),
+  framed: z.boolean().optional(),
+  creationDate: z.string().optional()
+});
+
+const digitalArtMetadataSchema = z.object({
+  software: z.string().min(1).max(100).optional(),
+  resolution: z.object({
+    width: z.number().positive(),
+    height: z.number().positive()
+  }).optional(),
+  dpi: z.number().positive().optional(),
+  layers: z.number().positive().optional()
+});
+
+const photographyMetadataSchema = z.object({
+  camera: z.string().min(1).max(100).optional(),
+  lens: z.string().min(1).max(100).optional(),
+  settings: z.object({
+    aperture: z.string().optional(),
+    shutterSpeed: z.string().optional(),
+    iso: z.number().positive().optional()
+  }).optional(),
+  location: z.string().min(1).max(200).optional()
+});
+
+const musicMetadataSchema = z.object({
+  genre: z.string().min(1).max(50).optional(),
+  bpm: z.number().positive().optional(),
+  key: z.string().min(1).max(10).optional(),
+  instruments: z.array(z.string()).optional()
+});
+
+const videoMetadataSchema = z.object({
+  resolution: z.object({
+    width: z.number().positive(),
+    height: z.number().positive()
+  }).optional(),
+  fps: z.number().positive().optional(),
+  software: z.string().min(1).max(100).optional(),
+  duration: z.number().positive().optional()
+});
+
+// Base form schema
+const editFileFormSchema = z.object({
+  title: z.string().min(1, "Title is required").max(200),
+  description: z.string().max(1000).optional(),
+  metadata: z.record(z.unknown()).optional()
+});
+
+type EditFileFormData = z.infer<typeof editFileFormSchema>;
+
+// Edit Metadata Modal Component
+function EditMetadataModal({ file, onSuccess }: { file: MediaFile; onSuccess: () => void }) {
+  const [open, setOpen] = useState(false);
+  const { toast } = useToast();
+  
+  const form = useForm<EditFileFormData>({
+    resolver: zodResolver(editFileFormSchema),
+    defaultValues: {
+      title: file.title || file.fileName,
+      description: file.description || '',
+      metadata: file.metadata || {}
+    }
+  });
+
+  const updateFileMutation = useMutation({
+    mutationFn: async (data: EditFileFormData) => {
+      const response = await fetch(`/api/portfolio-files/${file.id}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to update file metadata');
+      }
+      
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: "Artwork metadata updated successfully"
+      });
+      setOpen(false);
+      onSuccess();
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: "Failed to update artwork metadata",
+        variant: "destructive"
+      });
+    }
+  });
+
+  const onSubmit = (data: EditFileFormData) => {
+    updateFileMutation.mutate(data);
+  };
+
+  const renderCategorySpecificFields = () => {
+    if (!file.category) return null;
+
+    const metadata = file.metadata || {};
+
+    switch (file.category) {
+      case 'traditional_art':
+      case 'sculpture':
+      case 'mixed_media':
+        return (
+          <>
+            <FormField
+              control={form.control}
+              name="metadata.medium"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Medium</FormLabel>
+                  <FormControl>
+                    <Input 
+                      placeholder="e.g., Oil on canvas, Watercolor, Acrylic" 
+                      {...field} 
+                      value={field.value || metadata.medium || ''}
+                      onChange={(e) => field.onChange(e.target.value)}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <div className="grid grid-cols-3 gap-2">
+              <FormField
+                control={form.control}
+                name="metadata.size.length"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Length</FormLabel>
+                    <FormControl>
+                      <Input 
+                        type="number" 
+                        placeholder="24" 
+                        {...field} 
+                        value={field.value || metadata.size?.length || ''}
+                        onChange={(e) => field.onChange(parseFloat(e.target.value) || undefined)}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="metadata.size.width"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Width</FormLabel>
+                    <FormControl>
+                      <Input 
+                        type="number" 
+                        placeholder="18" 
+                        {...field} 
+                        value={field.value || metadata.size?.width || ''}
+                        onChange={(e) => field.onChange(parseFloat(e.target.value) || undefined)}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="metadata.size.unit"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Unit</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value || metadata.size?.unit || ''}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Unit" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="in">Inches</SelectItem>
+                        <SelectItem value="cm">Centimeters</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+            <FormField
+              control={form.control}
+              name="metadata.framed"
+              render={({ field }) => (
+                <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                  <FormControl>
+                    <Checkbox 
+                      checked={field.value || metadata.framed || false}
+                      onCheckedChange={field.onChange}
+                    />
+                  </FormControl>
+                  <div className="space-y-1 leading-none">
+                    <FormLabel>Framed</FormLabel>
+                  </div>
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="metadata.creationDate"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Creation Date</FormLabel>
+                  <FormControl>
+                    <Input 
+                      type="date" 
+                      {...field} 
+                      value={field.value || metadata.creationDate || ''}
+                      onChange={(e) => field.onChange(e.target.value)}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </>
+        );
+
+      case 'digital_art':
+      case 'graphic_design':
+      case 'illustration':
+      case 'concept_art':
+        return (
+          <>
+            <FormField
+              control={form.control}
+              name="metadata.software"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Software</FormLabel>
+                  <FormControl>
+                    <Input 
+                      placeholder="e.g., Photoshop, Procreate, Blender" 
+                      {...field} 
+                      value={field.value || metadata.software || ''}
+                      onChange={(e) => field.onChange(e.target.value)}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <div className="grid grid-cols-2 gap-2">
+              <FormField
+                control={form.control}
+                name="metadata.resolution.width"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Width (px)</FormLabel>
+                    <FormControl>
+                      <Input 
+                        type="number" 
+                        placeholder="1920" 
+                        {...field} 
+                        value={field.value || metadata.resolution?.width || ''}
+                        onChange={(e) => field.onChange(parseInt(e.target.value) || undefined)}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="metadata.resolution.height"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Height (px)</FormLabel>
+                    <FormControl>
+                      <Input 
+                        type="number" 
+                        placeholder="1080" 
+                        {...field} 
+                        value={field.value || metadata.resolution?.height || ''}
+                        onChange={(e) => field.onChange(parseInt(e.target.value) || undefined)}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+            <FormField
+              control={form.control}
+              name="metadata.dpi"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>DPI</FormLabel>
+                  <FormControl>
+                    <Input 
+                      type="number" 
+                      placeholder="300" 
+                      {...field} 
+                      value={field.value || metadata.dpi || ''}
+                      onChange={(e) => field.onChange(parseInt(e.target.value) || undefined)}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </>
+        );
+
+      case 'photography':
+        return (
+          <>
+            <FormField
+              control={form.control}
+              name="metadata.camera"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Camera</FormLabel>
+                  <FormControl>
+                    <Input 
+                      placeholder="e.g., Canon EOS R5, iPhone 15 Pro" 
+                      {...field} 
+                      value={field.value || metadata.camera || ''}
+                      onChange={(e) => field.onChange(e.target.value)}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="metadata.lens"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Lens</FormLabel>
+                  <FormControl>
+                    <Input 
+                      placeholder="e.g., 24-70mm f/2.8" 
+                      {...field} 
+                      value={field.value || metadata.lens || ''}
+                      onChange={(e) => field.onChange(e.target.value)}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="metadata.location"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Location</FormLabel>
+                  <FormControl>
+                    <Input 
+                      placeholder="e.g., Yosemite National Park" 
+                      {...field} 
+                      value={field.value || metadata.location || ''}
+                      onChange={(e) => field.onChange(e.target.value)}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </>
+        );
+
+      case 'music':
+        return (
+          <>
+            <FormField
+              control={form.control}
+              name="metadata.genre"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Genre</FormLabel>
+                  <FormControl>
+                    <Input 
+                      placeholder="e.g., Jazz, Electronic, Classical" 
+                      {...field} 
+                      value={field.value || metadata.genre || ''}
+                      onChange={(e) => field.onChange(e.target.value)}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <div className="grid grid-cols-2 gap-2">
+              <FormField
+                control={form.control}
+                name="metadata.bpm"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>BPM</FormLabel>
+                    <FormControl>
+                      <Input 
+                        type="number" 
+                        placeholder="120" 
+                        {...field} 
+                        value={field.value || metadata.bpm || ''}
+                        onChange={(e) => field.onChange(parseInt(e.target.value) || undefined)}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="metadata.key"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Key</FormLabel>
+                    <FormControl>
+                      <Input 
+                        placeholder="e.g., C Major" 
+                        {...field} 
+                        value={field.value || metadata.key || ''}
+                        onChange={(e) => field.onChange(e.target.value)}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+          </>
+        );
+
+      case 'video':
+        return (
+          <>
+            <FormField
+              control={form.control}
+              name="metadata.software"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Software</FormLabel>
+                  <FormControl>
+                    <Input 
+                      placeholder="e.g., Final Cut Pro, DaVinci Resolve" 
+                      {...field} 
+                      value={field.value || metadata.software || ''}
+                      onChange={(e) => field.onChange(e.target.value)}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <div className="grid grid-cols-2 gap-2">
+              <FormField
+                control={form.control}
+                name="metadata.resolution.width"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Width (px)</FormLabel>
+                    <FormControl>
+                      <Input 
+                        type="number" 
+                        placeholder="1920" 
+                        {...field} 
+                        value={field.value || metadata.resolution?.width || ''}
+                        onChange={(e) => field.onChange(parseInt(e.target.value) || undefined)}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="metadata.resolution.height"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Height (px)</FormLabel>
+                    <FormControl>
+                      <Input 
+                        type="number" 
+                        placeholder="1080" 
+                        {...field} 
+                        value={field.value || metadata.resolution?.height || ''}
+                        onChange={(e) => field.onChange(parseInt(e.target.value) || undefined)}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+            <FormField
+              control={form.control}
+              name="metadata.fps"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>FPS</FormLabel>
+                  <FormControl>
+                    <Input 
+                      type="number" 
+                      placeholder="30" 
+                      {...field} 
+                      value={field.value || metadata.fps || ''}
+                      onChange={(e) => field.onChange(parseInt(e.target.value) || undefined)}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </>
+        );
+
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button 
+          size="sm" 
+          variant="outline"
+          data-testid={`edit-metadata-${file.id}`}
+        >
+          <Edit className="w-3 h-3 mr-2" />
+          Edit
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>Edit Artwork Details</DialogTitle>
+        </DialogHeader>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <FormField
+              control={form.control}
+              name="title"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Title *</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Enter artwork title" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            
+            <FormField
+              control={form.control}
+              name="description"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Description</FormLabel>
+                  <FormControl>
+                    <Textarea 
+                      placeholder="Describe your artwork..."
+                      className="resize-none"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            {renderCategorySpecificFields()}
+
+            <div className="flex justify-end gap-2">
+              <Button 
+                type="button" 
+                variant="outline" 
+                onClick={() => setOpen(false)}
+                data-testid="cancel-edit"
+              >
+                Cancel
+              </Button>
+              <Button 
+                type="submit" 
+                disabled={updateFileMutation.isPending}
+                data-testid="save-metadata"
+              >
+                {updateFileMutation.isPending ? "Saving..." : "Save Changes"}
+              </Button>
+            </div>
+          </form>
+        </Form>
+      </DialogContent>
+    </Dialog>
+  );
+}
 
 export default function UserGallery() {
   const { user, isAuthenticated } = useAuth();
@@ -355,6 +977,14 @@ export default function UserGallery() {
                           >
                             <Download className="w-3 h-3" />
                           </Button>
+                          <EditMetadataModal 
+                            file={file} 
+                            onSuccess={() => {
+                              queryClient.invalidateQueries({
+                                queryKey: ['/api/portfolios', defaultPortfolioId, 'files']
+                              });
+                            }}
+                          />
                         </div>
                         <Button
                           size="sm"
