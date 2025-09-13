@@ -18,7 +18,9 @@ import {
   Eye,
   EyeOff,
   Download,
-  Sparkles
+  Sparkles,
+  Globe,
+  Lock
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -45,6 +47,19 @@ interface Portfolio {
   category: string;
   isPublic: boolean;
   createdAt: string;
+}
+
+function VisibilityBadge({ isPublic }: { isPublic: boolean }) {
+  return (
+    <div className="inline-flex items-center justify-center h-6 w-20 rounded bg-neutral-900 text-white ring-1 ring-white/20 shadow-sm">
+      <div className="w-3 h-3 flex-none text-white opacity-90">
+        {isPublic ? <Globe className="w-3 h-3" /> : <Lock className="w-3 h-3" />}
+      </div>
+      <span className="uppercase tracking-wide text-[10px] leading-none font-medium ml-1">
+        {isPublic ? 'PUB' : 'PRI'}
+      </span>
+    </div>
+  );
 }
 
 export default function UserGallery() {
@@ -262,12 +277,7 @@ export default function UserGallery() {
                       
                       {/* Visibility indicator */}
                       <div className="absolute top-2 right-2 z-20 pointer-events-none">
-                        <div className="h-6 w-20 bg-neutral-900 text-white border border-white/30 rounded px-2 text-xs font-medium flex items-center justify-center gap-1 leading-none">
-                          <div className="w-3 h-3 inline-flex items-center justify-center">
-                            {file.isPublic ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
-                          </div>
-                          <span className="whitespace-nowrap">{file.isPublic ? 'Public' : 'Private'}</span>
-                        </div>
+                        <VisibilityBadge isPublic={file.isPublic} />
                       </div>
                       
                       {/* Duration for media files */}
