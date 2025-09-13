@@ -262,9 +262,9 @@ export default function UserGallery() {
                       
                       {/* Visibility indicator */}
                       <div className="absolute top-2 right-2 z-20 pointer-events-none">
-                        <div className="bg-black/70 text-white border border-white/30 rounded px-2 py-1 text-xs font-medium flex items-center gap-1">
-                          {file.isPublic ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
-                          {file.isPublic ? 'Public' : 'Private'}
+                        <div className="bg-black bg-opacity-70 text-white border border-white border-opacity-30 rounded px-2 py-1 text-xs font-medium flex items-center gap-1 min-w-fit">
+                          {file.isPublic ? <Eye className="w-3 h-3 flex-shrink-0" /> : <EyeOff className="w-3 h-3 flex-shrink-0" />}
+                          <span className="whitespace-nowrap">{file.isPublic ? 'Public' : 'Private'}</span>
                         </div>
                       </div>
                       
