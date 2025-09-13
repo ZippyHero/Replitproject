@@ -851,6 +851,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         isSold: file.isSold || false
       }));
 
+      // Debug: Log the first file to see if metadata is included
+      if (transformedFiles.length > 0) {
+        console.log("[DEBUG] Sample public gallery file with metadata:", {
+          id: transformedFiles[0].id,
+          title: transformedFiles[0].title,
+          category: transformedFiles[0].category,
+          metadata: transformedFiles[0].metadata
+        });
+      }
+
       res.json(transformedFiles);
     } catch (error) {
       console.error('Error fetching public gallery files:', error);
