@@ -308,13 +308,6 @@ function UserGallerySection() {
                     </div>
                   )}
                   
-                  {/* Visibility indicator */}
-                  <div className="absolute top-2 right-2">
-                    <Badge variant={file.isPublic ? "secondary" : "outline"} className="bg-white/90 text-xs">
-                      {file.isPublic ? <Eye className="w-2 h-2 mr-1" /> : <EyeOff className="w-2 h-2 mr-1" />}
-                      {file.isPublic ? 'Public' : 'Private'}
-                    </Badge>
-                  </div>
                 </div>
                 
                 <CardContent className="p-3">
