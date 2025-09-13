@@ -31,6 +31,7 @@ interface PublicMediaFile {
   category: string;
   title?: string;
   description?: string;
+  metadata?: Record<string, any>;
   artistName: string;
   artistId: string;
   uploadedAt: string;
@@ -123,6 +124,114 @@ export default function PublicGallery() {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
     return `${mins}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  const renderMetadata = (metadata: Record<string, any>, category: string) => {
+    if (!metadata || Object.keys(metadata).length === 0) return null;
+
+    const metadataItems: JSX.Element[] = [];
+
+    switch (category) {
+      case 'traditional_art':
+      case 'sculpture':
+      case 'mixed_media':
+        if (metadata.medium) {
+          metadataItems.push(<span key="medium" className="text-xs text-gray-600">Medium: {metadata.medium}</span>);
+        }
+        if (metadata.size && metadata.size.length && metadata.size.width) {
+          metadataItems.push(
+            <span key="size" className="text-xs text-gray-600">
+              Size: {metadata.size.length}×{metadata.size.width} {metadata.size.unit}
+            </span>
+          );
+        }
+        if (metadata.framed !== undefined) {
+          metadataItems.push(<span key="framed" className="text-xs text-gray-600">{metadata.framed ? 'Framed' : 'Unframed'}</span>);
+        }
+        if (metadata.creationDate) {
+          metadataItems.push(<span key="date" className="text-xs text-gray-600">Created: {new Date(metadata.creationDate).getFullYear()}</span>);
+        }
+        break;
+
+      case 'digital_art':
+      case 'graphic_design':
+      case 'illustration':
+      case 'concept_art':
+        if (metadata.software) {
+          metadataItems.push(<span key="software" className="text-xs text-gray-600">Software: {metadata.software}</span>);
+        }
+        if (metadata.resolution && metadata.resolution.width && metadata.resolution.height) {
+          metadataItems.push(
+            <span key="resolution" className="text-xs text-gray-600">
+              Resolution: {metadata.resolution.width}×{metadata.resolution.height}px
+            </span>
+          );
+        }
+        if (metadata.dpi) {
+          metadataItems.push(<span key="dpi" className="text-xs text-gray-600">DPI: {metadata.dpi}</span>);
+        }
+        break;
+
+      case 'photography':
+        if (metadata.camera) {
+          metadataItems.push(<span key="camera" className="text-xs text-gray-600">Camera: {metadata.camera}</span>);
+        }
+        if (metadata.lens) {
+          metadataItems.push(<span key="lens" className="text-xs text-gray-600">Lens: {metadata.lens}</span>);
+        }
+        if (metadata.settings) {
+          const settings = [];
+          if (metadata.settings.aperture) settings.push(`f/${metadata.settings.aperture}`);
+          if (metadata.settings.shutterSpeed) settings.push(metadata.settings.shutterSpeed);
+          if (metadata.settings.iso) settings.push(`ISO ${metadata.settings.iso}`);
+          if (settings.length > 0) {
+            metadataItems.push(<span key="settings" className="text-xs text-gray-600">{settings.join(' • ')}</span>);
+          }
+        }
+        if (metadata.location) {
+          metadataItems.push(<span key="location" className="text-xs text-gray-600">Location: {metadata.location}</span>);
+        }
+        break;
+
+      case 'music':
+        if (metadata.genre) {
+          metadataItems.push(<span key="genre" className="text-xs text-gray-600">Genre: {metadata.genre}</span>);
+        }
+        if (metadata.bpm) {
+          metadataItems.push(<span key="bpm" className="text-xs text-gray-600">BPM: {metadata.bpm}</span>);
+        }
+        if (metadata.key) {
+          metadataItems.push(<span key="key" className="text-xs text-gray-600">Key: {metadata.key}</span>);
+        }
+        if (metadata.instruments && metadata.instruments.length > 0) {
+          metadataItems.push(<span key="instruments" className="text-xs text-gray-600">Instruments: {metadata.instruments.join(', ')}</span>);
+        }
+        break;
+
+      case 'video':
+        if (metadata.resolution && metadata.resolution.width && metadata.resolution.height) {
+          metadataItems.push(
+            <span key="resolution" className="text-xs text-gray-600">
+              Resolution: {metadata.resolution.width}×{metadata.resolution.height}px
+            </span>
+          );
+        }
+        if (metadata.fps) {
+          metadataItems.push(<span key="fps" className="text-xs text-gray-600">FPS: {metadata.fps}</span>);
+        }
+        if (metadata.software) {
+          metadataItems.push(<span key="software" className="text-xs text-gray-600">Software: {metadata.software}</span>);
+        }
+        break;
+    }
+
+    if (metadataItems.length === 0) return null;
+
+    return (
+      <div className="flex flex-wrap gap-2 mb-3">
+        {metadataItems}
+      </div>
+    );
   };
 
   return (
@@ -297,6 +406,9 @@ export default function PublicGallery() {
                         {file.description}
                       </p>
                     )}
+                    
+                    {/* Metadata */}
+                    {file.metadata && renderMetadata(file.metadata, file.category)}
                     
                     {/* Stats */}
                     <div className="flex items-center justify-between text-sm text-gray-500">
