@@ -462,6 +462,7 @@ export class DatabaseStorage implements IStorage {
         category: portfolioFiles.category,
         isPublic: portfolioFiles.isPublic,
         isSold: portfolioFiles.isSold,
+        metadata: portfolioFiles.metadata,
         thumbnailUrl: portfolioFiles.thumbnailUrl,
         uploadedAt: portfolioFiles.uploadedAt,
         artistName: users.firstName,

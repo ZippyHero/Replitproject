@@ -363,6 +363,7 @@ export const portfolioFiles = pgTable("portfolio_files", {
   category: varchar("category"), // 'digital_art', 'traditional_art', 'video', 'music', etc.
   isPublic: boolean("is_public").default(false), // Privacy setting
   isSold: boolean("is_sold").default(false), // Sold status for artwork
+  metadata: jsonb("metadata").default({}), // Category-specific metadata
   thumbnailUrl: varchar("thumbnail_url"),
   uploadedAt: timestamp("uploaded_at").defaultNow(),
 });
@@ -418,3 +419,82 @@ export type InsertPremiumContent = z.infer<typeof insertPremiumContentSchema>;
 export type PremiumContent = typeof premiumContent.$inferSelect;
 export type InsertMessage = z.infer<typeof insertMessageSchema>;
 export type Message = typeof messages.$inferSelect;
+
+// Category-specific metadata schemas
+export const traditionalArtMetadataSchema = z.object({
+  medium: z.string().min(1).max(100).optional(),
+  size: z.object({
+    length: z.number().positive(),
+    width: z.number().positive(),
+    unit: z.enum(['in', 'cm'])
+  }).optional(),
+  framed: z.boolean().optional(),
+  creationDate: z.string().optional()
+});
+
+export const digitalArtMetadataSchema = z.object({
+  software: z.string().min(1).max(100).optional(),
+  resolution: z.object({
+    width: z.number().positive(),
+    height: z.number().positive()
+  }).optional(),
+  dpi: z.number().positive().optional(),
+  layers: z.number().positive().optional()
+});
+
+export const photographyMetadataSchema = z.object({
+  camera: z.string().min(1).max(100).optional(),
+  lens: z.string().min(1).max(100).optional(),
+  settings: z.object({
+    aperture: z.string().optional(),
+    shutterSpeed: z.string().optional(),
+    iso: z.number().positive().optional()
+  }).optional(),
+  location: z.string().min(1).max(200).optional()
+});
+
+export const musicMetadataSchema = z.object({
+  genre: z.string().min(1).max(50).optional(),
+  bpm: z.number().positive().optional(),
+  key: z.string().min(1).max(10).optional(),
+  instruments: z.array(z.string()).optional()
+});
+
+export const videoMetadataSchema = z.object({
+  resolution: z.object({
+    width: z.number().positive(),
+    height: z.number().positive()
+  }).optional(),
+  fps: z.number().positive().optional(),
+  software: z.string().min(1).max(100).optional(),
+  duration: z.number().positive().optional()
+});
+
+// Metadata validation by category
+export const metadataSchemaByCategory = {
+  traditional_art: traditionalArtMetadataSchema,
+  digital_art: digitalArtMetadataSchema,
+  photography: photographyMetadataSchema,
+  music: musicMetadataSchema,
+  video: videoMetadataSchema,
+  graphic_design: digitalArtMetadataSchema, // Uses same fields as digital art
+  illustration: digitalArtMetadataSchema,
+  concept_art: digitalArtMetadataSchema,
+  sculpture: traditionalArtMetadataSchema, // Uses same fields as traditional art
+  mixed_media: traditionalArtMetadataSchema
+} as const;
+
+export type CategoryMetadata = {
+  traditional_art: z.infer<typeof traditionalArtMetadataSchema>;
+  digital_art: z.infer<typeof digitalArtMetadataSchema>;
+  photography: z.infer<typeof photographyMetadataSchema>;
+  music: z.infer<typeof musicMetadataSchema>;
+  video: z.infer<typeof videoMetadataSchema>;
+};
+
+// Portfolio file update schema
+export const updatePortfolioFileSchema = z.object({
+  title: z.string().min(1).max(200).optional(),
+  description: z.string().max(1000).optional(),
+  metadata: z.record(z.unknown()).optional() // Will be validated by category-specific schema
+});
