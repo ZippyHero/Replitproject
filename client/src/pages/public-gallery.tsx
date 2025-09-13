@@ -75,20 +75,7 @@ export default function PublicGallery() {
         throw new Error('Failed to fetch public gallery files');
       }
       
-      const data = await response.json();
-      
-      // Debug: Log the received data
-      if (data && data.length > 0) {
-        console.log("[FRONTEND DEBUG] Sample public gallery file:", {
-          id: data[0].id,
-          title: data[0].title,
-          category: data[0].category,
-          metadata: data[0].metadata,
-          hasMetadata: !!data[0].metadata && Object.keys(data[0].metadata).length > 0
-        });
-      }
-      
-      return data;
+      return response.json();
     }
   });
 
@@ -412,7 +399,7 @@ export default function PublicGallery() {
                       {file.title || file.fileName}
                     </h3>
                     <p className="text-sm text-purple-600 mb-2 font-medium">
-                      by {file.artistName}
+                      Artist {file.artistName}
                     </p>
                     {file.description && (
                       <p className="text-sm text-gray-600 mb-3 line-clamp-2">
@@ -421,11 +408,7 @@ export default function PublicGallery() {
                     )}
                     
                     {/* Metadata */}
-                    {file.metadata && Object.keys(file.metadata).length > 0 ? (
-                      renderMetadata(file.metadata, file.category)
-                    ) : (
-                      <div className="text-xs text-gray-400 mb-2">No metadata available</div>
-                    )}
+                    {file.metadata && renderMetadata(file.metadata, file.category)}
                     
                     {/* Stats */}
                     <div className="flex items-center justify-between text-sm text-gray-500">
