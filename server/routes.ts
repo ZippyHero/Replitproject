@@ -45,7 +45,9 @@ import {
   insertJobSchema,
   insertApplicationSchema,
   insertCommissionSchema,
-  insertMessageSchema 
+  insertMessageSchema,
+  updatePortfolioFileSchema,
+  metadataSchemaByCategory
 } from "@shared/schema";
 
 import path from 'path';
@@ -669,8 +671,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { fileId } = req.params;
       const { title, description, metadata } = req.body;
       
-      // Import the validation schemas
-      const { updatePortfolioFileSchema, metadataSchemaByCategory } = require("@shared/schema");
+      // Use the already imported validation schemas
       
       // Validate basic request body structure
       const validation = updatePortfolioFileSchema.safeParse({ title, description, metadata });
