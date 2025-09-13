@@ -68,6 +68,7 @@ export interface IStorage {
   getPortfolioFiles(portfolioId: string): Promise<PortfolioFile[]>;
   getPortfolioFile(id: string): Promise<PortfolioFile | undefined>;
   updatePortfolioFile(id: string, portfolioId: string, updates: Partial<InsertPortfolioFile>): Promise<PortfolioFile>;
+  markPortfolioFileAsSold(fileId: string, userId: string, isSold: boolean): Promise<PortfolioFile | undefined>;
   deletePortfolioFile(id: string, portfolioId: string): Promise<void>;
   getPublicPortfolioFiles(category?: string, searchQuery?: string, sortBy?: string, limit?: number): Promise<PortfolioFile[]>;
   
@@ -394,6 +395,30 @@ export class DatabaseStorage implements IStorage {
     return updatedFile;
   }
 
+  async markPortfolioFileAsSold(fileId: string, userId: string, isSold: boolean): Promise<PortfolioFile | undefined> {
+    // First check if the user owns this portfolio file
+    const [existingFile] = await db
+      .select()
+      .from(portfolioFiles)
+      .innerJoin(portfolios, eq(portfolioFiles.portfolioId, portfolios.id))
+      .where(and(
+        eq(portfolioFiles.id, fileId),
+        eq(portfolios.userId, userId)
+      ));
+
+    if (!existingFile) {
+      return undefined; // User doesn't own this file
+    }
+
+    const [updatedFile] = await db
+      .update(portfolioFiles)
+      .set({ isSold })
+      .where(eq(portfolioFiles.id, fileId))
+      .returning();
+    
+    return updatedFile;
+  }
+
   async deletePortfolioFile(id: string, portfolioId: string): Promise<void> {
     await db
       .delete(portfolioFiles)
@@ -436,6 +461,7 @@ export class DatabaseStorage implements IStorage {
         description: portfolioFiles.description,
         category: portfolioFiles.category,
         isPublic: portfolioFiles.isPublic,
+        isSold: portfolioFiles.isSold,
         thumbnailUrl: portfolioFiles.thumbnailUrl,
         uploadedAt: portfolioFiles.uploadedAt,
         artistName: users.firstName,

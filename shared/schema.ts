@@ -362,6 +362,7 @@ export const portfolioFiles = pgTable("portfolio_files", {
   description: text("description"),
   category: varchar("category"), // 'digital_art', 'traditional_art', 'video', 'music', etc.
   isPublic: boolean("is_public").default(false), // Privacy setting
+  isSold: boolean("is_sold").default(false), // Sold status for artwork
   thumbnailUrl: varchar("thumbnail_url"),
   uploadedAt: timestamp("uploaded_at").defaultNow(),
 });
