@@ -465,7 +465,7 @@ export class DatabaseStorage implements IStorage {
         metadata: portfolioFiles.metadata,
         thumbnailUrl: portfolioFiles.thumbnailUrl,
         uploadedAt: portfolioFiles.uploadedAt,
-        artistName: users.firstName,
+        artistName: sql<string>`CONCAT(${users.firstName}, ' ', ${users.lastName})`,
         artistId: users.id,
       })
       .from(portfolioFiles)
