@@ -262,7 +262,7 @@ export default function UserGallery() {
                       
                       {/* Visibility indicator */}
                       <div className="absolute top-2 right-2">
-                        <Badge variant={file.isPublic ? "secondary" : "outline"} className="bg-white/90">
+                        <Badge variant="outline" className="bg-white/90">
                           {file.isPublic ? <Eye className="w-3 h-3 mr-1" /> : <EyeOff className="w-3 h-3 mr-1" />}
                           {file.isPublic ? 'Public' : 'Private'}
                         </Badge>
