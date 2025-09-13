@@ -297,8 +297,10 @@ export default function UserGallery() {
                               isPublic: !file.isPublic
                             })}
                             data-testid={`button-toggle-visibility-${file.id}`}
+                            disabled={toggleVisibilityMutation.isPending}
                           >
-                            {file.isPublic ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
+                            {file.isPublic ? <EyeOff className="w-3 h-3 mr-2" /> : <Eye className="w-3 h-3 mr-2" />}
+                            {file.isPublic ? 'Make Private' : 'Make Public'}
                           </Button>
                           <Button
                             size="sm"
