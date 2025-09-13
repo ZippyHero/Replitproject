@@ -771,7 +771,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         description: file.description || '',
         artistName: file.artistName || 'Unknown Artist',
         artistId: file.artistId,
-        uploadedAt: file.uploadedAt?.toISOString() || new Date().toISOString()
+        uploadedAt: file.uploadedAt?.toISOString() || new Date().toISOString(),
+        isSold: file.isSold || false
       }));
 
       res.json(transformedFiles);
