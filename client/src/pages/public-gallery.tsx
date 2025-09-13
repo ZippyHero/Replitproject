@@ -75,7 +75,20 @@ export default function PublicGallery() {
         throw new Error('Failed to fetch public gallery files');
       }
       
-      return response.json();
+      const data = await response.json();
+      
+      // Debug: Log the received data
+      if (data && data.length > 0) {
+        console.log("[FRONTEND DEBUG] Sample public gallery file:", {
+          id: data[0].id,
+          title: data[0].title,
+          category: data[0].category,
+          metadata: data[0].metadata,
+          hasMetadata: !!data[0].metadata && Object.keys(data[0].metadata).length > 0
+        });
+      }
+      
+      return data;
     }
   });
 
@@ -408,7 +421,11 @@ export default function PublicGallery() {
                     )}
                     
                     {/* Metadata */}
-                    {file.metadata && renderMetadata(file.metadata, file.category)}
+                    {file.metadata && Object.keys(file.metadata).length > 0 ? (
+                      renderMetadata(file.metadata, file.category)
+                    ) : (
+                      <div className="text-xs text-gray-400 mb-2">No metadata available</div>
+                    )}
                     
                     {/* Stats */}
                     <div className="flex items-center justify-between text-sm text-gray-500">
