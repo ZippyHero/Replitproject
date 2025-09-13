@@ -169,7 +169,23 @@ function EditMetadataModal({ file, onSuccess }: { file: MediaFile; onSuccess: ()
   });
 
   const onSubmit = (data: EditFileFormData) => {
-    updateFileMutation.mutate(data);
+    // Clean up metadata to match schema requirements
+    const cleanedData = { ...data };
+    
+    if (cleanedData.metadata) {
+      // For traditional art, only include size if both length and width are provided
+      if (file.category === 'traditional_art' || file.category === 'sculpture' || file.category === 'mixed_media') {
+        const metadata = cleanedData.metadata as any;
+        if (metadata.size) {
+          // Only include size object if both length and width are provided
+          if (!metadata.size.length || !metadata.size.width) {
+            delete metadata.size;
+          }
+        }
+      }
+    }
+    
+    updateFileMutation.mutate(cleanedData);
   };
 
   const renderCategorySpecificFields = () => {
