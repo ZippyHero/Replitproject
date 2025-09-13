@@ -525,6 +525,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { id } = req.params;
       const files = await storage.getPortfolioFiles(id);
       
+      // Debug: Log the actual isPublic values
+      console.log('🔍 Portfolio files debug:', files.map(f => ({ id: f.id, fileName: f.fileName, isPublic: f.isPublic })));
+      
       // Transform file URLs to use secure endpoints
       const filesWithSecureUrls = files.map(file => ({
         ...file,

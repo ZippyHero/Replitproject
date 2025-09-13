@@ -262,10 +262,23 @@ export default function UserGallery() {
                       
                       {/* Visibility indicator */}
                       <div className="absolute top-2 right-2 isolate">
-                        <Badge variant="outline" className="bg-white text-black border border-gray-400 mix-blend-normal [color:#000!important]">
-                          {file.isPublic ? <Eye className="w-3 h-3 mr-1" /> : <EyeOff className="w-3 h-3 mr-1" />}
-                          {file.isPublic ? 'Public' : 'Private'}
-                        </Badge>
+                        <div 
+                          style={{ 
+                            backgroundColor: '#ffffff', 
+                            color: '#000000', 
+                            border: '1px solid #9ca3af',
+                            borderRadius: '0.375rem',
+                            padding: '0.25rem 0.5rem',
+                            fontSize: '0.75rem',
+                            fontWeight: '500',
+                            display: 'flex',
+                            alignItems: 'center',
+                            mixBlendMode: 'normal'
+                          }}
+                        >
+                          <Eye className="w-3 h-3 mr-1" />
+                          Public TEST
+                        </div>
                       </div>
                       
                       {/* Duration for media files */}
