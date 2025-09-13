@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/useAuth";
 import { useLocation } from "wouter";
+import { apiRequest } from "@/lib/queryClient";
 import Navigation from "@/components/navigation";
 import AIAssistant from "@/components/ai-assistant";
 import { 
@@ -26,7 +27,9 @@ import {
   Heart,
   MessageCircle,
   Search,
-  X
+  X,
+  ShoppingCart,
+  CheckCircle
 } from "lucide-react";
 
 interface PublicMediaFile {
@@ -42,6 +45,7 @@ interface PublicMediaFile {
   artistName: string;
   artistId: string;
   uploadedAt: string;
+  isSold: boolean;
 }
 
 // Helper functions defined first to avoid initialization issues
@@ -78,12 +82,13 @@ const getCategoryIcon = (category: string) => {
 };
 
 export default function Gallery() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const [, setLocation] = useLocation();
   const [loadingMore, setLoadingMore] = useState(false);
   const [displayedItems, setDisplayedItems] = useState(16);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
+  const queryClient = useQueryClient();
 
   // Category definitions (matching database categories)
   const categories = [
@@ -115,18 +120,47 @@ export default function Gallery() {
     }
   });
 
+  // Mutation to toggle sold status
+  const toggleSoldMutation = useMutation({
+    mutationFn: async ({ fileId, isSold }: { fileId: string, isSold: boolean }) => {
+      const response = await fetch(`/api/portfolio-files/${fileId}/sold`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ isSold })
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to update sold status');
+      }
+      
+      return response.json();
+    },
+    onSuccess: () => {
+      // Invalidate queries to refresh the gallery
+      queryClient.invalidateQueries({ queryKey: ['/api/gallery/public'] });
+    },
+    onError: (error) => {
+      console.error('Error toggling sold status:', error);
+    }
+  });
+
   // Transform real data to match gallery display format
   const galleryItems = (publicFiles as PublicMediaFile[]).map((file: PublicMediaFile, index: number) => ({
     id: parseInt(file.id.substring(0, 8), 16) || index + 1, // Convert UUID to number for display
+    originalId: file.id, // Keep original ID for API calls
     title: file.title || file.fileName,
     artist: file.artistName,
+    artistId: file.artistId,
     category: file.category,
     gradient: getCategoryGradient(file.category),
     icon: getCategoryIcon(file.category),
     likes: Math.floor(Math.random() * 300) + 50, // Placeholder engagement data
     comments: Math.floor(Math.random() * 100) + 5,
     fileUrl: file.fileUrl,
-    fileType: file.fileType
+    fileType: file.fileType,
+    isSold: file.isSold
   })).slice(0, displayedItems);
   
   const filteredItems = galleryItems;
@@ -213,18 +247,53 @@ export default function Gallery() {
         <div className="grid grid-cols-4 gap-4 mb-12" data-testid="gallery-grid">
           {galleryItems.map((item, index) => {
             const IconComponent = item.icon;
+            const isOwnedByUser = isAuthenticated && user && item.artistId === user.id;
+            
             return (
               <div 
                 key={item.id}
-                className={`aspect-square bg-gradient-to-br ${item.gradient} rounded-lg overflow-hidden cursor-pointer hover:scale-105 transition-transform duration-300 group`}
+                className={`aspect-square bg-gradient-to-br ${item.gradient} rounded-lg overflow-hidden cursor-pointer hover:scale-105 transition-transform duration-300 group relative ${item.isSold ? 'opacity-75' : ''}`}
                 data-testid={`gallery-item-${index}`}
                 onClick={() => setLocation("/public-gallery")}
               >
                 <div className="h-full flex flex-col relative p-3">
-                  <div className="absolute inset-0 bg-black/10 group-hover:bg-black/5 transition-colors"></div>
+                  <div className={`absolute inset-0 ${item.isSold ? 'bg-black/30' : 'bg-black/10'} group-hover:bg-black/5 transition-colors`}></div>
                   
-                  {/* Heart Favorite Button */}
-                  <div className="absolute top-2 right-2 z-20">
+                  {/* Sold Badge */}
+                  {item.isSold && (
+                    <div className="absolute top-2 left-2 z-20">
+                      <div className="bg-red-500 text-white text-xs px-2 py-1 rounded-full font-semibold shadow-lg">
+                        SOLD
+                      </div>
+                    </div>
+                  )}
+                  
+                  {/* Owner Controls (Top Right) */}
+                  <div className="absolute top-2 right-2 z-20 flex flex-col gap-1">
+                    {/* Sold Toggle Button (Only for owners) */}
+                    {isOwnedByUser && (
+                      <button 
+                        className="p-1 rounded-full bg-black/30 hover:bg-black/50 transition-colors"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleSoldMutation.mutate({ 
+                            fileId: item.originalId, 
+                            isSold: !item.isSold 
+                          });
+                        }}
+                        disabled={toggleSoldMutation.isPending}
+                        data-testid={`toggle-sold-${item.id}`}
+                        title={item.isSold ? 'Mark as available' : 'Mark as sold'}
+                      >
+                        {item.isSold ? (
+                          <CheckCircle className="w-4 h-4 text-green-400" />
+                        ) : (
+                          <ShoppingCart className="w-4 h-4 text-white/90 hover:text-green-400 transition-colors" />
+                        )}
+                      </button>
+                    )}
+                    
+                    {/* Heart Favorite Button */}
                     <button 
                       className="p-1 rounded-full bg-black/20 hover:bg-black/40 transition-colors"
                       onClick={(e) => {
@@ -243,6 +312,9 @@ export default function Gallery() {
                       <IconComponent className="w-8 h-8 mx-auto mb-2 text-white/90" />
                       <p className="text-xs font-medium truncate px-1">{item.title}</p>
                       <p className="text-xs text-white/70 truncate px-1 mt-1">{item.artist}</p>
+                      {item.isSold && (
+                        <p className="text-xs text-red-200 truncate px-1 mt-1">• Sold</p>
+                      )}
                     </div>
                   </div>
 

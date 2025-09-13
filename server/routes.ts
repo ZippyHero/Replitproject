@@ -619,6 +619,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Mark artwork as sold/not sold
+  app.patch('/api/portfolio-files/:fileId/sold', isAuthenticated, async (req, res) => {
+    try {
+      const { fileId } = req.params;
+      const { isSold } = req.body;
+      
+      // Validate request body
+      const soldSchema = z.object({
+        isSold: z.boolean()
+      });
+      
+      const validation = soldSchema.safeParse({ isSold });
+      if (!validation.success) {
+        return res.status(400).json({ message: "Invalid request body. isSold must be a boolean." });
+      }
+
+      // Get current user ID
+      const sessionUser = (req.session as any)?.user;
+      let currentUserId: string | null = null;
+      
+      if (sessionUser) {
+        currentUserId = sessionUser.id;
+      } else if (req.isAuthenticated && req.isAuthenticated() && req.user) {
+        currentUserId = (req.user as any).claims?.sub;
+      }
+
+      if (!currentUserId) {
+        return res.status(401).json({ message: "Authentication required" });
+      }
+
+      const updatedFile = await storage.markPortfolioFileAsSold(fileId, currentUserId, isSold);
+      
+      if (!updatedFile) {
+        return res.status(404).json({ message: "File not found or you don't have permission to modify it" });
+      }
+      
+      res.json(updatedFile);
+    } catch (error) {
+      console.error("Error updating sold status:", error);
+      res.status(500).json({ message: "Failed to update sold status" });
+    }
+  });
+
   app.delete('/api/portfolios/:portfolioId/files/:fileId', isAuthenticated, async (req, res) => {
     try {
       const { portfolioId, fileId } = req.params;
