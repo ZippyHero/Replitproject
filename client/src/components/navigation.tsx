@@ -53,6 +53,11 @@ export default function Navigation() {
               <Link href="/gallery" className={getNavLinkClass("/gallery")} data-testid="nav-gallery">
                 Gallery
               </Link>
+              {isAuthenticated && user && (
+                <Link href="/user-gallery" className={getNavLinkClass("/user-gallery")} data-testid="nav-my-gallery">
+                  My Gallery
+                </Link>
+              )}
               <Link href="/promotion" className={getNavLinkClass("/promotion")} data-testid="nav-promotion">
                 Forum
               </Link>
@@ -147,6 +152,9 @@ export default function Navigation() {
               <Link href="/jobs" className={getNavLinkClass("/jobs", true)} data-testid="mobile-nav-find-jobs">Job Board</Link>
               <Link href="/commission" className={getNavLinkClass("/commission", true)} data-testid="mobile-nav-post-commission">Commission Work</Link>
               <Link href="/gallery" className={getNavLinkClass("/gallery", true)} data-testid="mobile-nav-gallery">Gallery</Link>
+              {isAuthenticated && user && (
+                <Link href="/user-gallery" className={getNavLinkClass("/user-gallery", true)} data-testid="mobile-nav-my-gallery">My Gallery</Link>
+              )}
               <Link href="/promotion" className={getNavLinkClass("/promotion", true)} data-testid="mobile-nav-promotion">Forum</Link>
               <Link href="/about" className={getNavLinkClass("/about", true)} data-testid="mobile-nav-about-us">About Us</Link>
               {user?.role === 'admin' && (
