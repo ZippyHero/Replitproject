@@ -671,11 +671,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { fileId } = req.params;
       const { title, description, metadata } = req.body;
       
+      console.log("[DEBUG] Metadata update request:", { fileId, title, description, metadata });
+      
       // Use the already imported validation schemas
       
       // Validate basic request body structure
       const validation = updatePortfolioFileSchema.safeParse({ title, description, metadata });
       if (!validation.success) {
+        console.log("[DEBUG] Basic validation failed:", validation.error.errors);
         return res.status(400).json({ 
           message: "Invalid request body", 
           errors: validation.error.errors 
@@ -710,15 +713,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // If metadata is provided, validate it against the category-specific schema
       if (metadata && currentFile.category) {
+        console.log("[DEBUG] Validating metadata for category:", currentFile.category);
         const categorySchema = metadataSchemaByCategory[currentFile.category as keyof typeof metadataSchemaByCategory];
         if (categorySchema) {
+          console.log("[DEBUG] Found schema for category, validating metadata:", metadata);
           const metadataValidation = categorySchema.safeParse(metadata);
           if (!metadataValidation.success) {
+            console.log("[DEBUG] Category metadata validation failed:", metadataValidation.error.errors);
             return res.status(400).json({ 
               message: `Invalid metadata for category '${currentFile.category}'`, 
               errors: metadataValidation.error.errors 
             });
           }
+        } else {
+          console.log("[DEBUG] No schema found for category:", currentFile.category);
         }
       }
 
