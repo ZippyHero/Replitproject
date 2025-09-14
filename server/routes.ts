@@ -1267,14 +1267,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const isOwner = currentUserId === userId;
 
-      // Get portfolio files - simplified version for debugging
+      // Get portfolio files based on ownership
       console.log('🔍 Starting portfolio fetch for user:', userId);
+      console.log('👤 Current user:', currentUserId);
+      console.log('🔐 Is owner:', isOwner);
       
       let portfolioItems: any[] = [];
       try {
-        // Simplified: just get public portfolio files for now
-        const portfolioFiles = await storage.getUserPublicPortfolioFiles(userId);
-        console.log('🌍 Public portfolio files found:', portfolioFiles.length);
+        let portfolioFiles;
+        
+        if (isOwner) {
+          // Profile owner: get ALL portfolio files (public + private)
+          console.log('🔓 Owner access: fetching ALL portfolio files...');
+          portfolioFiles = await storage.getUserAllPortfolioFiles(userId);
+          console.log('🔓 All portfolio files found:', portfolioFiles.length);
+        } else {
+          // Public user: get only public portfolio files
+          console.log('🌍 Public access: fetching PUBLIC portfolio files only...');
+          portfolioFiles = await storage.getUserPublicPortfolioFiles(userId);
+          console.log('🌍 Public portfolio files found:', portfolioFiles.length);
+        }
         
         // Map to simple format
         portfolioItems = portfolioFiles.map((file, index) => ({
@@ -1289,18 +1301,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }));
         
         console.log('✅ Mapped portfolio items:', portfolioItems.length);
+        console.log('📊 Privacy breakdown:', {
+          total: portfolioItems.length,
+          public: portfolioItems.filter(item => item.isPublic).length,
+          private: portfolioItems.filter(item => !item.isPublic).length
+        });
       } catch (error) {
         console.error('❌ Error fetching portfolio files:', error);
         portfolioItems = []; // Default to empty array
       }
 
-      // Add portfolio items to the profile response
+      // Add portfolio items and ownership info to the profile response
       const profileWithPortfolio = {
         ...profile,
-        portfolioItems: portfolioItems
+        portfolioItems: portfolioItems,
+        isOwner: isOwner
       };
 
-      console.log('📤 Sending response with portfolioItems:', portfolioItems.length);
+      console.log('📤 Sending response with portfolioItems:', portfolioItems.length, 'isOwner:', isOwner);
       res.json(profileWithPortfolio);
     } catch (error) {
       console.error('Error fetching artist profile:', error);
