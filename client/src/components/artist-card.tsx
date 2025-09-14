@@ -70,12 +70,12 @@ export default function ArtistCard({ artist }: ArtistCardProps) {
           <img 
             src={artist.user.profileImageUrl} 
             alt={`${artist.displayName} profile picture`}
-            className="w-full h-full object-cover z-10"
+            className="w-full h-full object-contain z-10"
             data-testid="artist-cover-image"
           />
         ) : (
           <div className="text-6xl font-bold text-primary/20 z-10" data-testid="artist-cover">
-            {formatSpecialty(artist.specialty).charAt(0)}
+            {getUserInitials()}
           </div>
         )}
         {artist.user?.isVerified && (
