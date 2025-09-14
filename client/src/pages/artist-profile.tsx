@@ -38,19 +38,7 @@ export default function ArtistProfile() {
   const { toast } = useToast();
   const [, setLocation] = useLocation();
 
-  useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
-      toast({
-        title: "Unauthorized",
-        description: "You are logged out. Logging in again...",
-        variant: "destructive",
-      });
-      setTimeout(() => {
-        window.location.href = "/api/login";
-      }, 500);
-      return;
-    }
-  }, [isAuthenticated, isLoading, toast]);
+  // Artist profiles are now publicly viewable - no authentication required
 
   const { data: artistProfile, isLoading: profileLoading, error } = useQuery({
     queryKey: ["/api/artist-profiles", userId],
@@ -66,17 +54,14 @@ export default function ArtistProfile() {
     enabled: !!userId,
   });
 
-  // Handle unauthorized errors
+  // Handle other errors (authentication not required for public artist profiles)
   useEffect(() => {
-    if (error && isUnauthorizedError(error as Error)) {
+    if (error && !isUnauthorizedError(error as Error)) {
       toast({
-        title: "Unauthorized",
-        description: "You are logged out. Logging in again...",
+        title: "Error",
+        description: "Failed to load artist profile. Please try again.",
         variant: "destructive",
       });
-      setTimeout(() => {
-        window.location.href = "/api/login";
-      }, 500);
     }
   }, [error, toast]);
 
@@ -135,9 +120,7 @@ export default function ArtistProfile() {
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="text-center py-12" data-testid="error-state">
             <p className="text-neutral-500 mb-4">
-              {isUnauthorizedError(error as Error) 
-                ? "Please log in to view artist profiles" 
-                : "Artist profile not found or failed to load."}
+              Artist profile not found or failed to load.
             </p>
             <Button onClick={() => setLocation("/browse-artists")} data-testid="back-button">
               Back to Artists
