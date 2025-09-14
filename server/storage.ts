@@ -71,6 +71,7 @@ export interface IStorage {
   markPortfolioFileAsSold(fileId: string, userId: string, isSold: boolean): Promise<PortfolioFile | undefined>;
   deletePortfolioFile(id: string, portfolioId: string): Promise<void>;
   getPublicPortfolioFiles(category?: string, searchQuery?: string, sortBy?: string, limit?: number): Promise<PortfolioFile[]>;
+  getUserPublicPortfolioFiles(userId: string): Promise<PortfolioFile[]>;
   
   // User document operations (resumes and cover letters)
   addUserDocument(document: InsertUserDocument): Promise<UserDocument>;
@@ -474,6 +475,42 @@ export class DatabaseStorage implements IStorage {
       .where(and(...whereConditions))
       .orderBy(desc(portfolioFiles.uploadedAt))
       .limit(limit);
+
+    return await query;
+  }
+
+  async getUserPublicPortfolioFiles(userId: string): Promise<PortfolioFile[]> {
+    // Get public portfolio files for a specific user
+    const whereConditions = [
+      eq(portfolioFiles.isPublic, true),
+      eq(portfolios.userId, userId)
+    ];
+
+    const query = db
+      .select({
+        id: portfolioFiles.id,
+        portfolioId: portfolioFiles.portfolioId,
+        fileName: portfolioFiles.fileName,
+        fileUrl: portfolioFiles.fileUrl,
+        fileType: portfolioFiles.fileType,
+        fileSize: portfolioFiles.fileSize,
+        duration: portfolioFiles.duration,
+        title: portfolioFiles.title,
+        description: portfolioFiles.description,
+        category: portfolioFiles.category,
+        isPublic: portfolioFiles.isPublic,
+        isSold: portfolioFiles.isSold,
+        metadata: portfolioFiles.metadata,
+        thumbnailUrl: portfolioFiles.thumbnailUrl,
+        uploadedAt: portfolioFiles.uploadedAt,
+        artistName: sql<string>`CONCAT(${users.firstName}, ' ', ${users.lastName})`,
+        artistId: users.id,
+      })
+      .from(portfolioFiles)
+      .innerJoin(portfolios, eq(portfolioFiles.portfolioId, portfolios.id))
+      .innerJoin(users, eq(portfolios.userId, users.id))
+      .where(and(...whereConditions))
+      .orderBy(desc(portfolioFiles.uploadedAt));
 
     return await query;
   }

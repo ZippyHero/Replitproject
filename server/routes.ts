@@ -1254,7 +1254,54 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!profile) {
         return res.status(404).json({ message: 'Artist profile not found' });
       }
-      res.json(profile);
+
+      // Determine if the requester is the owner of the profile
+      const sessionUser = (req.session as any)?.user;
+      let currentUserId: string | null = null;
+      
+      if (sessionUser) {
+        currentUserId = sessionUser.id;
+      } else if (req.isAuthenticated && req.isAuthenticated() && req.user) {
+        currentUserId = (req.user as any).claims?.sub;
+      }
+
+      const isOwner = currentUserId === userId;
+
+      // Get portfolio files - simplified version for debugging
+      console.log('🔍 Starting portfolio fetch for user:', userId);
+      
+      let portfolioItems: any[] = [];
+      try {
+        // Simplified: just get public portfolio files for now
+        const portfolioFiles = await storage.getUserPublicPortfolioFiles(userId);
+        console.log('🌍 Public portfolio files found:', portfolioFiles.length);
+        
+        // Map to simple format
+        portfolioItems = portfolioFiles.map((file, index) => ({
+          id: file.id,
+          title: file.title || file.fileName,
+          description: file.description || '',
+          category: file.category || 'other',
+          isPublic: file.isPublic,
+          sortOrder: index,
+          createdAt: file.uploadedAt,
+          imageUrl: `/api/files/portfolio/${file.id}`
+        }));
+        
+        console.log('✅ Mapped portfolio items:', portfolioItems.length);
+      } catch (error) {
+        console.error('❌ Error fetching portfolio files:', error);
+        portfolioItems = []; // Default to empty array
+      }
+
+      // Add portfolio items to the profile response
+      const profileWithPortfolio = {
+        ...profile,
+        portfolioItems: portfolioItems
+      };
+
+      console.log('📤 Sending response with portfolioItems:', portfolioItems.length);
+      res.json(profileWithPortfolio);
     } catch (error) {
       console.error('Error fetching artist profile:', error);
       res.status(500).json({ message: 'Failed to fetch artist profile' });
