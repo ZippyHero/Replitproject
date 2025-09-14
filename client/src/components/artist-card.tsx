@@ -159,7 +159,7 @@ export default function ArtistCard({ artist }: ArtistCardProps) {
               disabled={!artist.userId}
               data-testid="view-profile-button"
             >
-              View Profile
+              View Profile/Portfolio
             </Button>
           </div>
         </div>
