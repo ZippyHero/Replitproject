@@ -101,16 +101,12 @@ export default function ArtistProfile() {
     }
   };
 
-  if (isLoading || profileLoading) {
+  if (profileLoading) {
     return (
       <div className="min-h-screen bg-neutral-50 flex items-center justify-center" data-testid="loading-spinner">
         <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary"></div>
       </div>
     );
-  }
-
-  if (!isAuthenticated) {
-    return null; // Will redirect to login
   }
 
   if (error) {
