@@ -66,9 +66,18 @@ export default function ArtistCard({ artist }: ArtistCardProps) {
       {/* Portfolio Cover */}
       <div className="h-48 bg-gradient-to-br from-primary/10 via-secondary/5 to-accent/10 flex items-center justify-center relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-transparent to-black/20"></div>
-        <div className="text-6xl font-bold text-primary/20 z-10" data-testid="artist-cover">
-          {formatSpecialty(artist.specialty).charAt(0)}
-        </div>
+        {artist.user?.profileImageUrl ? (
+          <img 
+            src={artist.user.profileImageUrl} 
+            alt={`${artist.displayName} profile picture`}
+            className="w-full h-full object-cover z-10"
+            data-testid="artist-cover-image"
+          />
+        ) : (
+          <div className="text-6xl font-bold text-primary/20 z-10" data-testid="artist-cover">
+            {formatSpecialty(artist.specialty).charAt(0)}
+          </div>
+        )}
         {artist.user?.isVerified && (
           <Badge className="absolute top-3 right-3 bg-accent/90 text-white" data-testid="verified-badge">
             <Shield className="w-3 h-3 mr-1" />
