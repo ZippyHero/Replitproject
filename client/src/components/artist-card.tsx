@@ -48,6 +48,11 @@ export default function ArtistCard({ artist }: ArtistCardProps) {
   };
 
   const handleViewProfile = () => {
+    if (!artist.userId) {
+      console.error('Artist userId is missing:', artist);
+      return;
+    }
+    console.log('Navigating to artist profile:', artist.userId);
     setLocation(`/artist/${artist.userId}`);
   };
 
@@ -146,7 +151,14 @@ export default function ArtistCard({ artist }: ArtistCardProps) {
             <Button variant="ghost" size="sm" className="flex-1" onClick={handleContact} data-testid="contact-artist-button">
               Contact
             </Button>
-            <Button variant="outline" size="sm" className="flex-1" onClick={handleViewProfile} data-testid="view-profile-button">
+            <Button 
+              variant="outline" 
+              size="sm" 
+              className="flex-1" 
+              onClick={handleViewProfile} 
+              disabled={!artist.userId}
+              data-testid="view-profile-button"
+            >
               View Profile
             </Button>
           </div>
