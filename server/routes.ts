@@ -1364,6 +1364,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const profile = await storage.updateArtistProfile(userId, req.body);
+      
+      if (!profile) {
+        console.log('Profile not found for update, creating new profile');
+        const profileData = { 
+          ...req.body, 
+          userId: userId 
+        };
+        const newProfile = await storage.createArtistProfile(profileData);
+        console.log('Profile created successfully:', newProfile.id);
+        res.json(newProfile);
+        return;
+      }
+      
       console.log('Profile updated successfully:', profile.id);
       res.json(profile);
     } catch (error) {
