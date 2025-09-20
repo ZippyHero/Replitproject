@@ -51,3 +51,4 @@ localPort = 43793
 externalPort = 3003
 
 [agent]
+integrations = ["javascript_log_in_with_replit:1.0.0"]
