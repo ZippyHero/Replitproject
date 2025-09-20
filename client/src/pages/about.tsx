@@ -29,10 +29,10 @@ export default function About() {
       specialty: "Platform Strategy"
     },
     {
-      name: "Michael Chen",
+      name: "Ken Buajitti",
       role: "CTO",
       bio: "Tech veteran passionate about building tools that empower creative communities.",
-      avatar: "MC",
+      avatar: "KB",
       specialty: "Technology"
     },
     {
