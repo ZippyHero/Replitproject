@@ -47,7 +47,7 @@ export interface IStorage {
   // Artist profile operations
   createArtistProfile(profile: InsertArtistProfile): Promise<ArtistProfile>;
   getArtistProfile(userId: string): Promise<ArtistProfile | undefined>;
-  updateArtistProfile(userId: string, profile: Partial<InsertArtistProfile>): Promise<ArtistProfile>;
+  updateArtistProfile(userId: string, profile: Partial<InsertArtistProfile>): Promise<ArtistProfile | undefined>;
   getArtistProfiles(limit?: number, offset?: number): Promise<ArtistProfile[]>;
   searchArtistProfiles(query: string, specialty?: string): Promise<ArtistProfile[]>;
   
@@ -223,7 +223,7 @@ export class DatabaseStorage implements IStorage {
     } as any;
   }
 
-  async updateArtistProfile(userId: string, profile: Partial<InsertArtistProfile>): Promise<ArtistProfile> {
+  async updateArtistProfile(userId: string, profile: Partial<InsertArtistProfile>): Promise<ArtistProfile | undefined> {
     const [updatedProfile] = await db
       .update(artistProfiles)
       .set({ ...profile, updatedAt: new Date() })
