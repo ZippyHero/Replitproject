@@ -36,10 +36,10 @@ export default function About() {
       specialty: "Technology"
     },
     {
-      name: "Elena Rodriguez",
+      name: "Jane Doe",
       role: "Head of Artist Relations",
       bio: "Professional artist and advocate for creative professionals worldwide.",
-      avatar: "ER",
+      avatar: "JD",
       specialty: "Community"
     }
   ];
