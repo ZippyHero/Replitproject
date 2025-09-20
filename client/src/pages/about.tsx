@@ -22,10 +22,10 @@ export default function About() {
   };
   const teamMembers = [
     {
-      name: "Sarah Johnson",
+      name: "Dat Cotter-Buajitti",
       role: "CEO & Founder",
       bio: "Former creative director with 10+ years connecting artists with opportunities.",
-      avatar: "SJ",
+      avatar: "DC",
       specialty: "Platform Strategy"
     },
     {
