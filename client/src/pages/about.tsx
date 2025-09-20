@@ -92,7 +92,7 @@ export default function About() {
               ArtConnect was founded with a simple belief: talented artists deserve meaningful opportunities, and great projects need skilled creatives. We're building the bridge between them.
             </p>
             <Button asChild size="lg" data-testid="button-get-started-about">
-              <Link href="/">Join Our Community</Link>
+              <Link href="/">Sign-up to Join Our Community</Link>
             </Button>
           </div>
         </div>
