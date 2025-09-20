@@ -126,7 +126,7 @@ export default function About() {
               </h2>
               <div className="space-y-4 text-lg text-neutral-600" data-testid="story-content">
                 <p>
-                  Founded in 2020, ArtConnect emerged from a shared frustration: talented artists struggling to find legitimate opportunities, while businesses couldn't easily connect with skilled creatives.
+                  Founded in 2025, ArtConnect emerged from a shared frustration: talented artists struggling to find legitimate opportunities, while businesses couldn't easily connect with skilled creatives.
                 </p>
                 <p>
                   Our founders, coming from both creative and tech backgrounds, envisioned a platform that would solve both sides of this problem. We built ArtConnect as more than just a marketplace—it's a community where creativity thrives.
