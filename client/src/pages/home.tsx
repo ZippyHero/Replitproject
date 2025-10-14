@@ -163,7 +163,12 @@ function UserGallerySection() {
 
   // Fetch user's portfolios
   const { data: portfolios = [], isLoading: portfoliosLoading } = useQuery<any[]>({
-    queryKey: ['/api/portfolios'],
+    queryKey: ['portfolios', user?.id],  // Unique per user
+    queryFn: async () => {
+      const response = await fetch('/api/portfolios');
+      if (!response.ok) throw new Error('Failed to fetch portfolios');
+      return response.json();
+    },
     enabled: !!user?.id
   });
 
@@ -407,7 +412,12 @@ export default function Home() {
 
   // Fetch user's portfolios
   const { data: portfolios = [], isLoading: portfoliosLoading } = useQuery<any[]>({
-    queryKey: ['/api/portfolios'],
+    queryKey: ['portfolios', user?.id],  // Unique per user but doesn't affect URL
+    queryFn: async () => {
+      const response = await fetch('/api/portfolios');
+      if (!response.ok) throw new Error('Failed to fetch portfolios');
+      return response.json();
+    },
     enabled: !!user?.id
   });
   
@@ -424,7 +434,7 @@ export default function Home() {
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({
-        queryKey: ['/api/portfolios']
+        queryKey: ['portfolios', user?.id]
       });
     }
   });
