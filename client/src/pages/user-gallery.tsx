@@ -733,8 +733,13 @@ export default function UserGallery() {
   // Fetch portfolio files for the first portfolio (only user's own portfolio)
   const defaultPortfolioId = portfolios[0]?.id;
   const { data: mediaFiles = [], isLoading: filesLoading } = useQuery<MediaFile[]>({
-    queryKey: ['/api/portfolios', defaultPortfolioId, 'files'],
-    enabled: !!defaultPortfolioId
+    queryKey: ['portfolio-files', user?.id, defaultPortfolioId],  // Unique per user
+    queryFn: async () => {
+      const response = await fetch(`/api/portfolios/${defaultPortfolioId}/files`);
+      if (!response.ok) throw new Error('Failed to fetch files');
+      return response.json();
+    },
+    enabled: !!defaultPortfolioId && !!user?.id
   });
 
   const deleteFileMutation = useMutation({
@@ -747,7 +752,7 @@ export default function UserGallery() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: ['/api/portfolios', defaultPortfolioId, 'files']
+        queryKey: ['portfolio-files', user?.id, defaultPortfolioId]
       });
     }
   });
@@ -766,7 +771,7 @@ export default function UserGallery() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: ['/api/portfolios', defaultPortfolioId, 'files']
+        queryKey: ['portfolio-files', user?.id, defaultPortfolioId]
       });
     }
   });
@@ -789,7 +794,7 @@ export default function UserGallery() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: ['/api/portfolios', defaultPortfolioId, 'files']
+        queryKey: ['portfolio-files', user?.id, defaultPortfolioId]
       });
       // Also invalidate public gallery to keep it in sync
       queryClient.invalidateQueries({
@@ -1032,7 +1037,7 @@ export default function UserGallery() {
                             file={file} 
                             onSuccess={() => {
                               queryClient.invalidateQueries({
-                                queryKey: ['/api/portfolios', defaultPortfolioId, 'files']
+                                queryKey: ['portfolio-files', user?.id, defaultPortfolioId]
                               });
                             }}
                           />
@@ -1085,7 +1090,7 @@ export default function UserGallery() {
           onUploadComplete={() => {
             setShowUploader(false);
             queryClient.invalidateQueries({
-              queryKey: ['/api/portfolios', defaultPortfolioId, 'files']
+              queryKey: ['portfolio-files', user?.id, defaultPortfolioId]
             });
           }}
         />
