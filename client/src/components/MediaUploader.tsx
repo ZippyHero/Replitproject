@@ -124,6 +124,11 @@ export function MediaUploader({ portfolioId, onClose, onUploadComplete }: MediaU
 
   const handleUpload = async () => {
     
+    if (!portfolioId) {
+      alert('Portfolio not ready. Please wait a moment and try again.');
+      return;
+    }
+    
     if (files.length === 0) {
       // No files selected for upload
       return;

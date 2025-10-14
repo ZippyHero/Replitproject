@@ -645,11 +645,12 @@ export default function Home() {
               <Button 
                 size="sm" 
                 onClick={() => setShowUploader(true)}
+                disabled={!userPortfolioId || createPortfolioMutation.isPending}
                 className="bg-purple-600 hover:bg-purple-700"
                 data-testid="button-upload-media"
               >
                 <Plus className="w-4 h-4 mr-2" />
-                Upload Media
+                {createPortfolioMutation.isPending ? "Setting up..." : "Upload Media"}
               </Button>
             </CardHeader>
             <CardContent>
