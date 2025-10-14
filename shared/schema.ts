@@ -343,7 +343,7 @@ export type User = typeof users.$inferSelect;
 // Portfolio tables for user file organization
 export const portfolios = pgTable("portfolios", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  userId: varchar("user_id").notNull().references(() => users.id),
+  userId: varchar("user_id").notNull().unique().references(() => users.id),
   name: varchar("name").notNull(),
   description: varchar("description"),
   createdAt: timestamp("created_at").defaultNow(),

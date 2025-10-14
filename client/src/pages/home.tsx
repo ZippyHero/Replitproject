@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { isUnauthorizedError } from "@/lib/authUtils";
@@ -408,44 +408,19 @@ export default function Home() {
   const [bio, setBio] = useState("");
   const [showUploader, setShowUploader] = useState(false);
   const [, setLocation] = useLocation();
-  const hasAttemptedCreate = useRef(false);
 
-  // Fetch user's portfolios
-  const { data: portfolios = [], isLoading: portfoliosLoading } = useQuery<any[]>({
-    queryKey: ['portfolios', user?.id],  // Unique per user but doesn't affect URL
+  // Get or create user's portfolio atomically
+  const { data: portfolio, isLoading: portfolioLoading } = useQuery<any>({
+    queryKey: ['portfolio', user?.id],  // Unique per user
     queryFn: async () => {
-      const response = await fetch('/api/portfolios');
-      if (!response.ok) throw new Error('Failed to fetch portfolios');
+      const response = await fetch('/api/portfolios/current');
+      if (!response.ok) throw new Error('Failed to fetch portfolio');
       return response.json();
     },
     enabled: !!user?.id
   });
   
-  const userPortfolioId = portfolios[0]?.id;
-
-  // Auto-create portfolio if user doesn't have one
-  const createPortfolioMutation = useMutation({
-    mutationFn: async () => {
-      const response = await apiRequest('POST', '/api/portfolios', {
-        name: 'My Portfolio',
-        description: 'My creative works'
-      });
-      return response;
-    },
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({
-        queryKey: ['portfolios', user?.id]
-      });
-    }
-  });
-
-  // Create portfolio automatically if user has none (only once)
-  useEffect(() => {
-    if (!portfoliosLoading && portfolios.length === 0 && user?.id && !hasAttemptedCreate.current) {
-      hasAttemptedCreate.current = true;
-      createPortfolioMutation.mutate();
-    }
-  }, [portfolios, portfoliosLoading, user?.id]);
+  const userPortfolioId = portfolio?.id;
 
   // Load existing bio from user profile
   useEffect(() => {
@@ -655,12 +630,12 @@ export default function Home() {
               <Button 
                 size="sm" 
                 onClick={() => setShowUploader(true)}
-                disabled={!userPortfolioId || createPortfolioMutation.isPending}
+                disabled={!userPortfolioId || portfolioLoading}
                 className="bg-purple-600 hover:bg-purple-700"
                 data-testid="button-upload-media"
               >
                 <Plus className="w-4 h-4 mr-2" />
-                {createPortfolioMutation.isPending ? "Setting up..." : "Upload Media"}
+                {portfolioLoading ? "Loading..." : "Upload Media"}
               </Button>
             </CardHeader>
             <CardContent>

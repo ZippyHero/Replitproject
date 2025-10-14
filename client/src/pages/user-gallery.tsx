@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -693,45 +693,20 @@ export default function UserGallery() {
   const { user, isAuthenticated } = useAuth();
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [showUploader, setShowUploader] = useState(false);
-  const hasAttemptedCreate = useRef(false);
 
-  // Fetch user's portfolios
-  const { data: portfolios = [], isLoading: portfoliosLoading } = useQuery<Portfolio[]>({
-    queryKey: ['portfolios', user?.id],  // Unique per user
+  // Get or create user's portfolio atomically
+  const { data: portfolio, isLoading: portfolioLoading } = useQuery<Portfolio>({
+    queryKey: ['portfolio', user?.id],  // Unique per user
     queryFn: async () => {
-      const response = await fetch('/api/portfolios');
-      if (!response.ok) throw new Error('Failed to fetch portfolios');
+      const response = await fetch('/api/portfolios/current');
+      if (!response.ok) throw new Error('Failed to fetch portfolio');
       return response.json();
     },
     enabled: !!user?.id
   });
 
-  // Auto-create portfolio if user doesn't have one
-  const createPortfolioMutation = useMutation({
-    mutationFn: async () => {
-      const response = await apiRequest('POST', '/api/portfolios', {
-        name: 'My Portfolio',
-        description: 'My creative works'
-      });
-      return response;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ['portfolios', user?.id]
-      });
-    }
-  });
-
-  // Create portfolio automatically if user has none (only once)
-  useEffect(() => {
-    if (!portfoliosLoading && portfolios.length === 0 && user?.id && !hasAttemptedCreate.current) {
-      hasAttemptedCreate.current = true;
-      createPortfolioMutation.mutate();
-    }
-  }, [portfolios, portfoliosLoading, user?.id]);
-
-  // Fetch portfolio files for the first portfolio (only user's own portfolio)
-  const defaultPortfolioId = portfolios[0]?.id;
+  // Fetch portfolio files for the user's portfolio
+  const defaultPortfolioId = portfolio?.id;
   const { data: mediaFiles = [], isLoading: filesLoading } = useQuery<MediaFile[]>({
     queryKey: ['portfolio-files', user?.id, defaultPortfolioId],  // Unique per user
     queryFn: async () => {
@@ -1083,7 +1058,7 @@ export default function UserGallery() {
       </div>
 
       {/* Media Uploader Modal */}
-      {showUploader && (
+      {showUploader && defaultPortfolioId && (
         <MediaUploader
           portfolioId={defaultPortfolioId}
           onClose={() => setShowUploader(false)}
