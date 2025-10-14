@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { isUnauthorizedError } from "@/lib/authUtils";
@@ -161,11 +161,17 @@ function UserGallerySection() {
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [, setLocation] = useLocation();
 
-  // Fetch user's media files
-  const defaultPortfolioId = 'demo-portfolio-123';
+  // Fetch user's portfolios
+  const { data: portfolios = [], isLoading: portfoliosLoading } = useQuery<any[]>({
+    queryKey: ['/api/portfolios', user?.id],
+    enabled: !!user?.id
+  });
+
+  // Fetch user's media files from their own portfolio
+  const defaultPortfolioId = portfolios[0]?.id;
   const { data: mediaFiles = [], isLoading: filesLoading } = useQuery({
     queryKey: ['/api/portfolios', defaultPortfolioId, 'files'],
-    enabled: !!user?.id
+    enabled: !!defaultPortfolioId
   });
 
   const deleteFileMutation = useMutation({
@@ -397,6 +403,39 @@ export default function Home() {
   const [bio, setBio] = useState("");
   const [showUploader, setShowUploader] = useState(false);
   const [, setLocation] = useLocation();
+  const hasAttemptedCreate = useRef(false);
+
+  // Fetch user's portfolios
+  const { data: portfolios = [], isLoading: portfoliosLoading } = useQuery<any[]>({
+    queryKey: ['/api/portfolios', user?.id],
+    enabled: !!user?.id
+  });
+  
+  const userPortfolioId = portfolios[0]?.id;
+
+  // Auto-create portfolio if user doesn't have one
+  const createPortfolioMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest('POST', '/api/portfolios', {
+        name: 'My Portfolio',
+        description: 'My creative works'
+      });
+      return response;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ['/api/portfolios', user?.id]
+      });
+    }
+  });
+
+  // Create portfolio automatically if user has none (only once)
+  useEffect(() => {
+    if (!portfoliosLoading && portfolios.length === 0 && user?.id && !hasAttemptedCreate.current) {
+      hasAttemptedCreate.current = true;
+      createPortfolioMutation.mutate();
+    }
+  }, [portfolios, portfoliosLoading, user?.id]);
 
   // Load existing bio from user profile
   useEffect(() => {
@@ -630,11 +669,11 @@ export default function Home() {
                 </Button>
               </div>
               <MediaUploader
-                portfolioId="demo-portfolio-123"
+                portfolioId={userPortfolioId || ''}
                 onUploadComplete={() => {
                   setShowUploader(false);
                   queryClient.invalidateQueries({
-                    queryKey: ['/api/portfolios', 'demo-portfolio-123', 'files']
+                    queryKey: ['/api/portfolios', userPortfolioId, 'files']
                   });
                 }}
                 onClose={() => setShowUploader(false)}
