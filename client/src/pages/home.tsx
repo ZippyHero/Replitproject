@@ -407,7 +407,7 @@ export default function Home() {
 
   // Fetch user's portfolios
   const { data: portfolios = [], isLoading: portfoliosLoading } = useQuery<any[]>({
-    queryKey: ['/api/portfolios', user?.id],
+    queryKey: ['/api/portfolios'],
     enabled: !!user?.id
   });
   
@@ -422,9 +422,9 @@ export default function Home() {
       });
       return response;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ['/api/portfolios', user?.id]
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ['/api/portfolios']
       });
     }
   });
@@ -674,7 +674,7 @@ export default function Home() {
                 onUploadComplete={() => {
                   setShowUploader(false);
                   queryClient.invalidateQueries({
-                    queryKey: ['/api/portfolios', userPortfolioId, 'files']
+                    queryKey: ['/api/portfolios', 'files']
                   });
                 }}
                 onClose={() => setShowUploader(false)}
