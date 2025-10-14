@@ -163,7 +163,7 @@ function UserGallerySection() {
 
   // Fetch user's portfolios
   const { data: portfolios = [], isLoading: portfoliosLoading } = useQuery<any[]>({
-    queryKey: ['/api/portfolios', user?.id],
+    queryKey: ['/api/portfolios'],
     enabled: !!user?.id
   });
 
