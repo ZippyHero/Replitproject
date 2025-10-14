@@ -161,22 +161,27 @@ function UserGallerySection() {
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [, setLocation] = useLocation();
 
-  // Fetch user's portfolios
-  const { data: portfolios = [], isLoading: portfoliosLoading } = useQuery<any[]>({
-    queryKey: ['portfolios', user?.id],  // Unique per user
+  // Get or create user's portfolio atomically
+  const { data: portfolio, isLoading: portfolioLoading } = useQuery<any>({
+    queryKey: ['portfolio', user?.id],  // Unique per user
     queryFn: async () => {
-      const response = await fetch('/api/portfolios');
-      if (!response.ok) throw new Error('Failed to fetch portfolios');
+      const response = await fetch('/api/portfolios/current');
+      if (!response.ok) throw new Error('Failed to fetch portfolio');
       return response.json();
     },
     enabled: !!user?.id
   });
 
-  // Fetch user's media files from their own portfolio
-  const defaultPortfolioId = portfolios[0]?.id;
+  // Fetch user's media files from their portfolio
+  const defaultPortfolioId = portfolio?.id;
   const { data: mediaFiles = [], isLoading: filesLoading } = useQuery({
-    queryKey: ['/api/portfolios', defaultPortfolioId, 'files'],
-    enabled: !!defaultPortfolioId
+    queryKey: ['portfolio-files', user?.id, defaultPortfolioId],  // Unique per user
+    queryFn: async () => {
+      const response = await fetch(`/api/portfolios/${defaultPortfolioId}/files`);
+      if (!response.ok) throw new Error('Failed to fetch files');
+      return response.json();
+    },
+    enabled: !!defaultPortfolioId && !!user?.id
   });
 
   const deleteFileMutation = useMutation({
@@ -189,7 +194,7 @@ function UserGallerySection() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: ['/api/portfolios', defaultPortfolioId, 'files']
+        queryKey: ['portfolio-files', user?.id, defaultPortfolioId]
       });
     }
   });
@@ -208,7 +213,7 @@ function UserGallerySection() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: ['/api/portfolios', defaultPortfolioId, 'files']
+        queryKey: ['portfolio-files', user?.id, defaultPortfolioId]
       });
     }
   });
