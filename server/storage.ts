@@ -60,6 +60,7 @@ export interface IStorage {
   createPortfolio(portfolio: InsertPortfolio): Promise<Portfolio>;
   getPortfolio(id: string): Promise<Portfolio | undefined>;
   getUserPortfolios(userId: string): Promise<Portfolio[]>;
+  getOrCreateUserPortfolio(userId: string): Promise<Portfolio>;
   updatePortfolio(id: string, userId: string, updates: Partial<InsertPortfolio>): Promise<Portfolio>;
   deletePortfolio(id: string, userId: string): Promise<void>;
   
@@ -337,6 +338,44 @@ export class DatabaseStorage implements IStorage {
       .from(portfolios)
       .where(eq(portfolios.userId, userId))
       .orderBy(desc(portfolios.createdAt));
+  }
+
+  async getOrCreateUserPortfolio(userId: string): Promise<Portfolio> {
+    // Try to get existing portfolio
+    const [existing] = await db
+      .select()
+      .from(portfolios)
+      .where(eq(portfolios.userId, userId))
+      .limit(1);
+    
+    if (existing) {
+      return existing;
+    }
+    
+    // Create new portfolio if none exists
+    // The unique constraint on userId ensures only one portfolio per user
+    try {
+      const [newPortfolio] = await db
+        .insert(portfolios)
+        .values({
+          userId,
+          name: 'My Portfolio',
+          description: 'My creative works'
+        })
+        .returning();
+      return newPortfolio;
+    } catch (error: any) {
+      // If constraint violation, another request created it - fetch it
+      if (error.code === '23505') { // PostgreSQL unique constraint violation
+        const [portfolio] = await db
+          .select()
+          .from(portfolios)
+          .where(eq(portfolios.userId, userId))
+          .limit(1);
+        return portfolio!;
+      }
+      throw error;
+    }
   }
 
   async updatePortfolio(id: string, userId: string, updates: Partial<InsertPortfolio>): Promise<Portfolio> {

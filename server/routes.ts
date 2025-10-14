@@ -456,6 +456,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get or create portfolio atomically
+  app.get('/api/portfolios/current', async (req, res) => {
+    try {
+      // Check demo user first
+      const sessionUser = (req.session as any)?.user;
+      let userId;
+      
+      if (sessionUser) {
+        userId = sessionUser.id;
+      } else if (req.isAuthenticated && req.isAuthenticated() && req.user) {
+        userId = (req.user as any).claims.sub;
+      } else {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      const portfolio = await storage.getOrCreateUserPortfolio(userId);
+      res.json(portfolio);
+    } catch (error) {
+      console.error("Error getting or creating portfolio:", error);
+      res.status(500).json({ message: "Failed to get or create portfolio" });
+    }
+  });
+
   app.post('/api/portfolios', async (req, res) => {
     try {
       // Check demo user first
