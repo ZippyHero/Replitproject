@@ -869,10 +869,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         title: file.title || file.fileName,
         description: file.description || '',
         metadata: file.metadata || {},
+        price: file.price || null,
         artistName: file.artistName || 'Unknown Artist',
         artistId: file.artistId,
         uploadedAt: file.uploadedAt?.toISOString() || new Date().toISOString(),
-        isSold: file.isSold || false
+        isSold: file.isSold || false,
+        views: file.views || 0,
+        likes: file.likes || 0
       }));
 
 
