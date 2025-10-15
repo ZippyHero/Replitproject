@@ -969,14 +969,14 @@ export default function UserGallery() {
                           <img 
                             src={file.fileUrl} 
                             alt={file.fileName}
-                            className="w-full h-full object-contain bg-gray-50"
+                            className="w-full h-full object-cover bg-gray-50"
                           />
                         </div>
                       ) : file.fileType.startsWith('video/') ? (
                         <div className="relative w-full aspect-video overflow-hidden rounded-t-lg">
                           <video 
                             src={file.fileUrl}
-                            className="w-full h-full object-contain bg-gray-50"
+                            className="w-full h-full object-cover bg-gray-50"
                             controls
                           />
                         </div>
