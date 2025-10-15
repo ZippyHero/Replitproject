@@ -175,9 +175,10 @@ function EditMetadataModal({ file, onSuccess }: { file: MediaFile; onSuccess: ()
     // Clean up metadata to match schema requirements
     const cleanedData = { ...data };
     
-    // Clean up price - convert empty string to undefined so it's not sent to backend
-    if (cleanedData.price === '' || cleanedData.price === null) {
-      cleanedData.price = undefined;
+    // Keep price as empty string so backend knows to set it to null
+    // Don't convert to undefined, otherwise backend won't update it
+    if (cleanedData.price === null) {
+      cleanedData.price = '';
     }
     
     if (cleanedData.metadata) {
