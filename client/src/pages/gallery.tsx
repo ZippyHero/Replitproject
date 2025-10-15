@@ -40,6 +40,7 @@ interface PublicMediaFile {
   category: string;
   title?: string;
   description?: string;
+  price?: string;
   artistName: string;
   artistId: string;
   uploadedAt: string;
@@ -133,6 +134,7 @@ export default function Gallery() {
     comments: Math.floor(Math.random() * 100) + 5,
     fileUrl: file.fileUrl,
     fileType: file.fileType,
+    price: file.price,
     isSold: file.isSold
   })).slice(0, displayedItems);
   
@@ -233,6 +235,15 @@ export default function Gallery() {
                   <div className="absolute inset-0 bg-black/10 group-hover:bg-black/5 transition-colors"></div>
                   
                   
+                  {/* Price Badge (Top Left) */}
+                  {item.price && (
+                    <div className="absolute top-2 left-2 z-20">
+                      <div className="px-2 py-1 rounded-md bg-emerald-500/90 text-white text-xs font-semibold shadow-lg">
+                        ${parseFloat(item.price).toFixed(2)}
+                      </div>
+                    </div>
+                  )}
+
                   {/* Owner Controls (Top Right) */}
                   <div className="absolute top-2 right-2 z-20 flex flex-col gap-1">
                     
