@@ -749,7 +749,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const updateData: any = {};
       if (title !== undefined) updateData.title = title;
       if (description !== undefined) updateData.description = description;
-      if (price !== undefined) updateData.price = price;
+      // Handle price: empty string should be treated as null/undefined
+      if (price !== undefined && price !== '' && price !== null) {
+        updateData.price = price;
+      } else if (price === '' || price === null) {
+        updateData.price = null; // Explicitly set to null for database
+      }
       if (metadata !== undefined) updateData.metadata = metadata;
 
       // Update the file
