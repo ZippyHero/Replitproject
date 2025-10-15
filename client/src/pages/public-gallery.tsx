@@ -378,20 +378,6 @@ export default function PublicGallery() {
                       </div>
                     )}
                     
-                    {/* Hover overlay */}
-                    <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                      <div className="flex space-x-2">
-                        <Button size="sm" variant="secondary" className="bg-white/90 hover:bg-white">
-                          <Eye className="w-4 h-4" />
-                        </Button>
-                        <Button size="sm" variant="secondary" className="bg-white/90 hover:bg-white">
-                          <Heart className="w-4 h-4" />
-                        </Button>
-                        <Button size="sm" variant="secondary" className="bg-white/90 hover:bg-white">
-                          <Share2 className="w-4 h-4" />
-                        </Button>
-                      </div>
-                    </div>
                   </div>
                   
                   <CardContent className="p-4">
