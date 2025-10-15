@@ -641,29 +641,12 @@ function EditMetadataModal({ file, onSuccess }: { file: MediaFile; onSuccess: ()
         size="sm" 
         variant="outline"
         data-testid={`edit-metadata-${file.id}`}
-        onClick={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          const scrollY = window.scrollY;
-          document.body.style.top = `-${scrollY}px`;
-          document.body.style.position = 'fixed';
-          document.body.style.width = '100%';
-          setOpen(true);
-        }}
+        onClick={() => setOpen(true)}
       >
         <Edit className="w-3 h-3 mr-2" />
         Edit
       </Button>
-      <Dialog open={open} onOpenChange={(isOpen) => {
-        if (!isOpen) {
-          const scrollY = document.body.style.top;
-          document.body.style.position = '';
-          document.body.style.top = '';
-          document.body.style.width = '';
-          window.scrollTo(0, parseInt(scrollY || '0') * -1);
-        }
-        setOpen(isOpen);
-      }}>
+      <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent 
           className="max-w-2xl max-h-[80vh] overflow-y-auto"
           onOpenAutoFocus={(e) => e.preventDefault()}
