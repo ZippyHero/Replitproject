@@ -175,10 +175,16 @@ function EditMetadataModal({ file, onSuccess }: { file: MediaFile; onSuccess: ()
     // Clean up metadata to match schema requirements
     const cleanedData = { ...data };
     
+    console.log('[Price Debug] Original data:', data);
+    console.log('[Price Debug] File.price:', file.price);
+    console.log('[Price Debug] Data.price:', data.price);
+    
     // Clean up price - convert empty string to undefined so it's not sent to backend
     if (cleanedData.price === '' || cleanedData.price === null) {
       cleanedData.price = undefined;
     }
+    
+    console.log('[Price Debug] Cleaned price:', cleanedData.price);
     
     if (cleanedData.metadata) {
       // For traditional art, only include size if both length and width are provided
@@ -193,6 +199,7 @@ function EditMetadataModal({ file, onSuccess }: { file: MediaFile; onSuccess: ()
       }
     }
     
+    console.log('[Price Debug] Final cleanedData:', cleanedData);
     updateFileMutation.mutate(cleanedData);
   };
 
