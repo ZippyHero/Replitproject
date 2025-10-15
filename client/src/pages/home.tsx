@@ -340,39 +340,6 @@ function UserGallerySection() {
                   <p className="text-xs text-gray-600 mb-2">
                     {formatFileSize(file.fileSize)} • {new Date(file.uploadedAt).toLocaleDateString()}
                   </p>
-                  
-                  {/* Action buttons */}
-                  <div className="flex items-center justify-between">
-                    <div className="flex space-x-1">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="h-6 w-6 p-0"
-                        onClick={() => toggleVisibilityMutation.mutate({
-                          fileId: file.id,
-                          isPublic: !file.isPublic
-                        })}
-                      >
-                        {file.isPublic ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="h-6 w-6 p-0"
-                        onClick={() => window.open(file.fileUrl, '_blank')}
-                      >
-                        <Download className="w-3 h-3" />
-                      </Button>
-                    </div>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="h-6 w-6 p-0 text-red-600 hover:text-red-700"
-                      onClick={() => deleteFileMutation.mutate(file.id)}
-                    >
-                      <Trash2 className="w-3 h-3" />
-                    </Button>
-                  </div>
                 </CardContent>
               </Card>
             );

@@ -965,68 +965,6 @@ export default function UserGallery() {
                       <p className="text-sm text-gray-600 mb-3">
                         {formatFileSize(file.fileSize)} • {new Date(file.uploadedAt).toLocaleDateString()}
                       </p>
-                      
-                      {/* Action buttons */}
-                      <div className="flex items-center justify-between">
-                        <div className="flex flex-wrap gap-2">
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => toggleVisibilityMutation.mutate({
-                              fileId: file.id,
-                              isPublic: !file.isPublic
-                            })}
-                            data-testid={`button-toggle-visibility-${file.id}`}
-                            disabled={toggleVisibilityMutation.isPending}
-                          >
-                            {file.isPublic ? <EyeOff className="w-3 h-3 mr-2" /> : <Eye className="w-3 h-3 mr-2" />}
-                            {file.isPublic ? 'Make Private' : 'Make Public'}
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => toggleSoldMutation.mutate({ 
-                              fileId: file.id, 
-                              isSold: !file.isSold 
-                            })}
-                            disabled={toggleSoldMutation.isPending}
-                            data-testid={`toggle-sold-${file.id}`}
-                            title={file.isSold ? 'Mark as available' : 'Mark as sold'}
-                          >
-                            {file.isSold ? (
-                              <CheckCircle className="w-3 h-3 mr-2 text-green-600" />
-                            ) : (
-                              <ShoppingCart className="w-3 h-3 mr-2" />
-                            )}
-                            {file.isSold ? 'Available' : 'Mark Sold'}
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => window.open(file.fileUrl, '_blank')}
-                            data-testid={`button-download-${file.id}`}
-                          >
-                            <Download className="w-3 h-3" />
-                          </Button>
-                          <EditMetadataModal 
-                            file={file} 
-                            onSuccess={() => {
-                              queryClient.invalidateQueries({
-                                queryKey: ['portfolio-files', user?.id, defaultPortfolioId]
-                              });
-                            }}
-                          />
-                        </div>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          className="text-red-600 hover:text-red-700"
-                          onClick={() => deleteFileMutation.mutate(file.id)}
-                          data-testid={`button-delete-${file.id}`}
-                        >
-                          <Trash2 className="w-3 h-3" />
-                        </Button>
-                      </div>
                     </CardContent>
                   </Card>
                 );
