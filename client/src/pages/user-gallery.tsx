@@ -644,8 +644,10 @@ function EditMetadataModal({ file, onSuccess }: { file: MediaFile; onSuccess: ()
         onClick={(e) => {
           e.preventDefault();
           e.stopPropagation();
+          const scrollY = window.scrollY;
+          setOpen(true);
           requestAnimationFrame(() => {
-            setOpen(true);
+            window.scrollTo(0, scrollY);
           });
         }}
       >
