@@ -647,7 +647,10 @@ function EditMetadataModal({ file, onSuccess }: { file: MediaFile; onSuccess: ()
           Edit
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+      <DialogContent 
+        className="max-w-2xl max-h-[80vh] overflow-y-auto"
+        onOpenAutoFocus={(e) => e.preventDefault()}
+      >
         <DialogHeader>
           <DialogTitle>Edit Artwork Details</DialogTitle>
         </DialogHeader>
