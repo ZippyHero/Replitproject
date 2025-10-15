@@ -8,6 +8,8 @@ import { useLocation } from "wouter";
 import { apiRequest } from "@/lib/queryClient";
 import Navigation from "@/components/navigation";
 import AIAssistant from "@/components/ai-assistant";
+import { useCart } from "@/contexts/CartContext";
+import { useToast } from "@/hooks/use-toast";
 import { 
   Image, 
   Users, 
@@ -27,7 +29,9 @@ import {
   Heart,
   MessageCircle,
   Search,
-  X
+  X,
+  ShoppingCart,
+  Check
 } from "lucide-react";
 
 interface PublicMediaFile {
@@ -88,6 +92,8 @@ export default function Gallery() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const queryClient = useQueryClient();
+  const { addToCart, isInCart } = useCart();
+  const { toast } = useToast();
 
   // Category definitions (matching database categories)
   const categories = [
@@ -269,16 +275,68 @@ export default function Gallery() {
                     </div>
                   </div>
 
-                  {/* Engagement Stats */}
-                  <div className="flex justify-between items-center text-white/80 text-xs relative z-10">
-                    <div className="flex items-center gap-1">
-                      <Heart className="w-3 h-3 fill-white/60" />
-                      <span>{item.likes}</span>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <MessageCircle className="w-3 h-3" />
-                      <span>{item.comments}</span>
-                    </div>
+                  {/* Engagement Stats and Buy Button */}
+                  <div className="flex justify-between items-center relative z-10">
+                    {item.price && !item.isSold ? (
+                      <Button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (!isInCart(item.originalId)) {
+                            addToCart({
+                              id: item.originalId,
+                              fileId: item.originalId,
+                              title: item.title || 'Untitled',
+                              artistName: item.artist,
+                              price: parseFloat(item.price!),
+                              fileUrl: item.fileUrl,
+                              fileType: item.fileType,
+                              category: item.category,
+                            });
+                            toast({
+                              title: "Added to cart",
+                              description: `${item.title} has been added to your cart.`,
+                            });
+                          }
+                        }}
+                        disabled={isInCart(item.originalId)}
+                        size="sm"
+                        className={`${
+                          isInCart(item.originalId) 
+                            ? 'bg-emerald-600/90 hover:bg-emerald-700/90' 
+                            : 'bg-purple-600/90 hover:bg-purple-700/90'
+                        } text-white text-xs h-7 px-2`}
+                        data-testid={`button-add-to-cart-${item.originalId}`}
+                      >
+                        {isInCart(item.originalId) ? (
+                          <><Check className="w-3 h-3 mr-1" />In Cart</>
+                        ) : (
+                          <><ShoppingCart className="w-3 h-3 mr-1" />Buy</>
+                        )}
+                      </Button>
+                    ) : (
+                      <div className="flex items-center gap-3 text-white/80 text-xs">
+                        <div className="flex items-center gap-1">
+                          <Heart className="w-3 h-3 fill-white/60" />
+                          <span>{item.likes}</span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <MessageCircle className="w-3 h-3" />
+                          <span>{item.comments}</span>
+                        </div>
+                      </div>
+                    )}
+                    {item.price && !item.isSold && (
+                      <div className="flex items-center gap-3 text-white/80 text-xs">
+                        <div className="flex items-center gap-1">
+                          <Heart className="w-3 h-3 fill-white/60" />
+                          <span>{item.likes}</span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <MessageCircle className="w-3 h-3" />
+                          <span>{item.comments}</span>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>

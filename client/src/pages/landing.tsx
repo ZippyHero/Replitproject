@@ -8,6 +8,8 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import Navigation from "@/components/navigation";
 import AIAssistant from "@/components/ai-assistant";
+import { useCart } from "@/contexts/CartContext";
+import { useToast } from "@/hooks/use-toast";
 import { 
   Play, 
   Search,
@@ -20,7 +22,9 @@ import {
   Music,
   FileText,
   Palette,
-  Camera
+  Camera,
+  ShoppingCart,
+  Check
 } from "lucide-react";
 
 interface PublicMediaFile {
@@ -49,6 +53,8 @@ export default function Landing() {
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("recent");
+  const { addToCart, isInCart } = useCart();
+  const { toast } = useToast();
 
 
   // Fetch ALL public media files for counts (unfiltered)
@@ -426,6 +432,50 @@ export default function Landing() {
                           ${parseFloat(file.price).toFixed(2)}
                         </Badge>
                       </div>
+                    )}
+                    
+                    {/* Buy Button */}
+                    {file.price && !file.isSold && (
+                      <Button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (!isInCart(file.id)) {
+                            addToCart({
+                              id: file.id,
+                              fileId: file.id,
+                              title: file.title || file.fileName || 'Untitled',
+                              artistName: file.artistName,
+                              price: parseFloat(file.price!),
+                              fileUrl: file.fileUrl,
+                              fileType: file.fileType,
+                              category: file.category,
+                            });
+                            toast({
+                              title: "Added to cart",
+                              description: `${file.title || file.fileName} has been added to your cart.`,
+                            });
+                          }
+                        }}
+                        disabled={isInCart(file.id)}
+                        className={`w-full mb-3 ${
+                          isInCart(file.id) 
+                            ? 'bg-emerald-600 hover:bg-emerald-700' 
+                            : 'bg-purple-600 hover:bg-purple-700'
+                        }`}
+                        data-testid={`button-add-to-cart-${file.id}`}
+                      >
+                        {isInCart(file.id) ? (
+                          <>
+                            <Check className="w-4 h-4 mr-2" />
+                            In Cart
+                          </>
+                        ) : (
+                          <>
+                            <ShoppingCart className="w-4 h-4 mr-2" />
+                            Add to Cart
+                          </>
+                        )}
+                      </Button>
                     )}
                     
                     {/* Sold Badge */}
