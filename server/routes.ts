@@ -692,12 +692,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.patch('/api/portfolio-files/:fileId', isAuthenticated, async (req, res) => {
     try {
       const { fileId } = req.params;
-      const { title, description, metadata } = req.body;
+      const { title, description, price, metadata } = req.body;
       
       // Use the already imported validation schemas
       
       // Validate basic request body structure
-      const validation = updatePortfolioFileSchema.safeParse({ title, description, metadata });
+      const validation = updatePortfolioFileSchema.safeParse({ title, description, price, metadata });
       if (!validation.success) {
         return res.status(400).json({ 
           message: "Invalid request body", 
@@ -749,6 +749,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const updateData: any = {};
       if (title !== undefined) updateData.title = title;
       if (description !== undefined) updateData.description = description;
+      if (price !== undefined) updateData.price = price;
       if (metadata !== undefined) updateData.metadata = metadata;
 
       // Update the file

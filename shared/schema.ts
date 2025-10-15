@@ -363,6 +363,7 @@ export const portfolioFiles = pgTable("portfolio_files", {
   category: varchar("category"), // 'digital_art', 'traditional_art', 'video', 'music', etc.
   isPublic: boolean("is_public").default(false), // Privacy setting
   isSold: boolean("is_sold").default(false), // Sold status for artwork
+  price: decimal("price", { precision: 10, scale: 2 }), // Artwork price
   metadata: jsonb("metadata").default({}), // Category-specific metadata
   thumbnailUrl: varchar("thumbnail_url"),
   uploadedAt: timestamp("uploaded_at").defaultNow(),
@@ -496,5 +497,6 @@ export type CategoryMetadata = {
 export const updatePortfolioFileSchema = z.object({
   title: z.string().min(1).max(200).optional(),
   description: z.string().max(1000).optional(),
+  price: z.string().optional(),
   metadata: z.record(z.unknown()).optional() // Will be validated by category-specific schema
 });

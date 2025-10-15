@@ -46,6 +46,7 @@ interface MediaFile {
   category: string;
   title?: string;
   description?: string;
+  price?: string;
   metadata?: Record<string, any>;
   isPublic: boolean;
   isSold: boolean;
@@ -116,6 +117,7 @@ const videoMetadataSchema = z.object({
 const editFileFormSchema = z.object({
   title: z.string().min(1, "Title is required").max(200),
   description: z.string().max(1000).optional(),
+  price: z.string().optional(),
   metadata: z.record(z.unknown()).optional()
 });
 
@@ -131,6 +133,7 @@ function EditMetadataModal({ file, onSuccess }: { file: MediaFile; onSuccess: ()
     defaultValues: {
       title: file.title || file.fileName,
       description: file.description || '',
+      price: file.price || '',
       metadata: file.metadata || {}
     }
   });
@@ -663,6 +666,26 @@ function EditMetadataModal({ file, onSuccess }: { file: MediaFile; onSuccess: ()
               )}
             />
 
+            <FormField
+              control={form.control}
+              name="price"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Price (USD)</FormLabel>
+                  <FormControl>
+                    <Input 
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      placeholder="0.00"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
             {renderCategorySpecificFields()}
 
             <div className="flex justify-end gap-2">
@@ -981,6 +1004,15 @@ export default function UserGallery() {
                       <p className="text-sm text-gray-600 mb-3">
                         {formatFileSize(file.fileSize)} • {new Date(file.uploadedAt).toLocaleDateString()}
                       </p>
+                      
+                      {/* Price Display */}
+                      {file.price && (
+                        <div className="mb-2">
+                          <Badge variant="secondary" className="text-lg font-semibold bg-emerald-100 text-emerald-700">
+                            ${parseFloat(file.price).toFixed(2)}
+                          </Badge>
+                        </div>
+                      )}
                       
                       {/* Metadata Display */}
                       {file.metadata && (

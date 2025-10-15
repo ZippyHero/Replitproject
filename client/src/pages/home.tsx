@@ -364,6 +364,15 @@ function UserGallerySection() {
                     {formatFileSize(file.fileSize)} • {new Date(file.uploadedAt).toLocaleDateString()}
                   </p>
                   
+                  {/* Price Display */}
+                  {file.price && (
+                    <div className="mb-2">
+                      <Badge variant="secondary" className="text-sm font-semibold bg-emerald-100 text-emerald-700">
+                        ${parseFloat(file.price).toFixed(2)}
+                      </Badge>
+                    </div>
+                  )}
+                  
                   {/* Metadata Display */}
                   {file.metadata && file.description && (
                     <div className="mb-2 p-2 bg-gray-50 rounded text-xs">
