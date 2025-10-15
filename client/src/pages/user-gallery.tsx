@@ -649,7 +649,7 @@ function EditMetadataModal({ file, onSuccess }: { file: MediaFile; onSuccess: ()
         <Edit className="w-3 h-3 mr-2" />
         Edit
       </Button>
-      <Dialog open={open} onOpenChange={setOpen}>
+      <Dialog open={open} onOpenChange={setOpen} modal={false}>
         <DialogContent 
           className="max-w-2xl max-h-[80vh] overflow-y-auto"
           onOpenAutoFocus={(e) => e.preventDefault()}
