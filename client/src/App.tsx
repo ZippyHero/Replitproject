@@ -6,6 +6,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useAuth } from "@/hooks/useAuth";
 import AiAssistant from "@/components/ai-assistant";
+import { CartProvider } from "@/contexts/CartContext";
 import Landing from "@/pages/landing";
 import About from "@/pages/about";
 import Home from "@/pages/home";
@@ -75,11 +76,13 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Toaster />
-        <Router />
-        <AiAssistant />
-      </TooltipProvider>
+      <CartProvider>
+        <TooltipProvider>
+          <Toaster />
+          <Router />
+          <AiAssistant />
+        </TooltipProvider>
+      </CartProvider>
     </QueryClientProvider>
   );
 }
