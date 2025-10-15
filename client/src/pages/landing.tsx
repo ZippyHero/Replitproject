@@ -33,10 +33,14 @@ interface PublicMediaFile {
   category: string;
   title?: string;
   description?: string;
+  price?: string;
   metadata?: Record<string, any>;
   artistName: string;
   artistId: string;
   uploadedAt: string;
+  isSold?: boolean;
+  views?: number;
+  likes?: number;
 }
 
 export default function Landing() {
@@ -393,6 +397,24 @@ export default function Landing() {
                       </p>
                     )}
                     
+                    {/* Price Display */}
+                    {file.price && (
+                      <div className="mb-3">
+                        <Badge variant="secondary" className="text-lg font-semibold bg-emerald-100 text-emerald-700">
+                          ${parseFloat(file.price).toFixed(2)}
+                        </Badge>
+                      </div>
+                    )}
+                    
+                    {/* Sold Badge */}
+                    {file.isSold && (
+                      <div className="mb-3">
+                        <Badge className="bg-red-500 text-white font-semibold">
+                          SOLD
+                        </Badge>
+                      </div>
+                    )}
+                    
                     {/* Metadata */}
                     {file.metadata && renderMetadata(file.metadata, file.category)}
                     
@@ -403,6 +425,18 @@ export default function Landing() {
                         </span>
                         <Share2 className="w-3 h-3 cursor-pointer hover:text-gray-700 transition-colors" />
                       </div>
+                      {file.views !== undefined && file.likes !== undefined && (
+                        <div className="flex items-center space-x-2">
+                          <span className="flex items-center">
+                            <Eye className="w-3 h-3 mr-1" />
+                            {file.views}
+                          </span>
+                          <span className="flex items-center">
+                            <Heart className="w-3 h-3 mr-1" />
+                            {file.likes}
+                          </span>
+                        </div>
+                      )}
                     </div>
                     
                     <div className="mt-2 text-xs text-gray-400">
