@@ -340,6 +340,49 @@ function UserGallerySection() {
                   <p className="text-xs text-gray-600 mb-2">
                     {formatFileSize(file.fileSize)} • {new Date(file.uploadedAt).toLocaleDateString()}
                   </p>
+                  
+                  {/* Metadata Display */}
+                  {file.metadata && file.description && (
+                    <div className="mb-2 p-2 bg-gray-50 rounded text-xs">
+                      <p className="text-gray-600 line-clamp-2">
+                        {file.description}
+                      </p>
+                    </div>
+                  )}
+                  
+                  {/* Action buttons */}
+                  <div className="flex items-center justify-between gap-1">
+                    <div className="flex gap-1">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="h-7 px-2 text-xs"
+                        onClick={() => toggleVisibilityMutation.mutate({
+                          fileId: file.id,
+                          isPublic: !file.isPublic
+                        })}
+                      >
+                        {file.isPublic ? <EyeOff className="w-3 h-3 mr-1" /> : <Eye className="w-3 h-3 mr-1" />}
+                        {file.isPublic ? 'Private' : 'Public'}
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="h-7 px-2 text-xs"
+                        onClick={() => setLocation("/user-gallery")}
+                      >
+                        Edit
+                      </Button>
+                    </div>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="h-7 w-7 p-0 text-red-600 hover:text-red-700"
+                      onClick={() => deleteFileMutation.mutate(file.id)}
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </Button>
+                  </div>
                 </CardContent>
               </Card>
             );

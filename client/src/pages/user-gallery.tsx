@@ -846,6 +846,22 @@ export default function UserGallery() {
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
+  const getCategoryLabel = (category: string) => {
+    const categoryMap: { [key: string]: string } = {
+      'digital_art': 'Digital Art',
+      'traditional_art': 'Traditional Art',
+      'photography': 'Photography',
+      'video': 'Video/Animation',
+      'music': 'Music/Audio',
+      'sculpture': 'Sculpture',
+      'illustration': 'Illustration',
+      'graphic_design': 'Graphic Design',
+      'concept_art': 'Concept Art',
+      'mixed_media': 'Mixed Media'
+    };
+    return categoryMap[category] || category;
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-purple-50">
       <Navigation />
@@ -965,6 +981,59 @@ export default function UserGallery() {
                       <p className="text-sm text-gray-600 mb-3">
                         {formatFileSize(file.fileSize)} • {new Date(file.uploadedAt).toLocaleDateString()}
                       </p>
+                      
+                      {/* Metadata Display */}
+                      {file.metadata && (
+                        <div className="mb-3 p-3 bg-gray-50 rounded-md text-sm">
+                          <p className="font-medium text-gray-700 mb-1">Metadata</p>
+                          {file.category && (
+                            <p className="text-gray-600">
+                              <span className="font-medium">Category:</span> {getCategoryLabel(file.category)}
+                            </p>
+                          )}
+                          {file.description && (
+                            <p className="text-gray-600 mt-1">
+                              <span className="font-medium">Description:</span> {file.description}
+                            </p>
+                          )}
+                        </div>
+                      )}
+                      
+                      {/* Action buttons */}
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex flex-wrap gap-2">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => toggleVisibilityMutation.mutate({
+                              fileId: file.id,
+                              isPublic: !file.isPublic
+                            })}
+                            data-testid={`button-toggle-visibility-${file.id}`}
+                            disabled={toggleVisibilityMutation.isPending}
+                          >
+                            {file.isPublic ? <EyeOff className="w-3 h-3 mr-2" /> : <Eye className="w-3 h-3 mr-2" />}
+                            {file.isPublic ? 'Private' : 'Public'}
+                          </Button>
+                          <EditMetadataModal 
+                            file={file} 
+                            onSuccess={() => {
+                              queryClient.invalidateQueries({
+                                queryKey: ['portfolio-files', user?.id, defaultPortfolioId]
+                              });
+                            }}
+                          />
+                        </div>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="text-red-600 hover:text-red-700"
+                          onClick={() => deleteFileMutation.mutate(file.id)}
+                          data-testid={`button-delete-${file.id}`}
+                        >
+                          <Trash2 className="w-3 h-3" />
+                        </Button>
+                      </div>
                     </CardContent>
                   </Card>
                 );
