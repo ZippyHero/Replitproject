@@ -175,31 +175,37 @@ function EditMetadataModal({ file, onSuccess }: { file: MediaFile; onSuccess: ()
     // Clean up metadata to match schema requirements
     const cleanedData = { ...data };
     
-    console.log('[Price Debug] Original data:', data);
-    console.log('[Price Debug] File.price:', file.price);
-    console.log('[Price Debug] Data.price:', data.price);
-    
     // Clean up price - convert empty string to undefined so it's not sent to backend
     if (cleanedData.price === '' || cleanedData.price === null) {
       cleanedData.price = undefined;
     }
     
-    console.log('[Price Debug] Cleaned price:', cleanedData.price);
-    
     if (cleanedData.metadata) {
-      // For traditional art, only include size if both length and width are provided
+      const metadata = cleanedData.metadata as any;
+      
+      // Clean up category-specific metadata
       if (file.category === 'traditional_art' || file.category === 'sculpture' || file.category === 'mixed_media') {
-        const metadata = cleanedData.metadata as any;
+        // For traditional art, only include size if both length and width are provided
         if (metadata.size) {
-          // Only include size object if both length and width are provided
           if (!metadata.size.length || !metadata.size.width) {
             delete metadata.size;
           }
         }
+      } else if (file.category === 'video') {
+        // For video, clean up empty resolution object
+        if (metadata.resolution && typeof metadata.resolution === 'object') {
+          if (!metadata.resolution.width || !metadata.resolution.height) {
+            delete metadata.resolution;
+          }
+        }
+      }
+      
+      // Remove empty metadata object if all fields were deleted
+      if (Object.keys(metadata).length === 0) {
+        cleanedData.metadata = undefined;
       }
     }
     
-    console.log('[Price Debug] Final cleanedData:', cleanedData);
     updateFileMutation.mutate(cleanedData);
   };
 
