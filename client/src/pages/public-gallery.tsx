@@ -31,6 +31,7 @@ interface PublicMediaFile {
   category: string;
   title?: string;
   description?: string;
+  price?: string;
   metadata?: Record<string, any>;
   artistName: string;
   artistId: string;
@@ -391,6 +392,15 @@ export default function PublicGallery() {
                       <p className="text-sm text-gray-600 mb-3 line-clamp-2">
                         {file.description}
                       </p>
+                    )}
+                    
+                    {/* Price Display */}
+                    {file.price && (
+                      <div className="mb-3">
+                        <Badge variant="secondary" className="text-lg font-semibold bg-emerald-100 text-emerald-700">
+                          ${parseFloat(file.price).toFixed(2)}
+                        </Badge>
+                      </div>
                     )}
                     
                     {/* Metadata */}
