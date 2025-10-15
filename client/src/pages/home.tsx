@@ -20,7 +20,7 @@ import { PremiumBanner } from "@/components/PremiumBanner";
 import { SubscriptionTier } from "@/components/SubscriptionTier";
 import { FeaturedPromotionSlot } from "@/components/FeaturedPromotionSlot";
 import { PremiumContentSlot } from "@/components/PremiumContentSlot";
-import { Palette, Briefcase, MessageSquare, TrendingUp, Star, Users, Clock, Save, Search, Image, Upload, Eye, EyeOff, Trash2, Download, Plus, Video, Music, FileText, UserCheck, Settings } from "lucide-react";
+import { Palette, Briefcase, MessageSquare, TrendingUp, Star, Users, Clock, Save, Search, Image, Upload, Eye, EyeOff, Trash2, Download, Plus, Video, Music, FileText, UserCheck, Settings, CheckCircle, ShoppingCart } from "lucide-react";
 
 // Role Switcher Component
 function RoleSwitcher() {
@@ -218,6 +218,29 @@ function UserGallerySection() {
     }
   });
 
+  const toggleSoldMutation = useMutation({
+    mutationFn: async ({ fileId, isSold }: { fileId: string, isSold: boolean }) => {
+      const response = await fetch(`/api/portfolio-files/${fileId}/sold`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ isSold })
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to update sold status');
+      }
+      
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ['portfolio-files', user?.id, defaultPortfolioId]
+      });
+    }
+  });
+
   const categories = [
     { value: "all", label: "All", icon: FileText },
     { value: "image", label: "Images", icon: Image },
@@ -352,7 +375,7 @@ function UserGallerySection() {
                   
                   {/* Action buttons */}
                   <div className="flex items-center justify-between gap-1">
-                    <div className="flex gap-1">
+                    <div className="flex flex-wrap gap-1">
                       <Button
                         size="sm"
                         variant="outline"
@@ -364,6 +387,24 @@ function UserGallerySection() {
                       >
                         {file.isPublic ? <EyeOff className="w-3 h-3 mr-1" /> : <Eye className="w-3 h-3 mr-1" />}
                         {file.isPublic ? 'Private' : 'Public'}
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="h-7 px-2 text-xs"
+                        onClick={() => toggleSoldMutation.mutate({ 
+                          fileId: file.id, 
+                          isSold: !file.isSold 
+                        })}
+                        disabled={toggleSoldMutation.isPending}
+                        title={file.isSold ? 'Mark as available' : 'Mark as sold'}
+                      >
+                        {file.isSold ? (
+                          <CheckCircle className="w-3 h-3 mr-1 text-green-600" />
+                        ) : (
+                          <ShoppingCart className="w-3 h-3 mr-1" />
+                        )}
+                        {file.isSold ? 'Sold' : 'Available'}
                       </Button>
                       <Button
                         size="sm"

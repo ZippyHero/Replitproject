@@ -1015,6 +1015,24 @@ export default function UserGallery() {
                             {file.isPublic ? <EyeOff className="w-3 h-3 mr-2" /> : <Eye className="w-3 h-3 mr-2" />}
                             {file.isPublic ? 'Private' : 'Public'}
                           </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => toggleSoldMutation.mutate({ 
+                              fileId: file.id, 
+                              isSold: !file.isSold 
+                            })}
+                            disabled={toggleSoldMutation.isPending}
+                            data-testid={`toggle-sold-${file.id}`}
+                            title={file.isSold ? 'Mark as available' : 'Mark as sold'}
+                          >
+                            {file.isSold ? (
+                              <CheckCircle className="w-3 h-3 mr-2 text-green-600" />
+                            ) : (
+                              <ShoppingCart className="w-3 h-3 mr-2" />
+                            )}
+                            {file.isSold ? 'Sold' : 'Available'}
+                          </Button>
                           <EditMetadataModal 
                             file={file} 
                             onSuccess={() => {
