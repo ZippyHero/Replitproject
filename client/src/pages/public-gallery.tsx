@@ -346,13 +346,13 @@ export default function PublicGallery() {
                       <img 
                         src={file.fileUrl} 
                         alt={file.title || file.fileName}
-                        className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                         loading="lazy"
                       />
                     ) : file.fileType.startsWith('video/') ? (
                       <video 
                         src={file.fileUrl}
-                        className="w-full h-full object-contain"
+                        className="w-full h-full object-cover"
                         poster="/api/video-thumbnail"
                       />
                     ) : (
