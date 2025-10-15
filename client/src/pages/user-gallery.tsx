@@ -175,6 +175,11 @@ function EditMetadataModal({ file, onSuccess }: { file: MediaFile; onSuccess: ()
     // Clean up metadata to match schema requirements
     const cleanedData = { ...data };
     
+    // Clean up price - convert empty string to undefined so it's not sent to backend
+    if (cleanedData.price === '' || cleanedData.price === null) {
+      cleanedData.price = undefined;
+    }
+    
     if (cleanedData.metadata) {
       // For traditional art, only include size if both length and width are provided
       if (file.category === 'traditional_art' || file.category === 'sculpture' || file.category === 'mixed_media') {
