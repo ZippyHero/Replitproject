@@ -278,15 +278,37 @@ export default function Landing() {
           </div>
         </div>
 
-        {/* Show All Work button only */}
-        <div className="flex justify-center mb-8">
+        {/* Category Statistics - Only show categories with files */}
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-8">
+          {categories.slice(1).filter((category) => {
+            const count = allPublicFiles.filter((file: PublicMediaFile) => file.category === category.value).length;
+            return count > 0;
+          }).map((category) => {
+            const count = allPublicFiles.filter((file: PublicMediaFile) => file.category === category.value).length;
+            const Icon = category.icon;
+            const isSelected = selectedCategory === category.value;
+            
+            return (
+              <div key={category.value} className={`relative overflow-hidden rounded-lg cursor-pointer hover:scale-105 transition-transform duration-300 ${
+                isSelected ? 'ring-4 ring-white shadow-2xl' : ''
+              }`}
+                   onClick={() => setSelectedCategory(category.value)}>
+                <div className={`bg-gradient-to-br ${category.gradient} p-6 text-center text-white`}>
+                  <div className="absolute inset-0 bg-black/10"></div>
+                  <div className="relative z-10">
+                    <Icon className="w-8 h-8 mx-auto mb-3 text-white/90" />
+                    <p className="text-2xl font-bold">{count}</p>
+                    <p className="text-sm font-medium opacity-90">{category.label}</p>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+          {/* Show All Work button */}
           <div className={`relative overflow-hidden rounded-lg cursor-pointer hover:scale-105 transition-transform duration-300 ${
             selectedCategory === 'all' ? 'ring-4 ring-white shadow-2xl' : ''
           }`}
-               onClick={() => {
-                 console.log(`[Frontend] All Work clicked (was: ${selectedCategory})`);
-                 setSelectedCategory('all');
-               }}>
+               onClick={() => setSelectedCategory('all')}>
             <div className={`bg-gradient-to-br from-gray-600 via-gray-500 to-gray-400 p-6 text-center text-white`}>
               <div className="absolute inset-0 bg-black/10"></div>
               <div className="relative z-10">
