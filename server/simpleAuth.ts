@@ -39,6 +39,15 @@ export const demoUsers: { [key: string]: SimpleUser } = {
     userType: 'admin',
     role: 'admin',
     isVerified: true
+  },
+  john: {
+    id: 'd65403b1-09cf-4d03-8e1a-895417a08ceb',
+    email: 'John.Doe@hotmail.com',
+    firstName: 'John',
+    lastName: 'Doe',
+    userType: 'client',
+    role: 'user',
+    isVerified: true
   }
 };
 

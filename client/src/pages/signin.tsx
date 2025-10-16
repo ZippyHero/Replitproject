@@ -26,7 +26,7 @@ export default function SignIn() {
     }
   }, [isAuthenticated, navigate]);
 
-  const handleDemoLogin = async (userType: string) => {
+  const handleDemoLogin = async (userType: string, userKey?: string) => {
     setIsLoading(true);
     try {
       const response = await fetch("/api/demo-login", {
@@ -34,14 +34,16 @@ export default function SignIn() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ 
           email: email || "demo@example.com", 
-          userType 
+          userType,
+          userKey
         }),
       });
       
       if (response.ok) {
+        const result = await response.json();
         toast({
           title: "Welcome to ArtConnect!",
-          description: `Logged in as ${userType}`,
+          description: `Logged in as ${result.user.firstName} ${result.user.lastName}`,
         });
         navigate("/home");
       } else {
@@ -267,7 +269,18 @@ export default function SignIn() {
 
               {/* Demo Login Option */}
               <div className="space-y-4">
-                <h3 className="text-sm font-medium text-gray-700 text-center">Demo Account</h3>
+                <h3 className="text-sm font-medium text-gray-700 text-center">Quick Login</h3>
+                
+                <Button
+                  onClick={() => handleDemoLogin("client", "john")}
+                  disabled={isLoading}
+                  className="w-full bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white"
+                  data-testid="john-login-button"
+                >
+                  <Users className="w-4 h-4 mr-2" />
+                  Login as John Doe (Client)
+                  <ArrowRight className="w-4 h-4 ml-2" />
+                </Button>
                 
                 <Button
                   onClick={() => handleDemoLogin("client")}
