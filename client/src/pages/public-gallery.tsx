@@ -8,6 +8,7 @@ import Navigation from "@/components/navigation";
 import AIAssistant from "@/components/ai-assistant";
 import { useCart } from "@/contexts/CartContext";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/useAuth";
 import { 
   Image, 
   Video, 
@@ -51,6 +52,7 @@ export default function PublicGallery() {
   const [sortBy, setSortBy] = useState("recent");
   const { addToCart, isInCart } = useCart();
   const { toast } = useToast();
+  const { user } = useAuth();
 
   // Fetch ALL public media files for counts (unfiltered)
   const { data: allPublicFiles = [], isLoading: allFilesLoading } = useQuery({
@@ -409,8 +411,8 @@ export default function PublicGallery() {
                       </div>
                     )}
                     
-                    {/* Buy Button */}
-                    {file.price && !file.isSold && (
+                    {/* Buy Button - Only show for non-artists (clients, employers, and guests) */}
+                    {file.price && !file.isSold && user?.userType !== 'artist' && (
                       <Button
                         onClick={(e) => {
                           e.stopPropagation();
