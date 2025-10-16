@@ -667,6 +667,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { portfolioId, fileId } = req.params;
       const updates = req.body;
       
+      // If toggling to public, check subscription limits
+      if (updates.isPublic === true) {
+        const sessionUser = (req.session as any)?.user;
+        if (sessionUser) {
+          const user = await storage.getUserByEmail(sessionUser.email);
+          if (user) {
+            // Get current file to check if it was private before
+            const currentFile = await storage.getPortfolioFiles(portfolioId);
+            const targetFile = currentFile.find(f => f.id === fileId);
+            
+            // Only check limits if changing from private to public
+            if (targetFile && !targetFile.isPublic) {
+              const { getArtworkLimit } = await import('@shared/subscriptions');
+              const limit = getArtworkLimit(user.subscriptionTier || 'free');
+              
+              const publicFilesCount = currentFile.filter(f => f.isPublic).length;
+              
+              if (publicFilesCount >= limit) {
+                return res.status(403).json({ 
+                  error: "Artwork limit reached",
+                  message: `Your ${user.subscriptionTier || 'free'} plan allows ${limit} public artwork piece${limit > 1 ? 's' : ''}. Upgrade to add more.`,
+                  currentCount: publicFilesCount,
+                  limit: limit,
+                  tier: user.subscriptionTier || 'free'
+                });
+              }
+            }
+          }
+        }
+      }
+      
       const updatedFile = await storage.updatePortfolioFile(fileId, portfolioId, updates);
       res.json(updatedFile);
     } catch (error) {
