@@ -577,6 +577,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Get file metadata from form data
       const { title, description, category, isPublic } = req.body;
+      const isPublicBool = isPublic === 'true' || isPublic === true;
+      
+      // Check subscription limits for public artwork
+      if (isPublicBool) {
+        const sessionUser = (req.session as any)?.user;
+        if (sessionUser) {
+          // Get user's subscription tier
+          const user = await storage.getUserByEmail(sessionUser.email);
+          if (user) {
+            // Import subscription config
+            const { getArtworkLimit } = await import('@shared/subscriptions');
+            const limit = getArtworkLimit(user.subscriptionTier || 'free');
+            
+            // Count current public artwork
+            const allFiles = await storage.getPortfolioFiles(id);
+            const publicFilesCount = allFiles.filter(f => f.isPublic).length;
+            
+            if (publicFilesCount >= limit) {
+              return res.status(403).json({ 
+                error: "Artwork limit reached",
+                message: `Your ${user.subscriptionTier || 'free'} plan allows ${limit} public artwork piece${limit > 1 ? 's' : ''}. Upgrade to add more.`,
+                currentCount: publicFilesCount,
+                limit: limit,
+                tier: user.subscriptionTier || 'free'
+              });
+            }
+          }
+        }
+      }
       
       // Create file record in database
       const file = await storage.addPortfolioFile({
@@ -588,7 +617,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         title: title || uploadedFile.originalname,
         description: description || '',
         category: category || 'digital_art', // Default to digital_art instead of image
-        isPublic: isPublic === 'true' || isPublic === true // Convert string to boolean
+        isPublic: isPublicBool
       });
       
       // Return the file with secure URL for API consumers
