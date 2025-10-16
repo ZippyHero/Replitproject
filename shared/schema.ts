@@ -366,6 +366,9 @@ export const portfolioFiles = pgTable("portfolio_files", {
   price: decimal("price", { precision: 10, scale: 2 }), // Artwork price
   metadata: jsonb("metadata").default({}), // Category-specific metadata
   thumbnailUrl: varchar("thumbnail_url"),
+  cartStatus: varchar("cart_status").default('available'), // 'available', 'pending', 'sold'
+  reservedBy: varchar("reserved_by").references(() => users.id, { onDelete: 'set null' }), // User who has it in cart
+  reservedAt: timestamp("reserved_at"), // When it was added to cart
   uploadedAt: timestamp("uploaded_at").defaultNow(),
 });
 
