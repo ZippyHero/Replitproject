@@ -383,6 +383,15 @@ function UserGallerySection() {
   const filteredFiles = selectedCategory === "all" 
     ? (mediaFiles as any[] || []) 
     : (mediaFiles as any[] || []).filter((file: any) => file.fileType?.startsWith(selectedCategory));
+  
+  // Debug logging
+  if (filteredFiles.length > 0) {
+    console.log('[Gallery Debug] Files:', filteredFiles.map(f => ({ 
+      title: f.title || f.fileName, 
+      isPublic: f.isPublic,
+      type: typeof f.isPublic 
+    })));
+  }
 
   const getFileIcon = (fileType: string) => {
     if (fileType?.startsWith('image/')) return Image;
