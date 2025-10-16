@@ -113,7 +113,9 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                     Proceed to Checkout
                   </Button>
                   <Button
-                    onClick={clearCart}
+                    onClick={async () => {
+                      await clearCart();
+                    }}
                     variant="outline"
                     className="w-full"
                     data-testid="button-clear-cart"
