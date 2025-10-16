@@ -126,7 +126,6 @@ type EditFileFormData = z.infer<typeof editFileFormSchema>;
 // Edit Metadata Modal Component
 function EditMetadataModal({ file, onSuccess }: { file: MediaFile; onSuccess: () => void }) {
   const [open, setOpen] = useState(false);
-  const [hasOpened, setHasOpened] = useState(false);
   const { toast } = useToast();
   
   const form = useForm<EditFileFormData>({
@@ -642,16 +641,12 @@ function EditMetadataModal({ file, onSuccess }: { file: MediaFile; onSuccess: ()
         size="sm" 
         variant="outline"
         data-testid={`edit-metadata-${file.id}`}
-        onClick={() => {
-          if (!hasOpened) setHasOpened(true);
-          setOpen(true);
-        }}
+        onClick={() => setOpen(true)}
       >
         <Edit className="w-3 h-3 mr-2" />
         Edit
       </Button>
-      {(hasOpened || open) && (
-        <Dialog open={open} onOpenChange={setOpen}>
+      <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent 
           className="max-w-2xl max-h-[80vh] overflow-y-auto"
           onOpenAutoFocus={(e) => e.preventDefault()}
@@ -736,7 +731,6 @@ function EditMetadataModal({ file, onSuccess }: { file: MediaFile; onSuccess: ()
           </Form>
         </DialogContent>
       </Dialog>
-      )}
     </>
   );
 }
