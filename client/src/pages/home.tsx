@@ -520,14 +520,15 @@ function UserGallerySection() {
                       <Button
                         size="sm"
                         variant="outline"
-                        className="h-7 px-2 text-xs"
+                        className={`h-7 px-2 text-xs ${file.isPublic ? 'bg-green-50 border-green-300 text-green-700' : 'bg-gray-50'}`}
                         onClick={() => toggleVisibilityMutation.mutate({
                           fileId: file.id,
                           isPublic: !file.isPublic
                         })}
+                        title={file.isPublic ? 'Click to make private' : 'Click to make public'}
                       >
-                        {file.isPublic ? <EyeOff className="w-3 h-3 mr-1" /> : <Eye className="w-3 h-3 mr-1" />}
-                        {file.isPublic ? 'Private' : 'Public'}
+                        {file.isPublic ? <Eye className="w-3 h-3 mr-1" /> : <EyeOff className="w-3 h-3 mr-1" />}
+                        {file.isPublic ? 'Public' : 'Private'}
                       </Button>
                       <Button
                         size="sm"
