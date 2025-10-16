@@ -129,21 +129,6 @@ export default function Navigation() {
               </>
             ) : (
               <div className="flex items-center space-x-2">
-                {/* Cart Button for Guests */}
-                <Button 
-                  variant="ghost" 
-                  size="sm" 
-                  onClick={() => setIsCartOpen(true)}
-                  className="relative hover:bg-neutral-100"
-                  data-testid="nav-cart-button-guest"
-                >
-                  <ShoppingCart className="h-5 w-5 text-neutral-600" />
-                  {totalItems > 0 && (
-                    <Badge className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center p-0 bg-purple-600 text-white text-xs font-bold rounded-full">
-                      {totalItems}
-                    </Badge>
-                  )}
-                </Button>
                 <Link href="/signup">
                   <Button 
                     variant="outline"
@@ -257,33 +242,14 @@ export default function Navigation() {
                     </button>
                   </>
                 ) : (
-                  <>
-                    {/* Cart for Guests in Mobile */}
+                  <Link href="/signin" onClick={() => setMobileMenuOpen(false)}>
                     <button
-                      onClick={() => {
-                        setIsCartOpen(true);
-                        setMobileMenuOpen(false);
-                      }}
-                      className="w-full flex items-center px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors"
-                      data-testid="mobile-nav-cart-guest"
+                      className="w-full px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white text-base font-medium rounded-md transition-colors"
+                      data-testid="mobile-nav-sign-in"
                     >
-                      <ShoppingCart className="mr-3 h-4 w-4" />
-                      Cart
-                      {totalItems > 0 && (
-                        <Badge className="ml-2 h-5 w-5 flex items-center justify-center p-0 bg-purple-600 text-white text-xs font-bold rounded-full">
-                          {totalItems}
-                        </Badge>
-                      )}
+                      Sign In
                     </button>
-                    <Link href="/signin" onClick={() => setMobileMenuOpen(false)}>
-                      <button
-                        className="w-full px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white text-base font-medium rounded-md transition-colors"
-                        data-testid="mobile-nav-sign-in"
-                      >
-                        Sign In
-                      </button>
-                    </Link>
-                  </>
+                  </Link>
                 )}
               </div>
             </div>
