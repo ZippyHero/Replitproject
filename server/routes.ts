@@ -4,6 +4,7 @@ import { storage } from "./storage";
 import { contentModerationService, type ModerationResult } from "./contentModeration";
 import multer from "multer";
 import { setupAuth, isAuthenticated } from "./replitAuth";
+import { demoUsers } from "./simpleAuth";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import crypto from "crypto";
@@ -1155,18 +1156,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Simple demo login that always works
   app.post('/api/demo-login', (req, res) => {
     try {
-      const { userType = 'client' } = req.body;
+      const { userType = 'client', userKey } = req.body;
       
-      // Create simple demo user
-      const demoUser = {
-        id: `demo-${userType}`,
-        email: `${userType}@artconnect.com`,
-        firstName: 'Demo',
-        lastName: userType.charAt(0).toUpperCase() + userType.slice(1),
-        userType: userType,
-        role: userType === 'admin' ? 'admin' : 'user',
-        isVerified: true,
-      };
+      let demoUser;
+      
+      // If userKey is provided, look up from demoUsers
+      if (userKey && demoUsers[userKey]) {
+        demoUser = demoUsers[userKey];
+      } else {
+        // Create simple demo user
+        demoUser = {
+          id: `demo-${userType}`,
+          email: `${userType}@artconnect.com`,
+          firstName: 'Demo',
+          lastName: userType.charAt(0).toUpperCase() + userType.slice(1),
+          userType: userType,
+          role: userType === 'admin' ? 'admin' : 'user',
+          isVerified: true,
+        };
+      }
       
       // Set session
       (req.session as any).user = demoUser;
