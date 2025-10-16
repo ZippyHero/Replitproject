@@ -4,9 +4,13 @@
 
 ArtConnect is a unique, purpose-driven creative freelance platform that differentiates itself from competitors like VGen through its focus on verified human artists, educational content, and social impact projects. The platform connects authentic artists with clients seeking meaningful creative work, emphasizing learning, community building, and social good over purely transactional relationships.
 
-**Latest Enhancement (January 2025):** Gallery System - Artists can now upload and showcase diverse creative media including videos, images, and audio files. The comprehensive gallery supports work process clips, time-lapse creations, educational tutorials, commission progress updates, portfolio images, sketches, finished artwork, original compositions, covers, and voice work. This multimedia enhancement allows for complete demonstration of artistic skills and creative workflows across all media types.
+**Latest Enhancement (October 2025):** 3-Tiered Subscription System - Artists can now choose from Free (1 public artwork), Intermediate (5 public artworks $25/mo), or Pro (20 public artworks $50/mo) subscription tiers. The system enforces upload limits at both the upload endpoint and the visibility toggle endpoint to prevent bypassing. Artists see real-time usage tracking on their dashboard with progress bars and upgrade prompts. Private artwork remains unlimited on all tiers.
 
-**Implementation Status:** ✅ Complete - Gallery system fully integrated with user profile pages. Personal gallery management moved to profile page (home.tsx) for easier access. Three-tier system: Gallery hub (/gallery) for navigation, Public Gallery (/public-gallery) for community browsing, and integrated profile galleries for personal media management. MediaUploader supports images, videos, audio, documents with full metadata and visibility controls.
+**Previous Enhancement (January 2025):** Gallery System - Artists can now upload and showcase diverse creative media including videos, images, and audio files. The comprehensive gallery supports work process clips, time-lapse creations, educational tutorials, commission progress updates, portfolio images, sketches, finished artwork, original compositions, covers, and voice work. This multimedia enhancement allows for complete demonstration of artistic skills and creative workflows across all media types.
+
+**Implementation Status:** ✅ Complete
+- **Subscription System**: Backend validation enforces limits on public artwork uploads and visibility changes. Dashboard displays usage with color-coded progress bar (green <75%, yellow 75-100%, red at limit). Subscription page (/subscription) shows all tiers with pricing and features.
+- **Gallery System**: Fully integrated with user profile pages. Personal gallery management moved to profile page (home.tsx) for easier access. Three-tier system: Gallery hub (/gallery) for navigation, Public Gallery (/public-gallery) for community browsing, and integrated profile galleries for personal media management. MediaUploader supports images, videos, audio, documents with full metadata and visibility controls.
 
 **Key Differentiators from VGen & Competitors:**
 - **Open Access Model**: No invite codes or exclusivity barriers - welcome all authentic human artists vs VGen's invite-only system
@@ -44,6 +48,9 @@ ArtConnect is a unique, purpose-driven creative freelance platform that differen
 - Dedicated Sign-In Page: Professional sign-in page with role-based authentication options (Artist, Client, Employer, Admin) and ArtConnect branding
 - Gallery Integration: User gallery functionality integrated into profile pages for seamless media management
 - Three-tier Gallery System: Hub page for navigation, public gallery for community browsing, profile-integrated personal galleries
+- Subscription System: 3-tiered artist subscription model (Free: 1 artwork, Intermediate: 5 artworks, Pro: 20 artworks) with real-time usage tracking on dashboard
+- Upload Limit Enforcement: Backend validates subscription tier before allowing public artwork uploads or visibility changes from private to public
+- Subscription Page: Professional pricing page at /subscription displaying all tiers, features, limits, and upgrade options
 
 ## System Architecture
 
