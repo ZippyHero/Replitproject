@@ -20,7 +20,118 @@ import { PremiumBanner } from "@/components/PremiumBanner";
 import { SubscriptionTier } from "@/components/SubscriptionTier";
 import { FeaturedPromotionSlot } from "@/components/FeaturedPromotionSlot";
 import { PremiumContentSlot } from "@/components/PremiumContentSlot";
-import { Palette, Briefcase, MessageSquare, TrendingUp, Star, Users, Clock, Save, Search, Image, Upload, Eye, EyeOff, Trash2, Download, Plus, Video, Music, FileText, UserCheck, Settings, CheckCircle, ShoppingCart } from "lucide-react";
+import { Palette, Briefcase, MessageSquare, TrendingUp, Star, Users, Clock, Save, Search, Image, Upload, Eye, EyeOff, Trash2, Download, Plus, Video, Music, FileText, UserCheck, Settings, CheckCircle, ShoppingCart, Crown } from "lucide-react";
+
+// Subscription Status Card Component
+function SubscriptionStatusCard() {
+  const { user } = useAuth();
+  const [, setLocation] = useLocation();
+  
+  // Import subscription utilities
+  const { data: subscriptionInfo } = useQuery({
+    queryKey: ['subscription-info', user?.id],
+    queryFn: async () => {
+      const tier = user?.subscriptionTier?.toLowerCase() || 'free';
+      // Import dynamically to avoid circular dependencies
+      const { getArtworkLimit, getTierName, getTierPrice } = await import('@shared/subscriptions');
+      return {
+        tier,
+        tierName: getTierName(tier),
+        limit: getArtworkLimit(tier),
+        price: getTierPrice(tier)
+      };
+    },
+    enabled: !!user
+  });
+
+  // Get user's portfolio to count public artwork
+  const { data: portfolio } = useQuery({
+    queryKey: ['portfolio', user?.id],
+    enabled: !!user
+  });
+
+  const { data: portfolioFiles = [] } = useQuery({
+    queryKey: ['portfolio-files', user?.id, portfolio?.id],
+    queryFn: async () => {
+      const response = await fetch(`/api/portfolios/${portfolio.id}/files`);
+      if (!response.ok) return [];
+      return response.json();
+    },
+    enabled: !!portfolio?.id
+  });
+
+  const publicFilesCount = portfolioFiles.filter((f: any) => f.isPublic).length;
+  const limit = subscriptionInfo?.limit || 1;
+  const usagePercent = Math.min((publicFilesCount / limit) * 100, 100);
+  
+  const getUsageColor = () => {
+    if (usagePercent >= 100) return 'text-red-600';
+    if (usagePercent >= 75) return 'text-yellow-600';
+    return 'text-emerald-600';
+  };
+
+  const getProgressColor = () => {
+    if (usagePercent >= 100) return 'bg-red-500';
+    if (usagePercent >= 75) return 'bg-yellow-500';
+    return 'bg-emerald-500';
+  };
+
+  return (
+    <Card className="mb-8 border-purple-200 bg-gradient-to-br from-purple-50 to-white" data-testid="subscription-status">
+      <CardHeader>
+        <div className="flex items-center justify-between">
+          <CardTitle className="flex items-center space-x-2">
+            <Crown className="w-5 h-5 text-purple-600" />
+            <span>Subscription: {subscriptionInfo?.tierName || 'Free'}</span>
+          </CardTitle>
+          {subscriptionInfo?.price === 0 ? (
+            <Badge className="bg-gray-100 text-gray-700">
+              Free Plan
+            </Badge>
+          ) : (
+            <Badge className="bg-purple-600 text-white">
+              ${subscriptionInfo?.price}/mo
+            </Badge>
+          )}
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {/* Usage Stats */}
+        <div>
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-sm font-medium text-gray-700">
+              Public Artwork Usage
+            </span>
+            <span className={`text-sm font-bold ${getUsageColor()}`}>
+              {publicFilesCount} / {limit}
+            </span>
+          </div>
+          <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+            <div 
+              className={`h-full ${getProgressColor()} transition-all duration-300`}
+              style={{ width: `${usagePercent}%` }}
+            />
+          </div>
+          {usagePercent >= 100 && (
+            <p className="text-sm text-red-600 mt-2">
+              ⚠️ You've reached your limit. Upgrade to add more public artwork.
+            </p>
+          )}
+        </div>
+
+        {/* Upgrade Button */}
+        <Button 
+          onClick={() => setLocation('/subscription')}
+          className="w-full bg-purple-600 hover:bg-purple-700"
+          data-testid="button-upgrade-subscription"
+        >
+          <Crown className="w-4 h-4 mr-2" />
+          {subscriptionInfo?.tier === 'pro' ? 'View Plans' : 'Upgrade Your Plan'}
+        </Button>
+      </CardContent>
+    </Card>
+  );
+}
 
 // Role Switcher Component
 function RoleSwitcher() {
@@ -644,6 +755,11 @@ export default function Home() {
 
         {/* Role Switcher */}
         <RoleSwitcher />
+
+        {/* Subscription Status (Artists Only) */}
+        {user.userType === 'artist' && (
+          <SubscriptionStatusCard />
+        )}
 
         {/* Bio Section */}
         <div className="mb-8" data-testid="bio-section">
