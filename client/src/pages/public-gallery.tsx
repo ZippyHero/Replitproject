@@ -463,7 +463,7 @@ export default function PublicGallery() {
                               </>
                             )}
                           </Button>
-                        ) : (
+                        ) : !user ? (
                           <Button
                             onClick={(e) => {
                               e.stopPropagation();
@@ -475,7 +475,7 @@ export default function PublicGallery() {
                           >
                             Sign In to Purchase
                           </Button>
-                        )}
+                        ) : null}
                       </>
                     )}
                     
