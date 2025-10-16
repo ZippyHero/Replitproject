@@ -332,8 +332,8 @@ function UserGallerySection() {
       }
       return response.json();
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({
+    onSuccess: async () => {
+      await queryClient.refetchQueries({
         queryKey: ['portfolio-files', user?.id, defaultPortfolioId]
       });
       toast({
