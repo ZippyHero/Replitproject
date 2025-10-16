@@ -120,7 +120,8 @@ export default function Navigation() {
                 <UserDropdown user={user} onLogout={async () => {
                   try {
                     await fetch("/api/demo-logout", { method: "POST" });
-                    setLocation("/");
+                    // Force full page reload to clear auth state
+                    window.location.href = "/";
                   } catch (error) {
                     // Fallback to OIDC logout - API endpoints must use full page navigation
                     window.location.href = "/api/logout";
