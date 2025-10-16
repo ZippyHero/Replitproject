@@ -29,6 +29,7 @@ import SignIn from "@/pages/signin";
 import SignUp from "@/pages/signup";
 import ModerationDemo from "@/pages/moderation-demo";
 import AdminDashboard from "@/pages/admin-dashboard";
+import Subscription from "@/pages/subscription";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -50,6 +51,7 @@ function Router() {
       <Route path="/gallery" component={Gallery} />
       <Route path="/user-gallery" component={UserGallery} />
       <Route path="/public-gallery" component={PublicGallery} />
+      <Route path="/subscription" component={Subscription} />
       <Route path="/moderation-demo" component={ModerationDemo} />
       <Route path="/admin" component={AdminDashboard} />
       <Route path="/artist/:userId" component={ArtistProfile} />

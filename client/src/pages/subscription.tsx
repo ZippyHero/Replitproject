@@ -1,0 +1,190 @@
+import { useAuth } from "@/hooks/useAuth";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import Navigation from "@/components/navigation";
+import { Check, Sparkles, Crown, Zap } from "lucide-react";
+import { SUBSCRIPTION_TIERS, getTierName } from "@shared/subscriptions";
+import { Link } from "wouter";
+
+export default function Subscription() {
+  const { user } = useAuth();
+  const currentTier = user?.subscriptionTier?.toLowerCase() || 'free';
+
+  const tierIcons = {
+    free: Zap,
+    intermediate: Sparkles,
+    pro: Crown,
+  };
+
+  const tierColors = {
+    free: "text-gray-600",
+    intermediate: "text-purple-600",
+    pro: "text-yellow-600",
+  };
+
+  const tierBgColors = {
+    free: "bg-gray-50 border-gray-200",
+    intermediate: "bg-purple-50 border-purple-200",
+    pro: "bg-yellow-50 border-yellow-200",
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <Navigation />
+      
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        {/* Header */}
+        <div className="text-center mb-12">
+          <h1 className="text-4xl font-bold text-gray-900 mb-4">
+            Choose Your Plan
+          </h1>
+          <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+            Upgrade your subscription to showcase more artwork and reach more clients
+          </p>
+          {user && (
+            <div className="mt-4">
+              <Badge className="text-lg px-4 py-2 bg-emerald-100 text-emerald-700">
+                Current Plan: {getTierName(currentTier)}
+              </Badge>
+            </div>
+          )}
+        </div>
+
+        {/* Pricing Cards */}
+        <div className="grid md:grid-cols-3 gap-8 mb-12">
+          {Object.entries(SUBSCRIPTION_TIERS).map(([tier, config]) => {
+            const Icon = tierIcons[tier as keyof typeof tierIcons];
+            const isCurrentTier = currentTier === tier;
+            
+            return (
+              <Card 
+                key={tier}
+                className={`relative ${tierBgColors[tier as keyof typeof tierBgColors]} ${
+                  isCurrentTier ? 'ring-2 ring-emerald-500' : ''
+                } ${tier === 'pro' ? 'md:scale-105 shadow-xl' : ''}`}
+                data-testid={`tier-card-${tier}`}
+              >
+                {tier === 'pro' && (
+                  <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
+                    <Badge className="bg-yellow-500 text-white font-bold px-4 py-1">
+                      Most Popular
+                    </Badge>
+                  </div>
+                )}
+                
+                {isCurrentTier && (
+                  <div className="absolute -top-4 right-4">
+                    <Badge className="bg-emerald-500 text-white font-bold px-3 py-1">
+                      Current Plan
+                    </Badge>
+                  </div>
+                )}
+
+                <CardHeader className="text-center pb-4">
+                  <div className={`mx-auto w-16 h-16 ${tierBgColors[tier as keyof typeof tierBgColors]} rounded-full flex items-center justify-center mb-4`}>
+                    <Icon className={`w-8 h-8 ${tierColors[tier as keyof typeof tierColors]}`} />
+                  </div>
+                  <CardTitle className="text-2xl font-bold text-gray-900">
+                    {config.name}
+                  </CardTitle>
+                  <CardDescription className="text-3xl font-bold text-gray-900 mt-4">
+                    {config.price === 0 ? 'Free' : `$${config.price}/mo`}
+                  </CardDescription>
+                </CardHeader>
+
+                <CardContent>
+                  <div className="space-y-4 mb-6">
+                    <div className="text-center py-3 bg-white rounded-lg border-2 border-gray-200">
+                      <p className="text-sm text-gray-600 font-medium">Public Artwork</p>
+                      <p className="text-3xl font-bold text-gray-900">{config.artworkLimit}</p>
+                      <p className="text-xs text-gray-500">piece{config.artworkLimit > 1 ? 's' : ''}</p>
+                    </div>
+
+                    <ul className="space-y-3">
+                      {config.features.map((feature, index) => (
+                        <li key={index} className="flex items-start">
+                          <Check className="w-5 h-5 text-emerald-500 mr-2 flex-shrink-0 mt-0.5" />
+                          <span className="text-sm text-gray-700">{feature}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {user ? (
+                    isCurrentTier ? (
+                      <Button 
+                        disabled 
+                        className="w-full"
+                        data-testid={`button-current-${tier}`}
+                      >
+                        Current Plan
+                      </Button>
+                    ) : (
+                      <Button 
+                        className="w-full bg-emerald-600 hover:bg-emerald-700"
+                        data-testid={`button-upgrade-${tier}`}
+                      >
+                        {tier === 'free' ? 'Downgrade' : 'Upgrade Now'}
+                      </Button>
+                    )
+                  ) : (
+                    <Link href="/signin">
+                      <Button 
+                        className="w-full bg-blue-600 hover:bg-blue-700"
+                        data-testid={`button-signin-${tier}`}
+                      >
+                        Sign In to Subscribe
+                      </Button>
+                    </Link>
+                  )}
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+
+        {/* FAQ Section */}
+        <div className="max-w-3xl mx-auto">
+          <h2 className="text-2xl font-bold text-gray-900 mb-6 text-center">
+            Frequently Asked Questions
+          </h2>
+          <div className="space-y-4">
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg">Can I change my plan anytime?</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-gray-600">
+                  Yes! You can upgrade or downgrade your plan at any time. Changes take effect immediately.
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg">What happens if I downgrade?</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-gray-600">
+                  If you have more public artwork than your new plan allows, your existing artwork will remain visible but you won't be able to add more until you upgrade again.
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg">Are private artworks counted?</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-gray-600">
+                  No! Only public artwork counts towards your plan limit. You can have unlimited private artwork on all plans.
+                </p>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
