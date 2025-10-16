@@ -7,7 +7,6 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { useAuth } from "@/hooks/useAuth";
 import AiAssistant from "@/components/ai-assistant";
 import { CartProvider } from "@/contexts/CartContext";
-import CartButton from "@/components/cart-button";
 import Landing from "@/pages/landing";
 import About from "@/pages/about";
 import Home from "@/pages/home";
@@ -82,7 +81,6 @@ function App() {
           <Toaster />
           <Router />
           <AiAssistant />
-          <CartButton />
         </TooltipProvider>
       </CartProvider>
     </QueryClientProvider>
