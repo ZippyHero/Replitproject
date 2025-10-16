@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/hooks/useAuth';
 
 export interface CartItem {
   id: string;
@@ -26,16 +27,31 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const { toast } = useToast();
-  const [items, setItems] = useState<CartItem[]>(() => {
-    // Load cart from localStorage on init
-    const savedCart = localStorage.getItem('artconnect-cart');
-    return savedCart ? JSON.parse(savedCart) : [];
-  });
+  const { user } = useAuth();
+  const [items, setItems] = useState<CartItem[]>([]);
+
+  // Get user-specific localStorage key
+  const getCartKey = () => {
+    return user ? `artconnect-cart-${user.id}` : 'artconnect-cart-guest';
+  };
+
+  // Load cart from localStorage when user changes
+  useEffect(() => {
+    const cartKey = getCartKey();
+    const savedCart = localStorage.getItem(cartKey);
+    setItems(savedCart ? JSON.parse(savedCart) : []);
+    
+    // Clean up old shared cart key on first load
+    if (localStorage.getItem('artconnect-cart')) {
+      localStorage.removeItem('artconnect-cart');
+    }
+  }, [user?.id]);
 
   // Save cart to localStorage whenever it changes
   useEffect(() => {
-    localStorage.setItem('artconnect-cart', JSON.stringify(items));
-  }, [items]);
+    const cartKey = getCartKey();
+    localStorage.setItem(cartKey, JSON.stringify(items));
+  }, [items, user?.id]);
 
   const addToCart = async (item: CartItem): Promise<boolean> => {
     // Check if already in cart
