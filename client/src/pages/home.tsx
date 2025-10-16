@@ -274,6 +274,7 @@ function RoleSwitcher() {
 // User Gallery Component for the profile page
 function UserGallerySection() {
   const { user } = useAuth();
+  const { toast } = useToast();
   const queryClient = useQueryClient();
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [, setLocation] = useLocation();
@@ -325,12 +326,26 @@ function UserGallerySection() {
         },
         body: JSON.stringify({ isPublic })
       });
-      if (!response.ok) throw new Error('Failed to update visibility');
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Failed to update visibility');
+      }
       return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: ['portfolio-files', user?.id, defaultPortfolioId]
+      });
+      toast({
+        title: "Success",
+        description: "Artwork visibility updated",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Failed to update visibility",
+        description: error.message,
+        variant: "destructive",
       });
     }
   });
