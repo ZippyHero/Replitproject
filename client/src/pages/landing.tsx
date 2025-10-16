@@ -434,48 +434,64 @@ export default function Landing() {
                       </div>
                     )}
                     
-                    {/* Buy Button */}
+                    {/* Buy Button - Only show for signed-in clients and employers */}
                     {file.price && !file.isSold && (
-                      <Button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          if (!isInCart(file.id)) {
-                            addToCart({
-                              id: file.id,
-                              fileId: file.id,
-                              title: file.title || file.fileName || 'Untitled',
-                              artistName: file.artistName,
-                              price: parseFloat(file.price!),
-                              fileUrl: file.fileUrl,
-                              fileType: file.fileType,
-                              category: file.category,
-                            });
-                            toast({
-                              title: "Added to cart",
-                              description: `${file.title || file.fileName} has been added to your cart.`,
-                            });
-                          }
-                        }}
-                        disabled={isInCart(file.id)}
-                        className={`w-full mb-3 ${
-                          isInCart(file.id) 
-                            ? 'bg-emerald-600 hover:bg-emerald-700' 
-                            : 'bg-purple-600 hover:bg-purple-700'
-                        }`}
-                        data-testid={`button-add-to-cart-${file.id}`}
-                      >
-                        {isInCart(file.id) ? (
-                          <>
-                            <Check className="w-4 h-4 mr-2" />
-                            In Cart
-                          </>
+                      <>
+                        {user && user.userType !== 'artist' ? (
+                          <Button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              if (!isInCart(file.id)) {
+                                addToCart({
+                                  id: file.id,
+                                  fileId: file.id,
+                                  title: file.title || file.fileName || 'Untitled',
+                                  artistName: file.artistName,
+                                  price: parseFloat(file.price!),
+                                  fileUrl: file.fileUrl,
+                                  fileType: file.fileType,
+                                  category: file.category,
+                                });
+                                toast({
+                                  title: "Added to cart",
+                                  description: `${file.title || file.fileName} has been added to your cart.`,
+                                });
+                              }
+                            }}
+                            disabled={isInCart(file.id)}
+                            className={`w-full mb-3 ${
+                              isInCart(file.id) 
+                                ? 'bg-emerald-600 hover:bg-emerald-700' 
+                                : 'bg-purple-600 hover:bg-purple-700'
+                            }`}
+                            data-testid={`button-add-to-cart-${file.id}`}
+                          >
+                            {isInCart(file.id) ? (
+                              <>
+                                <Check className="w-4 h-4 mr-2" />
+                                In Cart
+                              </>
+                            ) : (
+                              <>
+                                <ShoppingCart className="w-4 h-4 mr-2" />
+                                Add to Cart
+                              </>
+                            )}
+                          </Button>
                         ) : (
-                          <>
-                            <ShoppingCart className="w-4 h-4 mr-2" />
-                            Add to Cart
-                          </>
+                          <Button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              window.location.href = '/signin';
+                            }}
+                            variant="outline"
+                            className="w-full mb-3 border-blue-600 text-blue-600 hover:bg-blue-50"
+                            data-testid={`button-sign-in-to-purchase-${file.id}`}
+                          >
+                            Sign In to Purchase
+                          </Button>
                         )}
-                      </Button>
+                      </>
                     )}
                     
                     {/* Sold Badge */}
