@@ -689,6 +689,70 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Reserve artwork when added to cart
+  app.post('/api/portfolio-files/:fileId/reserve', isAuthenticated, async (req, res) => {
+    try {
+      const { fileId } = req.params;
+      
+      // Get current user ID
+      const sessionUser = (req.session as any)?.user;
+      let currentUserId: string | null = null;
+      
+      if (sessionUser) {
+        currentUserId = sessionUser.id;
+      } else if (req.isAuthenticated && req.isAuthenticated() && req.user) {
+        currentUserId = (req.user as any).claims?.sub;
+      }
+
+      if (!currentUserId) {
+        return res.status(401).json({ message: "Authentication required" });
+      }
+
+      const result = await storage.reservePortfolioFile(fileId, currentUserId);
+      
+      if (!result.success) {
+        return res.status(400).json({ message: result.message });
+      }
+      
+      res.json(result.file);
+    } catch (error) {
+      console.error("Error reserving artwork:", error);
+      res.status(500).json({ message: "Failed to reserve artwork" });
+    }
+  });
+
+  // Unreserve artwork when removed from cart
+  app.delete('/api/portfolio-files/:fileId/reserve', isAuthenticated, async (req, res) => {
+    try {
+      const { fileId } = req.params;
+      
+      // Get current user ID
+      const sessionUser = (req.session as any)?.user;
+      let currentUserId: string | null = null;
+      
+      if (sessionUser) {
+        currentUserId = sessionUser.id;
+      } else if (req.isAuthenticated && req.isAuthenticated() && req.user) {
+        currentUserId = (req.user as any).claims?.sub;
+      }
+
+      if (!currentUserId) {
+        return res.status(401).json({ message: "Authentication required" });
+      }
+
+      const result = await storage.unreservePortfolioFile(fileId, currentUserId);
+      
+      if (!result.success) {
+        return res.status(400).json({ message: result.message });
+      }
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error unreserving artwork:", error);
+      res.status(500).json({ message: "Failed to unreserve artwork" });
+    }
+  });
+
   // Update portfolio file metadata (title, description, category-specific metadata)
   app.patch('/api/portfolio-files/:fileId', isAuthenticated, async (req, res) => {
     try {

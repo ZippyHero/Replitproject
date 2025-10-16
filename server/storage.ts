@@ -74,6 +74,8 @@ export interface IStorage {
   getPublicPortfolioFiles(category?: string, searchQuery?: string, sortBy?: string, limit?: number): Promise<PortfolioFile[]>;
   getUserPublicPortfolioFiles(userId: string): Promise<PortfolioFile[]>;
   getUserAllPortfolioFiles(userId: string): Promise<PortfolioFile[]>;
+  reservePortfolioFile(fileId: string, userId: string): Promise<{ success: boolean; message?: string; file?: PortfolioFile }>;
+  unreservePortfolioFile(fileId: string, userId: string): Promise<{ success: boolean; message?: string }>;
   
   // User document operations (resumes and cover letters)
   addUserDocument(document: InsertUserDocument): Promise<UserDocument>;
@@ -506,6 +508,9 @@ export class DatabaseStorage implements IStorage {
         isSold: portfolioFiles.isSold,
         metadata: portfolioFiles.metadata,
         thumbnailUrl: portfolioFiles.thumbnailUrl,
+        cartStatus: portfolioFiles.cartStatus,
+        reservedBy: portfolioFiles.reservedBy,
+        reservedAt: portfolioFiles.reservedAt,
         uploadedAt: portfolioFiles.uploadedAt,
         artistName: sql<string>`CONCAT(${users.firstName}, ' ', ${users.lastName})`,
         artistId: users.id,
@@ -544,6 +549,9 @@ export class DatabaseStorage implements IStorage {
         isSold: portfolioFiles.isSold,
         metadata: portfolioFiles.metadata,
         thumbnailUrl: portfolioFiles.thumbnailUrl,
+        cartStatus: portfolioFiles.cartStatus,
+        reservedBy: portfolioFiles.reservedBy,
+        reservedAt: portfolioFiles.reservedAt,
         uploadedAt: portfolioFiles.uploadedAt,
         artistName: sql<string>`CONCAT(${users.firstName}, ' ', ${users.lastName})`,
         artistId: users.id,
@@ -580,6 +588,9 @@ export class DatabaseStorage implements IStorage {
         isSold: portfolioFiles.isSold,
         metadata: portfolioFiles.metadata,
         thumbnailUrl: portfolioFiles.thumbnailUrl,
+        cartStatus: portfolioFiles.cartStatus,
+        reservedBy: portfolioFiles.reservedBy,
+        reservedAt: portfolioFiles.reservedAt,
         uploadedAt: portfolioFiles.uploadedAt,
         artistName: sql<string>`CONCAT(${users.firstName}, ' ', ${users.lastName})`,
         artistId: users.id,
@@ -591,6 +602,68 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(portfolioFiles.uploadedAt));
 
     return await query;
+  }
+
+  async reservePortfolioFile(fileId: string, userId: string): Promise<{ success: boolean; message?: string; file?: PortfolioFile }> {
+    // Check if the file exists and is available
+    const [file] = await db
+      .select()
+      .from(portfolioFiles)
+      .where(eq(portfolioFiles.id, fileId));
+
+    if (!file) {
+      return { success: false, message: "Artwork not found" };
+    }
+
+    // Check if already reserved or sold
+    if (file.cartStatus === 'pending' && file.reservedBy !== userId) {
+      return { success: false, message: "This artwork is already in someone else's cart" };
+    }
+
+    if (file.cartStatus === 'sold' || file.isSold) {
+      return { success: false, message: "This artwork has already been sold" };
+    }
+
+    // Reserve the file
+    const [updatedFile] = await db
+      .update(portfolioFiles)
+      .set({
+        cartStatus: 'pending',
+        reservedBy: userId,
+        reservedAt: new Date()
+      })
+      .where(eq(portfolioFiles.id, fileId))
+      .returning();
+
+    return { success: true, file: updatedFile };
+  }
+
+  async unreservePortfolioFile(fileId: string, userId: string): Promise<{ success: boolean; message?: string }> {
+    // Check if the file exists and is reserved by this user
+    const [file] = await db
+      .select()
+      .from(portfolioFiles)
+      .where(eq(portfolioFiles.id, fileId));
+
+    if (!file) {
+      return { success: false, message: "Artwork not found" };
+    }
+
+    if (file.reservedBy !== userId) {
+      return { success: false, message: "You don't have permission to unreserve this artwork" };
+    }
+
+    // Unreserve the file
+    await db
+      .update(portfolioFiles)
+      .set({
+        cartStatus: 'available',
+        reservedBy: null,
+        reservedAt: null
+      })
+      .where(eq(portfolioFiles.id, fileId));
+
+    return { success: true };
   }
 
   // User document operations
