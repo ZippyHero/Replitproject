@@ -486,7 +486,7 @@ export default function Landing() {
                               </>
                             )}
                           </Button>
-                        ) : (
+                        ) : !user ? (
                           <Button
                             onClick={(e) => {
                               e.stopPropagation();
@@ -498,7 +498,7 @@ export default function Landing() {
                           >
                             Sign In to Purchase
                           </Button>
-                        )}
+                        ) : null}
                       </>
                     )}
                     
