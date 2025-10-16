@@ -737,6 +737,7 @@ function EditMetadataModal({ file, onSuccess }: { file: MediaFile; onSuccess: ()
 
 export default function UserGallery() {
   const { user, isAuthenticated } = useAuth();
+  const { toast } = useToast();
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [showUploader, setShowUploader] = useState(false);
 
@@ -787,12 +788,26 @@ export default function UserGallery() {
         },
         body: JSON.stringify({ isPublic })
       });
-      if (!response.ok) throw new Error('Failed to update visibility');
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Failed to update visibility');
+      }
       return response.json();
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({
+    onSuccess: async () => {
+      await queryClient.refetchQueries({
         queryKey: ['portfolio-files', user?.id, defaultPortfolioId]
+      });
+      toast({
+        title: "Success",
+        description: "Artwork visibility updated",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Failed to update visibility",
+        description: error.message,
+        variant: "destructive",
       });
     }
   });
@@ -1060,15 +1075,17 @@ export default function UserGallery() {
                           <Button
                             size="sm"
                             variant="outline"
+                            className={file.isPublic ? 'bg-green-50 border-green-300 text-green-700' : 'bg-gray-50'}
                             onClick={() => toggleVisibilityMutation.mutate({
                               fileId: file.id,
                               isPublic: !file.isPublic
                             })}
                             data-testid={`button-toggle-visibility-${file.id}`}
                             disabled={toggleVisibilityMutation.isPending}
+                            title={file.isPublic ? 'Click to make private' : 'Click to make public'}
                           >
-                            {file.isPublic ? <EyeOff className="w-3 h-3 mr-2" /> : <Eye className="w-3 h-3 mr-2" />}
-                            {file.isPublic ? 'Private' : 'Public'}
+                            {file.isPublic ? <Eye className="w-3 h-3 mr-2" /> : <EyeOff className="w-3 h-3 mr-2" />}
+                            {file.isPublic ? 'Public' : 'Private'}
                           </Button>
                           <Button
                             size="sm"
