@@ -32,11 +32,12 @@ function SubscriptionStatusCard() {
     queryFn: async () => {
       const tier = user?.subscriptionTier?.toLowerCase() || 'free';
       // Import dynamically to avoid circular dependencies
-      const { getArtworkLimit, getTierName, getTierPrice } = await import('@shared/subscriptions');
+      const { getArtworkLimit, getTotalArtworkLimit, getTierName, getTierPrice } = await import('@shared/subscriptions');
       return {
         tier,
         tierName: getTierName(tier),
-        limit: getArtworkLimit(tier),
+        publicLimit: getArtworkLimit(tier),
+        totalLimit: getTotalArtworkLimit(tier),
         price: getTierPrice(tier)
       };
     },
@@ -65,19 +66,22 @@ function SubscriptionStatusCard() {
     enabled: !!portfolio?.id
   });
 
+  const totalFilesCount = portfolioFiles.length;
   const publicFilesCount = portfolioFiles.filter((f: any) => f.isPublic).length;
-  const limit = subscriptionInfo?.limit || 1;
-  const usagePercent = Math.min((publicFilesCount / limit) * 100, 100);
+  const publicLimit = subscriptionInfo?.publicLimit || 1;
+  const totalLimit = subscriptionInfo?.totalLimit || 10;
+  const publicUsagePercent = Math.min((publicFilesCount / publicLimit) * 100, 100);
+  const totalUsagePercent = Math.min((totalFilesCount / totalLimit) * 100, 100);
   
-  const getUsageColor = () => {
-    if (usagePercent >= 100) return 'text-red-600';
-    if (usagePercent >= 75) return 'text-yellow-600';
+  const getUsageColor = (percent: number) => {
+    if (percent >= 100) return 'text-red-600';
+    if (percent >= 75) return 'text-yellow-600';
     return 'text-emerald-600';
   };
 
-  const getProgressColor = () => {
-    if (usagePercent >= 100) return 'bg-red-500';
-    if (usagePercent >= 75) return 'bg-yellow-500';
+  const getProgressColor = (percent: number) => {
+    if (percent >= 100) return 'bg-red-500';
+    if (percent >= 75) return 'bg-yellow-500';
     return 'bg-emerald-500';
   };
 
@@ -101,25 +105,48 @@ function SubscriptionStatusCard() {
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
-        {/* Usage Stats */}
+        {/* Total Artwork Usage */}
         <div>
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm font-medium text-gray-700">
-              Public Artwork Usage
+              Total Artworks
             </span>
-            <span className={`text-sm font-bold ${getUsageColor()}`}>
-              {publicFilesCount} / {limit}
+            <span className={`text-sm font-bold ${getUsageColor(totalUsagePercent)}`}>
+              {totalFilesCount} / {totalLimit}
             </span>
           </div>
           <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
             <div 
-              className={`h-full ${getProgressColor()} transition-all duration-300`}
-              style={{ width: `${usagePercent}%` }}
+              className={`h-full ${getProgressColor(totalUsagePercent)} transition-all duration-300`}
+              style={{ width: `${totalUsagePercent}%` }}
             />
           </div>
-          {usagePercent >= 100 && (
+          {totalUsagePercent >= 100 && (
             <p className="text-sm text-red-600 mt-2">
-              ⚠️ You've reached your limit. Upgrade to add more public artwork.
+              ⚠️ You've reached your total artwork limit. Upgrade to add more.
+            </p>
+          )}
+        </div>
+
+        {/* Public Artwork Usage */}
+        <div>
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-sm font-medium text-gray-700">
+              Public Artworks
+            </span>
+            <span className={`text-sm font-bold ${getUsageColor(publicUsagePercent)}`}>
+              {publicFilesCount} / {publicLimit}
+            </span>
+          </div>
+          <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+            <div 
+              className={`h-full ${getProgressColor(publicUsagePercent)} transition-all duration-300`}
+              style={{ width: `${publicUsagePercent}%` }}
+            />
+          </div>
+          {publicUsagePercent >= 100 && (
+            <p className="text-sm text-red-600 mt-2">
+              ⚠️ You've reached your public artwork limit. Upgrade or make some artworks private.
             </p>
           )}
         </div>

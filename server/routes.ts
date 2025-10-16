@@ -590,30 +590,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { title, description, category, isPublic } = req.body;
       const isPublicBool = isPublic === 'true' || isPublic === true;
       
-      // Check subscription limits for public artwork
-      if (isPublicBool) {
-        const sessionUser = (req.session as any)?.user;
-        if (sessionUser) {
-          // Get user's subscription tier
-          const user = await storage.getUserByEmail(sessionUser.email);
-          if (user) {
-            // Import subscription config
-            const { getArtworkLimit } = await import('@shared/subscriptions');
-            const limit = getArtworkLimit(user.subscriptionTier || 'free');
-            
-            // Count current public artwork
-            const allFiles = await storage.getPortfolioFiles(id);
-            const publicFilesCount = allFiles.filter(f => f.isPublic).length;
-            
-            if (publicFilesCount >= limit) {
-              return res.status(403).json({ 
-                error: "Artwork limit reached",
-                message: `Your ${user.subscriptionTier || 'free'} plan allows ${limit} public artwork piece${limit > 1 ? 's' : ''}. Upgrade to add more.`,
-                currentCount: publicFilesCount,
-                limit: limit,
-                tier: user.subscriptionTier || 'free'
-              });
-            }
+      // Check subscription limits
+      const sessionUser = (req.session as any)?.user;
+      if (sessionUser) {
+        // Get user's subscription tier
+        const user = await storage.getUserByEmail(sessionUser.email);
+        if (user) {
+          // Import subscription config
+          const { getArtworkLimit, getTotalArtworkLimit } = await import('@shared/subscriptions');
+          const publicLimit = getArtworkLimit(user.subscriptionTier || 'free');
+          const totalLimit = getTotalArtworkLimit(user.subscriptionTier || 'free');
+          
+          // Count current artwork
+          const allFiles = await storage.getPortfolioFiles(id);
+          const totalFilesCount = allFiles.length;
+          const publicFilesCount = allFiles.filter(f => f.isPublic).length;
+          
+          // Check total artwork limit first
+          if (totalFilesCount >= totalLimit) {
+            return res.status(403).json({ 
+              error: "Total artwork limit reached",
+              message: `Your ${user.subscriptionTier || 'free'} plan allows ${totalLimit} total artworks. Upgrade to add more.`,
+              currentCount: totalFilesCount,
+              limit: totalLimit,
+              tier: user.subscriptionTier || 'free'
+            });
+          }
+          
+          // Check public artwork limit if uploading as public
+          if (isPublicBool && publicFilesCount >= publicLimit) {
+            return res.status(403).json({ 
+              error: "Public artwork limit reached",
+              message: `Your ${user.subscriptionTier || 'free'} plan allows ${publicLimit} public artwork piece${publicLimit > 1 ? 's' : ''}. Upgrade or upload as private.`,
+              currentCount: publicFilesCount,
+              limit: publicLimit,
+              tier: user.subscriptionTier || 'free'
+            });
           }
         }
       }
