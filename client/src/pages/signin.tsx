@@ -46,10 +46,10 @@ export default function SignIn() {
           description: `Logged in as ${result.user.firstName} ${result.user.lastName}`,
         });
         // Redirect based on user type
-        if (result.user.userType === 'client') {
-          navigate("/public-gallery");
-        } else {
+        if (result.user.role === 'admin') {
           navigate("/home");
+        } else {
+          navigate("/public-gallery");
         }
       } else {
         throw new Error("Login failed");
@@ -92,10 +92,10 @@ export default function SignIn() {
           description: `Successfully logged in as ${result.user.firstName}`,
         });
         // Redirect based on user type
-        if (result.user.userType === 'client') {
-          navigate("/public-gallery");
-        } else {
+        if (result.user.role === 'admin') {
           navigate("/home");
+        } else {
+          navigate("/public-gallery");
         }
       } else {
         toast({
