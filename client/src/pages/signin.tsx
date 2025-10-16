@@ -22,7 +22,7 @@ export default function SignIn() {
   // Redirect if already authenticated - use useEffect to avoid state update during render
   useEffect(() => {
     if (isAuthenticated) {
-      navigate("/home");
+      navigate("/");
     }
   }, [isAuthenticated, navigate]);
 
@@ -45,7 +45,12 @@ export default function SignIn() {
           title: "Welcome to ArtConnect!",
           description: `Logged in as ${result.user.firstName} ${result.user.lastName}`,
         });
-        navigate("/home");
+        // Redirect based on user type
+        if (result.user.userType === 'client') {
+          navigate("/public-gallery");
+        } else {
+          navigate("/home");
+        }
       } else {
         throw new Error("Login failed");
       }
@@ -86,7 +91,12 @@ export default function SignIn() {
           title: "Welcome Back!",
           description: `Successfully logged in as ${result.user.firstName}`,
         });
-        navigate("/home");
+        // Redirect based on user type
+        if (result.user.userType === 'client') {
+          navigate("/public-gallery");
+        } else {
+          navigate("/home");
+        }
       } else {
         toast({
           title: "Login Failed",
