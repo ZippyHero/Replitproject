@@ -45,14 +45,20 @@ function SubscriptionStatusCard() {
   });
 
   // Get user's portfolio to count public artwork
-  const { data: portfolio } = useQuery({
+  const { data: portfolio } = useQuery<any>({
     queryKey: ['portfolio', user?.id],
+    queryFn: async () => {
+      const response = await fetch('/api/portfolios/current');
+      if (!response.ok) throw new Error('Failed to fetch portfolio');
+      return response.json();
+    },
     enabled: !!user
   });
 
-  const { data: portfolioFiles = [] } = useQuery({
+  const { data: portfolioFiles = [] } = useQuery<any[]>({
     queryKey: ['portfolio-files', user?.id, portfolio?.id],
     queryFn: async () => {
+      if (!portfolio?.id) return [];
       const response = await fetch(`/api/portfolios/${portfolio.id}/files`);
       if (!response.ok) return [];
       return response.json();
