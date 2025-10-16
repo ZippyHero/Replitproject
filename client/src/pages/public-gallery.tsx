@@ -416,10 +416,10 @@ export default function PublicGallery() {
                       <>
                         {user && user.userType !== 'artist' ? (
                           <Button
-                            onClick={(e) => {
+                            onClick={async (e) => {
                               e.stopPropagation();
                               if (!isInCart(file.id)) {
-                                addToCart({
+                                await addToCart({
                                   id: file.id,
                                   fileId: file.id,
                                   title: file.title || file.fileName || 'Untitled',
@@ -428,10 +428,6 @@ export default function PublicGallery() {
                                   fileUrl: file.fileUrl,
                                   fileType: file.fileType,
                                   category: file.category,
-                                });
-                                toast({
-                                  title: "Added to cart",
-                                  description: `${file.title || file.fileName} has been added to your cart.`,
                                 });
                               }
                             }}
