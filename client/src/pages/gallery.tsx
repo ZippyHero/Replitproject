@@ -279,10 +279,10 @@ export default function Gallery() {
                   <div className="flex justify-between items-center relative z-10">
                     {item.price && !item.isSold ? (
                       <Button
-                        onClick={(e) => {
+                        onClick={async (e) => {
                           e.stopPropagation();
                           if (!isInCart(item.originalId)) {
-                            addToCart({
+                            await addToCart({
                               id: item.originalId,
                               fileId: item.originalId,
                               title: item.title || 'Untitled',
@@ -291,10 +291,6 @@ export default function Gallery() {
                               fileUrl: item.fileUrl,
                               fileType: item.fileType,
                               category: item.category,
-                            });
-                            toast({
-                              title: "Added to cart",
-                              description: `${item.title} has been added to your cart.`,
                             });
                           }
                         }}
