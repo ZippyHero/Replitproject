@@ -42,6 +42,8 @@ interface PublicMediaFile {
   artistId: string;
   uploadedAt: string;
   isSold: boolean;
+  cartStatus?: string;
+  reservedBy?: string;
   likes: number;
   views: number;
 }
@@ -414,7 +416,17 @@ export default function PublicGallery() {
                     {/* Buy Button - Only show for signed-in clients and employers */}
                     {file.price && !file.isSold && (
                       <>
-                        {user && user.userType !== 'artist' ? (
+                        {/* Check if item is reserved by someone else */}
+                        {file.cartStatus === 'pending' && file.reservedBy && file.reservedBy !== user?.id ? (
+                          <Button
+                            disabled
+                            variant="outline"
+                            className="w-full mb-3 border-orange-500 text-orange-500 cursor-not-allowed"
+                            data-testid={`button-reserved-${file.id}`}
+                          >
+                            Reserved
+                          </Button>
+                        ) : user && user.userType !== 'artist' ? (
                           <Button
                             onClick={async (e) => {
                               e.stopPropagation();
