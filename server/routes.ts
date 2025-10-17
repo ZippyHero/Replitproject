@@ -2389,6 +2389,13 @@ Could you ask me something more specific about any of these creative career area
           subscriptionTier: tier,
           subscriptionEndDate: tier === 'free' ? null : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
         });
+        
+        // Update session data if using session-based auth
+        if ((req.session as any)?.user) {
+          (req.session as any).user.subscriptionTier = tier;
+          (req.session as any).user.subscriptionEndDate = tier === 'free' ? null : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+        }
+        
         return res.json({ 
           success: true, 
           message: `Subscription updated to ${tier} tier` 
