@@ -6,10 +6,42 @@ import Navigation from "@/components/navigation";
 import { Check, Sparkles, Crown, Zap } from "lucide-react";
 import { SUBSCRIPTION_TIERS, getTierName } from "@shared/subscriptions";
 import { Link } from "wouter";
+import { useToast } from "@/hooks/use-toast";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 
 export default function Subscription() {
   const { user } = useAuth();
   const currentTier = user?.subscriptionTier?.toLowerCase() || 'free';
+  const { toast } = useToast();
+
+  const upgradeMutation = useMutation({
+    mutationFn: async (tier: string) => {
+      return apiRequest("POST", "/api/subscriptions/upgrade", { tier });
+    },
+    onSuccess: (data: any) => {
+      if (data.checkoutUrl) {
+        window.location.href = data.checkoutUrl;
+      } else {
+        toast({
+          title: "Success!",
+          description: "Your subscription has been updated.",
+        });
+        window.location.reload();
+      }
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to upgrade subscription",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleUpgrade = (tier: string) => {
+    upgradeMutation.mutate(tier);
+  };
 
   const tierIcons = {
     free: Zap,
@@ -124,8 +156,10 @@ export default function Subscription() {
                       <Button 
                         className="w-full bg-emerald-600 hover:bg-emerald-700"
                         data-testid={`button-upgrade-${tier}`}
+                        onClick={() => handleUpgrade(tier)}
+                        disabled={upgradeMutation.isPending}
                       >
-                        {tier === 'free' ? 'Downgrade' : 'Upgrade Now'}
+                        {upgradeMutation.isPending ? 'Processing...' : tier === 'free' ? 'Downgrade' : 'Upgrade Now'}
                       </Button>
                     )
                   ) : (
