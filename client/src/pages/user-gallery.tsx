@@ -26,7 +26,9 @@ import {
   Download,
   Sparkles,
   ShoppingCart,
-  CheckCircle
+  CheckCircle,
+  Palette,
+  Camera
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -868,17 +870,17 @@ export default function UserGallery() {
   }
 
   const categories = [
-    { value: "all", label: "All Work", icon: FileText },
-    { value: "digital_art", label: "Digital Art", icon: Image },
-    { value: "traditional_art", label: "Traditional Art", icon: FileText },
-    { value: "photography", label: "Photography", icon: Image },
-    { value: "video", label: "Video/Animation", icon: Video },
-    { value: "music", label: "Music/Audio", icon: Music },
-    { value: "sculpture", label: "Sculpture", icon: FileText },
-    { value: "illustration", label: "Illustration", icon: Image },
-    { value: "graphic_design", label: "Graphic Design", icon: FileText },
-    { value: "concept_art", label: "Concept Art", icon: Image },
-    { value: "mixed_media", label: "Mixed Media", icon: Sparkles },
+    { value: "all", label: "All Work", icon: Sparkles, gradient: "from-gray-600 via-gray-500 to-gray-400" },
+    { value: "digital_art", label: "Digital Art", icon: Palette, gradient: "from-purple-600 via-pink-600 to-red-500" },
+    { value: "traditional_art", label: "Traditional Art", icon: Palette, gradient: "from-blue-500 via-purple-400 to-pink-400" },
+    { value: "photography", label: "Photography", icon: Camera, gradient: "from-blue-600 via-cyan-500 to-teal-500" },
+    { value: "video", label: "Video/Animation", icon: Video, gradient: "from-orange-600 via-yellow-500 to-green-500" },
+    { value: "music", label: "Music/Audio", icon: Music, gradient: "from-indigo-600 via-purple-500 to-pink-500" },
+    { value: "sculpture", label: "Sculpture", icon: Palette, gradient: "from-amber-600 via-yellow-500 to-orange-500" },
+    { value: "illustration", label: "Illustration", icon: Palette, gradient: "from-rose-600 via-pink-500 to-orange-500" },
+    { value: "graphic_design", label: "Graphic Design", icon: Palette, gradient: "from-cyan-600 via-blue-500 to-indigo-500" },
+    { value: "concept_art", label: "Concept Art", icon: Palette, gradient: "from-red-600 via-rose-500 to-pink-500" },
+    { value: "mixed_media", label: "Mixed Media", icon: Sparkles, gradient: "from-green-600 via-emerald-500 to-teal-500" },
   ];
 
   const filteredFiles = selectedCategory === "all" 
@@ -946,37 +948,46 @@ export default function UserGallery() {
             </Button>
           </div>
 
-          {/* Stats */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-            {categories.filter((category) => {
-              const count = category.value === "all" 
-                ? mediaFiles.length 
-                : mediaFiles.filter((file: MediaFile) => file.category === category.value).length;
+          {/* Statistics - Only show categories with files */}
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-6">
+            {categories.slice(1).filter((category) => {
+              const count = mediaFiles.filter((file: MediaFile) => file.category === category.value).length;
               return count > 0;
             }).map((category) => {
-              const count = category.value === "all" 
-                ? mediaFiles.length 
-                : mediaFiles.filter((file: MediaFile) => file.category === category.value).length;
-              
+              const count = mediaFiles.filter((file: MediaFile) => file.category === category.value).length;
               const Icon = category.icon;
+              const isSelected = selectedCategory === category.value;
               
               return (
-                <Card key={category.value} className="cursor-pointer hover:shadow-md transition-shadow"
-                      onClick={() => setSelectedCategory(category.value)}>
-                  <CardContent className="p-4">
-                    <div className="flex items-center space-x-3">
-                      <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
-                        <Icon className="w-5 h-5 text-purple-600" />
-                      </div>
-                      <div>
-                        <p className="text-sm text-gray-600">{category.label}</p>
-                        <p className="text-2xl font-bold text-gray-900">{count}</p>
-                      </div>
+                <div key={category.value} className={`relative overflow-hidden rounded-lg cursor-pointer hover:scale-105 transition-transform duration-300 ${
+                  isSelected ? 'ring-4 ring-white shadow-2xl' : ''
+                }`}
+                     onClick={() => setSelectedCategory(category.value)}>
+                  <div className={`bg-gradient-to-br ${category.gradient} p-6 text-center text-white`}>
+                    <div className="absolute inset-0 bg-black/10"></div>
+                    <div className="relative z-10">
+                      <Icon className="w-8 h-8 mx-auto mb-3 text-white/90" />
+                      <p className="text-2xl font-bold">{count}</p>
+                      <p className="text-sm font-medium opacity-90">{category.label}</p>
                     </div>
-                  </CardContent>
-                </Card>
+                  </div>
+                </div>
               );
             })}
+            {/* Show All Work button */}
+            <div className={`relative overflow-hidden rounded-lg cursor-pointer hover:scale-105 transition-transform duration-300 ${
+              selectedCategory === 'all' ? 'ring-4 ring-white shadow-2xl' : ''
+            }`}
+                 onClick={() => setSelectedCategory('all')}>
+              <div className={`bg-gradient-to-br from-gray-600 via-gray-500 to-gray-400 p-6 text-center text-white`}>
+                <div className="absolute inset-0 bg-black/10"></div>
+                <div className="relative z-10">
+                  <Sparkles className="w-8 h-8 mx-auto mb-3 text-white/90" />
+                  <p className="text-2xl font-bold">{mediaFiles.length}</p>
+                  <p className="text-sm font-medium opacity-90">All Work</p>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
