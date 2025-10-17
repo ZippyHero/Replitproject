@@ -71,7 +71,7 @@ export interface IStorage {
   updatePortfolioFile(id: string, portfolioId: string, updates: Partial<InsertPortfolioFile>): Promise<PortfolioFile>;
   markPortfolioFileAsSold(fileId: string, userId: string, isSold: boolean): Promise<PortfolioFile | undefined>;
   deletePortfolioFile(id: string, portfolioId: string): Promise<void>;
-  getPublicPortfolioFiles(category?: string, searchQuery?: string, sortBy?: string, limit?: number): Promise<PortfolioFile[]>;
+  getPublicPortfolioFiles(category?: string, searchQuery?: string, sortBy?: string, limit?: number, artistId?: string): Promise<PortfolioFile[]>;
   getUserPublicPortfolioFiles(userId: string): Promise<PortfolioFile[]>;
   getUserAllPortfolioFiles(userId: string): Promise<PortfolioFile[]>;
   reservePortfolioFile(fileId: string, userId: string): Promise<{ success: boolean; message?: string; file?: PortfolioFile }>;
@@ -471,9 +471,14 @@ export class DatabaseStorage implements IStorage {
       ));
   }
 
-  async getPublicPortfolioFiles(category?: string, searchQuery?: string, sortBy?: string, limit: number = 50): Promise<PortfolioFile[]> {
+  async getPublicPortfolioFiles(category?: string, searchQuery?: string, sortBy?: string, limit: number = 50, artistId?: string): Promise<PortfolioFile[]> {
     // Build where conditions
     let whereConditions = [eq(portfolioFiles.isPublic, true)];
+
+    // Add artist filter
+    if (artistId) {
+      whereConditions.push(eq(portfolios.userId, artistId));
+    }
 
     // Add category filter
     if (category && category !== 'all') {
