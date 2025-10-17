@@ -52,6 +52,7 @@ ArtConnect is a unique, purpose-driven creative freelance platform that differen
 - Upload Limit Enforcement: Backend validates subscription tier before allowing public artwork uploads or visibility changes from private to public
 - Subscription Page: Professional pricing page at /subscription displaying all tiers, features, limits, and upgrade options
 - Role-Based Job Access: Only employers can post jobs; only artists can apply to jobs. Frontend and backend enforce these restrictions with clear UI feedback.
+- Job Categories: Job postings now include a required category field (Illustration, Logo Design, Character Design, Concept Art, 3D Modeling, Animation, Motion Graphics, Photography, Music, Video Editing, Web Design, Other) to help classify creative opportunities. Categories are displayed as purple badges on job listings.
 
 ## System Architecture
 

@@ -90,6 +90,7 @@ export default function PostJob() {
       company: "",
       location: "",
       jobType: "project_based",
+      category: "",
       experienceLevel: "",
       requirements: "",
       budget: {
@@ -211,6 +212,21 @@ export default function PostJob() {
     "entry",
     "mid",
     "senior"
+  ];
+
+  const jobCategories = [
+    "illustration",
+    "logo_design",
+    "character_design",
+    "concept_art",
+    "3d_modeling",
+    "animation",
+    "motion_graphics",
+    "photography",
+    "music",
+    "video_editing",
+    "web_design",
+    "other"
   ];
 
   const commissionCategories = [
@@ -366,9 +382,30 @@ export default function PostJob() {
                   )}
                 </div>
 
-                <div className="grid md:grid-cols-3 gap-6">
+                <div className="grid md:grid-cols-2 gap-6">
+                  <div data-testid="job-category-field">
+                    <Label htmlFor="category">Category *</Label>
+                    <Select onValueChange={(value) => setJobValue("category", value)} value={watchJob("category")}>
+                      <SelectTrigger data-testid="job-category-select">
+                        <SelectValue placeholder="Select category" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {jobCategories.map((category) => (
+                          <SelectItem key={category} value={category} data-testid={`job-category-option-${category}`}>
+                            {formatLabel(category)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {jobErrors.category && (
+                      <p className="text-sm text-destructive mt-1" data-testid="job-category-error">
+                        {jobErrors.category.message}
+                      </p>
+                    )}
+                  </div>
+
                   <div data-testid="job-type-field">
-                    <Label htmlFor="jobType">Job Type</Label>
+                    <Label htmlFor="jobType">Job Type *</Label>
                     <Select onValueChange={(value) => setJobValue("jobType", value)} value={watchJob("jobType")}>
                       <SelectTrigger data-testid="job-type-select">
                         <SelectValue placeholder="Select job type" />
@@ -382,7 +419,9 @@ export default function PostJob() {
                       </SelectContent>
                     </Select>
                   </div>
+                </div>
 
+                <div className="grid md:grid-cols-2 gap-6">
                   <div data-testid="experience-level-field">
                     <Label htmlFor="experienceLevel">Experience Level</Label>
                     <Select onValueChange={(value) => setJobValue("experienceLevel", value)} value={watchJob("experienceLevel") || undefined}>
