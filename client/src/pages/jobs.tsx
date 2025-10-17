@@ -308,6 +308,27 @@ export default function Jobs() {
     }
   };
 
+  const formatBudget = (budget?: { min?: number; max?: number; currency?: string; type?: string }) => {
+    if (!budget) return null;
+    
+    const { min, max, currency, type } = budget;
+    const symbol = currency === 'USD' ? '$' : currency;
+    
+    if (min && max) {
+      if (type === 'hourly') {
+        return `${symbol}${min.toLocaleString()}-${symbol}${max.toLocaleString()}/hr`;
+      } else {
+        return `${symbol}${min.toLocaleString()}-${symbol}${max.toLocaleString()}`;
+      }
+    } else if (min) {
+      return type === 'hourly' ? `${symbol}${min.toLocaleString()}/hr+` : `${symbol}${min.toLocaleString()}+`;
+    } else if (max) {
+      return type === 'hourly' ? `Up to ${symbol}${max.toLocaleString()}/hr` : `Up to ${symbol}${max.toLocaleString()}`;
+    }
+    
+    return null;
+  };
+
   const getJobTypeColor = (jobType: string) => {
     switch (jobType) {
       case 'Full-time':
@@ -1035,14 +1056,21 @@ export default function Jobs() {
                                   <Building className="w-4 h-4 mr-1" />
                                   {job.company}
                                 </span>
-                                <span className="flex items-center" data-testid={`job-location-${index}`}>
-                                  <MapPin className="w-4 h-4 mr-1" />
-                                  {job.location}
-                                </span>
-                                <span className="flex items-center" data-testid={`job-salary-${index}`}>
-                                  <DollarSign className="w-4 h-4 mr-1" />
-                                  {formatSalary(job.salaryMin, job.salaryMax, job.jobType)}
-                                </span>
+                                {job.location && (
+                                  <span className="flex items-center" data-testid={`job-location-${index}`}>
+                                    <MapPin className="w-4 h-4 mr-1" />
+                                    {job.location}
+                                  </span>
+                                )}
+                                {(job.budget || (job.salaryMin && job.salaryMax)) && (
+                                  <span className="flex items-center" data-testid={`job-salary-${index}`}>
+                                    <DollarSign className="w-4 h-4 mr-1" />
+                                    {job.budget 
+                                      ? formatBudget(job.budget)
+                                      : formatSalary(job.salaryMin, job.salaryMax, job.jobType)
+                                    }
+                                  </span>
+                                )}
                               </div>
 
                               <p className="text-neutral-700 mb-4 line-clamp-2" data-testid={`job-description-${index}`}>
@@ -1072,11 +1100,11 @@ export default function Jobs() {
                                 <div className="flex items-center space-x-4 text-sm text-neutral-500">
                                   <span className="flex items-center" data-testid={`job-applicants-${index}`}>
                                     <Users className="w-4 h-4 mr-1" />
-                                    {job.applicationsCount} applicants
+                                    {job.applicationsCount || 0} applicants
                                   </span>
                                   <span className="flex items-center" data-testid={`job-posted-${index}`}>
                                     <Calendar className="w-4 h-4 mr-1" />
-                                    Posted {new Date(job.postedDate).toLocaleDateString()}
+                                    Posted {new Date(job.createdAt || job.postedDate).toLocaleDateString()}
                                   </span>
                                 </div>
                                 <Button 
