@@ -38,8 +38,7 @@ export default function ArtistProfile() {
   const { toast } = useToast();
   const [, setLocation] = useLocation();
 
-  // Artist profiles are now publicly viewable - no authentication required
-
+  // Fetch artist profile to get the artist name
   const { data: artistProfile, isLoading: profileLoading, error } = useQuery({
     queryKey: ["/api/artist-profiles", userId],
     queryFn: async () => {
@@ -53,6 +52,18 @@ export default function ArtistProfile() {
     retry: false,
     enabled: !!userId,
   });
+
+  // Redirect to public gallery with artist filter when profile loads
+  useEffect(() => {
+    if (artistProfile && userId) {
+      const artistName = `${artistProfile.firstName || ''} ${artistProfile.lastName || ''}`.trim() || 'Unknown Artist';
+      const params = new URLSearchParams({
+        artistId: userId,
+        artistName: artistName
+      });
+      setLocation(`/public-gallery?${params.toString()}`);
+    }
+  }, [artistProfile, userId, setLocation]);
 
   // Handle other errors (authentication not required for public artist profiles)
   useEffect(() => {
