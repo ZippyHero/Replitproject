@@ -323,6 +323,8 @@ export const insertApplicationSchema = createInsertSchema(applications).omit({
   id: true,
   createdAt: true,
   updatedAt: true,
+}).extend({
+  proposedRate: z.number().optional().or(z.string().optional()),
 });
 
 export const insertCommissionSchema = createInsertSchema(commissions).omit({
