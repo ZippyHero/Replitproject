@@ -1585,6 +1585,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post('/api/jobs', async (req, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+
+      // Verify user is employer or client
+      if (sessionUser.userType !== 'employer' && sessionUser.userType !== 'client') {
+        return res.status(403).json({ message: 'Only employers and clients can post jobs' });
+      }
+
+      const jobData = {
+        ...req.body,
+        employerId: sessionUser.id,
+      };
+
+      const job = await storage.createJob(jobData);
+      res.json(job);
+    } catch (error) {
+      console.error('Error creating job:', error);
+      res.status(500).json({ message: 'Failed to create job' });
+    }
+  });
+
   // Portfolio Items Routes
   app.post('/api/portfolio-items', async (req, res) => {
     try {
