@@ -17,6 +17,7 @@ import JobDetail from "@/pages/job-detail";
 import ArtistProfile from "@/pages/artist-profile";
 import CreateProfile from "@/pages/create-profile";
 import PostJob from "@/pages/post-job";
+import MyJobs from "@/pages/my-jobs";
 import Commission from "@/pages/commission";
 import Messages from "@/pages/messages";
 import Promotion from "@/pages/promotion";
@@ -68,6 +69,7 @@ function Router() {
           <Route path="/browse-jobs" component={BrowseJobs} />
           <Route path="/create-profile" component={CreateProfile} />
           <Route path="/post-job" component={PostJob} />
+          <Route path="/my-jobs" component={MyJobs} />
           <Route path="/messages" component={Messages} />
         </>
       )}
