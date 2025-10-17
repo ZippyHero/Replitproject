@@ -921,29 +921,31 @@ export default function Jobs() {
             {/* Job Listings Tab */}
             <TabsContent value="jobs" className="space-y-6" data-testid="job-listings">
               {/* For Job Seekers - Quick Access with Post Job Button */}
-              <Card className="bg-gradient-to-r from-green-50 to-blue-50 border-green-200">
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h2 className="text-xl font-semibold text-neutral-800 mb-2">
-                        Looking for Creative Work?
-                      </h2>
-                      <p className="text-neutral-600">
-                        Find immediate opportunities that match your skills and experience level.
-                      </p>
+              {user?.userType === 'employer' && (
+                <Card className="bg-gradient-to-r from-green-50 to-blue-50 border-green-200">
+                  <CardContent className="p-6">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <h2 className="text-xl font-semibold text-neutral-800 mb-2">
+                          Looking for Creative Work?
+                        </h2>
+                        <p className="text-neutral-600">
+                          Find immediate opportunities that match your skills and experience level.
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-4">
+                        <Link href="/post-job">
+                          <Button className="flex items-center space-x-2" data-testid="post-job-button-find-jobs">
+                            <Plus className="w-4 h-4" />
+                            <span>Post a Job</span>
+                          </Button>
+                        </Link>
+                        <Briefcase className="w-12 h-12 text-green-600" />
+                      </div>
                     </div>
-                    <div className="flex items-center gap-4">
-                      <Link href="/post-job">
-                        <Button className="flex items-center space-x-2" data-testid="post-job-button-find-jobs">
-                          <Plus className="w-4 h-4" />
-                          <span>Post a Job</span>
-                        </Button>
-                      </Link>
-                      <Briefcase className="w-12 h-12 text-green-600" />
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
+                  </CardContent>
+                </Card>
+              )}
 
               {/* Combined Search Bar and Quick Filters */}
               <Card className="mb-6 border-2 border-blue-200 bg-blue-50" data-testid="filter-bar">
