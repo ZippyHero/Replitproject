@@ -449,7 +449,11 @@ export default function PostJob() {
                       id="budgetMin"
                       type="number"
                       step="0.01"
-                      onChange={(e) => setJobValue("budget.min", parseFloat(e.target.value) || undefined)}
+                      value={watchJob("budget.min") ?? ""}
+                      onChange={(e) => {
+                        const raw = e.target.value;
+                        setJobValue("budget.min", raw === "" ? undefined : Number(raw));
+                      }}
                       placeholder="5000"
                       data-testid="budget-min-input"
                     />
@@ -461,7 +465,11 @@ export default function PostJob() {
                       id="budgetMax"
                       type="number"
                       step="0.01"
-                      onChange={(e) => setJobValue("budget.max", parseFloat(e.target.value) || undefined)}
+                      value={watchJob("budget.max") ?? ""}
+                      onChange={(e) => {
+                        const raw = e.target.value;
+                        setJobValue("budget.max", raw === "" ? undefined : Number(raw));
+                      }}
                       placeholder="10000"
                       data-testid="budget-max-input"
                     />
