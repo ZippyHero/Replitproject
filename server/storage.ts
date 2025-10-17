@@ -90,6 +90,7 @@ export interface IStorage {
   getJobs(limit?: number, offset?: number): Promise<Job[]>;
   getJob(id: string): Promise<Job | undefined>;
   updateJob(id: string, job: Partial<InsertJob>): Promise<Job>;
+  deleteJob(id: string): Promise<void>;
   searchJobs(query?: string, jobType?: string, location?: string): Promise<Job[]>;
   getUserJobs(employerId: string): Promise<Job[]>;
   
@@ -782,6 +783,10 @@ export class DatabaseStorage implements IStorage {
       .where(eq(jobs.id, id))
       .returning();
     return updatedJob;
+  }
+
+  async deleteJob(id: string): Promise<void> {
+    await db.delete(jobs).where(eq(jobs.id, id));
   }
 
   async searchJobs(query?: string, jobType?: string, location?: string): Promise<Job[]> {
