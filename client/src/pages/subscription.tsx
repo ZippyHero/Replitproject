@@ -11,7 +11,7 @@ import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 
 export default function Subscription() {
-  const { user } = useAuth();
+  const { user, refetch } = useAuth();
   const currentTier = user?.subscriptionTier?.toLowerCase() || 'free';
   const { toast } = useToast();
 
@@ -19,7 +19,7 @@ export default function Subscription() {
     mutationFn: async (tier: string) => {
       return apiRequest("POST", "/api/subscriptions/upgrade", { tier });
     },
-    onSuccess: (data: any) => {
+    onSuccess: async (data: any) => {
       if (data.checkoutUrl) {
         window.location.href = data.checkoutUrl;
       } else {
@@ -27,7 +27,7 @@ export default function Subscription() {
           title: "Success!",
           description: "Your subscription has been updated.",
         });
-        window.location.reload();
+        await refetch();
       }
     },
     onError: (error: any) => {
