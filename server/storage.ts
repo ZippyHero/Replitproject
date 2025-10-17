@@ -842,12 +842,26 @@ export class DatabaseStorage implements IStorage {
     return newApplication;
   }
 
-  async getJobApplications(jobId: string): Promise<Application[]> {
-    return await db
-      .select()
+  async getJobApplications(jobId: string): Promise<any[]> {
+    const result = await db
+      .select({
+        id: applications.id,
+        jobId: applications.jobId,
+        artistId: applications.artistId,
+        coverLetter: applications.coverLetter,
+        proposedRate: applications.proposedRate,
+        status: applications.status,
+        createdAt: applications.createdAt,
+        updatedAt: applications.updatedAt,
+        artistName: sql<string>`concat(${users.firstName}, ' ', ${users.lastName})`,
+        artistEmail: users.email,
+      })
       .from(applications)
+      .leftJoin(users, eq(applications.artistId, users.id))
       .where(eq(applications.jobId, jobId))
       .orderBy(desc(applications.createdAt));
+    
+    return result;
   }
 
   async getUserApplications(artistId: string): Promise<Application[]> {
