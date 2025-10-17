@@ -10,13 +10,13 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useLocation } from "wouter";
-import { Briefcase, MapPin, Clock, DollarSign, Users, Trash2, Edit, Loader2 } from "lucide-react";
+import { Briefcase, MapPin, Clock, DollarSign, Users, Trash2, Edit, Loader2, FileText, Mail, User } from "lucide-react";
 
 interface Job {
   id: string;
@@ -39,6 +39,18 @@ interface Job {
   createdAt: string;
 }
 
+interface Application {
+  id: string;
+  jobId: string;
+  artistId: string;
+  coverLetter: string;
+  proposedRate?: string;
+  status: string;
+  createdAt: string;
+  artistName?: string;
+  artistEmail?: string;
+}
+
 export default function MyJobs() {
   const { user, isAuthenticated, isLoading: authLoading } = useAuth();
   const { toast } = useToast();
@@ -49,10 +61,17 @@ export default function MyJobs() {
   const [jobToDelete, setJobToDelete] = useState<string | null>(null);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [jobToEdit, setJobToEdit] = useState<Job | null>(null);
+  const [applicationsDialogOpen, setApplicationsDialogOpen] = useState(false);
+  const [selectedJobForApplications, setSelectedJobForApplications] = useState<Job | null>(null);
 
   const { data: jobs, isLoading } = useQuery<Job[]>({
     queryKey: ['/api/jobs/my-jobs'],
     enabled: isAuthenticated,
+  });
+
+  const { data: applications, isLoading: applicationsLoading } = useQuery<Application[]>({
+    queryKey: ['/api/jobs', selectedJobForApplications?.id, 'applications'],
+    enabled: !!selectedJobForApplications?.id,
   });
 
   const deleteMutation = useMutation({
@@ -134,6 +153,11 @@ export default function MyJobs() {
         },
       });
     }
+  };
+
+  const handleViewApplications = (job: Job) => {
+    setSelectedJobForApplications(job);
+    setApplicationsDialogOpen(true);
   };
 
   if (authLoading) {
@@ -372,15 +396,11 @@ export default function MyJobs() {
                       <Button 
                         variant="outline" 
                         size="sm"
-                        onClick={() => {
-                          toast({
-                            title: "Coming Soon",
-                            description: "View applications functionality will be available soon.",
-                          });
-                        }}
+                        onClick={() => handleViewApplications(job)}
                         data-testid={`button-view-applications-${job.id}`}
                       >
-                        View Applications
+                        <Users className="h-4 w-4 mr-2" />
+                        View Applications ({job.applicationsCount})
                       </Button>
                     </div>
                   </CardContent>
@@ -523,6 +543,140 @@ export default function MyJobs() {
             >
               {updateMutation.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
               Save Changes
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Applications Dialog */}
+      <Dialog open={applicationsDialogOpen} onOpenChange={setApplicationsDialogOpen}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>
+              Applications for {selectedJobForApplications?.title}
+            </DialogTitle>
+            <DialogDescription>
+              Review and manage applications for this job posting
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="py-4">
+            {applicationsLoading ? (
+              <div className="space-y-4">
+                {[1, 2, 3].map((i) => (
+                  <Skeleton key={i} className="h-32 w-full" />
+                ))}
+              </div>
+            ) : !applications || applications.length === 0 ? (
+              <div className="text-center py-12">
+                <Users className="h-16 w-16 text-slate-400 mx-auto mb-4" />
+                <h3 className="text-lg font-semibold text-slate-800 dark:text-slate-200 mb-2">
+                  No Applications Yet
+                </h3>
+                <p className="text-slate-600 dark:text-slate-400">
+                  This job hasn't received any applications yet. Check back later!
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {applications.map((application) => (
+                  <Card key={application.id} className="border-slate-200 dark:border-slate-800">
+                    <CardHeader>
+                      <div className="flex justify-between items-start">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 mb-2">
+                            <User className="h-4 w-4 text-slate-500" />
+                            <CardTitle className="text-lg">
+                              {application.artistName || "Unknown Artist"}
+                            </CardTitle>
+                            <Badge
+                              variant={
+                                application.status === 'pending' ? 'secondary' :
+                                application.status === 'accepted' ? 'default' :
+                                application.status === 'rejected' ? 'destructive' :
+                                'outline'
+                              }
+                              className={
+                                application.status === 'accepted' ? 'bg-emerald-600' : ''
+                              }
+                            >
+                              {application.status.charAt(0).toUpperCase() + application.status.slice(1)}
+                            </Badge>
+                          </div>
+                          {application.artistEmail && (
+                            <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
+                              <Mail className="h-3 w-3" />
+                              {application.artistEmail}
+                            </div>
+                          )}
+                        </div>
+                        <div className="text-sm text-slate-500">
+                          {new Date(application.createdAt).toLocaleDateString('en-US', {
+                            month: 'short',
+                            day: 'numeric',
+                            year: 'numeric'
+                          })}
+                        </div>
+                      </div>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-4">
+                        {/* Cover Letter */}
+                        <div>
+                          <div className="flex items-center gap-2 mb-2">
+                            <FileText className="h-4 w-4 text-slate-500" />
+                            <Label className="text-sm font-semibold">Cover Letter</Label>
+                          </div>
+                          <p className="text-sm text-slate-700 dark:text-slate-300 whitespace-pre-wrap bg-slate-50 dark:bg-slate-900 p-3 rounded-md">
+                            {application.coverLetter}
+                          </p>
+                        </div>
+
+                        {/* Proposed Rate */}
+                        {application.proposedRate && (
+                          <div>
+                            <div className="flex items-center gap-2 mb-2">
+                              <DollarSign className="h-4 w-4 text-slate-500" />
+                              <Label className="text-sm font-semibold">Proposed Rate</Label>
+                            </div>
+                            <p className="text-sm text-slate-700 dark:text-slate-300">
+                              ${parseFloat(application.proposedRate).toLocaleString()} USD
+                            </p>
+                          </div>
+                        )}
+
+                        {/* Action Buttons */}
+                        <div className="flex gap-2 pt-2">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              toast({
+                                title: "Feature Coming Soon",
+                                description: "Application status management will be available soon.",
+                              });
+                            }}
+                          >
+                            View Artist Profile
+                          </Button>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setApplicationsDialogOpen(false);
+                setSelectedJobForApplications(null);
+              }}
+            >
+              Close
             </Button>
           </DialogFooter>
         </DialogContent>
