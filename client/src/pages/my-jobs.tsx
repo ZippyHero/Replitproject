@@ -1,14 +1,22 @@
+import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 import Navigation from "@/components/navigation";
 import AIAssistant from "@/components/ai-assistant";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useLocation } from "wouter";
-import { Briefcase, MapPin, Clock, DollarSign, Users } from "lucide-react";
+import { Briefcase, MapPin, Clock, DollarSign, Users, Trash2, Edit, Loader2 } from "lucide-react";
 
 interface Job {
   id: string;
@@ -35,11 +43,98 @@ export default function MyJobs() {
   const { user, isAuthenticated, isLoading: authLoading } = useAuth();
   const { toast } = useToast();
   const [, setLocation] = useLocation();
+  const queryClient = useQueryClient();
+  
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [jobToDelete, setJobToDelete] = useState<string | null>(null);
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [jobToEdit, setJobToEdit] = useState<Job | null>(null);
 
   const { data: jobs, isLoading } = useQuery<Job[]>({
     queryKey: ['/api/jobs/my-jobs'],
     enabled: isAuthenticated,
   });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (jobId: string) => {
+      return await apiRequest("DELETE", `/api/jobs/${jobId}`);
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: "Job deleted successfully",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/jobs/my-jobs"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/jobs"] });
+      setDeleteDialogOpen(false);
+      setJobToDelete(null);
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to delete job. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: async ({ jobId, data }: { jobId: string; data: Partial<Job> }) => {
+      return await apiRequest("PUT", `/api/jobs/${jobId}`, data);
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: "Job updated successfully",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/jobs/my-jobs"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/jobs"] });
+      setEditDialogOpen(false);
+      setJobToEdit(null);
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to update job. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleDeleteClick = (jobId: string) => {
+    setJobToDelete(jobId);
+    setDeleteDialogOpen(true);
+  };
+
+  const handleEditClick = (job: Job) => {
+    setJobToEdit(job);
+    setEditDialogOpen(true);
+  };
+
+  const handleDeleteConfirm = () => {
+    if (jobToDelete) {
+      deleteMutation.mutate(jobToDelete);
+    }
+  };
+
+  const handleEditSave = () => {
+    if (jobToEdit) {
+      updateMutation.mutate({
+        jobId: jobToEdit.id,
+        data: {
+          title: jobToEdit.title,
+          description: jobToEdit.description,
+          company: jobToEdit.company,
+          location: jobToEdit.location,
+          jobType: jobToEdit.jobType,
+          experienceLevel: jobToEdit.experienceLevel,
+          requirements: jobToEdit.requirements,
+          budget: jobToEdit.budget,
+          skills: jobToEdit.skills,
+        },
+      });
+    }
+  };
 
   if (authLoading) {
     return (
@@ -258,15 +353,21 @@ export default function MyJobs() {
                       <Button 
                         variant="outline" 
                         size="sm"
-                        onClick={() => {
-                          toast({
-                            title: "Coming Soon",
-                            description: "Edit functionality will be available soon.",
-                          });
-                        }}
+                        onClick={() => handleEditClick(job)}
                         data-testid={`button-edit-job-${job.id}`}
                       >
+                        <Edit className="h-4 w-4 mr-2" />
                         Edit
+                      </Button>
+                      <Button 
+                        variant="outline" 
+                        size="sm"
+                        className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                        onClick={() => handleDeleteClick(job.id)}
+                        data-testid={`button-delete-job-${job.id}`}
+                      >
+                        <Trash2 className="h-4 w-4 mr-2" />
+                        Delete
                       </Button>
                       <Button 
                         variant="outline" 
@@ -289,6 +390,143 @@ export default function MyJobs() {
           )}
         </div>
       </div>
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Job Posting?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. This will permanently delete your job posting and remove all associated data.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleteMutation.isPending}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDeleteConfirm}
+              disabled={deleteMutation.isPending}
+              className="bg-red-600 hover:bg-red-700"
+            >
+              {deleteMutation.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Edit Job Dialog */}
+      <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Edit Job Posting</DialogTitle>
+          </DialogHeader>
+          
+          {jobToEdit && (
+            <div className="space-y-4 py-4">
+              <div>
+                <Label htmlFor="edit-title">Job Title</Label>
+                <Input
+                  id="edit-title"
+                  value={jobToEdit.title}
+                  onChange={(e) => setJobToEdit({ ...jobToEdit, title: e.target.value })}
+                />
+              </div>
+              
+              <div>
+                <Label htmlFor="edit-company">Company</Label>
+                <Input
+                  id="edit-company"
+                  value={jobToEdit.company}
+                  onChange={(e) => setJobToEdit({ ...jobToEdit, company: e.target.value })}
+                />
+              </div>
+              
+              <div>
+                <Label htmlFor="edit-description">Description</Label>
+                <Textarea
+                  id="edit-description"
+                  value={jobToEdit.description}
+                  onChange={(e) => setJobToEdit({ ...jobToEdit, description: e.target.value })}
+                  rows={6}
+                />
+              </div>
+              
+              <div>
+                <Label htmlFor="edit-location">Location</Label>
+                <Input
+                  id="edit-location"
+                  value={jobToEdit.location || ''}
+                  onChange={(e) => setJobToEdit({ ...jobToEdit, location: e.target.value })}
+                />
+              </div>
+              
+              <div>
+                <Label htmlFor="edit-jobType">Job Type</Label>
+                <Select
+                  value={jobToEdit.jobType}
+                  onValueChange={(value) => setJobToEdit({ ...jobToEdit, jobType: value })}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="full_time">Full-time</SelectItem>
+                    <SelectItem value="part_time">Part-time</SelectItem>
+                    <SelectItem value="contract">Contract</SelectItem>
+                    <SelectItem value="project_based">Project Based</SelectItem>
+                    <SelectItem value="freelance">Freelance</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              
+              <div>
+                <Label htmlFor="edit-experienceLevel">Experience Level</Label>
+                <Select
+                  value={jobToEdit.experienceLevel || ''}
+                  onValueChange={(value) => setJobToEdit({ ...jobToEdit, experienceLevel: value })}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select level" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="entry">Entry Level</SelectItem>
+                    <SelectItem value="mid">Mid Level</SelectItem>
+                    <SelectItem value="senior">Senior Level</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              
+              <div>
+                <Label htmlFor="edit-requirements">Requirements</Label>
+                <Textarea
+                  id="edit-requirements"
+                  value={jobToEdit.requirements || ''}
+                  onChange={(e) => setJobToEdit({ ...jobToEdit, requirements: e.target.value })}
+                  rows={4}
+                />
+              </div>
+            </div>
+          )}
+          
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setEditDialogOpen(false)}
+              disabled={updateMutation.isPending}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleEditSave}
+              disabled={updateMutation.isPending}
+              className="bg-emerald-600 hover:bg-emerald-700"
+            >
+              {updateMutation.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+              Save Changes
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <AIAssistant />
     </div>
