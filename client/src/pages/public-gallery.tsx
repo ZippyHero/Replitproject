@@ -322,10 +322,10 @@ export default function PublicGallery() {
         {/* Statistics - Only show categories with files */}
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-8">
           {categories.slice(1).filter((category) => {
-            const count = allPublicFiles.filter((file: PublicMediaFile) => file.category === category.value).length;
+            const count = publicFiles.filter((file: PublicMediaFile) => file.category === category.value).length;
             return count > 0;
           }).map((category) => {
-            const count = allPublicFiles.filter((file: PublicMediaFile) => file.category === category.value).length;
+            const count = publicFiles.filter((file: PublicMediaFile) => file.category === category.value).length;
             const Icon = category.icon;
             const isSelected = selectedCategory === category.value;
             
@@ -354,7 +354,7 @@ export default function PublicGallery() {
               <div className="absolute inset-0 bg-black/10"></div>
               <div className="relative z-10">
                 <Sparkles className="w-8 h-8 mx-auto mb-3 text-white/90" />
-                <p className="text-2xl font-bold">{allPublicFiles.length}</p>
+                <p className="text-2xl font-bold">{publicFiles.length}</p>
                 <p className="text-sm font-medium opacity-90">All Work</p>
               </div>
             </div>
