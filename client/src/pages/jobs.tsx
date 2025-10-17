@@ -1171,6 +1171,14 @@ export default function Jobs() {
                               </p>
 
                               <div className="flex flex-wrap gap-2 mb-4">
+                                {job.category && (
+                                  <Badge 
+                                    className="bg-purple-100 text-purple-800 border-purple-200"
+                                    data-testid={`job-category-${index}`}
+                                  >
+                                    {job.category.split('_').map((word: string) => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}
+                                  </Badge>
+                                )}
                                 <Badge 
                                   className={`${getJobTypeColor(job.jobType)} border`}
                                   data-testid={`job-type-${index}`}
