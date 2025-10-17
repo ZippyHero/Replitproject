@@ -1592,9 +1592,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: 'Unauthorized' });
       }
 
-      // Verify user is employer or client
-      if (sessionUser.userType !== 'employer' && sessionUser.userType !== 'client') {
-        return res.status(403).json({ message: 'Only employers and clients can post jobs' });
+      // Verify user is employer
+      if (sessionUser.userType !== 'employer') {
+        return res.status(403).json({ message: 'Only employers can post jobs' });
       }
 
       const jobData = {

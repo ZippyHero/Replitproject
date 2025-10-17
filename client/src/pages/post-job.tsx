@@ -246,14 +246,14 @@ export default function PostJob() {
     return null; // Will redirect to login
   }
 
-  if (user.userType === 'artist') {
+  if (user.userType !== 'employer') {
     return (
       <div className="min-h-screen bg-neutral-50" data-testid="post-job-page">
         <Navigation />
         <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="text-center py-12" data-testid="not-allowed-message">
-            <h3 className="text-lg font-semibold text-neutral-800 mb-2">Artists Cannot Post Jobs</h3>
-            <p className="text-neutral-600 mb-4">Artists can apply to jobs but cannot post them. Switch to an employer or client account to post opportunities.</p>
+            <h3 className="text-lg font-semibold text-neutral-800 mb-2">Employers Only</h3>
+            <p className="text-neutral-600 mb-4">Only employers can post job opportunities. Switch to an employer account to post jobs.</p>
             <Button onClick={() => setLocation("/browse-jobs")} data-testid="browse-jobs-button">
               Browse Jobs Instead
             </Button>
@@ -281,7 +281,7 @@ export default function PostJob() {
         </div>
 
         {/* Post Type Selector */}
-        {(user.userType === 'employer' || user.userType === 'client') && (
+        {user.userType === 'employer' && (
           <Card className="mb-8" data-testid="post-type-selector">
             <CardContent className="p-6">
               <div className="grid md:grid-cols-2 gap-4">
