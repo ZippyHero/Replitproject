@@ -2269,6 +2269,57 @@ Could you ask me something more specific about any of these creative career area
     }
   });
 
+  // Stripe payment processing endpoint - referenced from blueprint:javascript_stripe
+  // Calculate tax based on billing state
+  app.post("/api/create-payment-intent", async (req, res) => {
+    try {
+      const { amount, billingAddress } = req.body;
+      
+      if (!amount || typeof amount !== 'number') {
+        return res.status(400).json({ message: "Valid amount is required" });
+      }
+
+      // Calculate tax if billing address provided
+      let taxAmount = 0;
+      let finalAmount = amount;
+      
+      if (billingAddress?.state) {
+        const { calculateTax } = await import('@shared/taxRates');
+        taxAmount = calculateTax(amount, billingAddress.state);
+        finalAmount = amount + taxAmount;
+      }
+
+      // Initialize Stripe
+      const Stripe = (await import('stripe')).default;
+      if (!process.env.STRIPE_SECRET_KEY) {
+        throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
+      }
+      const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
+        apiVersion: "2024-11-20.acacia",
+      });
+
+      const paymentIntent = await stripe.paymentIntents.create({
+        amount: Math.round(finalAmount * 100), // Convert to cents
+        currency: "usd",
+        metadata: {
+          subtotal: amount.toString(),
+          tax: taxAmount.toString(),
+          state: billingAddress?.state || '',
+        },
+      });
+      
+      res.json({ 
+        clientSecret: paymentIntent.client_secret,
+        subtotal: amount,
+        tax: taxAmount,
+        total: finalAmount
+      });
+    } catch (error: any) {
+      console.error('Payment intent creation error:', error);
+      res.status(500).json({ message: "Error creating payment intent: " + error.message });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
