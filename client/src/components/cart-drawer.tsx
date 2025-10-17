@@ -2,6 +2,7 @@ import { useCart } from "@/contexts/CartContext";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { X, Trash2, ShoppingBag } from "lucide-react";
+import { useLocation } from "wouter";
 import {
   Sheet,
   SheetContent,
@@ -17,10 +18,11 @@ interface CartDrawerProps {
 
 export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
   const { items, removeFromCart, clearCart, totalItems, totalPrice } = useCart();
+  const [, setLocation] = useLocation();
 
   const handleCheckout = () => {
-    // TODO: Implement checkout functionality with Stripe
-    alert("Checkout functionality coming soon! Total: $" + totalPrice.toFixed(2));
+    onClose();
+    setLocation('/checkout');
   };
 
   return (
