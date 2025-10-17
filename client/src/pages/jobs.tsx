@@ -3,6 +3,9 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 import Navigation from "@/components/navigation";
 import AIAssistant from "@/components/ai-assistant";
 import { UserDropdown } from "@/components/UserDropdown";
@@ -11,10 +14,9 @@ import { useLocation } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { 
   MapPin, 
   Clock, 
@@ -46,6 +48,16 @@ import {
 import { Link } from "wouter";
 import { getAllJobTitles } from "@shared/jobData";
 
+const applicationFormSchema = z.object({
+  coverLetter: z.string().min(50, "Cover letter must be at least 50 characters"),
+  proposedRate: z.string().optional().refine(
+    (val) => !val || val.trim() === "" || /^\d+(\.\d+)?$/.test(val.trim()),
+    "Proposed rate must be a valid number"
+  ),
+});
+
+type ApplicationFormData = z.infer<typeof applicationFormSchema>;
+
 export default function Jobs() {
   const { isAuthenticated, isLoading, user } = useAuth();
   const { toast } = useToast();
@@ -59,8 +71,14 @@ export default function Jobs() {
   const [, setLocation] = useLocation();
   const [applyDialogOpen, setApplyDialogOpen] = useState(false);
   const [selectedJob, setSelectedJob] = useState<any | null>(null);
-  const [coverLetter, setCoverLetter] = useState("");
-  const [proposedRate, setProposedRate] = useState("");
+
+  const form = useForm<ApplicationFormData>({
+    resolver: zodResolver(applicationFormSchema),
+    defaultValues: {
+      coverLetter: "",
+      proposedRate: "",
+    },
+  });
 
   const { data: jobs, isLoading: jobsLoading } = useQuery({
     queryKey: ["/api/jobs"],
@@ -150,8 +168,7 @@ export default function Jobs() {
       });
       queryClient.invalidateQueries({ queryKey: ["/api/jobs"] });
       setApplyDialogOpen(false);
-      setCoverLetter("");
-      setProposedRate("");
+      form.reset();
       setSelectedJob(null);
     },
     onError: (error: any) => {
@@ -183,20 +200,23 @@ export default function Jobs() {
     }
 
     setSelectedJob(job);
+    form.reset();
     setApplyDialogOpen(true);
   };
 
-  const handleSubmitApplication = () => {
+  const handleSubmitApplication = form.handleSubmit((data) => {
     if (!selectedJob) return;
 
-    const rate = proposedRate ? parseFloat(proposedRate) : undefined;
+    const rate = data.proposedRate && data.proposedRate.trim() 
+      ? parseFloat(data.proposedRate) 
+      : undefined;
 
     applyMutation.mutate({
       jobId: selectedJob.id,
-      coverLetter,
+      coverLetter: data.coverLetter,
       proposedRate: rate,
     });
-  };
+  });
 
   const creativeFields = [
     {
@@ -1259,66 +1279,80 @@ export default function Jobs() {
             <DialogTitle>Apply for {selectedJob?.title}</DialogTitle>
           </DialogHeader>
 
-          <div className="space-y-4 py-4">
-            <div>
-              <Label htmlFor="coverLetter">Cover Letter *</Label>
-              <Textarea
-                id="coverLetter"
-                value={coverLetter}
-                onChange={(e) => setCoverLetter(e.target.value)}
-                placeholder="Tell the employer why you're a great fit for this position..."
-                rows={6}
-                className="mt-2"
+          <Form {...form}>
+            <form onSubmit={handleSubmitApplication} className="space-y-4 py-4">
+              <FormField
+                control={form.control}
+                name="coverLetter"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Cover Letter *</FormLabel>
+                    <FormControl>
+                      <textarea
+                        {...field}
+                        placeholder="Tell the employer why you're a great fit for this position..."
+                        rows={6}
+                        className="flex min-h-[120px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
               />
-            </div>
 
-            <div>
-              <Label htmlFor="proposedRate">Proposed Rate (Optional)</Label>
-              <Input
-                id="proposedRate"
-                type="number"
-                step="0.01"
-                value={proposedRate}
-                onChange={(e) => setProposedRate(e.target.value)}
-                placeholder="Your proposed hourly or project rate in USD"
-                className="mt-2"
+              <FormField
+                control={form.control}
+                name="proposedRate"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Proposed Rate (Optional)</FormLabel>
+                    <FormControl>
+                      <Input
+                        {...field}
+                        type="text"
+                        placeholder="Your proposed hourly or project rate in USD"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
               />
-            </div>
 
-            <div className="bg-slate-50 dark:bg-slate-900 p-4 rounded-md">
-              <h4 className="font-semibold mb-2">Job Details</h4>
-              <p className="text-sm text-slate-600 dark:text-slate-400">
-                <strong>Company:</strong> {selectedJob?.company}
-              </p>
-              <p className="text-sm text-slate-600 dark:text-slate-400">
-                <strong>Location:</strong> {selectedJob?.location || "Not specified"}
-              </p>
-              <p className="text-sm text-slate-600 dark:text-slate-400">
-                <strong>Type:</strong> {selectedJob?.jobType}
-              </p>
-            </div>
-          </div>
+              <div className="bg-slate-50 dark:bg-slate-900 p-4 rounded-md">
+                <h4 className="font-semibold mb-2">Job Details</h4>
+                <p className="text-sm text-slate-600 dark:text-slate-400">
+                  <strong>Company:</strong> {selectedJob?.company}
+                </p>
+                <p className="text-sm text-slate-600 dark:text-slate-400">
+                  <strong>Location:</strong> {selectedJob?.location || "Not specified"}
+                </p>
+                <p className="text-sm text-slate-600 dark:text-slate-400">
+                  <strong>Type:</strong> {selectedJob?.jobType}
+                </p>
+              </div>
 
-          <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => {
-                setApplyDialogOpen(false);
-                setCoverLetter("");
-                setProposedRate("");
-              }}
-              disabled={applyMutation.isPending}
-            >
-              Cancel
-            </Button>
-            <Button
-              onClick={handleSubmitApplication}
-              disabled={applyMutation.isPending || !coverLetter.trim()}
-              className="bg-emerald-600 hover:bg-emerald-700"
-            >
-              {applyMutation.isPending ? "Submitting..." : "Submit Application"}
-            </Button>
-          </DialogFooter>
+              <DialogFooter>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setApplyDialogOpen(false);
+                    form.reset();
+                  }}
+                  disabled={applyMutation.isPending}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={applyMutation.isPending}
+                  className="bg-emerald-600 hover:bg-emerald-700"
+                >
+                  {applyMutation.isPending ? "Submitting..." : "Submit Application"}
+                </Button>
+              </DialogFooter>
+            </form>
+          </Form>
         </DialogContent>
       </Dialog>
 
