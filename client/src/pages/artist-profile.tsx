@@ -56,7 +56,9 @@ export default function ArtistProfile() {
   // Redirect to public gallery with artist filter when profile loads
   useEffect(() => {
     if (artistProfile && userId) {
-      const artistName = `${artistProfile.firstName || ''} ${artistProfile.lastName || ''}`.trim() || 'Unknown Artist';
+      const artistName = artistProfile.displayName || 
+                        `${artistProfile.user?.firstName || ''} ${artistProfile.user?.lastName || ''}`.trim() || 
+                        'Unknown Artist';
       const params = new URLSearchParams({
         artistId: userId,
         artistName: artistName
