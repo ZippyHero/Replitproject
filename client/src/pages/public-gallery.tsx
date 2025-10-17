@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ import AIAssistant from "@/components/ai-assistant";
 import { useCart } from "@/contexts/CartContext";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
+import { useLocation, useSearch } from "wouter";
 import { 
   Image, 
   Video, 
@@ -49,12 +50,28 @@ interface PublicMediaFile {
 }
 
 export default function PublicGallery() {
+  const searchParams = useSearch();
+  const urlParams = new URLSearchParams(searchParams);
+  const artistIdFromUrl = urlParams.get('artistId');
+  const artistNameFromUrl = urlParams.get('artistName');
+  
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("recent");
+  const [artistId, setArtistId] = useState(artistIdFromUrl || "");
+  const [artistName, setArtistName] = useState(artistNameFromUrl || "");
+  
   const { addToCart, isInCart } = useCart();
   const { toast } = useToast();
   const { user } = useAuth();
+
+  // Update artist filter when URL params change
+  useEffect(() => {
+    if (artistIdFromUrl) {
+      setArtistId(artistIdFromUrl);
+      setArtistName(artistNameFromUrl || "");
+    }
+  }, [artistIdFromUrl, artistNameFromUrl]);
 
   // Fetch ALL public media files for counts (unfiltered)
   const { data: allPublicFiles = [], isLoading: allFilesLoading } = useQuery({
@@ -72,12 +89,13 @@ export default function PublicGallery() {
 
   // Fetch filtered public media files for display
   const { data: publicFiles = [], isLoading: filteredLoading } = useQuery({
-    queryKey: ['/api/gallery/public', selectedCategory, searchQuery, sortBy],
+    queryKey: ['/api/gallery/public', selectedCategory, searchQuery, sortBy, artistId],
     queryFn: async () => {
       const params = new URLSearchParams();
       if (selectedCategory !== 'all') params.append('category', selectedCategory);
       if (searchQuery) params.append('search', searchQuery);
       if (sortBy) params.append('sortBy', sortBy);
+      if (artistId) params.append('artistId', artistId);
       
       const url = `/api/gallery/public${params.toString() ? '?' + params.toString() : ''}`;
       const response = await fetch(url);
@@ -252,11 +270,24 @@ export default function PublicGallery() {
         {/* Header */}
         <div className="text-center mb-8">
           <h1 className="text-4xl font-bold text-gray-900 mb-4">
-            Public Gallery
+            {artistName ? `${artistName}'s Portfolio` : 'Public Gallery'}
           </h1>
           <p className="text-xl text-gray-600 mb-6">
-            Discover amazing creative work from our verified artist community
+            {artistName ? `Browse artwork by ${artistName}` : 'Discover amazing creative work from our verified artist community'}
           </p>
+          {artistId && (
+            <Badge 
+              variant="secondary" 
+              className="mb-4 bg-purple-100 text-purple-700 hover:bg-purple-200 cursor-pointer"
+              onClick={() => {
+                setArtistId("");
+                setArtistName("");
+                window.history.pushState({}, '', '/public-gallery');
+              }}
+            >
+              Viewing {artistName || 'artist'}'s work • Click to view all
+            </Badge>
+          )}
           
           {/* Search and Filters */}
           <div className="max-w-4xl mx-auto space-y-4">
