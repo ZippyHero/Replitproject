@@ -124,11 +124,12 @@ export default function PostJob() {
 
   const createJobMutation = useMutation({
     mutationFn: async (data: JobForm) => {
+      console.log("Submitting job data:", data);
       const payload = {
         ...data,
         skills,
-        employerId: user?.id,
       };
+      console.log("Final payload:", payload);
       return await apiRequest("POST", "/api/jobs", payload);
     },
     onSuccess: () => {
@@ -137,9 +138,10 @@ export default function PostJob() {
         description: "Job posted successfully",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/jobs"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/jobs/my-jobs"] });
       resetJob();
       setSkills([]);
-      setLocation("/browse-jobs");
+      setLocation("/my-jobs");
     },
     onError: (error) => {
       if (handleAuthError(error)) return;
