@@ -25,6 +25,7 @@ interface Job {
   company: string;
   location?: string;
   jobType: string;
+  category?: string;
   experienceLevel?: string;
   budget?: {
     min?: number;
@@ -480,6 +481,32 @@ export default function MyJobs() {
                 />
               </div>
               
+              <div>
+                <Label htmlFor="edit-category">Category</Label>
+                <Select
+                  value={jobToEdit.category || ''}
+                  onValueChange={(value) => setJobToEdit({ ...jobToEdit, category: value })}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select category" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="illustration">Illustration</SelectItem>
+                    <SelectItem value="logo_design">Logo Design</SelectItem>
+                    <SelectItem value="character_design">Character Design</SelectItem>
+                    <SelectItem value="concept_art">Concept Art</SelectItem>
+                    <SelectItem value="3d_modeling">3D Modeling</SelectItem>
+                    <SelectItem value="animation">Animation</SelectItem>
+                    <SelectItem value="motion_graphics">Motion Graphics</SelectItem>
+                    <SelectItem value="photography">Photography</SelectItem>
+                    <SelectItem value="music">Music</SelectItem>
+                    <SelectItem value="video_editing">Video Editing</SelectItem>
+                    <SelectItem value="web_design">Web Design</SelectItem>
+                    <SelectItem value="other">Other</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
               <div>
                 <Label htmlFor="edit-jobType">Job Type</Label>
                 <Select
