@@ -1701,7 +1701,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         artistId: sessionUser.id,
       });
 
-      const application = await storage.createApplication(validatedData);
+      // Convert proposedRate to string if it's a number (for decimal storage)
+      const applicationData = {
+        ...validatedData,
+        proposedRate: validatedData.proposedRate 
+          ? String(validatedData.proposedRate) 
+          : undefined,
+      };
+
+      const application = await storage.createApplication(applicationData);
       res.json(application);
     } catch (error) {
       console.error('Error creating application:', error);
