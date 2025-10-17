@@ -1627,6 +1627,62 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.delete('/api/jobs/:id', async (req, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+
+      const jobId = req.params.id;
+      const allJobs = await storage.getJobs();
+      const job = allJobs.find(j => j.id === jobId);
+
+      if (!job) {
+        return res.status(404).json({ message: 'Job not found' });
+      }
+
+      // Only allow the job owner to delete
+      if (job.employerId !== sessionUser.id) {
+        return res.status(403).json({ message: 'You can only delete your own jobs' });
+      }
+
+      await storage.deleteJob(jobId);
+      res.json({ message: 'Job deleted successfully' });
+    } catch (error) {
+      console.error('Error deleting job:', error);
+      res.status(500).json({ message: 'Failed to delete job' });
+    }
+  });
+
+  app.put('/api/jobs/:id', async (req, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+
+      const jobId = req.params.id;
+      const allJobs = await storage.getJobs();
+      const job = allJobs.find(j => j.id === jobId);
+
+      if (!job) {
+        return res.status(404).json({ message: 'Job not found' });
+      }
+
+      // Only allow the job owner to edit
+      if (job.employerId !== sessionUser.id) {
+        return res.status(403).json({ message: 'You can only edit your own jobs' });
+      }
+
+      const updatedJob = await storage.updateJob(jobId, req.body);
+      res.json(updatedJob);
+    } catch (error) {
+      console.error('Error updating job:', error);
+      res.status(500).json({ message: 'Failed to update job' });
+    }
+  });
+
   // Portfolio Items Routes
   app.post('/api/portfolio-items', async (req, res) => {
     try {
