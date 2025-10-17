@@ -259,13 +259,14 @@ export default function Jobs() {
 
     const query = searchQuery.toLowerCase();
     return displayJobs.filter((job: any) => 
-      job.title.toLowerCase().includes(query) ||
-      job.company.toLowerCase().includes(query) ||
-      job.location.toLowerCase().includes(query) ||
-      job.description.toLowerCase().includes(query) ||
-      job.jobType.toLowerCase().includes(query) ||
+      job.title?.toLowerCase().includes(query) ||
+      job.company?.toLowerCase().includes(query) ||
+      job.location?.toLowerCase().includes(query) ||
+      job.description?.toLowerCase().includes(query) ||
+      job.jobType?.toLowerCase().includes(query) ||
       job.skills?.some((skill: string) => skill.toLowerCase().includes(query)) ||
-      job.requirements?.some((req: string) => req.toLowerCase().includes(query))
+      (typeof job.requirements === 'string' && job.requirements.toLowerCase().includes(query)) ||
+      (Array.isArray(job.requirements) && job.requirements.some((req: string) => req.toLowerCase().includes(query)))
     );
   }, [displayJobs, searchQuery]);
 
