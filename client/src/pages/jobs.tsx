@@ -1198,14 +1198,34 @@ export default function Jobs() {
                                     Posted {new Date(job.createdAt || job.postedDate).toLocaleDateString()}
                                   </span>
                                 </div>
-                                <Button 
-                                  size="sm" 
-                                  className="bg-primary hover:bg-primary/90"
-                                  onClick={() => handleApplyClick(job)}
-                                  data-testid={`apply-button-${index}`}
-                                >
-                                  Apply Now
-                                </Button>
+                                {user?.userType === 'artist' ? (
+                                  <Button 
+                                    size="sm" 
+                                    className="bg-primary hover:bg-primary/90"
+                                    onClick={() => handleApplyClick(job)}
+                                    data-testid={`apply-button-${index}`}
+                                  >
+                                    Apply Now
+                                  </Button>
+                                ) : isAuthenticated ? (
+                                  <Button 
+                                    size="sm" 
+                                    variant="outline"
+                                    disabled
+                                    data-testid={`artist-only-${index}`}
+                                  >
+                                    Artists Only
+                                  </Button>
+                                ) : (
+                                  <Button 
+                                    size="sm" 
+                                    className="bg-primary hover:bg-primary/90"
+                                    onClick={() => setLocation("/signin")}
+                                    data-testid={`signin-to-apply-${index}`}
+                                  >
+                                    Sign In to Apply
+                                  </Button>
+                                )}
                               </div>
                             </div>
                           </div>
