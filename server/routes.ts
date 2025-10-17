@@ -2320,6 +2320,79 @@ Could you ask me something more specific about any of these creative career area
     }
   });
 
+  // Subscription upgrade endpoint
+  app.post('/api/subscriptions/upgrade', isAuthenticated, async (req, res) => {
+    try {
+      const { tier } = req.body;
+      const userId = (req.user as any)?.claims?.sub || (req.session as any)?.user?.id;
+
+      if (!tier || !['free', 'intermediate', 'pro'].includes(tier)) {
+        return res.status(400).json({ message: 'Invalid subscription tier' });
+      }
+
+      // If downgrading to free, update immediately
+      if (tier === 'free') {
+        await storage.updateUser(userId, { subscriptionTier: 'free' });
+        return res.json({ 
+          success: true, 
+          message: 'Subscription updated to Free tier' 
+        });
+      }
+
+      // For paid tiers, create Stripe checkout session
+      const Stripe = (await import('stripe')).default;
+      if (!process.env.STRIPE_SECRET_KEY) {
+        throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
+      }
+      const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
+        apiVersion: "2025-08-27.basil",
+      });
+
+      // Get tier pricing
+      const { SUBSCRIPTION_TIERS } = await import('@shared/subscriptions');
+      const tierConfig = SUBSCRIPTION_TIERS[tier as keyof typeof SUBSCRIPTION_TIERS];
+      
+      if (!tierConfig) {
+        return res.status(400).json({ message: 'Invalid tier configuration' });
+      }
+
+      // Create checkout session for subscription
+      const session = await stripe.checkout.sessions.create({
+        mode: 'subscription',
+        payment_method_types: ['card'],
+        line_items: [
+          {
+            price_data: {
+              currency: 'usd',
+              product_data: {
+                name: `${tierConfig.name} Subscription`,
+                description: `${tierConfig.artworkLimit} public artwork pieces`,
+              },
+              unit_amount: tierConfig.price * 100, // Convert to cents
+              recurring: {
+                interval: 'month',
+              },
+            },
+            quantity: 1,
+          },
+        ],
+        success_url: `${req.protocol}://${req.get('host')}/subscription?success=true`,
+        cancel_url: `${req.protocol}://${req.get('host')}/subscription?canceled=true`,
+        metadata: {
+          userId,
+          tier,
+        },
+      });
+
+      res.json({ 
+        checkoutUrl: session.url 
+      });
+    } catch (error: any) {
+      console.error('Subscription upgrade error:', error);
+      res.status(500).json({ message: 'Failed to process subscription upgrade: ' + error.message });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
