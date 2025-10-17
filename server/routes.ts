@@ -996,18 +996,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Public Gallery Route
   app.get('/api/gallery/public', async (req, res) => {
     try {
-      const { category, search, sortBy, limit } = req.query;
+      const { category, search, sortBy, limit, artistId } = req.query;
       const limitNumber = limit ? parseInt(limit as string) : 50;
       
       // Debug logging
-      console.log(`[Gallery Filter] category=${category}, search=${search}, sortBy=${sortBy}, limit=${limitNumber}`);
+      console.log(`[Gallery Filter] category=${category}, search=${search}, sortBy=${sortBy}, artistId=${artistId}, limit=${limitNumber}`);
       console.log(`[Gallery Filter] req.query:`, req.query);
       
       const publicFiles = await storage.getPublicPortfolioFiles(
         category as string,
         search as string,
         sortBy as string,
-        limitNumber
+        limitNumber,
+        artistId as string
       );
 
       // Transform the data to match frontend interface
