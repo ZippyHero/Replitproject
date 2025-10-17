@@ -59,9 +59,6 @@ function Router() {
       <Route path="/admin" component={AdminDashboard} />
       <Route path="/artist/:userId" component={ArtistProfile} />
       
-      {/* Main landing page route - always shows for everyone */}
-      <Route path="/" component={Landing} />
-      
       {/* Protected routes for authenticated users */}
       {!isLoading && isAuthenticated && (
         <>
@@ -74,7 +71,11 @@ function Router() {
         </>
       )}
       
-      <Route component={NotFound} />
+      {/* Main landing page route - always shows for everyone */}
+      <Route path="/" component={Landing} />
+      
+      {/* Catch-all 404 route - must be last */}
+      <Route path="/:rest*" component={NotFound} />
     </Switch>
   );
 }
