@@ -2320,6 +2320,56 @@ Could you ask me something more specific about any of these creative career area
     }
   });
 
+  // Stripe webhook endpoint for subscription updates
+  app.post('/api/webhooks/stripe', express.raw({ type: 'application/json' }), async (req, res) => {
+    try {
+      const Stripe = (await import('stripe')).default;
+      if (!process.env.STRIPE_SECRET_KEY) {
+        throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
+      }
+      const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
+        apiVersion: "2025-08-27.basil",
+      });
+
+      const sig = req.headers['stripe-signature'];
+      const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
+
+      let event;
+
+      if (webhookSecret && sig) {
+        try {
+          event = stripe.webhooks.constructEvent(req.body, sig, webhookSecret);
+        } catch (err: any) {
+          console.error('Webhook signature verification failed:', err.message);
+          return res.status(400).send(`Webhook Error: ${err.message}`);
+        }
+      } else {
+        // For development without webhook secret
+        event = req.body;
+      }
+
+      // Handle the checkout.session.completed event
+      if (event.type === 'checkout.session.completed') {
+        const session = event.data.object;
+        const { userId, tier } = session.metadata || {};
+
+        if (userId && tier) {
+          console.log(`Updating user ${userId} to tier ${tier}`);
+          await storage.updateUser(userId, { 
+            subscriptionTier: tier,
+            subscriptionEndDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) // 30 days from now
+          });
+          console.log(`Successfully updated user ${userId} to ${tier} tier`);
+        }
+      }
+
+      res.json({ received: true });
+    } catch (error: any) {
+      console.error('Webhook processing error:', error);
+      res.status(500).json({ error: 'Webhook processing failed: ' + error.message });
+    }
+  });
+
   // Subscription upgrade endpoint
   app.post('/api/subscriptions/upgrade', isAuthenticated, async (req, res) => {
     try {
@@ -2330,12 +2380,18 @@ Could you ask me something more specific about any of these creative career area
         return res.status(400).json({ message: 'Invalid subscription tier' });
       }
 
-      // If downgrading to free, update immediately
-      if (tier === 'free') {
-        await storage.updateUser(userId, { subscriptionTier: 'free' });
+      // For development/demo: update directly without payment
+      // In production, you'd want to require payment for paid tiers
+      const isDevelopment = process.env.NODE_ENV === 'development';
+      
+      if (isDevelopment || tier === 'free') {
+        await storage.updateUser(userId, { 
+          subscriptionTier: tier,
+          subscriptionEndDate: tier === 'free' ? null : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
+        });
         return res.json({ 
           success: true, 
-          message: 'Subscription updated to Free tier' 
+          message: `Subscription updated to ${tier} tier` 
         });
       }
 
