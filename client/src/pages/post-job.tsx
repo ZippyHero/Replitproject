@@ -20,7 +20,9 @@ import { insertJobSchema, insertCommissionSchema } from "@shared/schema";
 import { z } from "zod";
 import { X, Plus, Loader2, Briefcase, Palette } from "lucide-react";
 
-const jobFormSchema = insertJobSchema.extend({
+const jobFormSchema = insertJobSchema.omit({
+  employerId: true,
+}).extend({
   skills: z.array(z.string()).optional(),
   budget: z.object({
     min: z.number().optional(),
