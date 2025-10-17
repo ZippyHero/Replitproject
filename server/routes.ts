@@ -1610,6 +1610,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get('/api/jobs/my-jobs', async (req, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+
+      // Get jobs posted by this employer
+      const allJobs = await storage.getJobs();
+      const myJobs = allJobs.filter(job => job.employerId === sessionUser.id);
+      res.json(myJobs);
+    } catch (error) {
+      console.error('Error fetching my jobs:', error);
+      res.status(500).json({ message: 'Failed to fetch jobs' });
+    }
+  });
+
   // Portfolio Items Routes
   app.post('/api/portfolio-items', async (req, res) => {
     try {
