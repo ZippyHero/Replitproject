@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { UserDropdown } from "@/components/UserDropdown";
 import GlobalSearch from "@/components/global-search";
-import { Menu, X, MessageSquare, Search, Users, ShoppingCart } from "lucide-react";
+import { Menu, X, MessageSquare, Search, Users, ShoppingCart, Briefcase } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useCart } from "@/contexts/CartContext";
 import CartDrawer from "@/components/cart-drawer";
@@ -69,6 +69,11 @@ export default function Navigation() {
               <Link href="/about" className={getNavLinkClass("/about")} data-testid="nav-about-us">
                 About Us
               </Link>
+              {isAuthenticated && user && (user.userType === 'employer' || user.userType === 'client') && (
+                <Link href="/post-job" className={getNavLinkClass("/post-job")} data-testid="nav-post-job">
+                  Post Job
+                </Link>
+              )}
               {user?.role === 'admin' && (
                 <>
                   <Link href="/admin" className={getNavLinkClass("/admin")} data-testid="nav-admin-dashboard">
@@ -181,6 +186,9 @@ export default function Navigation() {
               )}
               <Link href="/promotion" className={getNavLinkClass("/promotion", true)} data-testid="mobile-nav-promotion">Forum</Link>
               <Link href="/about" className={getNavLinkClass("/about", true)} data-testid="mobile-nav-about-us">About Us</Link>
+              {isAuthenticated && user && (user.userType === 'employer' || user.userType === 'client') && (
+                <Link href="/post-job" className={getNavLinkClass("/post-job", true)} data-testid="mobile-nav-post-job">Post Job</Link>
+              )}
               {user?.role === 'admin' && (
                 <>
                   <Link href="/admin" className={getNavLinkClass("/admin", true)} data-testid="mobile-nav-admin-dashboard">Admin</Link>
