@@ -206,16 +206,6 @@ export default function Subscription() {
               </CardContent>
             </Card>
 
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">Are private artworks counted?</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-gray-600">
-                  No! Only public artwork counts towards your plan limit. You can have unlimited private artwork on all plans.
-                </p>
-              </CardContent>
-            </Card>
           </div>
         </div>
       </div>
