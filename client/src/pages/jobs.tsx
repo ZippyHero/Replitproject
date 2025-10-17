@@ -355,15 +355,15 @@ export default function Jobs() {
           </div>
 
           {/* Tabs for Job Seekers vs Career Education */}
-          <Tabs defaultValue="learn" className="w-full" data-testid="career-tabs">
+          <Tabs defaultValue="jobs" className="w-full" data-testid="career-tabs">
             <TabsList className="grid w-full grid-cols-2 mb-6">
-              <TabsTrigger value="learn" className="flex items-center space-x-2" data-testid="learn-tab">
-                <GraduationCap className="w-4 h-4" />
-                <span>Explore Careers</span>
-              </TabsTrigger>
               <TabsTrigger value="jobs" className="flex items-center space-x-2" data-testid="jobs-tab">
                 <Briefcase className="w-4 h-4" />
                 <span>Find Jobs</span>
+              </TabsTrigger>
+              <TabsTrigger value="learn" className="flex items-center space-x-2" data-testid="learn-tab">
+                <GraduationCap className="w-4 h-4" />
+                <span>Explore Careers</span>
               </TabsTrigger>
             </TabsList>
 
