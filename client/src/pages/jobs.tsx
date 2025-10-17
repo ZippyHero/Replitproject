@@ -1,6 +1,8 @@
 import { useState, useMemo } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/useAuth";
+import { useToast } from "@/hooks/use-toast";
 import Navigation from "@/components/navigation";
 import AIAssistant from "@/components/ai-assistant";
 import { UserDropdown } from "@/components/UserDropdown";
@@ -9,6 +11,9 @@ import { useLocation } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
   MapPin, 
@@ -43,6 +48,8 @@ import { getAllJobTitles } from "@shared/jobData";
 
 export default function Jobs() {
   const { isAuthenticated, isLoading, user } = useAuth();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
   const [searchQuery, setSearchQuery] = useState("");
   const [careerSearchQuery, setCareerSearchQuery] = useState("");
   const [expandedFields, setExpandedFields] = useState<Set<number>>(new Set());
@@ -50,6 +57,10 @@ export default function Jobs() {
   const [newJobTitle, setNewJobTitle] = useState("");
   const [customJobTitles, setCustomJobTitles] = useState<{[key: number]: string[]}>({});
   const [, setLocation] = useLocation();
+  const [applyDialogOpen, setApplyDialogOpen] = useState(false);
+  const [selectedJob, setSelectedJob] = useState<any | null>(null);
+  const [coverLetter, setCoverLetter] = useState("");
+  const [proposedRate, setProposedRate] = useState("");
 
   const { data: jobs, isLoading: jobsLoading } = useQuery({
     queryKey: ["/api/jobs"],
@@ -127,6 +138,65 @@ export default function Jobs() {
   ];
 
   const displayJobs = jobs && jobs.length > 0 ? jobs : mockJobs;
+
+  const applyMutation = useMutation({
+    mutationFn: async (data: { jobId: string; coverLetter: string; proposedRate?: number }) => {
+      return await apiRequest("POST", "/api/applications", data);
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: "Application submitted successfully!",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/jobs"] });
+      setApplyDialogOpen(false);
+      setCoverLetter("");
+      setProposedRate("");
+      setSelectedJob(null);
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to submit application",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleApplyClick = (job: any) => {
+    if (!isAuthenticated) {
+      toast({
+        title: "Sign in required",
+        description: "Please sign in to apply for jobs",
+      });
+      setLocation("/signin");
+      return;
+    }
+
+    if (user?.userType !== 'artist') {
+      toast({
+        title: "Artists only",
+        description: "Only artists can apply for jobs",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setSelectedJob(job);
+    setApplyDialogOpen(true);
+  };
+
+  const handleSubmitApplication = () => {
+    if (!selectedJob) return;
+
+    const rate = proposedRate ? parseFloat(proposedRate) : undefined;
+
+    applyMutation.mutate({
+      jobId: selectedJob.id,
+      coverLetter,
+      proposedRate: rate,
+    });
+  };
 
   const creativeFields = [
     {
@@ -1111,6 +1181,7 @@ export default function Jobs() {
                                 <Button 
                                   size="sm" 
                                   className="bg-primary hover:bg-primary/90"
+                                  onClick={() => handleApplyClick(job)}
                                   data-testid={`apply-button-${index}`}
                                 >
                                   Apply Now
@@ -1180,6 +1251,78 @@ export default function Jobs() {
           </Card>
         )}
       </main>
+
+      {/* Application Dialog */}
+      <Dialog open={applyDialogOpen} onOpenChange={setApplyDialogOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Apply for {selectedJob?.title}</DialogTitle>
+          </DialogHeader>
+
+          <div className="space-y-4 py-4">
+            <div>
+              <Label htmlFor="coverLetter">Cover Letter *</Label>
+              <Textarea
+                id="coverLetter"
+                value={coverLetter}
+                onChange={(e) => setCoverLetter(e.target.value)}
+                placeholder="Tell the employer why you're a great fit for this position..."
+                rows={6}
+                className="mt-2"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="proposedRate">Proposed Rate (Optional)</Label>
+              <Input
+                id="proposedRate"
+                type="number"
+                step="0.01"
+                value={proposedRate}
+                onChange={(e) => setProposedRate(e.target.value)}
+                placeholder="Your proposed hourly or project rate in USD"
+                className="mt-2"
+              />
+            </div>
+
+            <div className="bg-slate-50 dark:bg-slate-900 p-4 rounded-md">
+              <h4 className="font-semibold mb-2">Job Details</h4>
+              <p className="text-sm text-slate-600 dark:text-slate-400">
+                <strong>Company:</strong> {selectedJob?.company}
+              </p>
+              <p className="text-sm text-slate-600 dark:text-slate-400">
+                <strong>Location:</strong> {selectedJob?.location || "Not specified"}
+              </p>
+              <p className="text-sm text-slate-600 dark:text-slate-400">
+                <strong>Type:</strong> {selectedJob?.jobType}
+              </p>
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setApplyDialogOpen(false);
+                setCoverLetter("");
+                setProposedRate("");
+              }}
+              disabled={applyMutation.isPending}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleSubmitApplication}
+              disabled={applyMutation.isPending || !coverLetter.trim()}
+              className="bg-emerald-600 hover:bg-emerald-700"
+            >
+              {applyMutation.isPending ? "Submitting..." : "Submit Application"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <AIAssistant />
     </div>
   );
 }
