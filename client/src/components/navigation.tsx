@@ -70,9 +70,14 @@ export default function Navigation() {
                 About Us
               </Link>
               {isAuthenticated && user && (user.userType === 'employer' || user.userType === 'client') && (
-                <Link href="/post-job" className={getNavLinkClass("/post-job")} data-testid="nav-post-job">
-                  Post Job
-                </Link>
+                <>
+                  <Link href="/post-job" className={getNavLinkClass("/post-job")} data-testid="nav-post-job">
+                    Post Job
+                  </Link>
+                  <Link href="/my-jobs" className={getNavLinkClass("/my-jobs")} data-testid="nav-my-jobs">
+                    My Jobs
+                  </Link>
+                </>
               )}
               {user?.role === 'admin' && (
                 <>
@@ -187,7 +192,10 @@ export default function Navigation() {
               <Link href="/promotion" className={getNavLinkClass("/promotion", true)} data-testid="mobile-nav-promotion">Forum</Link>
               <Link href="/about" className={getNavLinkClass("/about", true)} data-testid="mobile-nav-about-us">About Us</Link>
               {isAuthenticated && user && (user.userType === 'employer' || user.userType === 'client') && (
-                <Link href="/post-job" className={getNavLinkClass("/post-job", true)} data-testid="mobile-nav-post-job">Post Job</Link>
+                <>
+                  <Link href="/post-job" className={getNavLinkClass("/post-job", true)} data-testid="mobile-nav-post-job">Post Job</Link>
+                  <Link href="/my-jobs" className={getNavLinkClass("/my-jobs", true)} data-testid="mobile-nav-my-jobs">My Jobs</Link>
+                </>
               )}
               {user?.role === 'admin' && (
                 <>
