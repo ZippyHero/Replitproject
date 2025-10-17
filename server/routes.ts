@@ -1683,6 +1683,75 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Application Routes
+  app.post('/api/applications', async (req, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+
+      // Only artists can apply for jobs
+      if (sessionUser.userType !== 'artist') {
+        return res.status(403).json({ message: 'Only artists can apply for jobs' });
+      }
+
+      const validatedData = insertApplicationSchema.parse({
+        ...req.body,
+        artistId: sessionUser.id,
+      });
+
+      const application = await storage.createApplication(validatedData);
+      res.json(application);
+    } catch (error) {
+      console.error('Error creating application:', error);
+      res.status(500).json({ message: 'Failed to create application' });
+    }
+  });
+
+  app.get('/api/applications/my-applications', async (req, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+
+      const applications = await storage.getUserApplications(sessionUser.id);
+      res.json(applications);
+    } catch (error) {
+      console.error('Error fetching applications:', error);
+      res.status(500).json({ message: 'Failed to fetch applications' });
+    }
+  });
+
+  app.get('/api/jobs/:jobId/applications', async (req, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+
+      const jobId = req.params.jobId;
+      const allJobs = await storage.getJobs();
+      const job = allJobs.find(j => j.id === jobId);
+
+      if (!job) {
+        return res.status(404).json({ message: 'Job not found' });
+      }
+
+      // Only job owner can view applications
+      if (job.employerId !== sessionUser.id) {
+        return res.status(403).json({ message: 'You can only view applications for your own jobs' });
+      }
+
+      const applications = await storage.getJobApplications(jobId);
+      res.json(applications);
+    } catch (error) {
+      console.error('Error fetching job applications:', error);
+      res.status(500).json({ message: 'Failed to fetch job applications' });
+    }
+  });
+
   // Portfolio Items Routes
   app.post('/api/portfolio-items', async (req, res) => {
     try {
