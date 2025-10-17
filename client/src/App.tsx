@@ -30,6 +30,7 @@ import SignUp from "@/pages/signup";
 import ModerationDemo from "@/pages/moderation-demo";
 import AdminDashboard from "@/pages/admin-dashboard";
 import Subscription from "@/pages/subscription";
+import Checkout from "@/pages/checkout";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -52,6 +53,7 @@ function Router() {
       <Route path="/user-gallery" component={UserGallery} />
       <Route path="/public-gallery" component={PublicGallery} />
       <Route path="/subscription" component={Subscription} />
+      <Route path="/checkout" component={Checkout} />
       <Route path="/moderation-demo" component={ModerationDemo} />
       <Route path="/admin" component={AdminDashboard} />
       <Route path="/artist/:userId" component={ArtistProfile} />
