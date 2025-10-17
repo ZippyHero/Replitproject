@@ -51,6 +51,7 @@ ArtConnect is a unique, purpose-driven creative freelance platform that differen
 - Subscription System: 3-tiered artist subscription model (Free: 1 artwork, Intermediate: 5 artworks, Pro: 20 artworks) with real-time usage tracking on dashboard
 - Upload Limit Enforcement: Backend validates subscription tier before allowing public artwork uploads or visibility changes from private to public
 - Subscription Page: Professional pricing page at /subscription displaying all tiers, features, limits, and upgrade options
+- Role-Based Job Access: Only employers can post jobs; only artists can apply to jobs. Frontend and backend enforce these restrictions with clear UI feedback.
 
 ## System Architecture
 
