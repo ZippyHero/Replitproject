@@ -598,7 +598,6 @@ export default function MyJobs() {
                         max: jobToEdit.budget?.max,
                       } 
                     })}
-                    placeholder="5000"
                   />
                 </div>
 
@@ -619,7 +618,6 @@ export default function MyJobs() {
                         min: jobToEdit.budget?.min,
                       } 
                     })}
-                    placeholder="10000"
                   />
                 </div>
               </div>
