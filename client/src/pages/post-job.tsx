@@ -493,7 +493,6 @@ export default function PostJob() {
                         const raw = e.target.value;
                         setJobValue("budget.min", raw === "" ? undefined : Number(raw));
                       }}
-                      placeholder="5000"
                       data-testid="budget-min-input"
                     />
                   </div>
@@ -509,7 +508,6 @@ export default function PostJob() {
                         const raw = e.target.value;
                         setJobValue("budget.max", raw === "" ? undefined : Number(raw));
                       }}
-                      placeholder="10000"
                       data-testid="budget-max-input"
                     />
                   </div>
