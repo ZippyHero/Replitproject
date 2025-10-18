@@ -389,7 +389,7 @@ export default function Jobs() {
     
     const categories = displayJobs
       .map((job: any) => job.category)
-      .filter((category: string | undefined) => category && category !== 'other') as string[];
+      .filter((category: string | undefined) => category) as string[];
     
     return Array.from(new Set(categories));
   }, [displayJobs]);
@@ -407,6 +407,7 @@ export default function Jobs() {
     music: { icon: Music, color: 'teal', label: 'Music' },
     video_editing: { icon: Video, color: 'orange', label: 'Video Editing' },
     web_design: { icon: Lightbulb, color: 'emerald', label: 'Web Design' },
+    other: { icon: Briefcase, color: 'gray', label: 'Other' },
   };
 
   const formatSalary = (min: number, max: number, jobType: string) => {
