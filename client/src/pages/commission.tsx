@@ -276,17 +276,19 @@ export default function Commission() {
               >
                 Browse Commissions
               </button>
-              <button
-                onClick={() => setActiveTab('post')}
-                className={`px-6 py-2 rounded-md font-medium transition-colors ${
-                  activeTab === 'post'
-                    ? 'bg-white dark:bg-neutral-800 text-purple-600 dark:text-purple-400 shadow-sm'
-                    : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-200'
-                }`}
-                data-testid="post-commission-tab"
-              >
-                Post Commission
-              </button>
+              {isAuthenticated && user?.userType === 'client' && (
+                <button
+                  onClick={() => setActiveTab('post')}
+                  className={`px-6 py-2 rounded-md font-medium transition-colors ${
+                    activeTab === 'post'
+                      ? 'bg-white dark:bg-neutral-800 text-purple-600 dark:text-purple-400 shadow-sm'
+                      : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-200'
+                  }`}
+                  data-testid="post-commission-tab"
+                >
+                  Post Commission
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -295,6 +297,17 @@ export default function Commission() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {activeTab === 'browse' ? (
           <>
+            {/* Info banner for non-client users */}
+            {isAuthenticated && user?.userType !== 'client' && (
+              <Card className="mb-6 border-purple-200 bg-purple-50 dark:bg-purple-900/10" data-testid="non-client-info">
+                <CardContent className="p-4">
+                  <p className="text-sm text-purple-900 dark:text-purple-100">
+                    <strong>Note:</strong> Only clients can post commission requests. You can browse available commissions and apply to ones that interest you.
+                  </p>
+                </CardContent>
+              </Card>
+            )}
+
             {/* Search and Filters */}
             <div className="mb-8">
               <div className="flex flex-col md:flex-row gap-4 mb-6">

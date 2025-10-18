@@ -2078,8 +2078,33 @@ Always provide concrete, helpful information tailored to the creative industry.`
     }
   });
 
-  app.post('/api/commissions', async (req, res) => {
+  app.post('/api/commissions', isAuthenticated, async (req: any, res) => {
     try {
+      // Only clients can post commissions
+      // Support both session-based and OIDC authentication
+      const sessionUser = (req.session as any)?.user;
+      let userId: string;
+      
+      if (sessionUser) {
+        userId = sessionUser.id;
+      } else {
+        userId = req.user?.claims?.sub;
+      }
+
+      if (!userId) {
+        return res.status(401).json({ message: 'You must be logged in to post a commission' });
+      }
+
+      // Retrieve user from storage to verify userType
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ message: 'User not found' });
+      }
+
+      if (user.userType !== 'client') {
+        return res.status(403).json({ message: 'Only clients can post commissions' });
+      }
+
       const commission = await storage.createCommission(req.body);
       res.json(commission);
     } catch (error) {
