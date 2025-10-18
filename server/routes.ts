@@ -2119,6 +2119,66 @@ Always provide concrete, helpful information tailored to the creative industry.`
     }
   });
 
+  app.patch('/api/commissions/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      
+      // Get userId from session or OIDC
+      const sessionUser = (req.session as any)?.user;
+      let userId: string;
+      
+      if (sessionUser) {
+        userId = sessionUser.id;
+      } else {
+        userId = req.user?.claims?.sub;
+      }
+
+      if (!userId) {
+        return res.status(401).json({ message: 'You must be logged in to update a commission' });
+      }
+
+      // Update the commission (storage method checks ownership)
+      const updatedCommission = await storage.updateCommission(id, userId, req.body);
+      res.json(updatedCommission);
+    } catch (error) {
+      console.error('Error updating commission:', error);
+      if (error instanceof Error && error.message === 'Commission not found or unauthorized') {
+        return res.status(404).json({ message: error.message });
+      }
+      res.status(500).json({ message: 'Failed to update commission' });
+    }
+  });
+
+  app.delete('/api/commissions/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      
+      // Get userId from session or OIDC
+      const sessionUser = (req.session as any)?.user;
+      let userId: string;
+      
+      if (sessionUser) {
+        userId = sessionUser.id;
+      } else {
+        userId = req.user?.claims?.sub;
+      }
+
+      if (!userId) {
+        return res.status(401).json({ message: 'You must be logged in to delete a commission' });
+      }
+
+      // Delete the commission (storage method checks ownership)
+      await storage.deleteCommission(id, userId);
+      res.json({ message: 'Commission deleted successfully' });
+    } catch (error) {
+      console.error('Error deleting commission:', error);
+      if (error instanceof Error && error.message === 'Commission not found or unauthorized') {
+        return res.status(404).json({ message: error.message });
+      }
+      res.status(500).json({ message: 'Failed to delete commission' });
+    }
+  });
+
   // Local career guidance function
   function generateLocalCareerResponse(message: string, context?: string): string {
     const lowerMessage = message.toLowerCase();

@@ -108,6 +108,8 @@ export interface IStorage {
   getCommissions(limit?: number, offset?: number): Promise<Commission[]>;
   getUserCommissions(userId: string, type: 'client' | 'artist'): Promise<Commission[]>;
   updateCommissionStatus(id: string, status: string): Promise<Commission>;
+  updateCommission(id: string, clientId: string, updates: Partial<InsertCommission>): Promise<Commission>;
+  deleteCommission(id: string, clientId: string): Promise<void>;
   
   // Message operations
   sendMessage(message: InsertMessage): Promise<Message>;
@@ -928,6 +930,31 @@ export class DatabaseStorage implements IStorage {
       .where(eq(commissions.id, id))
       .returning();
     return updatedCommission;
+  }
+
+  async updateCommission(id: string, clientId: string, updates: Partial<InsertCommission>): Promise<Commission> {
+    const [updatedCommission] = await db
+      .update(commissions)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(and(eq(commissions.id, id), eq(commissions.clientId, clientId)))
+      .returning();
+    
+    if (!updatedCommission) {
+      throw new Error('Commission not found or unauthorized');
+    }
+    
+    return updatedCommission;
+  }
+
+  async deleteCommission(id: string, clientId: string): Promise<void> {
+    const result = await db
+      .delete(commissions)
+      .where(and(eq(commissions.id, id), eq(commissions.clientId, clientId)))
+      .returning();
+    
+    if (result.length === 0) {
+      throw new Error('Commission not found or unauthorized');
+    }
   }
 
   // Message operations

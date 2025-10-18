@@ -34,7 +34,9 @@ import {
   MessageSquare,
   Heart,
   Share2,
-  MoreHorizontal
+  MoreHorizontal,
+  Pencil,
+  Trash2
 } from "lucide-react";
 
 const commissionSchema = z.object({
@@ -59,6 +61,8 @@ interface Commission {
   budget: string;
   timeline: string;
   clientName: string;
+  clientId: string;
+  clientEmail: string;
   requirements?: string;
   style?: string;
   status: 'open' | 'in_progress' | 'completed';
@@ -103,6 +107,8 @@ export default function Commission() {
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [budgetFilter, setBudgetFilter] = useState<string>("all");
   const [selectedCommission, setSelectedCommission] = useState<Commission | null>(null);
+  const [editCommission, setEditCommission] = useState<Commission | null>(null);
+  const [deleteCommissionId, setDeleteCommissionId] = useState<string | null>(null);
   const { toast } = useToast();
 
   const form = useForm<CommissionForm>({
@@ -147,6 +153,38 @@ export default function Commission() {
     }
   }, [activeTab, user, form]);
 
+  const editForm = useForm<CommissionForm>({
+    resolver: zodResolver(commissionSchema),
+    defaultValues: {
+      title: "",
+      description: "",
+      category: "",
+      budget: "",
+      timeline: "",
+      clientName: "",
+      clientEmail: "",
+      requirements: "",
+      style: "",
+    },
+  });
+
+  // Update editForm when editCommission changes
+  useEffect(() => {
+    if (editCommission) {
+      editForm.reset({
+        title: editCommission.title,
+        description: editCommission.description,
+        category: editCommission.category,
+        budget: editCommission.budget,
+        timeline: editCommission.timeline,
+        clientName: editCommission.clientName,
+        clientEmail: editCommission.clientEmail,
+        requirements: editCommission.requirements || "",
+        style: editCommission.style || "",
+      });
+    }
+  }, [editCommission, editForm]);
+
   const createCommissionMutation = useMutation({
     mutationFn: async (data: CommissionForm) => {
       console.log("🚀 Mutation started with data:", data);
@@ -167,6 +205,50 @@ export default function Commission() {
       toast({
         title: "Error",
         description: error.message || "Failed to post commission. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const updateCommissionMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: string; data: CommissionForm }) => {
+      return await apiRequest("PATCH", `/api/commissions/${id}`, data);
+    },
+    onSuccess: () => {
+      toast({
+        title: "Commission Updated!",
+        description: "Your commission request has been updated successfully.",
+      });
+      setEditCommission(null);
+      queryClient.invalidateQueries({ queryKey: ['/api/commissions'] });
+    },
+    onError: (error: any) => {
+      console.error("❌ Update failed:", error);
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update commission. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const deleteCommissionMutation = useMutation({
+    mutationFn: async (id: string) => {
+      return await apiRequest("DELETE", `/api/commissions/${id}`);
+    },
+    onSuccess: () => {
+      toast({
+        title: "Commission Deleted",
+        description: "Your commission request has been deleted successfully.",
+      });
+      setDeleteCommissionId(null);
+      queryClient.invalidateQueries({ queryKey: ['/api/commissions'] });
+    },
+    onError: (error: any) => {
+      console.error("❌ Delete failed:", error);
+      toast({
+        title: "Error",
+        description: error.message || "Failed to delete commission. Please try again.",
         variant: "destructive",
       });
     },
@@ -437,7 +519,30 @@ export default function Commission() {
                         >
                           View Details
                         </Button>
-                        {isAuthenticated && user?.userType === 'artist' && (
+                        {isAuthenticated && user?.id === commission.clientId && (
+                          <>
+                            <Button 
+                              variant="outline" 
+                              size="sm" 
+                              onClick={() => setEditCommission(commission)}
+                              data-testid={`edit-commission-${commission.id}`}
+                            >
+                              <Pencil className="w-4 h-4 mr-1" />
+                              Edit
+                            </Button>
+                            <Button 
+                              variant="outline" 
+                              size="sm" 
+                              onClick={() => setDeleteCommissionId(commission.id)}
+                              data-testid={`delete-commission-${commission.id}`}
+                              className="text-red-600 hover:text-red-700"
+                            >
+                              <Trash2 className="w-4 h-4 mr-1" />
+                              Delete
+                            </Button>
+                          </>
+                        )}
+                        {isAuthenticated && user?.userType === 'artist' && user?.id !== commission.clientId && (
                           <Button size="sm" data-testid="apply-commission">
                             Apply Now
                           </Button>
@@ -732,13 +837,250 @@ export default function Commission() {
                 )}
               </div>
 
-              {isAuthenticated && user?.userType === 'artist' && (
+              {isAuthenticated && user?.userType === 'artist' && user?.id !== selectedCommission.clientId && (
                 <Button className="w-full" size="lg" data-testid="apply-commission-modal">
                   Apply for This Commission
                 </Button>
               )}
             </div>
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Commission Dialog */}
+      <Dialog open={!!editCommission} onOpenChange={(open) => !open && setEditCommission(null)}>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-2xl">Edit Commission</DialogTitle>
+            <DialogDescription>
+              Update your commission request details below.
+            </DialogDescription>
+          </DialogHeader>
+          
+          {editCommission && (
+            <Form {...editForm}>
+              <form 
+                onSubmit={editForm.handleSubmit((data) => {
+                  updateCommissionMutation.mutate({ id: editCommission.id, data });
+                })} 
+                className="space-y-4"
+              >
+                <FormField
+                  control={editForm.control}
+                  name="title"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Commission Title</FormLabel>
+                      <FormControl>
+                        <Input {...field} data-testid="edit-commission-title" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField
+                    control={editForm.control}
+                    name="category"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Category</FormLabel>
+                        <Select onValueChange={field.onChange} value={field.value}>
+                          <FormControl>
+                            <SelectTrigger data-testid="edit-commission-category">
+                              <SelectValue placeholder="Select category" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {categories.map((cat) => (
+                              <SelectItem key={cat.value} value={cat.value}>
+                                {cat.label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={editForm.control}
+                    name="budget"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Budget</FormLabel>
+                        <Select onValueChange={field.onChange} value={field.value}>
+                          <FormControl>
+                            <SelectTrigger data-testid="edit-commission-budget">
+                              <SelectValue placeholder="Select budget" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {budgetRanges.map((range) => (
+                              <SelectItem key={range} value={range}>
+                                {range}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <FormField
+                  control={editForm.control}
+                  name="timeline"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Timeline</FormLabel>
+                      <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl>
+                          <SelectTrigger data-testid="edit-commission-timeline">
+                            <SelectValue placeholder="Select timeline" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {timelineOptions.map((option) => (
+                            <SelectItem key={option} value={option}>
+                              {option}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={editForm.control}
+                  name="description"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Description</FormLabel>
+                      <FormControl>
+                        <Textarea {...field} className="min-h-[100px]" data-testid="edit-commission-description" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={editForm.control}
+                  name="style"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Style Preferences (Optional)</FormLabel>
+                      <FormControl>
+                        <Input {...field} data-testid="edit-commission-style" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={editForm.control}
+                  name="requirements"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Requirements (Optional)</FormLabel>
+                      <FormControl>
+                        <Textarea {...field} data-testid="edit-commission-requirements" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField
+                    control={editForm.control}
+                    name="clientName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Your Name</FormLabel>
+                        <FormControl>
+                          <Input {...field} data-testid="edit-client-name" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={editForm.control}
+                    name="clientEmail"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Contact Email</FormLabel>
+                        <FormControl>
+                          <Input {...field} data-testid="edit-client-email" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <div className="flex gap-2 pt-4">
+                  <Button 
+                    type="submit" 
+                    disabled={updateCommissionMutation.isPending}
+                    data-testid="save-commission"
+                  >
+                    {updateCommissionMutation.isPending ? "Saving..." : "Save Changes"}
+                  </Button>
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    onClick={() => setEditCommission(null)}
+                    data-testid="cancel-edit"
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              </form>
+            </Form>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog open={!!deleteCommissionId} onOpenChange={(open) => !open && setDeleteCommissionId(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete Commission</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to delete this commission? This action cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex gap-2 justify-end pt-4">
+            <Button 
+              variant="outline" 
+              onClick={() => setDeleteCommissionId(null)}
+              data-testid="cancel-delete"
+            >
+              Cancel
+            </Button>
+            <Button 
+              variant="destructive" 
+              onClick={() => {
+                if (deleteCommissionId) {
+                  deleteCommissionMutation.mutate(deleteCommissionId);
+                }
+              }}
+              disabled={deleteCommissionMutation.isPending}
+              data-testid="confirm-delete"
+            >
+              {deleteCommissionMutation.isPending ? "Deleting..." : "Delete"}
+            </Button>
+          </div>
         </DialogContent>
       </Dialog>
     </div>
