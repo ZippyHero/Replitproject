@@ -425,12 +425,8 @@ export default function Commission() {
                         <Button variant="outline" size="sm" data-testid="view-details">
                           View Details
                         </Button>
-                        {isAuthenticated && user?.userType === 'artist' ? (
+                        {isAuthenticated && user?.userType === 'artist' && (
                           <Button size="sm" data-testid="apply-commission">
-                            Apply Now
-                          </Button>
-                        ) : (
-                          <Button size="sm" disabled data-testid="apply-commission-disabled" title="Only artists can apply to commissions">
                             Apply Now
                           </Button>
                         )}
