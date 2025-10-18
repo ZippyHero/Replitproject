@@ -196,9 +196,12 @@ export default function Forum() {
     }
   ];
 
+  // Calculate unique active members from forum posts
+  const activeMembers = new Set(allForumPosts.map(post => post.userId)).size;
+
   const forumStats = [
     { label: "Total Posts", value: allForumPosts.length.toString(), icon: MessageSquare },
-    { label: "Active Members", value: "1,847", icon: Users },
+    { label: "Active Members", value: activeMembers.toString(), icon: Users },
     { label: "Categories", value: "6", icon: Star },
     { label: "Online Now", value: "234", icon: Eye }
   ];
