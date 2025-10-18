@@ -2179,6 +2179,31 @@ Always provide concrete, helpful information tailored to the creative industry.`
     }
   });
 
+  app.get('/api/commissions/my/client', isAuthenticated, async (req: any, res) => {
+    try {
+      // Get userId from session or OIDC
+      const sessionUser = (req.session as any)?.user;
+      let userId: string;
+      
+      if (sessionUser) {
+        userId = sessionUser.id;
+      } else {
+        userId = req.user?.claims?.sub;
+      }
+
+      if (!userId) {
+        return res.status(401).json({ message: 'You must be logged in to view your commissions' });
+      }
+
+      // Fetch user's commissions as a client
+      const userCommissions = await storage.getUserCommissions(userId, 'client');
+      res.json(userCommissions);
+    } catch (error) {
+      console.error('Error fetching user commissions:', error);
+      res.status(500).json({ message: 'Failed to fetch your commissions' });
+    }
+  });
+
   // Local career guidance function
   function generateLocalCareerResponse(message: string, context?: string): string {
     const lowerMessage = message.toLowerCase();
