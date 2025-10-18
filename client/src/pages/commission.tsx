@@ -32,7 +32,8 @@ import {
   DollarSign,
   MessageSquare,
   Heart,
-  Share2
+  Share2,
+  MoreHorizontal
 } from "lucide-react";
 
 const commissionSchema = z.object({
@@ -71,6 +72,7 @@ const categories = [
   { value: "video_animation", label: "Video & Animation", icon: Video },
   { value: "music_audio", label: "Music & Audio", icon: Music },
   { value: "game_art", label: "Game Art & Design", icon: Gamepad2 },
+  { value: "other", label: "Other", icon: MoreHorizontal },
 ];
 
 const budgetRanges = [
