@@ -116,6 +116,20 @@ export const applications = pgTable("applications", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Forum posts
+export const forumPosts = pgTable("forum_posts", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  category: varchar("category").notNull(), // 'general', 'showcase', 'tutorials', 'jobs', 'photography', 'music'
+  title: varchar("title").notNull(),
+  content: text("content").notNull(),
+  authorName: varchar("author_name").notNull(),
+  replyCount: integer("reply_count").default(0),
+  viewCount: integer("view_count").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Commission requests
 export const commissions = pgTable("commissions", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -328,6 +342,14 @@ export const insertApplicationSchema = createInsertSchema(applications).omit({
   proposedRate: z.number().optional().or(z.string().optional()),
 });
 
+export const insertForumPostSchema = createInsertSchema(forumPosts).omit({
+  id: true,
+  replyCount: true,
+  viewCount: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 export const insertCommissionSchema = createInsertSchema(commissions).omit({
   id: true,
   createdAt: true,
@@ -403,6 +425,8 @@ export type InsertJob = z.infer<typeof insertJobSchema>;
 export type Job = typeof jobs.$inferSelect;
 export type InsertApplication = z.infer<typeof insertApplicationSchema>;
 export type Application = typeof applications.$inferSelect;
+export type InsertForumPost = z.infer<typeof insertForumPostSchema>;
+export type ForumPost = typeof forumPosts.$inferSelect;
 export type InsertCommission = z.infer<typeof insertCommissionSchema>;
 export type Commission = typeof commissions.$inferSelect;
 
