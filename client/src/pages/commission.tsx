@@ -95,66 +95,6 @@ const timelineOptions = [
   "Flexible"
 ];
 
-// Mock data for demonstration
-const mockCommissions: Commission[] = [
-  {
-    id: "1",
-    title: "Fantasy Character Portrait Commission",
-    description: "Looking for an artist to create a detailed fantasy character portrait for my D&D campaign. The character is a half-elf ranger with intricate armor and magical accessories.",
-    category: "digital_art",
-    budget: "$200 - $500",
-    timeline: "2 weeks",
-    clientName: "Sarah Chen",
-    requirements: "High resolution, full color, detailed background optional",
-    style: "Semi-realistic fantasy art style",
-    status: "open",
-    createdAt: "2024-08-07",
-    applications: 12
-  },
-  {
-    id: "2", 
-    title: "Wedding Photography Package",
-    description: "Seeking a professional photographer for our outdoor wedding ceremony and reception. Need someone experienced with natural lighting and candid moments.",
-    category: "photography",
-    budget: "$1,000 - $2,500",
-    timeline: "1 month",
-    clientName: "Mike & Jessica Rodriguez",
-    requirements: "Full day coverage, edited photos delivered within 4 weeks",
-    style: "Natural, documentary style with some posed portraits",
-    status: "open",
-    createdAt: "2024-08-06",
-    applications: 8
-  },
-  {
-    id: "3",
-    title: "Logo Animation for Startup",
-    description: "Need a short animated logo intro for our tech startup's video content. Should be modern, clean, and professional while being eye-catching.",
-    category: "video_animation",
-    budget: "$500 - $1,000",
-    timeline: "1 week",
-    clientName: "TechFlow Solutions",
-    requirements: "3-5 second animation, multiple formats (MP4, GIF), source files included",
-    style: "Modern, minimalist with smooth transitions",
-    status: "in_progress",
-    createdAt: "2024-08-05",
-    applications: 15
-  },
-  {
-    id: "4",
-    title: "Podcast Intro Music Composition",
-    description: "Looking for an original music composition for our weekly business podcast intro. Should be upbeat, professional, and memorable.",
-    category: "music_audio",
-    budget: "$200 - $500",
-    timeline: "2 weeks",
-    clientName: "Business Insights Podcast",
-    requirements: "30-60 second intro, instrumental, commercial usage rights",
-    style: "Corporate/upbeat, possibly with electronic elements",
-    status: "open",
-    createdAt: "2024-08-04",
-    applications: 6
-  }
-];
-
 export default function Commission() {
   const { isAuthenticated, user } = useAuth();
   const [activeTab, setActiveTab] = useState<'browse' | 'post'>('browse');
@@ -179,7 +119,7 @@ export default function Commission() {
   });
 
   // Fetch real commissions from the database
-  const { data: commissionsData, isLoading: commissionsLoading } = useQuery<Commission[]>({
+  const { data: commissionsData, isLoading: commissionsLoading, isError: commissionsError } = useQuery<Commission[]>({
     queryKey: ['/api/commissions'],
   });
 
@@ -410,6 +350,10 @@ export default function Commission() {
               {commissionsLoading ? (
                 <div className="col-span-2 text-center py-12">
                   <p className="text-neutral-600 dark:text-neutral-400">Loading commissions...</p>
+                </div>
+              ) : commissionsError ? (
+                <div className="col-span-2 text-center py-12">
+                  <p className="text-red-600 dark:text-red-400">Failed to load commissions. Please try again later.</p>
                 </div>
               ) : filteredCommissions.length === 0 ? (
                 <div className="col-span-2 text-center py-12">
