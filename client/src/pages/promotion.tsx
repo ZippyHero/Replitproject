@@ -202,8 +202,7 @@ export default function Forum() {
   const forumStats = [
     { label: "Total Posts", value: allForumPosts.length.toString(), icon: MessageSquare },
     { label: "Active Members", value: activeMembers.toString(), icon: Users },
-    { label: "Categories", value: "6", icon: Star },
-    { label: "Online Now", value: "234", icon: Eye }
+    { label: "Categories", value: "6", icon: Star }
   ];
 
   const handleCreatePost = () => {
@@ -255,7 +254,7 @@ export default function Forum() {
 
         {/* Forum Stats */}
         <section className="mb-12" data-testid="forum-stats">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {forumStats.map((stat, index) => (
               <Card key={index} className="text-center" data-testid={`stat-card-${index}`}>
                 <CardContent className="p-4">
