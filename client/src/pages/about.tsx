@@ -94,39 +94,20 @@ export default function About() {
       {/* Story Section */}
       <section className="py-20 bg-neutral-50" data-testid="story-section">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
-            <div>
-              <h2 className="text-3xl lg:text-4xl font-inter font-bold text-neutral-800 mb-6" data-testid="story-title">
-                Our Story
-              </h2>
-              <div className="space-y-4 text-lg text-neutral-600" data-testid="story-content">
-                <p>
-                  Founded in 2025, ArtConnect emerged from a shared frustration: talented artists struggling to find legitimate opportunities, while businesses couldn't easily connect with skilled creatives.
-                </p>
-                <p>
-                  Our founders, coming from both creative and tech backgrounds, envisioned a platform that would solve both sides of this problem. We built ArtConnect as more than just a marketplace—it's a community where creativity thrives.
-                </p>
-                <p>
-                  Today, we're proud to serve thousands of verified artists and clients worldwide, facilitating millions of dollars in creative work while maintaining the highest standards of quality and trust.
-                </p>
-              </div>
-            </div>
-            <div className="relative">
-              <Card className="transform -rotate-2 hover:rotate-0 transition-transform duration-300 shadow-xl" data-testid="story-preview">
-                <CardContent className="p-8">
-                  <div className="text-center">
-                    <div className="w-16 h-16 bg-gradient-to-br from-primary to-secondary rounded-full mx-auto mb-4 flex items-center justify-center">
-                      <Zap className="w-8 h-8 text-white" />
-                    </div>
-                    <h3 className="text-xl font-bold text-neutral-800 mb-2" data-testid="story-stat-title">
-                      Platform Growth
-                    </h3>
-                    <p className="text-neutral-600" data-testid="story-stat-description">
-                      From 100 artists in year one to 50,000+ verified creatives today
-                    </p>
-                  </div>
-                </CardContent>
-              </Card>
+          <div className="max-w-4xl mx-auto">
+            <h2 className="text-3xl lg:text-4xl font-inter font-bold text-neutral-800 mb-6" data-testid="story-title">
+              Our Story
+            </h2>
+            <div className="space-y-4 text-lg text-neutral-600" data-testid="story-content">
+              <p>
+                Founded in 2025, ArtConnect emerged from a shared frustration: talented artists struggling to find legitimate opportunities, while businesses couldn't easily connect with skilled creatives.
+              </p>
+              <p>
+                Our founders, coming from both creative and tech backgrounds, envisioned a platform that would solve both sides of this problem. We built ArtConnect as more than just a marketplace—it's a community where creativity thrives.
+              </p>
+              <p>
+                Today, we're proud to serve thousands of verified artists and clients worldwide, facilitating millions of dollars in creative work while maintaining the highest standards of quality and trust.
+              </p>
             </div>
           </div>
         </div>
