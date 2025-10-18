@@ -2105,7 +2105,13 @@ Always provide concrete, helpful information tailored to the creative industry.`
         return res.status(403).json({ message: 'Only clients can post commissions' });
       }
 
-      const commission = await storage.createCommission(req.body);
+      // Add clientId to the commission data
+      const commissionData = {
+        ...req.body,
+        clientId: userId,
+      };
+
+      const commission = await storage.createCommission(commissionData);
       res.json(commission);
     } catch (error) {
       console.error('Error creating commission:', error);
