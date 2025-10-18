@@ -61,7 +61,17 @@ export default function Forum() {
   const [newPostContent, setNewPostContent] = useState("");
   const [newPostCategory, setNewPostCategory] = useState("");
 
-  // Fetch forum posts
+  // Fetch all forum posts for counting
+  const { data: allForumPosts = [] } = useQuery<ForumPost[]>({
+    queryKey: ['/api/forum-posts'],
+    queryFn: async () => {
+      const response = await fetch('/api/forum-posts');
+      if (!response.ok) throw new Error('Failed to fetch forum posts');
+      return response.json();
+    }
+  });
+
+  // Fetch filtered forum posts for display
   const { data: forumPosts = [], isLoading } = useQuery<ForumPost[]>({
     queryKey: ['/api/forum-posts', selectedCategory],
     queryFn: async () => {
@@ -100,6 +110,41 @@ export default function Forum() {
     },
   });
 
+  // Helper function to format date
+  const formatDate = (dateString: string | Date | null | undefined) => {
+    if (!dateString) return 'recently';
+    const date = typeof dateString === 'string' ? new Date(dateString) : dateString;
+    const now = new Date();
+    const diffMs = now.getTime() - date.getTime();
+    const diffMins = Math.floor(diffMs / 60000);
+    const diffHours = Math.floor(diffMs / 3600000);
+    const diffDays = Math.floor(diffMs / 86400000);
+
+    if (diffMins < 1) return 'just now';
+    if (diffMins < 60) return `${diffMins} minute${diffMins > 1 ? 's' : ''} ago`;
+    if (diffHours < 24) return `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`;
+    return `${diffDays} day${diffDays > 1 ? 's' : ''} ago`;
+  };
+
+  // Calculate post counts and last post time per category
+  const getCategoryStats = (categoryId: string) => {
+    const categoryPosts = allForumPosts.filter(post => post.category === categoryId);
+    const postCount = categoryPosts.length;
+    
+    // Find most recent post in category
+    let lastPost = "No posts yet";
+    if (categoryPosts.length > 0) {
+      const mostRecent = categoryPosts.reduce((latest, post) => {
+        const postDate = new Date(post.createdAt || 0);
+        const latestDate = new Date(latest.createdAt || 0);
+        return postDate > latestDate ? post : latest;
+      });
+      lastPost = formatDate(mostRecent.createdAt);
+    }
+    
+    return { postCount, lastPost };
+  };
+
   const forumCategories = [
     {
       id: "general",
@@ -107,8 +152,7 @@ export default function Forum() {
       description: "Chat about art, creativity, and anything else",
       icon: MessageSquare,
       color: "from-blue-500 to-indigo-600",
-      postCount: 1247,
-      lastPost: "2 hours ago"
+      ...getCategoryStats("general")
     },
     {
       id: "showcase",
@@ -116,8 +160,7 @@ export default function Forum() {
       description: "Share your latest creations and get feedback",
       icon: Palette,
       color: "from-purple-500 to-pink-600",
-      postCount: 892,
-      lastPost: "15 minutes ago"
+      ...getCategoryStats("showcase")
     },
     {
       id: "tutorials",
@@ -125,8 +168,7 @@ export default function Forum() {
       description: "Learn new techniques and share knowledge",
       icon: Lightbulb,
       color: "from-emerald-500 to-teal-600",
-      postCount: 634,
-      lastPost: "1 hour ago"
+      ...getCategoryStats("tutorials")
     },
     {
       id: "jobs",
@@ -134,8 +176,7 @@ export default function Forum() {
       description: "Discuss freelance work and career advice",
       icon: Briefcase,
       color: "from-orange-500 to-red-600",
-      postCount: 523,
-      lastPost: "3 hours ago"
+      ...getCategoryStats("jobs")
     },
     {
       id: "photography",
@@ -143,8 +184,7 @@ export default function Forum() {
       description: "All things photography and visual arts",
       icon: Camera,
       color: "from-cyan-500 to-blue-600",
-      postCount: 445,
-      lastPost: "45 minutes ago"
+      ...getCategoryStats("photography")
     },
     {
       id: "music",
@@ -152,13 +192,12 @@ export default function Forum() {
       description: "Discuss music composition and audio production",
       icon: Music,
       color: "from-violet-500 to-purple-600",
-      postCount: 378,
-      lastPost: "2 hours ago"
+      ...getCategoryStats("music")
     }
   ];
 
   const forumStats = [
-    { label: "Total Posts", value: forumPosts.length.toString(), icon: MessageSquare },
+    { label: "Total Posts", value: allForumPosts.length.toString(), icon: MessageSquare },
     { label: "Active Members", value: "1,847", icon: Users },
     { label: "Categories", value: "6", icon: Star },
     { label: "Online Now", value: "234", icon: Eye }
@@ -179,22 +218,6 @@ export default function Forum() {
       title: newPostTitle,
       content: newPostContent,
     });
-  };
-
-  // Helper function to format date
-  const formatDate = (dateString: string | Date | null | undefined) => {
-    if (!dateString) return 'recently';
-    const date = typeof dateString === 'string' ? new Date(dateString) : dateString;
-    const now = new Date();
-    const diffMs = now.getTime() - date.getTime();
-    const diffMins = Math.floor(diffMs / 60000);
-    const diffHours = Math.floor(diffMs / 3600000);
-    const diffDays = Math.floor(diffMs / 86400000);
-
-    if (diffMins < 1) return 'just now';
-    if (diffMins < 60) return `${diffMins} minute${diffMins > 1 ? 's' : ''} ago`;
-    if (diffHours < 24) return `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`;
-    return `${diffDays} day${diffDays > 1 ? 's' : ''} ago`;
   };
 
   return (
