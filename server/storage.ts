@@ -9,6 +9,7 @@ import {
   applications,
   commissions,
   messages,
+  forumPosts,
   type User,
   type UpsertUser,
   type ArtistProfile,
@@ -29,6 +30,8 @@ import {
   type InsertCommission,
   type Message,
   type InsertMessage,
+  type ForumPost,
+  type InsertForumPost,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, or, ilike, sql } from "drizzle-orm";
@@ -111,6 +114,12 @@ export interface IStorage {
   getConversation(userId1: string, userId2: string): Promise<Message[]>;
   getUserMessages(userId: string): Promise<Message[]>;
   markMessageAsRead(id: string): Promise<void>;
+  
+  // Forum post operations
+  createForumPost(post: InsertForumPost): Promise<ForumPost>;
+  getForumPosts(category?: string, limit?: number, offset?: number): Promise<ForumPost[]>;
+  getForumPost(id: string): Promise<ForumPost | undefined>;
+  getUserForumPosts(userId: string): Promise<ForumPost[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -961,6 +970,46 @@ export class DatabaseStorage implements IStorage {
       .update(messages)
       .set({ isRead: true })
       .where(eq(messages.id, id));
+  }
+
+  // Forum post operations
+  async createForumPost(post: InsertForumPost): Promise<ForumPost> {
+    const [newPost] = await db
+      .insert(forumPosts)
+      .values(post)
+      .returning();
+    return newPost;
+  }
+
+  async getForumPosts(category?: string, limit: number = 50, offset: number = 0): Promise<ForumPost[]> {
+    let query = db
+      .select()
+      .from(forumPosts)
+      .orderBy(desc(forumPosts.createdAt))
+      .limit(limit)
+      .offset(offset);
+
+    if (category && category !== 'all') {
+      return await query.where(eq(forumPosts.category, category));
+    }
+
+    return await query;
+  }
+
+  async getForumPost(id: string): Promise<ForumPost | undefined> {
+    const [post] = await db
+      .select()
+      .from(forumPosts)
+      .where(eq(forumPosts.id, id));
+    return post;
+  }
+
+  async getUserForumPosts(userId: string): Promise<ForumPost[]> {
+    return await db
+      .select()
+      .from(forumPosts)
+      .where(eq(forumPosts.userId, userId))
+      .orderBy(desc(forumPosts.createdAt));
   }
 }
 
