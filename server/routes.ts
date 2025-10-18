@@ -47,6 +47,7 @@ import {
   insertApplicationSchema,
   insertCommissionSchema,
   insertMessageSchema,
+  insertForumPostSchema,
   updatePortfolioFileSchema,
   metadataSchemaByCategory
 } from "@shared/schema";
@@ -1757,6 +1758,55 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Error fetching job applications:', error);
       res.status(500).json({ message: 'Failed to fetch job applications' });
+    }
+  });
+
+  // Forum Posts Routes
+  app.get('/api/forum-posts', async (req, res) => {
+    try {
+      const category = req.query.category as string | undefined;
+      const limit = req.query.limit ? parseInt(req.query.limit as string) : 50;
+      const offset = req.query.offset ? parseInt(req.query.offset as string) : 0;
+      
+      const posts = await storage.getForumPosts(category, limit, offset);
+      res.json(posts);
+    } catch (error) {
+      console.error('Error fetching forum posts:', error);
+      res.status(500).json({ message: 'Failed to fetch forum posts' });
+    }
+  });
+
+  app.post('/api/forum-posts', async (req, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+
+      const validatedData = insertForumPostSchema.parse({
+        ...req.body,
+        userId: sessionUser.id,
+        authorName: `${sessionUser.firstName} ${sessionUser.lastName}`,
+      });
+
+      const post = await storage.createForumPost(validatedData);
+      res.json(post);
+    } catch (error) {
+      console.error('Error creating forum post:', error);
+      res.status(500).json({ message: 'Failed to create forum post' });
+    }
+  });
+
+  app.get('/api/forum-posts/:id', async (req, res) => {
+    try {
+      const post = await storage.getForumPost(req.params.id);
+      if (!post) {
+        return res.status(404).json({ message: 'Forum post not found' });
+      }
+      res.json(post);
+    } catch (error) {
+      console.error('Error fetching forum post:', error);
+      res.status(500).json({ message: 'Failed to fetch forum post' });
     }
   });
 
