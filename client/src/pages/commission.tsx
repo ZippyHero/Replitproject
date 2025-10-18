@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -101,6 +102,7 @@ export default function Commission() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [budgetFilter, setBudgetFilter] = useState<string>("all");
+  const [selectedCommission, setSelectedCommission] = useState<Commission | null>(null);
   const { toast } = useToast();
 
   const form = useForm<CommissionForm>({
@@ -422,7 +424,12 @@ export default function Commission() {
                         <p className="text-xs text-neutral-400">{new Date(commission.createdAt).toLocaleDateString()}</p>
                       </div>
                       <div className="flex gap-2">
-                        <Button variant="outline" size="sm" data-testid="view-details">
+                        <Button 
+                          variant="outline" 
+                          size="sm" 
+                          onClick={() => setSelectedCommission(commission)}
+                          data-testid="view-details"
+                        >
                           View Details
                         </Button>
                         {isAuthenticated && user?.userType === 'artist' && (
@@ -647,6 +654,88 @@ export default function Commission() {
           </div>
         )}
       </div>
+
+      {/* Commission Details Dialog */}
+      <Dialog open={!!selectedCommission} onOpenChange={(open) => !open && setSelectedCommission(null)}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-2xl">{selectedCommission?.title}</DialogTitle>
+            <div className="flex items-center gap-2 mt-2">
+              {selectedCommission && getCategoryIcon(selectedCommission.category)}
+              <Badge variant="secondary">{selectedCommission && getCategoryLabel(selectedCommission.category)}</Badge>
+              <Badge 
+                variant={selectedCommission?.status === 'open' ? 'default' : selectedCommission?.status === 'in_progress' ? 'secondary' : 'outline'}
+              >
+                {selectedCommission?.status.replace('_', ' ')}
+              </Badge>
+            </div>
+          </DialogHeader>
+          
+          {selectedCommission && (
+            <div className="space-y-6">
+              <div>
+                <h3 className="font-semibold text-lg mb-2">Description</h3>
+                <p className="text-neutral-700 dark:text-neutral-300">{selectedCommission.description}</p>
+              </div>
+
+              {selectedCommission.requirements && (
+                <div>
+                  <h3 className="font-semibold text-lg mb-2">Requirements</h3>
+                  <p className="text-neutral-700 dark:text-neutral-300">{selectedCommission.requirements}</p>
+                </div>
+              )}
+
+              {selectedCommission.style && (
+                <div>
+                  <h3 className="font-semibold text-lg mb-2">Style Preference</h3>
+                  <p className="text-neutral-700 dark:text-neutral-300">{selectedCommission.style}</p>
+                </div>
+              )}
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="bg-neutral-50 dark:bg-neutral-800 p-4 rounded-lg">
+                  <div className="flex items-center gap-2 mb-2">
+                    <DollarSign className="w-5 h-5 text-green-500" />
+                    <h4 className="font-semibold">Budget</h4>
+                  </div>
+                  <p className="text-lg">{selectedCommission.budget}</p>
+                </div>
+
+                <div className="bg-neutral-50 dark:bg-neutral-800 p-4 rounded-lg">
+                  <div className="flex items-center gap-2 mb-2">
+                    <Clock className="w-5 h-5 text-blue-500" />
+                    <h4 className="font-semibold">Timeline</h4>
+                  </div>
+                  <p className="text-lg">{selectedCommission.timeline}</p>
+                </div>
+              </div>
+
+              <div className="bg-neutral-50 dark:bg-neutral-800 p-4 rounded-lg">
+                <h4 className="font-semibold mb-2">Client Information</h4>
+                <p className="text-neutral-700 dark:text-neutral-300">Posted by {selectedCommission.clientName}</p>
+                <p className="text-sm text-neutral-500 mt-1">
+                  {new Date(selectedCommission.createdAt).toLocaleDateString('en-US', { 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric' 
+                  })}
+                </p>
+                {selectedCommission.applications !== undefined && (
+                  <p className="text-sm text-neutral-500 mt-1">
+                    {selectedCommission.applications} application{selectedCommission.applications !== 1 ? 's' : ''} received
+                  </p>
+                )}
+              </div>
+
+              {isAuthenticated && user?.userType === 'artist' && (
+                <Button className="w-full" size="lg" data-testid="apply-commission-modal">
+                  Apply for This Commission
+                </Button>
+              )}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
