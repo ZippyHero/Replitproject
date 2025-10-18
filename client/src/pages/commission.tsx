@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -175,6 +175,26 @@ export default function Commission() {
       style: "",
     },
   });
+
+  // Auto-fill name and email when user is logged in and switches to post tab
+  useEffect(() => {
+    if (activeTab === 'post') {
+      if (user) {
+        // Only join truthy name parts to avoid "undefined" in the name
+        const fullName = [user.firstName, user.lastName].filter(Boolean).join(' ');
+        if (fullName) {
+          form.setValue('clientName', fullName);
+        }
+        if (user.email) {
+          form.setValue('clientEmail', user.email);
+        }
+      } else {
+        // Clear fields when user logs out to avoid stale data
+        form.setValue('clientName', '');
+        form.setValue('clientEmail', '');
+      }
+    }
+  }, [activeTab, user, form]);
 
   const createCommissionMutation = useMutation({
     mutationFn: async (data: CommissionForm) => {
