@@ -983,32 +983,32 @@ export default function Jobs() {
                         <Button
                           variant="outline"
                           size="sm"
-                          onClick={() => setSearchQuery("UI UX Designer")}
+                          onClick={() => setSearchQuery("Illustration")}
                           className="hover:bg-purple-50 hover:border-purple-300 bg-white"
-                          data-testid="filter-ui-ux"
+                          data-testid="filter-illustration"
                         >
                           <Palette className="w-3 h-3 mr-1" />
-                          UI/UX Designer
+                          Illustration
                         </Button>
                         <Button
                           variant="outline"
                           size="sm"
-                          onClick={() => setSearchQuery("Graphic Designer")}
+                          onClick={() => setSearchQuery("Logo Design")}
                           className="hover:bg-blue-50 hover:border-blue-300 bg-white"
-                          data-testid="filter-graphic-design"
+                          data-testid="filter-logo-design"
                         >
                           <Palette className="w-3 h-3 mr-1" />
-                          Graphic Designer
+                          Logo Design
                         </Button>
                         <Button
                           variant="outline"
                           size="sm"
-                          onClick={() => setSearchQuery("Illustrator")}
+                          onClick={() => setSearchQuery("Character Design")}
                           className="hover:bg-green-50 hover:border-green-300 bg-white"
-                          data-testid="filter-illustrator"
+                          data-testid="filter-character-design"
                         >
                           <Palette className="w-3 h-3 mr-1" />
-                          Illustrator
+                          Character Design
                         </Button>
                         <Button
                           variant="outline"
@@ -1023,62 +1023,62 @@ export default function Jobs() {
                         <Button
                           variant="outline"
                           size="sm"
-                          onClick={() => setSearchQuery("Video Editor")}
+                          onClick={() => setSearchQuery("Video Editing")}
                           className="hover:bg-orange-50 hover:border-orange-300 bg-white"
-                          data-testid="filter-video-editor"
+                          data-testid="filter-video-editing"
                         >
                           <Video className="w-3 h-3 mr-1" />
-                          Video Editor
+                          Video Editing
                         </Button>
                         <Button
                           variant="outline"
                           size="sm"
-                          onClick={() => setSearchQuery("Photographer")}
+                          onClick={() => setSearchQuery("Photography")}
                           className="hover:bg-yellow-50 hover:border-yellow-300 bg-white"
-                          data-testid="filter-photographer"
+                          data-testid="filter-photography"
                         >
                           <Camera className="w-3 h-3 mr-1" />
-                          Photographer
+                          Photography
                         </Button>
                         <Button
                           variant="outline"
                           size="sm"
-                          onClick={() => setSearchQuery("3D Artist")}
+                          onClick={() => setSearchQuery("3D Modeling")}
                           className="hover:bg-indigo-50 hover:border-indigo-300 bg-white"
-                          data-testid="filter-3d-artist"
+                          data-testid="filter-3d-modeling"
                         >
                           <Award className="w-3 h-3 mr-1" />
-                          3D Artist
+                          3D Modeling
                         </Button>
                         <Button
                           variant="outline"
                           size="sm"
-                          onClick={() => setSearchQuery("Brand Designer")}
+                          onClick={() => setSearchQuery("Animation")}
                           className="hover:bg-pink-50 hover:border-pink-300 bg-white"
-                          data-testid="filter-brand-designer"
+                          data-testid="filter-animation"
                         >
-                          <Lightbulb className="w-3 h-3 mr-1" />
-                          Brand Designer
+                          <Video className="w-3 h-3 mr-1" />
+                          Animation
                         </Button>
                         <Button
                           variant="outline"
                           size="sm"
-                          onClick={() => setSearchQuery("Music Producer")}
+                          onClick={() => setSearchQuery("Music")}
                           className="hover:bg-teal-50 hover:border-teal-300 bg-white"
-                          data-testid="filter-music-producer"
+                          data-testid="filter-music"
                         >
                           <Music className="w-3 h-3 mr-1" />
-                          Music Producer
+                          Music
                         </Button>
                         <Button
                           variant="outline"
                           size="sm"
-                          onClick={() => setSearchQuery("Art Director")}
+                          onClick={() => setSearchQuery("Web Design")}
                           className="hover:bg-emerald-50 hover:border-emerald-300 bg-white"
-                          data-testid="filter-art-director"
+                          data-testid="filter-web-design"
                         >
                           <Lightbulb className="w-3 h-3 mr-1" />
-                          Art Director
+                          Web Design
                         </Button>
                         <Button
                           variant="outline"
