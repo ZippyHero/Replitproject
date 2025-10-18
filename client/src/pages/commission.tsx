@@ -200,9 +200,11 @@ export default function Commission() {
 
   const createCommissionMutation = useMutation({
     mutationFn: async (data: CommissionForm) => {
+      console.log("🚀 Mutation started with data:", data);
       return await apiRequest("/api/commissions", "POST", data);
     },
-    onSuccess: () => {
+    onSuccess: (response) => {
+      console.log("✅ Mutation succeeded:", response);
       toast({
         title: "Commission Posted!",
         description: "Your commission request has been posted and artists can now apply.",
@@ -211,6 +213,7 @@ export default function Commission() {
       setActiveTab('browse');
     },
     onError: (error: any) => {
+      console.error("❌ Mutation failed:", error);
       toast({
         title: "Error",
         description: error.message || "Failed to post commission. Please try again.",
@@ -229,7 +232,17 @@ export default function Commission() {
   });
 
   const onSubmit = (data: CommissionForm) => {
+    console.log("✅ Form submitted with data:", data);
     createCommissionMutation.mutate(data);
+  };
+
+  const onInvalid = (errors: any) => {
+    console.error("❌ Form validation failed:", errors);
+    toast({
+      title: "Form Validation Error",
+      description: "Please fill in all required fields correctly.",
+      variant: "destructive",
+    });
   };
 
   const getCategoryIcon = (category: string) => {
@@ -486,7 +499,7 @@ export default function Commission() {
               </CardHeader>
               <CardContent>
                 <Form {...form}>
-                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                  <form onSubmit={form.handleSubmit(onSubmit, onInvalid)} className="space-y-6">
                     <FormField
                       control={form.control}
                       name="title"
