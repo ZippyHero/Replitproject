@@ -62,13 +62,6 @@ export default function About() {
     }
   ];
 
-  const stats = [
-    { number: "50K+", label: "Verified Artists" },
-    { number: "200K+", label: "Projects Completed" },
-    { number: "98%", label: "Client Satisfaction" },
-    { number: "190+", label: "Countries Served" }
-  ];
-
   return (
     <div className="min-h-screen bg-neutral-50" data-testid="about-page">
       {/* AI Assistant Widget */}
@@ -94,24 +87,6 @@ export default function About() {
             <Button asChild size="lg" data-testid="button-get-started-about">
               <Link href="/">Sign-up to Join Our Community</Link>
             </Button>
-          </div>
-        </div>
-      </section>
-
-      {/* Stats Section */}
-      <section className="py-16 bg-white" data-testid="stats-section">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
-            {stats.map((stat, index) => (
-              <div key={index} className="text-center" data-testid={`stat-${index}`}>
-                <div className="text-3xl lg:text-4xl font-bold text-primary mb-2" data-testid={`stat-number-${index}`}>
-                  {stat.number}
-                </div>
-                <div className="text-neutral-600 font-medium" data-testid={`stat-label-${index}`}>
-                  {stat.label}
-                </div>
-              </div>
-            ))}
           </div>
         </div>
       </section>
