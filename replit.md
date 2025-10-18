@@ -55,6 +55,7 @@ ArtConnect is a unique, purpose-driven creative freelance platform that differen
 - Job Categories: Job postings now include a required category field (Illustration, Logo Design, Character Design, Concept Art, 3D Modeling, Animation, Motion Graphics, Photography, Music, Video Editing, Web Design, Other) to help classify creative opportunities. Categories are displayed as purple badges on job listings.
 - Dynamic Category Filters: Career Hub quick filters dynamically show only categories that have active job postings, including "other" category. Search functionality includes category matching with underscore-to-space conversion for natural language queries.
 - Job Budget System: Job postings capture min and max budget values with flexible budget type (hourly or project-based). Budget information is prominently displayed in job listings and the edit form, helping artists understand compensation ranges before applying.
+- Forum System: Community forum integrated with database for real-time discussions. Users can create posts in categories (General Discussion, Showcase Your Work, Tutorials & Tips, Job Opportunities, Photography, Music & Audio). Posts display author name, category badges, reply/view counts, and timestamps. Only posts created on the website are shown (no mock data). Full authentication required to create posts.
 
 ## System Architecture
 
