@@ -383,6 +383,32 @@ export default function Jobs() {
     return Array.from(new Set(creativeFields.map(field => field.genre)));
   }, [creativeFields]);
 
+  // Get unique categories that have job postings
+  const availableCategories = useMemo(() => {
+    if (!displayJobs || displayJobs.length === 0) return [];
+    
+    const categories = displayJobs
+      .map((job: any) => job.category)
+      .filter((category: string | undefined) => category && category !== 'other') as string[];
+    
+    return Array.from(new Set(categories));
+  }, [displayJobs]);
+
+  // Category configuration for icons and colors
+  const categoryConfig: Record<string, { icon: any; color: string; label: string }> = {
+    illustration: { icon: Palette, color: 'purple', label: 'Illustration' },
+    logo_design: { icon: Palette, color: 'blue', label: 'Logo Design' },
+    character_design: { icon: Palette, color: 'green', label: 'Character Design' },
+    concept_art: { icon: Lightbulb, color: 'pink', label: 'Concept Art' },
+    '3d_modeling': { icon: Award, color: 'indigo', label: '3D Modeling' },
+    animation: { icon: Video, color: 'pink', label: 'Animation' },
+    motion_graphics: { icon: Video, color: 'red', label: 'Motion Graphics' },
+    photography: { icon: Camera, color: 'yellow', label: 'Photography' },
+    music: { icon: Music, color: 'teal', label: 'Music' },
+    video_editing: { icon: Video, color: 'orange', label: 'Video Editing' },
+    web_design: { icon: Lightbulb, color: 'emerald', label: 'Web Design' },
+  };
+
   const formatSalary = (min: number, max: number, jobType: string) => {
     const formatter = new Intl.NumberFormat('en-US', {
       style: 'currency',
@@ -978,121 +1004,44 @@ export default function Jobs() {
                     </div>
 
                     {/* Quick Filters for Creative Jobs */}
-                    <div className="flex flex-col gap-3">
-                      <span className="text-sm font-medium text-neutral-700">Quick Filters - Popular Creative Jobs:</span>
-                      <div className="flex flex-wrap gap-2">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => setSearchQuery("Illustration")}
-                          className="hover:bg-purple-50 hover:border-purple-300 bg-white"
-                          data-testid="filter-illustration"
-                        >
-                          <Palette className="w-3 h-3 mr-1" />
-                          Illustration
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => setSearchQuery("Logo Design")}
-                          className="hover:bg-blue-50 hover:border-blue-300 bg-white"
-                          data-testid="filter-logo-design"
-                        >
-                          <Palette className="w-3 h-3 mr-1" />
-                          Logo Design
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => setSearchQuery("Character Design")}
-                          className="hover:bg-green-50 hover:border-green-300 bg-white"
-                          data-testid="filter-character-design"
-                        >
-                          <Palette className="w-3 h-3 mr-1" />
-                          Character Design
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => setSearchQuery("Motion Graphics")}
-                          className="hover:bg-red-50 hover:border-red-300 bg-white"
-                          data-testid="filter-motion-graphics"
-                        >
-                          <Video className="w-3 h-3 mr-1" />
-                          Motion Graphics
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => setSearchQuery("Video Editing")}
-                          className="hover:bg-orange-50 hover:border-orange-300 bg-white"
-                          data-testid="filter-video-editing"
-                        >
-                          <Video className="w-3 h-3 mr-1" />
-                          Video Editing
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => setSearchQuery("Photography")}
-                          className="hover:bg-yellow-50 hover:border-yellow-300 bg-white"
-                          data-testid="filter-photography"
-                        >
-                          <Camera className="w-3 h-3 mr-1" />
-                          Photography
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => setSearchQuery("3D Modeling")}
-                          className="hover:bg-indigo-50 hover:border-indigo-300 bg-white"
-                          data-testid="filter-3d-modeling"
-                        >
-                          <Award className="w-3 h-3 mr-1" />
-                          3D Modeling
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => setSearchQuery("Animation")}
-                          className="hover:bg-pink-50 hover:border-pink-300 bg-white"
-                          data-testid="filter-animation"
-                        >
-                          <Video className="w-3 h-3 mr-1" />
-                          Animation
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => setSearchQuery("Music")}
-                          className="hover:bg-teal-50 hover:border-teal-300 bg-white"
-                          data-testid="filter-music"
-                        >
-                          <Music className="w-3 h-3 mr-1" />
-                          Music
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => setSearchQuery("Web Design")}
-                          className="hover:bg-emerald-50 hover:border-emerald-300 bg-white"
-                          data-testid="filter-web-design"
-                        >
-                          <Lightbulb className="w-3 h-3 mr-1" />
-                          Web Design
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => setSearchQuery("")}
-                          className="hover:bg-gray-50 hover:border-gray-300 bg-white"
-                          data-testid="filter-clear-all"
-                        >
-                          <X className="w-3 h-3 mr-1" />
-                          Clear All
-                        </Button>
+                    {availableCategories.length > 0 && (
+                      <div className="flex flex-col gap-3">
+                        <span className="text-sm font-medium text-neutral-700">Quick Filters - Popular Creative Jobs:</span>
+                        <div className="flex flex-wrap gap-2">
+                          {availableCategories.map((category) => {
+                            const config = categoryConfig[category];
+                            if (!config) return null;
+                            
+                            const Icon = config.icon;
+                            return (
+                              <Button
+                                key={category}
+                                variant="outline"
+                                size="sm"
+                                onClick={() => setSearchQuery(config.label)}
+                                className={`hover:bg-${config.color}-50 hover:border-${config.color}-300 bg-white`}
+                                data-testid={`filter-${category}`}
+                              >
+                                <Icon className="w-3 h-3 mr-1" />
+                                {config.label}
+                              </Button>
+                            );
+                          })}
+                          {availableCategories.length > 0 && (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setSearchQuery("")}
+                              className="hover:bg-gray-50 hover:border-gray-300 bg-white"
+                              data-testid="filter-clear-all"
+                            >
+                              <X className="w-3 h-3 mr-1" />
+                              Clear All
+                            </Button>
+                          )}
+                        </div>
                       </div>
-                    </div>
+                    )}
 
                     {/* Search Results Info */}
                     {searchQuery && (
