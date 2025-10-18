@@ -354,6 +354,7 @@ export default function Jobs() {
       job.location?.toLowerCase().includes(query) ||
       job.description?.toLowerCase().includes(query) ||
       job.jobType?.toLowerCase().includes(query) ||
+      job.category?.toLowerCase().replace(/_/g, ' ').includes(query) ||
       job.skills?.some((skill: string) => skill.toLowerCase().includes(query)) ||
       (typeof job.requirements === 'string' && job.requirements.toLowerCase().includes(query)) ||
       (Array.isArray(job.requirements) && job.requirements.some((req: string) => req.toLowerCase().includes(query)))
