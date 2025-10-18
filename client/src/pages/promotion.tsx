@@ -8,6 +8,9 @@ import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import Navigation from "@/components/navigation";
 import AIAssistant from "@/components/ai-assistant";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import type { ForumPost } from "@shared/schema";
 import {
   Dialog,
   DialogContent,
@@ -57,6 +60,45 @@ export default function Forum() {
   const [newPostTitle, setNewPostTitle] = useState("");
   const [newPostContent, setNewPostContent] = useState("");
   const [newPostCategory, setNewPostCategory] = useState("");
+
+  // Fetch forum posts
+  const { data: forumPosts = [], isLoading } = useQuery<ForumPost[]>({
+    queryKey: ['/api/forum-posts', selectedCategory],
+    queryFn: async () => {
+      const url = selectedCategory === 'all' 
+        ? '/api/forum-posts' 
+        : `/api/forum-posts?category=${selectedCategory}`;
+      const response = await fetch(url);
+      if (!response.ok) throw new Error('Failed to fetch forum posts');
+      return response.json();
+    }
+  });
+
+  // Create forum post mutation
+  const createPostMutation = useMutation({
+    mutationFn: async (postData: { category: string; title: string; content: string }) => {
+      return await apiRequest("POST", "/api/forum-posts", postData);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/forum-posts'] });
+      toast({
+        title: "Post Created!",
+        description: "Your forum post has been created successfully.",
+      });
+      // Reset form
+      setNewPostTitle("");
+      setNewPostContent("");
+      setNewPostCategory("");
+      setCreatePostOpen(false);
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to create forum post",
+        variant: "destructive",
+      });
+    },
+  });
 
   const forumCategories = [
     {
@@ -115,79 +157,12 @@ export default function Forum() {
     }
   ];
 
-  const recentPosts = [
-    {
-      id: 1,
-      title: "Tips for Creating Engaging Character Designs",
-      author: "ArtisticSoul",
-      category: "tutorials",
-      replies: 23,
-      views: 156,
-      likes: 45,
-      lastActivity: "15 minutes ago",
-      isPinned: true,
-      authorAvatar: "/api/placeholder/32/32"
-    },
-    {
-      id: 2,
-      title: "Freelance Pricing Guide - What Should I Charge?",
-      author: "DigitalDesigner",
-      category: "jobs",
-      replies: 67,
-      views: 423,
-      likes: 89,
-      lastActivity: "1 hour ago",
-      isPinned: false,
-      authorAvatar: "/api/placeholder/32/32"
-    },
-    {
-      id: 3,
-      title: "Photography Portfolio Review - Looking for Feedback",
-      author: "LensArtist",
-      category: "showcase",
-      replies: 12,
-      views: 98,
-      likes: 34,
-      lastActivity: "2 hours ago",
-      isPinned: false,
-      authorAvatar: "/api/placeholder/32/32"
-    },
-    {
-      id: 4,
-      title: "Best Software for Digital Painting in 2024?",
-      author: "PaintMaster",
-      category: "general",
-      replies: 45,
-      views: 289,
-      likes: 67,
-      lastActivity: "3 hours ago",
-      isPinned: false,
-      authorAvatar: "/api/placeholder/32/32"
-    },
-    {
-      id: 5,
-      title: "Music Licensing for Art Projects - Need Advice",
-      author: "MusicMaker",
-      category: "music",
-      replies: 18,
-      views: 134,
-      likes: 28,
-      lastActivity: "4 hours ago",
-      isPinned: false,
-      authorAvatar: "/api/placeholder/32/32"
-    }
-  ];
-
   const forumStats = [
-    { label: "Total Posts", value: "4,192", icon: MessageSquare },
+    { label: "Total Posts", value: forumPosts.length.toString(), icon: MessageSquare },
     { label: "Active Members", value: "1,847", icon: Users },
     { label: "Categories", value: "6", icon: Star },
     { label: "Online Now", value: "234", icon: Eye }
   ];
-
-  const filteredPosts = selectedCategory === "all" 
-    ? recentPosts 
-    : recentPosts.filter(post => post.category === selectedCategory);
 
   const handleCreatePost = () => {
     if (!newPostTitle.trim() || !newPostContent.trim() || !newPostCategory) {
@@ -199,16 +174,27 @@ export default function Forum() {
       return;
     }
 
-    toast({
-      title: "Post Created!",
-      description: "Your forum post has been created successfully.",
+    createPostMutation.mutate({
+      category: newPostCategory,
+      title: newPostTitle,
+      content: newPostContent,
     });
+  };
 
-    // Reset form
-    setNewPostTitle("");
-    setNewPostContent("");
-    setNewPostCategory("");
-    setCreatePostOpen(false);
+  // Helper function to format date
+  const formatDate = (dateString: string | Date | null | undefined) => {
+    if (!dateString) return 'recently';
+    const date = typeof dateString === 'string' ? new Date(dateString) : dateString;
+    const now = new Date();
+    const diffMs = now.getTime() - date.getTime();
+    const diffMins = Math.floor(diffMs / 60000);
+    const diffHours = Math.floor(diffMs / 3600000);
+    const diffDays = Math.floor(diffMs / 86400000);
+
+    if (diffMins < 1) return 'just now';
+    if (diffMins < 60) return `${diffMins} minute${diffMins > 1 ? 's' : ''} ago`;
+    if (diffHours < 24) return `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`;
+    return `${diffDays} day${diffDays > 1 ? 's' : ''} ago`;
   };
 
   return (
@@ -400,58 +386,68 @@ export default function Forum() {
               </div>
 
               <div className="space-y-4">
-                {filteredPosts.map((post) => (
-                  <Card key={post.id} className="hover:shadow-md transition-shadow" data-testid={`post-card-${post.id}`}>
-                    <CardContent className="p-6">
-                      <div className="flex items-start space-x-4">
-                        <img
-                          src={post.authorAvatar}
-                          alt={post.author}
-                          className="w-10 h-10 rounded-full"
-                          data-testid={`post-avatar-${post.id}`}
-                        />
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center space-x-2 mb-2">
-                            {post.isPinned && (
-                              <Badge variant="secondary" className="bg-yellow-100 text-yellow-800">
-                                <Star className="w-3 h-3 mr-1" />
-                                Pinned
-                              </Badge>
-                            )}
-                            <Badge variant="outline" className="text-xs">
-                              {forumCategories.find(c => c.id === post.category)?.name}
-                            </Badge>
-                          </div>
-                          <h3 className="font-semibold text-neutral-800 mb-2 hover:text-primary cursor-pointer">
-                            {post.title}
-                          </h3>
-                          <div className="flex items-center space-x-6 text-sm text-neutral-500">
-                            <span>by {post.author}</span>
-                            <div className="flex items-center space-x-1">
-                              <Reply className="w-4 h-4" />
-                              <span>{post.replies}</span>
-                            </div>
-                            <div className="flex items-center space-x-1">
-                              <Eye className="w-4 h-4" />
-                              <span>{post.views}</span>
-                            </div>
-                            <div className="flex items-center space-x-1">
-                              <Heart className="w-4 h-4" />
-                              <span>{post.likes}</span>
-                            </div>
-                            <div className="flex items-center space-x-1">
-                              <Clock className="w-4 h-4" />
-                              <span>{post.lastActivity}</span>
-                            </div>
-                          </div>
-                        </div>
-                        <Button variant="ghost" size="sm" data-testid={`bookmark-${post.id}`}>
-                          <Bookmark className="w-4 h-4" />
+                {isLoading ? (
+                  <div className="text-center py-8 text-neutral-500">Loading posts...</div>
+                ) : forumPosts.length === 0 ? (
+                  <Card>
+                    <CardContent className="p-8 text-center">
+                      <MessageSquare className="w-12 h-12 mx-auto mb-4 text-neutral-400" />
+                      <h3 className="text-lg font-semibold text-neutral-800 mb-2">No posts yet</h3>
+                      <p className="text-neutral-600 mb-4">
+                        Be the first to start a discussion in this category!
+                      </p>
+                      {isAuthenticated && (
+                        <Button onClick={() => setCreatePostOpen(true)}>
+                          <Plus className="w-4 h-4 mr-2" />
+                          Create First Post
                         </Button>
-                      </div>
+                      )}
                     </CardContent>
                   </Card>
-                ))}
+                ) : (
+                  forumPosts.map((post) => (
+                    <Card key={post.id} className="hover:shadow-md transition-shadow" data-testid={`post-card-${post.id}`}>
+                      <CardContent className="p-6">
+                        <div className="flex items-start space-x-4">
+                          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary/20 to-primary/40 flex items-center justify-center text-primary font-bold" data-testid={`post-avatar-${post.id}`}>
+                            {post.authorName?.charAt(0).toUpperCase() || 'U'}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center space-x-2 mb-2">
+                              <Badge variant="outline" className="text-xs">
+                                {forumCategories.find(c => c.id === post.category)?.name || post.category}
+                              </Badge>
+                            </div>
+                            <h3 className="font-semibold text-neutral-800 mb-2 hover:text-primary cursor-pointer">
+                              {post.title}
+                            </h3>
+                            <p className="text-sm text-neutral-600 mb-3 line-clamp-2">
+                              {post.content}
+                            </p>
+                            <div className="flex items-center space-x-6 text-sm text-neutral-500">
+                              <span>by {post.authorName || 'Anonymous'}</span>
+                              <div className="flex items-center space-x-1">
+                                <Reply className="w-4 h-4" />
+                                <span>{post.replyCount || 0}</span>
+                              </div>
+                              <div className="flex items-center space-x-1">
+                                <Eye className="w-4 h-4" />
+                                <span>{post.viewCount || 0}</span>
+                              </div>
+                              <div className="flex items-center space-x-1">
+                                <Clock className="w-4 h-4" />
+                                <span>{post.createdAt ? formatDate(post.createdAt) : 'recently'}</span>
+                              </div>
+                            </div>
+                          </div>
+                          <Button variant="ghost" size="sm" data-testid={`bookmark-${post.id}`}>
+                            <Bookmark className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))
+                )}
               </div>
 
               {/* Load More */}
