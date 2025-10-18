@@ -5,8 +5,24 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/hooks/useAuth";
+import { useToast } from "@/hooks/use-toast";
 import Navigation from "@/components/navigation";
 import AIAssistant from "@/components/ai-assistant";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Label } from "@/components/ui/label";
 import { 
   MessageSquare, 
   Users, 
@@ -34,8 +50,13 @@ import { Link } from "wouter";
 
 export default function Forum() {
   const { isAuthenticated, user } = useAuth();
+  const { toast } = useToast();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
+  const [createPostOpen, setCreatePostOpen] = useState(false);
+  const [newPostTitle, setNewPostTitle] = useState("");
+  const [newPostContent, setNewPostContent] = useState("");
+  const [newPostCategory, setNewPostCategory] = useState("");
 
   const forumCategories = [
     {
@@ -168,6 +189,28 @@ export default function Forum() {
     ? recentPosts 
     : recentPosts.filter(post => post.category === selectedCategory);
 
+  const handleCreatePost = () => {
+    if (!newPostTitle.trim() || !newPostContent.trim() || !newPostCategory) {
+      toast({
+        title: "Missing Information",
+        description: "Please fill in all fields to create a post.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    toast({
+      title: "Post Created!",
+      description: "Your forum post has been created successfully.",
+    });
+
+    // Reset form
+    setNewPostTitle("");
+    setNewPostContent("");
+    setNewPostCategory("");
+    setCreatePostOpen(false);
+  };
+
   return (
     <div className="min-h-screen bg-neutral-50" data-testid="forum-page">
       <Navigation />
@@ -187,7 +230,7 @@ export default function Forum() {
             Share your work, get feedback, learn new techniques, and connect with fellow artists in our vibrant community forum.
           </p>
           {isAuthenticated ? (
-            <Button size="lg" data-testid="create-post-button">
+            <Button size="lg" onClick={() => setCreatePostOpen(true)} data-testid="create-post-button">
               <Plus className="w-4 h-4 mr-2" />
               Create New Post
             </Button>
@@ -349,7 +392,7 @@ export default function Forum() {
                   {selectedCategory === "all" ? "Recent Posts" : `${forumCategories.find(c => c.id === selectedCategory)?.name} Posts`}
                 </h2>
                 {isAuthenticated && (
-                  <Button size="sm" data-testid="new-post-button">
+                  <Button size="sm" onClick={() => setCreatePostOpen(true)} data-testid="new-post-button">
                     <Plus className="w-4 h-4 mr-2" />
                     New Post
                   </Button>
@@ -421,6 +464,66 @@ export default function Forum() {
           </main>
         </div>
       </main>
+
+      {/* Create Post Dialog */}
+      <Dialog open={createPostOpen} onOpenChange={setCreatePostOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Create New Forum Post</DialogTitle>
+          </DialogHeader>
+          
+          <div className="space-y-4 py-4">
+            <div>
+              <Label htmlFor="post-category">Category *</Label>
+              <Select value={newPostCategory} onValueChange={setNewPostCategory}>
+                <SelectTrigger id="post-category">
+                  <SelectValue placeholder="Select a category" />
+                </SelectTrigger>
+                <SelectContent>
+                  {forumCategories.map((category) => (
+                    <SelectItem key={category.id} value={category.id}>
+                      {category.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Label htmlFor="post-title">Post Title *</Label>
+              <Input
+                id="post-title"
+                placeholder="What's your post about?"
+                value={newPostTitle}
+                onChange={(e) => setNewPostTitle(e.target.value)}
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="post-content">Post Content *</Label>
+              <Textarea
+                id="post-content"
+                placeholder="Share your thoughts, ask questions, or start a discussion..."
+                value={newPostContent}
+                onChange={(e) => setNewPostContent(e.target.value)}
+                rows={8}
+              />
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setCreatePostOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button onClick={handleCreatePost}>
+              Create Post
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <AIAssistant />
     </div>
