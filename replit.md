@@ -53,6 +53,7 @@ ArtConnect is a unique, purpose-driven creative freelance platform that differen
 - Subscription Page: Professional pricing page at /subscription displaying all tiers, features, limits, and upgrade options
 - Role-Based Job Access: Only employers can post jobs; only artists can apply to jobs. Frontend and backend enforce these restrictions with clear UI feedback.
 - Job Categories: Job postings now include a required category field (Illustration, Logo Design, Character Design, Concept Art, 3D Modeling, Animation, Motion Graphics, Photography, Music, Video Editing, Web Design, Other) to help classify creative opportunities. Categories are displayed as purple badges on job listings.
+- Dynamic Category Filters: Career Hub quick filters dynamically show only categories that have active job postings, excluding "other" category for cleaner UI. Search functionality includes category matching with underscore-to-space conversion for natural language queries.
 
 ## System Architecture
 
