@@ -178,6 +178,13 @@ export default function Commission() {
     },
   });
 
+  // Fetch real commissions from the database
+  const { data: commissionsData, isLoading: commissionsLoading } = useQuery<Commission[]>({
+    queryKey: ['/api/commissions'],
+  });
+
+  const commissions = commissionsData || [];
+
   // Auto-fill name and email when user is logged in and switches to post tab
   useEffect(() => {
     if (activeTab === 'post') {
@@ -211,6 +218,7 @@ export default function Commission() {
       });
       form.reset();
       setActiveTab('browse');
+      queryClient.invalidateQueries({ queryKey: ['/api/commissions'] });
     },
     onError: (error: any) => {
       console.error("❌ Mutation failed:", error);
@@ -222,7 +230,7 @@ export default function Commission() {
     },
   });
 
-  const filteredCommissions = mockCommissions.filter(commission => {
+  const filteredCommissions = commissions.filter(commission => {
     const matchesSearch = commission.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          commission.description.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesCategory = selectedCategory === "all" || commission.category === selectedCategory;
@@ -399,7 +407,15 @@ export default function Commission() {
 
             {/* Commission Cards */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {filteredCommissions.map((commission) => (
+              {commissionsLoading ? (
+                <div className="col-span-2 text-center py-12">
+                  <p className="text-neutral-600 dark:text-neutral-400">Loading commissions...</p>
+                </div>
+              ) : filteredCommissions.length === 0 ? (
+                <div className="col-span-2 text-center py-12">
+                  <p className="text-neutral-600 dark:text-neutral-400">No commissions found matching your criteria.</p>
+                </div>
+              ) : filteredCommissions.map((commission) => (
                 <Card key={commission.id} className="hover:shadow-lg transition-shadow" data-testid={`commission-card-${commission.id}`}>
                   <CardHeader>
                     <div className="flex items-start justify-between">
@@ -474,18 +490,6 @@ export default function Commission() {
                 </Card>
               ))}
             </div>
-
-            {filteredCommissions.length === 0 && (
-              <div className="text-center py-12">
-                <div className="w-16 h-16 bg-neutral-100 dark:bg-neutral-800 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <Search className="w-8 h-8 text-neutral-400" />
-                </div>
-                <h3 className="text-lg font-medium text-neutral-900 dark:text-white mb-2">No commissions found</h3>
-                <p className="text-neutral-600 dark:text-neutral-400">
-                  Try adjusting your search terms or filters to find more opportunities.
-                </p>
-              </div>
-            )}
           </>
         ) : (
           /* Post Commission Form */
