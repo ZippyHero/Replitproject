@@ -247,7 +247,7 @@ export default function Forum() {
             </Button>
           ) : (
             <Button asChild size="lg" data-testid="join-forum-button">
-              <Link href="/signup">Join the Discussion</Link>
+              <Link href="/signup">Sign In / Sign Up to join the discussion</Link>
             </Button>
           )}
         </div>
