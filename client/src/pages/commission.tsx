@@ -181,6 +181,11 @@ export default function Commission() {
     return matchesSearch && matchesCategory && matchesBudget;
   });
 
+  // Get unique categories from posted commissions
+  const availableCategories = categories.filter(category => 
+    commissions.some(commission => commission.category === category.value)
+  );
+
   const onSubmit = (data: CommissionForm) => {
     console.log("✅ Form submitted with data:", data);
     createCommissionMutation.mutate(data);
@@ -328,7 +333,7 @@ export default function Commission() {
                 >
                   All
                 </Button>
-                {categories.map((category) => {
+                {availableCategories.map((category) => {
                   const IconComponent = category.icon;
                   return (
                     <Button
