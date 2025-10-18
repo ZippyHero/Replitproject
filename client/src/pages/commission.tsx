@@ -102,7 +102,7 @@ const timelineOptions = [
 
 export default function Commission() {
   const { isAuthenticated, user } = useAuth();
-  const [activeTab, setActiveTab] = useState<'browse' | 'post'>('browse');
+  const [activeTab, setActiveTab] = useState<'browse' | 'post' | 'my-commissions'>('browse');
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [budgetFilter, setBudgetFilter] = useState<string>("all");
@@ -132,6 +132,14 @@ export default function Commission() {
   });
 
   const commissions = commissionsData || [];
+
+  // Fetch user's own commissions (for My Commissions tab)
+  const { data: myCommissionsData, isLoading: myCommissionsLoading, isError: myCommissionsError } = useQuery<Commission[]>({
+    queryKey: ['/api/commissions/my/client'],
+    enabled: isAuthenticated && user?.userType === 'client',
+  });
+
+  const myCommissions = myCommissionsData || [];
 
   // Auto-fill name and email when user is logged in and switches to post tab
   useEffect(() => {
@@ -197,8 +205,9 @@ export default function Commission() {
         description: "Your commission request has been posted and artists can now apply.",
       });
       form.reset();
-      setActiveTab('browse');
+      setActiveTab('my-commissions');
       queryClient.invalidateQueries({ queryKey: ['/api/commissions'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/commissions/my/client'] });
     },
     onError: (error: any) => {
       console.error("❌ Mutation failed:", error);
@@ -221,6 +230,7 @@ export default function Commission() {
       });
       setEditCommission(null);
       queryClient.invalidateQueries({ queryKey: ['/api/commissions'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/commissions/my/client'] });
     },
     onError: (error: any) => {
       console.error("❌ Update failed:", error);
@@ -243,6 +253,7 @@ export default function Commission() {
       });
       setDeleteCommissionId(null);
       queryClient.invalidateQueries({ queryKey: ['/api/commissions'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/commissions/my/client'] });
     },
     onError: (error: any) => {
       console.error("❌ Delete failed:", error);
@@ -327,17 +338,30 @@ export default function Commission() {
                 Browse Commissions
               </button>
               {isAuthenticated && user?.userType === 'client' && (
-                <button
-                  onClick={() => setActiveTab('post')}
-                  className={`px-6 py-2 rounded-md font-medium transition-colors ${
-                    activeTab === 'post'
-                      ? 'bg-white dark:bg-neutral-800 text-purple-600 dark:text-purple-400 shadow-sm'
-                      : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-200'
-                  }`}
-                  data-testid="post-commission-tab"
-                >
-                  Post Commission
-                </button>
+                <>
+                  <button
+                    onClick={() => setActiveTab('my-commissions')}
+                    className={`px-6 py-2 rounded-md font-medium transition-colors ${
+                      activeTab === 'my-commissions'
+                        ? 'bg-white dark:bg-neutral-800 text-purple-600 dark:text-purple-400 shadow-sm'
+                        : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-200'
+                    }`}
+                    data-testid="my-commissions-tab"
+                  >
+                    My Commissions
+                  </button>
+                  <button
+                    onClick={() => setActiveTab('post')}
+                    className={`px-6 py-2 rounded-md font-medium transition-colors ${
+                      activeTab === 'post'
+                        ? 'bg-white dark:bg-neutral-800 text-purple-600 dark:text-purple-400 shadow-sm'
+                        : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-200'
+                    }`}
+                    data-testid="post-commission-tab"
+                  >
+                    Post Commission
+                  </button>
+                </>
               )}
             </div>
           </div>
@@ -547,6 +571,124 @@ export default function Commission() {
                             Apply Now
                           </Button>
                         )}
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </>
+        ) : activeTab === 'my-commissions' ? (
+          /* My Commissions View */
+          <>
+            <div className="mb-6">
+              <h2 className="text-2xl font-bold mb-2">My Commission Requests</h2>
+              <p className="text-neutral-600 dark:text-neutral-400">
+                View and manage all your commission postings in one place.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {myCommissionsLoading ? (
+                <div className="col-span-2 text-center py-12">
+                  <p className="text-neutral-600 dark:text-neutral-400">Loading your commissions...</p>
+                </div>
+              ) : myCommissionsError ? (
+                <div className="col-span-2 text-center py-12">
+                  <p className="text-red-600 dark:text-red-400">Failed to load your commissions. Please try again later.</p>
+                </div>
+              ) : myCommissions.length === 0 ? (
+                <div className="col-span-2 text-center py-12">
+                  <p className="text-neutral-600 dark:text-neutral-400">You haven't posted any commissions yet.</p>
+                  <Button 
+                    onClick={() => setActiveTab('post')} 
+                    className="mt-4"
+                    data-testid="post-first-commission"
+                  >
+                    Post Your First Commission
+                  </Button>
+                </div>
+              ) : myCommissions.map((commission) => (
+                <Card key={commission.id} className="hover:shadow-lg transition-shadow" data-testid={`my-commission-card-${commission.id}`}>
+                  <CardHeader>
+                    <div className="flex items-start justify-between">
+                      <div className="flex items-center gap-2 mb-2">
+                        {getCategoryIcon(commission.category)}
+                        <Badge variant="secondary">{getCategoryLabel(commission.category)}</Badge>
+                        <Badge 
+                          variant={commission.status === 'open' ? 'default' : commission.status === 'in_progress' ? 'secondary' : 'outline'}
+                        >
+                          {commission.status.replace('_', ' ')}
+                        </Badge>
+                      </div>
+                    </div>
+                    <CardTitle className="text-xl">{commission.title}</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-neutral-600 dark:text-neutral-400 mb-4 line-clamp-3">
+                      {commission.description}
+                    </p>
+                    
+                    {commission.style && (
+                      <div className="mb-4">
+                        <h4 className="font-medium text-sm text-neutral-700 dark:text-neutral-300 mb-1">Style Preference:</h4>
+                        <p className="text-sm text-neutral-600 dark:text-neutral-400">{commission.style}</p>
+                      </div>
+                    )}
+
+                    <div className="grid grid-cols-2 gap-4 mb-4 text-sm">
+                      <div className="flex items-center gap-2">
+                        <DollarSign className="w-4 h-4 text-green-500" />
+                        <span className="font-medium">{commission.budget}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Clock className="w-4 h-4 text-blue-500" />
+                        <span>{commission.timeline}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <MessageSquare className="w-4 h-4 text-purple-500" />
+                        <span>{commission.applications || 0} applications</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <MapPin className="w-4 h-4 text-orange-500" />
+                        <span>Remote</span>
+                      </div>
+                    </div>
+
+                    <Separator className="my-4" />
+                    
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm text-neutral-500">Posted {new Date(commission.createdAt).toLocaleDateString()}</p>
+                      </div>
+                      <div className="flex gap-2">
+                        <Button 
+                          variant="outline" 
+                          size="sm" 
+                          onClick={() => setSelectedCommission(commission)}
+                          data-testid="view-details-my"
+                        >
+                          View Details
+                        </Button>
+                        <Button 
+                          variant="outline" 
+                          size="sm" 
+                          onClick={() => setEditCommission(commission)}
+                          data-testid={`edit-my-commission-${commission.id}`}
+                        >
+                          <Pencil className="w-4 h-4 mr-1" />
+                          Edit
+                        </Button>
+                        <Button 
+                          variant="outline" 
+                          size="sm" 
+                          onClick={() => setDeleteCommissionId(commission.id)}
+                          data-testid={`delete-my-commission-${commission.id}`}
+                          className="text-red-600 hover:text-red-700"
+                        >
+                          <Trash2 className="w-4 h-4 mr-1" />
+                          Delete
+                        </Button>
                       </div>
                     </div>
                   </CardContent>
