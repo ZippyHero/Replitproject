@@ -553,6 +553,76 @@ export default function MyJobs() {
                   rows={4}
                 />
               </div>
+
+              {/* Budget Fields */}
+              <div className="grid md:grid-cols-3 gap-4">
+                <div>
+                  <Label htmlFor="edit-budget-type">Budget Type</Label>
+                  <Select
+                    value={jobToEdit.budget?.type || 'project'}
+                    onValueChange={(value) => setJobToEdit({ 
+                      ...jobToEdit, 
+                      budget: { 
+                        ...jobToEdit.budget, 
+                        type: value as 'hourly' | 'project',
+                        currency: jobToEdit.budget?.currency || 'USD',
+                        min: jobToEdit.budget?.min,
+                        max: jobToEdit.budget?.max,
+                      } 
+                    })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="project">Project Budget</SelectItem>
+                      <SelectItem value="hourly">Hourly Rate</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <Label htmlFor="edit-budget-min">Min Budget ($)</Label>
+                  <Input
+                    id="edit-budget-min"
+                    type="number"
+                    step="0.01"
+                    value={jobToEdit.budget?.min || ''}
+                    onChange={(e) => setJobToEdit({ 
+                      ...jobToEdit, 
+                      budget: { 
+                        ...jobToEdit.budget, 
+                        min: e.target.value ? Number(e.target.value) : undefined,
+                        currency: jobToEdit.budget?.currency || 'USD',
+                        type: jobToEdit.budget?.type || 'project',
+                        max: jobToEdit.budget?.max,
+                      } 
+                    })}
+                    placeholder="5000"
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="edit-budget-max">Max Budget ($)</Label>
+                  <Input
+                    id="edit-budget-max"
+                    type="number"
+                    step="0.01"
+                    value={jobToEdit.budget?.max || ''}
+                    onChange={(e) => setJobToEdit({ 
+                      ...jobToEdit, 
+                      budget: { 
+                        ...jobToEdit.budget, 
+                        max: e.target.value ? Number(e.target.value) : undefined,
+                        currency: jobToEdit.budget?.currency || 'USD',
+                        type: jobToEdit.budget?.type || 'project',
+                        min: jobToEdit.budget?.min,
+                      } 
+                    })}
+                    placeholder="10000"
+                  />
+                </div>
+              </div>
             </div>
           )}
           
