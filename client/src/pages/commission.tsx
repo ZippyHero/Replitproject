@@ -201,7 +201,7 @@ export default function Commission() {
   const createCommissionMutation = useMutation({
     mutationFn: async (data: CommissionForm) => {
       console.log("🚀 Mutation started with data:", data);
-      return await apiRequest("/api/commissions", "POST", data);
+      return await apiRequest("POST", "/api/commissions", data);
     },
     onSuccess: (response) => {
       console.log("✅ Mutation succeeded:", response);
