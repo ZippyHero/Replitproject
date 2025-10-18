@@ -147,6 +147,7 @@ export default function MyJobs() {
           company: jobToEdit.company,
           location: jobToEdit.location,
           jobType: jobToEdit.jobType,
+          category: jobToEdit.category,
           experienceLevel: jobToEdit.experienceLevel,
           requirements: jobToEdit.requirements,
           budget: jobToEdit.budget,
