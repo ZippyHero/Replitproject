@@ -50,7 +50,10 @@ export default function Navigation() {
                 Browse Artists
               </Link>
               <Link href="/jobs" className={getNavLinkClass("/jobs")} data-testid="nav-find-jobs">
-                Job Board
+                Find Work
+              </Link>
+              <Link href="/learn" className={getNavLinkClass("/learn")} data-testid="nav-learn">
+                Learn
               </Link>
               <Link href="/commission" className={getNavLinkClass("/commission")} data-testid="nav-post-commission">
                 Commission Work
@@ -183,7 +186,8 @@ export default function Navigation() {
           <div className="md:hidden border-t border-neutral-200" data-testid="mobile-menu">
             <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
               <Link href="/browse-artists" className={getNavLinkClass("/browse-artists", true)} data-testid="mobile-nav-browse-artists">Browse Artists</Link>
-              <Link href="/jobs" className={getNavLinkClass("/jobs", true)} data-testid="mobile-nav-find-jobs">Job Board</Link>
+              <Link href="/jobs" className={getNavLinkClass("/jobs", true)} data-testid="mobile-nav-find-jobs">Find Work</Link>
+              <Link href="/learn" className={getNavLinkClass("/learn", true)} data-testid="mobile-nav-learn">Learn</Link>
               <Link href="/commission" className={getNavLinkClass("/commission", true)} data-testid="mobile-nav-post-commission">Commission Work</Link>
               <Link href="/public-gallery" className={getNavLinkClass("/public-gallery", true)} data-testid="mobile-nav-gallery">Gallery</Link>
               {isAuthenticated && user && user.userType === 'artist' && (

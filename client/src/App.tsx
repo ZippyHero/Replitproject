@@ -9,6 +9,7 @@ import AiAssistant from "@/components/ai-assistant";
 import { CartProvider } from "@/contexts/CartContext";
 import Landing from "@/pages/landing";
 import About from "@/pages/about";
+import Learn from "@/pages/learn";
 import Home from "@/pages/home";
 import BrowseArtists from "@/pages/browse-artists";
 import BrowseJobs from "@/pages/browse-jobs";
@@ -47,6 +48,7 @@ function Router() {
       <Route path="/browse-artists" component={BrowseArtists} />
       <Route path="/commission" component={Commission} />
       <Route path="/about" component={About} />
+      <Route path="/learn" component={Learn} />
       <Route path="/promotion" component={Promotion} />
       <Route path="/sources" component={Sources} />
       <Route path="/rules" component={Rules} />
