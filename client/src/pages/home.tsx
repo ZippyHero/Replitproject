@@ -19,6 +19,7 @@ import { PremiumBanner } from "@/components/PremiumBanner";
 import { SubscriptionTier } from "@/components/SubscriptionTier";
 import { FeaturedPromotionSlot } from "@/components/FeaturedPromotionSlot";
 import { PremiumContentSlot } from "@/components/PremiumContentSlot";
+import { getArtworkLimit, getTotalArtworkLimit, getTierName, getTierPrice } from "@shared/subscriptions";
 import { Palette, Briefcase, MessageSquare, TrendingUp, Star, Users, Clock, Save, Search, Image, Upload, Eye, EyeOff, Trash2, Download, Plus, Video, Music, FileText, UserCheck, Settings, CheckCircle, ShoppingCart, Crown } from "lucide-react";
 
 // Subscription Status Card Component
@@ -26,13 +27,11 @@ function SubscriptionStatusCard() {
   const { user } = useAuth();
   const [, setLocation] = useLocation();
   
-  // Import subscription utilities
+  // Get subscription tier information
   const { data: subscriptionInfo } = useQuery({
     queryKey: ['subscription-info', user?.id],
     queryFn: async () => {
       const tier = user?.subscriptionTier?.toLowerCase() || 'free';
-      // Import dynamically to avoid circular dependencies
-      const { getArtworkLimit, getTotalArtworkLimit, getTierName, getTierPrice } = await import('@shared/subscriptions');
       return {
         tier,
         tierName: getTierName(tier),
