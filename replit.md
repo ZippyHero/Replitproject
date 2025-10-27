@@ -1,11 +1,19 @@
-# Creative Freelance Platform
+# ArtConnect - Creative Industry Jobs & Learning Hub
 
 ## Overview
-ArtConnect is a purpose-driven creative freelance platform connecting verified human artists with clients for meaningful work, distinguishing itself from competitors through a focus on educational content, social impact projects, and community building. It supports all art forms and emphasizes career development. Key features include a 3-tiered subscription system for artists (Free, Intermediate, Pro) controlling public artwork uploads, and a comprehensive multimedia gallery system allowing artists to showcase diverse creative media. The platform's vision is "Where Art Meets Purpose," fostering a community-driven environment for artistic growth and social good.
+ArtConnect is a focused platform that helps artists find meaningful work opportunities and educates the public about creative careers. With the tagline "Find Jobs. Learn Skills. Build Your Creative Career," the platform serves three core audiences: **Artists** seeking vetted creative job opportunities and career development resources, **Employers** looking to hire skilled creative professionals, and the **General Public** wanting to understand and explore creative industry careers.
+
+**Core Mission**: Simplify creative career development through two main pillars:
+1. **Find Work** - Job board connecting artists with legitimate creative opportunities
+2. **Learn** - Free educational content hub with career guides, industry insights, and professional development resources
+
+The platform emphasizes human verification, quality over quantity, and combines practical job placement with educational content to help creatives build sustainable careers.
 
 ## User Preferences
 - Preferred communication style: Simple, everyday language.
-- Landing page: The page with "Connect with Professional Artists" is called the landing page
+- Landing page: Simplified hero page focused on Jobs + Education mission with clear CTAs for "Find Creative Jobs" and "Start Learning"
+- Learn page: Educational content hub at /learn with career guides, industry insights, portfolio tips, and skill-building resources
+- Navigation: Updated to emphasize "Find Work" (job board) and "Learn" (education hub) as core platform pillars
 - Profile page: The demo user page showing "Welcome back, Client" is called the client profile page or profile page
 - Logo navigation: ArtConnect logo always brings users to the landing page (main page)
 - Navigation: "How it works" button changed to "About us" with dedicated About page
