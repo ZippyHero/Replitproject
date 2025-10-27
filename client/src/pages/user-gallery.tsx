@@ -839,8 +839,8 @@ export default function UserGallery() {
         queryKey: ['/api/gallery/public']
       });
     },
-    onError: (error) => {
-      console.error('Error toggling sold status:', error);
+    onError: () => {
+      // Silent fail - user will see UI unchanged if error occurs
     }
   });
 

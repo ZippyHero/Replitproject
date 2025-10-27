@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import Navigation from "@/components/navigation";
 import AIAssistant from "@/components/ai-assistant";
+import { Helmet } from "react-helmet-async";
 import { 
   Briefcase, 
   GraduationCap, 
@@ -81,6 +82,13 @@ export default function Landing() {
 
   return (
     <div className="min-h-screen bg-neutral-50 dark:bg-neutral-900" data-testid="landing-page">
+      <Helmet>
+        <title>ArtConnect - Find Jobs. Learn Skills. Build Your Creative Career.</title>
+        <meta name="description" content="The platform connecting artists with meaningful work opportunities and the education to succeed in the creative industry. Browse jobs, access free learning resources, and build your portfolio." />
+        <meta property="og:title" content="ArtConnect - Creative Industry Jobs & Learning Hub" />
+        <meta property="og:description" content="Find creative jobs, access free career guides, and build your portfolio. The platform connecting artists with opportunities and education." />
+        <meta name="twitter:title" content="ArtConnect - Find Jobs. Learn Skills. Build Your Creative Career." />
+      </Helmet>
       <AIAssistant />
       <Navigation />
 

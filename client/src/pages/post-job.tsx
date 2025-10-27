@@ -125,12 +125,10 @@ export default function PostJob() {
 
   const createJobMutation = useMutation({
     mutationFn: async (data: JobForm) => {
-      console.log("Submitting job data:", data);
       const payload = {
         ...data,
         skills,
       };
-      console.log("Final payload:", payload);
       return await apiRequest("POST", "/api/jobs", payload);
     },
     onSuccess: () => {

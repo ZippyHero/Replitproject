@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import Navigation from "@/components/navigation";
 import AIAssistant from "@/components/ai-assistant";
+import { Helmet } from "react-helmet-async";
 import { 
   BookOpen, 
   Briefcase, 
@@ -188,6 +189,13 @@ export default function Learn() {
 
   return (
     <div className="min-h-screen bg-neutral-50 dark:bg-neutral-900" data-testid="learn-page">
+      <Helmet>
+        <title>Learning Center - Free Creative Career Guides | ArtConnect</title>
+        <meta name="description" content="Free guides, resources, and insights to help you succeed in the creative industry. Learn about career paths, skill building, freelancing, portfolio development, and industry trends." />
+        <meta property="og:title" content="Learning Center - Free Creative Career Guides | ArtConnect" />
+        <meta property="og:description" content="Access 12+ free learning resources covering career paths, skill building, business tips, and industry insights for creative professionals." />
+        <meta name="twitter:title" content="Learning Center - Free Creative Career Guides | ArtConnect" />
+      </Helmet>
       <AIAssistant />
       <Navigation />
 

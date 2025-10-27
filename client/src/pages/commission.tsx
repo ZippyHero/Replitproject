@@ -195,11 +195,9 @@ export default function Commission() {
 
   const createCommissionMutation = useMutation({
     mutationFn: async (data: CommissionForm) => {
-      console.log("🚀 Mutation started with data:", data);
       return await apiRequest("POST", "/api/commissions", data);
     },
     onSuccess: (response) => {
-      console.log("✅ Mutation succeeded:", response);
       toast({
         title: "Commission Posted!",
         description: "Your commission request has been posted and artists can now apply.",
@@ -210,7 +208,6 @@ export default function Commission() {
       queryClient.invalidateQueries({ queryKey: ['/api/commissions/my/client'] });
     },
     onError: (error: any) => {
-      console.error("❌ Mutation failed:", error);
       toast({
         title: "Error",
         description: error.message || "Failed to post commission. Please try again.",
@@ -233,7 +230,6 @@ export default function Commission() {
       queryClient.invalidateQueries({ queryKey: ['/api/commissions/my/client'] });
     },
     onError: (error: any) => {
-      console.error("❌ Update failed:", error);
       toast({
         title: "Error",
         description: error.message || "Failed to update commission. Please try again.",
@@ -256,7 +252,6 @@ export default function Commission() {
       queryClient.invalidateQueries({ queryKey: ['/api/commissions/my/client'] });
     },
     onError: (error: any) => {
-      console.error("❌ Delete failed:", error);
       toast({
         title: "Error",
         description: error.message || "Failed to delete commission. Please try again.",
@@ -280,12 +275,10 @@ export default function Commission() {
   );
 
   const onSubmit = (data: CommissionForm) => {
-    console.log("✅ Form submitted with data:", data);
     createCommissionMutation.mutate(data);
   };
 
   const onInvalid = (errors: any) => {
-    console.error("❌ Form validation failed:", errors);
     toast({
       title: "Form Validation Error",
       description: "Please fill in all required fields correctly.",
