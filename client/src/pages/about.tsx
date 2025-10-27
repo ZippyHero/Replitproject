@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { UserDropdown } from "@/components/UserDropdown";
 import { useAuth } from "@/hooks/useAuth";
+import { Helmet } from "react-helmet-async";
 import Navigation from "@/components/navigation";
 import AIAssistant from "@/components/ai-assistant";
 import { Shield, Users, Heart, Target, Zap, Globe, Search, Play } from "lucide-react";
@@ -64,6 +65,13 @@ export default function About() {
 
   return (
     <div className="min-h-screen bg-neutral-50" data-testid="about-page">
+      <Helmet>
+        <title>About Us - ArtConnect Creative Jobs & Learning Platform</title>
+        <meta name="description" content="Learn about ArtConnect's mission to connect artists with meaningful work opportunities and provide free career education. Meet our team and discover our values." />
+        <meta property="og:title" content="About Us - ArtConnect Creative Jobs & Learning Platform" />
+        <meta property="og:description" content="Connecting artists with opportunities and education since 2025. Trust, community, and support for creative professionals worldwide." />
+        <meta name="twitter:title" content="About Us - ArtConnect Creative Jobs & Learning Platform" />
+      </Helmet>
       {/* AI Assistant Widget */}
       <AIAssistant />
       

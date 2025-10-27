@@ -6,6 +6,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { Helmet } from "react-helmet-async";
 import Navigation from "@/components/navigation";
 import AIAssistant from "@/components/ai-assistant";
 import { UserDropdown } from "@/components/UserDropdown";
@@ -473,6 +474,13 @@ export default function Jobs() {
 
   return (
     <div className="min-h-screen bg-neutral-50" data-testid="jobs-page">
+      <Helmet>
+        <title>Creative Jobs - Find Work in Art, Design & Media | ArtConnect</title>
+        <meta name="description" content="Browse vetted creative job opportunities in illustration, design, photography, animation, and more. Explore career paths and apply to jobs from verified employers." />
+        <meta property="og:title" content="Creative Jobs - Find Work in Art, Design & Media | ArtConnect" />
+        <meta property="og:description" content="Discover creative career opportunities and learn about different art fields. Browse jobs, explore salaries, and build your creative career." />
+        <meta name="twitter:title" content="Creative Jobs - Find Work in Art, Design & Media | ArtConnect" />
+      </Helmet>
       {/* AI Assistant Widget */}
       <AIAssistant />
       

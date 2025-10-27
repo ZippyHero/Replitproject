@@ -49,10 +49,8 @@ export default function ArtistCard({ artist }: ArtistCardProps) {
 
   const handleViewProfile = () => {
     if (!artist.userId) {
-      console.error('Artist userId is missing:', artist);
       return;
     }
-    console.log('Navigating to artist profile:', artist.userId);
     setLocation(`/artist/${artist.userId}`);
   };
 

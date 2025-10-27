@@ -304,7 +304,6 @@ export default function CreateProfile() {
       });
 
     } catch (error) {
-      console.error('Profile picture upload error:', error);
       toast({
         title: "Upload Failed",
         description: "Failed to upload profile picture. Please try again.",
@@ -342,7 +341,6 @@ export default function CreateProfile() {
         description: "Portfolio files uploaded successfully!",
       });
     } catch (error) {
-      console.error("Error invalidating queries after upload:", error);
       toast({
         title: "Warning",
         description: "Files uploaded but couldn't refresh the list",
@@ -371,7 +369,6 @@ export default function CreateProfile() {
           throw new Error('Failed to delete file');
         }
       } catch (error) {
-        console.error("Error removing file:", error);
         toast({
           title: "Error",
           description: "Failed to remove file",

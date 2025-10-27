@@ -86,7 +86,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
       
       return true;
     } catch (error) {
-      console.error('Error adding to cart:', error);
       toast({
         title: "Error",
         description: "Failed to add item to cart",
@@ -116,7 +115,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
       // Remove from cart only after successful unreserve
       setItems((prev) => prev.filter((item) => item.fileId !== fileId));
     } catch (error) {
-      console.error('Error removing from cart:', error);
       toast({
         title: "Error",
         description: "Failed to remove item from cart",
@@ -183,7 +181,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
         });
       }
     } catch (error) {
-      console.error('Error clearing cart:', error);
       toast({
         title: "Error",
         description: "Failed to clear cart. Please try again.",
