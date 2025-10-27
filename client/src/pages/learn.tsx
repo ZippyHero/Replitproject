@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import Navigation from "@/components/navigation";
 import AIAssistant from "@/components/ai-assistant";
 import { Helmet } from "react-helmet-async";
+import { useToast } from "@/hooks/use-toast";
 import { 
   BookOpen, 
   Briefcase, 
@@ -173,6 +174,7 @@ const typeIcons = {
 };
 
 export default function Learn() {
+  const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedLevel, setSelectedLevel] = useState<string>('all');
