@@ -372,7 +372,17 @@ export default function Learn() {
                         {resource.level}
                       </Badge>
                     </div>
-                    <Button className="w-full" variant="default" data-testid={`read-resource-${resource.id}`}>
+                    <Button 
+                      className="w-full" 
+                      variant="default" 
+                      data-testid={`read-resource-${resource.id}`}
+                      onClick={() => {
+                        toast({
+                          title: "Resource Coming Soon",
+                          description: `We're preparing this ${resource.type} for you. In the meantime, check out our job board!`,
+                        });
+                      }}
+                    >
                       {resource.type === 'video' ? 'Watch Now' : 'Read Guide'}
                     </Button>
                   </CardContent>
