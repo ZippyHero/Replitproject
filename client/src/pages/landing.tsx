@@ -34,8 +34,8 @@ export default function Landing() {
       title: "Find Meaningful Work",
       description: "Browse vetted creative job opportunities from employers who value your craft.",
       icon: <Briefcase className="w-8 h-8 text-blue-600" />,
-      link: "/jobs",
-      linkText: "Browse Jobs",
+      link: "/opportunities",
+      linkText: "Browse Opportunities",
       color: "bg-blue-50 dark:bg-blue-900/20"
     },
     {
@@ -50,8 +50,8 @@ export default function Landing() {
       title: "Build Your Portfolio",
       description: "Showcase your best work and get discovered by clients and employers.",
       icon: <Sparkles className="w-8 h-8 text-pink-600" />,
-      link: "/browse-artists",
-      linkText: "View Artists",
+      link: "/portfolio",
+      linkText: "View Portfolio",
       color: "bg-pink-50 dark:bg-pink-900/20"
     }
   ];
@@ -109,10 +109,10 @@ export default function Landing() {
               The platform connecting artists with meaningful work opportunities and the education to succeed in the creative industry.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button asChild size="lg" className="bg-white text-blue-600 hover:bg-neutral-100 text-lg px-8 py-6" data-testid="button-find-jobs">
-                <Link href="/jobs">
+              <Button asChild size="lg" className="bg-white text-blue-600 hover:bg-neutral-100 text-lg px-8 py-6" data-testid="button-find-opportunities">
+                <Link href="/opportunities">
                   <Briefcase className="mr-2 h-5 w-5" />
-                  Find Creative Jobs
+                  Find Opportunities
                 </Link>
               </Button>
               <Button asChild size="lg" variant="outline" className="bg-transparent border-2 border-white text-white hover:bg-white/10 text-lg px-8 py-6" data-testid="button-start-learning">
@@ -294,8 +294,8 @@ export default function Landing() {
                   </Link>
                 </Button>
                 <Button asChild size="lg" variant="outline" className="bg-transparent border-2 border-white text-white hover:bg-white/10 text-lg px-8" data-testid="button-explore-jobs">
-                  <Link href="/jobs">
-                    Explore Jobs
+                  <Link href="/opportunities">
+                    Explore Opportunities
                   </Link>
                 </Button>
               </>
@@ -317,23 +317,23 @@ export default function Landing() {
             <div>
               <h4 className="font-semibold mb-4">For Artists</h4>
               <ul className="space-y-2 text-neutral-400">
-                <li><Link href="/jobs" className="hover:text-white">Find Jobs</Link></li>
+                <li><Link href="/opportunities" className="hover:text-white">Find Opportunities</Link></li>
                 <li><Link href="/learn" className="hover:text-white">Learning Center</Link></li>
-                <li><Link href="/browse-artists" className="hover:text-white">Artist Directory</Link></li>
+                <li><Link href="/portfolio" className="hover:text-white">Artist Portfolio</Link></li>
               </ul>
             </div>
             <div>
               <h4 className="font-semibold mb-4">For Employers</h4>
               <ul className="space-y-2 text-neutral-400">
-                <li><Link href="/browse-artists" className="hover:text-white">Find Artists</Link></li>
-                <li><Link href="/commission" className="hover:text-white">Post Commission</Link></li>
+                <li><Link href="/portfolio" className="hover:text-white">Find Artists</Link></li>
+                <li><Link href="/opportunities" className="hover:text-white">Post Opportunities</Link></li>
               </ul>
             </div>
             <div>
               <h4 className="font-semibold mb-4">Company</h4>
               <ul className="space-y-2 text-neutral-400">
                 <li><Link href="/about" className="hover:text-white">About Us</Link></li>
-                <li><Link href="/promotion" className="hover:text-white">Community</Link></li>
+                <li><Link href="/forum" className="hover:text-white">Community Forum</Link></li>
               </ul>
             </div>
           </div>

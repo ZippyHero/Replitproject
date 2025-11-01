@@ -43,55 +43,24 @@ export default function Navigation() {
             </Link>
           </div>
 
-          {/* Desktop Navigation - Responsive wrapped layout */}
+          {/* Desktop Navigation - Simplified core links */}
           <div className="hidden md:flex items-center flex-1 justify-center mx-2">
-            <div className="flex items-center gap-1 flex-wrap justify-center max-w-5xl">
-              <Link href="/browse-artists" className={getNavLinkClass("/browse-artists")} data-testid="nav-browse-artists">
-                Browse Artists
-              </Link>
-              <Link href="/jobs" className={getNavLinkClass("/jobs")} data-testid="nav-find-jobs">
-                Find Work
+            <div className="flex items-center gap-2">
+              <Link href="/opportunities" className={getNavLinkClass("/opportunities")} data-testid="nav-opportunities">
+                Opportunities
               </Link>
               <Link href="/learn" className={getNavLinkClass("/learn")} data-testid="nav-learn">
                 Learn
               </Link>
-              <Link href="/commission" className={getNavLinkClass("/commission")} data-testid="nav-post-commission">
-                Commission Work
+              <Link href="/portfolio" className={getNavLinkClass("/portfolio")} data-testid="nav-portfolio">
+                Portfolio
               </Link>
-              <Link href="/public-gallery" className={getNavLinkClass("/public-gallery")} data-testid="nav-gallery">
-                Gallery
-              </Link>
-              {isAuthenticated && user && user.userType === 'artist' && (
-                <Link href="/user-gallery" className={getNavLinkClass("/user-gallery")} data-testid="nav-my-gallery">
-                  My Gallery
-                </Link>
-              )}
-              <Link href="/promotion" className={getNavLinkClass("/promotion")} data-testid="nav-promotion">
+              <Link href="/forum" className={getNavLinkClass("/forum")} data-testid="nav-forum">
                 Forum
               </Link>
-              <Link href="/about" className={getNavLinkClass("/about")} data-testid="nav-about-us">
-                About Us
+              <Link href="/about" className={getNavLinkClass("/about")} data-testid="nav-about">
+                About
               </Link>
-              {isAuthenticated && user && (user.userType === 'employer' || user.userType === 'client') && (
-                <>
-                  <Link href="/post-job" className={getNavLinkClass("/post-job")} data-testid="nav-post-job">
-                    Post Job
-                  </Link>
-                  <Link href="/my-jobs" className={getNavLinkClass("/my-jobs")} data-testid="nav-my-jobs">
-                    My Jobs
-                  </Link>
-                </>
-              )}
-              {user?.role === 'admin' && (
-                <>
-                  <Link href="/admin" className={getNavLinkClass("/admin")} data-testid="nav-admin-dashboard">
-                    Admin
-                  </Link>
-                  <Link href="/moderation-demo" className={getNavLinkClass("/moderation-demo")} data-testid="nav-moderation-demo">
-                    Safety Demo
-                  </Link>
-                </>
-              )}
             </div>
           </div>
 
@@ -181,32 +150,15 @@ export default function Navigation() {
           </div>
         </div>
 
-        {/* Mobile Navigation Menu */}
+        {/* Mobile Navigation Menu - Simplified */}
         {mobileMenuOpen && (
           <div className="md:hidden border-t border-neutral-200" data-testid="mobile-menu">
             <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
-              <Link href="/browse-artists" className={getNavLinkClass("/browse-artists", true)} data-testid="mobile-nav-browse-artists">Browse Artists</Link>
-              <Link href="/jobs" className={getNavLinkClass("/jobs", true)} data-testid="mobile-nav-find-jobs">Find Work</Link>
+              <Link href="/opportunities" className={getNavLinkClass("/opportunities", true)} data-testid="mobile-nav-opportunities">Opportunities</Link>
               <Link href="/learn" className={getNavLinkClass("/learn", true)} data-testid="mobile-nav-learn">Learn</Link>
-              <Link href="/commission" className={getNavLinkClass("/commission", true)} data-testid="mobile-nav-post-commission">Commission Work</Link>
-              <Link href="/public-gallery" className={getNavLinkClass("/public-gallery", true)} data-testid="mobile-nav-gallery">Gallery</Link>
-              {isAuthenticated && user && user.userType === 'artist' && (
-                <Link href="/user-gallery" className={getNavLinkClass("/user-gallery", true)} data-testid="mobile-nav-my-gallery">My Gallery</Link>
-              )}
-              <Link href="/promotion" className={getNavLinkClass("/promotion", true)} data-testid="mobile-nav-promotion">Forum</Link>
-              <Link href="/about" className={getNavLinkClass("/about", true)} data-testid="mobile-nav-about-us">About Us</Link>
-              {isAuthenticated && user && (user.userType === 'employer' || user.userType === 'client') && (
-                <>
-                  <Link href="/post-job" className={getNavLinkClass("/post-job", true)} data-testid="mobile-nav-post-job">Post Job</Link>
-                  <Link href="/my-jobs" className={getNavLinkClass("/my-jobs", true)} data-testid="mobile-nav-my-jobs">My Jobs</Link>
-                </>
-              )}
-              {user?.role === 'admin' && (
-                <>
-                  <Link href="/admin" className={getNavLinkClass("/admin", true)} data-testid="mobile-nav-admin-dashboard">Admin</Link>
-                  <Link href="/moderation-demo" className={getNavLinkClass("/moderation-demo", true)} data-testid="mobile-nav-moderation-demo">Safety Demo</Link>
-                </>
-              )}
+              <Link href="/portfolio" className={getNavLinkClass("/portfolio", true)} data-testid="mobile-nav-portfolio">Portfolio</Link>
+              <Link href="/forum" className={getNavLinkClass("/forum", true)} data-testid="mobile-nav-forum">Forum</Link>
+              <Link href="/about" className={getNavLinkClass("/about", true)} data-testid="mobile-nav-about">About</Link>
               
               {/* Mobile Search */}
               <div className="px-3 py-2">

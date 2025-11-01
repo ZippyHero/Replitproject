@@ -69,9 +69,13 @@ export default function Jobs() {
   const [editingField, setEditingField] = useState<number | null>(null);
   const [newJobTitle, setNewJobTitle] = useState("");
   const [customJobTitles, setCustomJobTitles] = useState<{[key: number]: string[]}>({});
-  const [, setLocation] = useLocation();
+  const [location, setLocation] = useLocation();
   const [applyDialogOpen, setApplyDialogOpen] = useState(false);
   const [selectedJob, setSelectedJob] = useState<any | null>(null);
+  
+  // Determine page title based on route
+  const isOpportunitiesRoute = location === "/opportunities";
+  const pageTitle = isOpportunitiesRoute ? "Opportunities" : "Career Hub";
 
   const form = useForm<ApplicationFormData>({
     resolver: zodResolver(applicationFormSchema),
@@ -475,11 +479,11 @@ export default function Jobs() {
   return (
     <div className="min-h-screen bg-neutral-50" data-testid="jobs-page">
       <Helmet>
-        <title>Creative Jobs - Find Work in Art, Design & Media | ArtConnect</title>
-        <meta name="description" content="Browse vetted creative job opportunities in illustration, design, photography, animation, and more. Explore career paths and apply to jobs from verified employers." />
-        <meta property="og:title" content="Creative Jobs - Find Work in Art, Design & Media | ArtConnect" />
-        <meta property="og:description" content="Discover creative career opportunities and learn about different art fields. Browse jobs, explore salaries, and build your creative career." />
-        <meta name="twitter:title" content="Creative Jobs - Find Work in Art, Design & Media | ArtConnect" />
+        <title>{isOpportunitiesRoute ? "Creative Opportunities - Jobs & Commissions | ArtConnect" : "Creative Jobs - Find Work in Art, Design & Media | ArtConnect"}</title>
+        <meta name="description" content={isOpportunitiesRoute ? "Find all your creative work in one place - browse jobs, commissions, and freelance opportunities from verified employers and clients." : "Browse vetted creative job opportunities in illustration, design, photography, animation, and more. Explore career paths and apply to jobs from verified employers."} />
+        <meta property="og:title" content={isOpportunitiesRoute ? "Creative Opportunities - Jobs & Commissions | ArtConnect" : "Creative Jobs - Find Work in Art, Design & Media | ArtConnect"} />
+        <meta property="og:description" content={isOpportunitiesRoute ? "Discover all your creative opportunities in one place. Browse jobs, commissions, and freelance work from verified employers." : "Discover creative career opportunities and learn about different art fields. Browse jobs, explore salaries, and build your creative career."} />
+        <meta name="twitter:title" content={isOpportunitiesRoute ? "Creative Opportunities - Jobs & Commissions | ArtConnect" : "Creative Jobs - Find Work in Art, Design & Media | ArtConnect"} />
       </Helmet>
       {/* AI Assistant Widget */}
       <AIAssistant />
@@ -492,10 +496,12 @@ export default function Jobs() {
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-6">
             <div>
               <h1 className="text-3xl font-inter font-bold text-neutral-800 mb-2" data-testid="jobs-title">
-                Creative Careers Hub
+                {pageTitle}
               </h1>
               <p className="text-lg text-neutral-600" data-testid="jobs-subtitle">
-                Explore opportunities and learn about creative career paths
+                {isOpportunitiesRoute 
+                  ? "Find jobs and commissions in one place - all your creative work opportunities"
+                  : "Explore opportunities and learn about creative career paths"}
               </p>
             </div>
             

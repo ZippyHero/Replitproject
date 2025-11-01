@@ -43,18 +43,27 @@ function Router() {
       {/* Public routes available to everyone */}
       <Route path="/signin" component={SignIn} />
       <Route path="/signup" component={SignUp} />
+      
+      {/* Simplified navigation routes */}
+      <Route path="/opportunities" component={Jobs} />
+      <Route path="/portfolio" component={PublicGallery} />
+      <Route path="/forum" component={Promotion} />
+      
+      {/* Legacy routes for backwards compatibility */}
       <Route path="/jobs" component={Jobs} />
       <Route path="/jobs/:jobTitle" component={JobDetail} />
       <Route path="/browse-artists" component={BrowseArtists} />
       <Route path="/commission" component={Commission} />
-      <Route path="/about" component={About} />
-      <Route path="/learn" component={Learn} />
       <Route path="/promotion" component={Promotion} />
-      <Route path="/sources" component={Sources} />
-      <Route path="/rules" component={Rules} />
+      <Route path="/public-gallery" component={PublicGallery} />
       <Route path="/gallery" component={Gallery} />
       <Route path="/user-gallery" component={UserGallery} />
-      <Route path="/public-gallery" component={PublicGallery} />
+      
+      {/* Other public pages */}
+      <Route path="/about" component={About} />
+      <Route path="/learn" component={Learn} />
+      <Route path="/sources" component={Sources} />
+      <Route path="/rules" component={Rules} />
       <Route path="/subscription" component={Subscription} />
       <Route path="/checkout" component={Checkout} />
       <Route path="/moderation-demo" component={ModerationDemo} />
