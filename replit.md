@@ -11,6 +11,7 @@ The platform emphasizes human verification, quality over quantity, and combines 
 
 ## User Preferences
 - Preferred communication style: Simple, everyday language.
+- **Code Word "Perform audit"**: When user types "Perform audit", run comprehensive site audit including: code quality checks, error/bug detection, navigation testing, user state verification, feature testing, performance review, security checks, and accessibility baseline. Provide detailed report with all findings and recommendations.
 - **Simplified Navigation (November 2025)**: Top navigation streamlined to 5 core links: Learn, Opportunities, Gallery, Forum, About. Removed clutter from 10+ links to focus on core value propositions.
 - **Route Structure**: 
   - `/learn` - Career exploration hub with 100+ creative roles across 10 fields, salary ranges, and industry insights
