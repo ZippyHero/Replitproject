@@ -8,7 +8,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { User, LogOut, Shield } from "lucide-react";
+import { User, LogOut, Shield, Settings, Briefcase } from "lucide-react";
 import { Link } from "wouter";
 import type { User as UserType } from "@shared/schema";
 
@@ -80,9 +80,36 @@ export function UserDropdown({ user, onLogout }: UserDropdownProps) {
         <DropdownMenuItem asChild data-testid="profile-menu-item">
           <Link href="/home" className="flex items-center">
             <User className="mr-2 h-4 w-4" />
-            <span>Profile</span>
+            <span>Dashboard</span>
           </Link>
         </DropdownMenuItem>
+        {(user.userType === 'employer' || user.userType === 'client') && (
+          <>
+            <DropdownMenuItem asChild data-testid="my-jobs-menu-item">
+              <Link href="/my-jobs" className="flex items-center">
+                <Briefcase className="mr-2 h-4 w-4" />
+                <span>My Postings</span>
+              </Link>
+            </DropdownMenuItem>
+          </>
+        )}
+        {user.role === 'admin' && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem asChild data-testid="admin-menu-item">
+              <Link href="/admin" className="flex items-center">
+                <Shield className="mr-2 h-4 w-4" />
+                <span>Admin Dashboard</span>
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild data-testid="moderation-menu-item">
+              <Link href="/moderation-demo" className="flex items-center">
+                <Settings className="mr-2 h-4 w-4" />
+                <span>Safety Demo</span>
+              </Link>
+            </DropdownMenuItem>
+          </>
+        )}
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={onLogout} data-testid="logout-menu-item">
           <LogOut className="mr-2 h-4 w-4" />

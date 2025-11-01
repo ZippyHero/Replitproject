@@ -11,16 +11,20 @@ The platform emphasizes human verification, quality over quantity, and combines 
 
 ## User Preferences
 - Preferred communication style: Simple, everyday language.
-- Landing page: Simplified hero page focused on Jobs + Education mission with clear CTAs for "Find Creative Jobs" and "Start Learning"
-- Learn page: Educational content hub at /learn with career guides, industry insights, portfolio tips, and skill-building resources
-- Navigation: Updated to emphasize "Find Work" (job board) and "Learn" (education hub) as core platform pillars
+- **Simplified Navigation (November 2025)**: Top navigation streamlined to 5 core links: Opportunities, Learn, Portfolio, Forum, About. Removed clutter from 10+ links to focus on core value propositions.
+- **Route Structure**: 
+  - `/opportunities` - Unified page for jobs and commissions (all work opportunities in one place)
+  - `/learn` - Educational content hub with career guides and skill-building resources
+  - `/portfolio` - Artist showcase and portfolio browsing (replaces /public-gallery)
+  - `/forum` - Community forum for discussions (replaces /promotion)
+  - `/about` - About page
+- Landing page: Simplified hero page with clear CTAs for "Find Opportunities" and "Start Learning"
 - Profile page: The demo user page showing "Welcome back, Client" is called the client profile page or profile page
 - Logo navigation: ArtConnect logo always brings users to the landing page (main page)
-- Navigation: "How it works" button changed to "About us" with dedicated About page
 - Landing page: Now the main entry point for all users, regardless of authentication status
-- AI Assistant Widget: Must be present on ALL pages as a floating chat button (added to Landing, Home, Jobs, Commission, Browse Artists, About pages)
+- AI Assistant Widget: Must be present on ALL pages as a floating chat button
 - Widget consistency: The AI Career Assistant should appear identically across all pages with the same floating button interface
-- Top Navigation Widget: Consistent navigation bar copied from main page applied to ALL pages with ArtConnect logo (links to main page), Browse Artists, Job Board, Commission Work, About Us, Search button, clickable profile picture icon (links to profile page) for logged in users, and authentication-aware button (Sign in/Register for logged out users, Logout for logged in users)
+- Top Navigation Widget: Streamlined navigation bar with 5 core links plus search, cart (for non-artists), messages, and user dropdown menu. Admin links (Admin Dashboard, Safety Demo) and employer/client links (My Postings) moved to user dropdown menu to reduce visual clutter.
 - Development workflow: Always restart application when finishing requests and thoroughly check code/test functionality
 - Code quality assurance: Run comprehensive error checks including LSP diagnostics, TypeScript compilation, and critical file validation before each restart
 - Error handling: Proactively identify and resolve database connection issues, import errors, and compilation problems
