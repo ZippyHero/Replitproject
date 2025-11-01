@@ -552,9 +552,9 @@ export default function Jobs() {
             </div>
           </div>
 
-          {/* Understanding Jobs vs Commissions */}
+          {/* Understanding Jobs vs Commissions vs Explore Careers */}
           {isOpportunitiesRoute && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
               <Card className="border-2 border-blue-200 bg-blue-50" data-testid="jobs-explanation">
                 <CardHeader className="pb-3">
                   <div className="flex items-center gap-2">
@@ -606,6 +606,34 @@ export default function Jobs() {
                     <div className="flex items-center gap-2">
                       <Check className="w-3 h-3 text-green-600" />
                       <span>Flexible timeline</span>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="border-2 border-emerald-200 bg-emerald-50" data-testid="careers-explanation">
+                <CardHeader className="pb-3">
+                  <div className="flex items-center gap-2">
+                    <GraduationCap className="w-5 h-5 text-emerald-600" />
+                    <CardTitle className="text-lg">Explore Careers</CardTitle>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-neutral-700 mb-3">
+                    Learn about different creative career paths and what it takes to succeed. Research salaries, skills, and job titles across the creative industry.
+                  </p>
+                  <div className="space-y-1 text-xs text-neutral-600">
+                    <div className="flex items-center gap-2">
+                      <Check className="w-3 h-3 text-green-600" />
+                      <span>Salary ranges & career info</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Check className="w-3 h-3 text-green-600" />
+                      <span>Required skills & education</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Check className="w-3 h-3 text-green-600" />
+                      <span>Industry insights</span>
                     </div>
                   </div>
                 </CardContent>
