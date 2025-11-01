@@ -23,55 +23,55 @@ export default function GlobalSearch() {
     {
       title: "ArtConnect - Where Art Meets Purpose",
       url: "/",
-      content: "Connect with Professional Artists creative freelance platform human-verified artists educational content social impact projects portfolio showcase career development Browse Artists Job Board Commission Work Artist Tips About Us verified artists graphic designers illustrators musicians photographers 3D artists traditional painters videographers UI/UX designers web designers brand designers",
+      content: "Connect with Professional Artists creative freelance platform human-verified artists educational content social impact projects portfolio showcase career development Find Opportunities Learn Portfolio Forum About verified artists graphic designers illustrators musicians photographers 3D artists traditional painters videographers UI/UX designers web designers brand designers",
       pageType: "Landing"
     },
     {
-      title: "Browse Artists - Find Creative Professionals",
-      url: "/browse-artists",
-      content: "Browse Artists search filter digital art traditional art illustration graphic design UI UX design 3D modeling animation photography music video editing web design brand design portfolio specialist creative professional artist profiles verified human artists",
+      title: "Opportunities - Find Creative Work",
+      url: "/opportunities",
+      content: "Opportunities jobs commissions creative opportunities freelance projects remote work graphic design illustration web development UI UX design photography videography music composition animation 3D modeling traditional art painting murals logo design branding social impact nonprofit education community art career development salary ranges $45000 $75000 $98000 $120000 apply for jobs post jobs hire artists",
+      pageType: "Jobs & Commissions"
+    },
+    {
+      title: "Learn - Career Development Resources",
+      url: "/learn",
+      content: "Learn education career development resources tutorials guides industry insights portfolio tips skill building professional development creative business freelancing pricing client communication marketing contracts negotiations creative careers art education design courses photography tutorials music production video editing animation courses",
+      pageType: "Education"
+    },
+    {
+      title: "Portfolio - Artist Showcase",
+      url: "/portfolio",
+      content: "Portfolio artist showcase browse artists search filter digital art traditional art illustration graphic design UI UX design 3D modeling animation photography music video editing web design brand design artist profiles verified human artists creative professionals find talent hire artists view portfolios artwork gallery",
       pageType: "Directory"
     },
     {
-      title: "Job Board - Creative Opportunities",
-      url: "/jobs",
-      content: "Job Board creative opportunities freelance projects remote work graphic design illustration web development UI UX design photography videography music composition animation 3D modeling traditional art painting murals logo design branding social impact nonprofit education community art career development salary ranges $45000 $75000 $98000 $120000",
-      pageType: "Jobs"
-    },
-    {
-      title: "Commission Work - Custom Creative Projects",
-      url: "/commission",
-      content: "Commission Work custom art projects personalized artwork portrait painting digital illustration logo design brand identity web design poster design book cover illustration album artwork business cards brochures social media graphics animated videos custom murals architectural renderings product photography wedding photography",
-      pageType: "Services"
-    },
-    {
-      title: "Artist Tips - Grow Your Creative Career",
-      url: "/promotion",
-      content: "Artist Tips promotion career growth portfolio development social media marketing pricing strategies client communication networking creative business freelancing income streams passive income teaching workshops online courses mentorship skill development industry trends creative techniques art materials digital tools software photography equipment",
-      pageType: "Education"
+      title: "Forum - Community Discussions",
+      url: "/forum",
+      content: "Forum community discussions artist tips promotion career growth social media marketing pricing strategies client communication networking creative business freelancing income streams passive income teaching workshops online courses mentorship skill development industry trends creative techniques art materials digital tools software photography equipment post discussions community support",
+      pageType: "Community"
     },
     {
       title: "About Us - Our Mission & Values",
       url: "/about",
-      content: "About Us ArtConnect mission human-verified artists educational focus social impact 20% nonprofit projects community learning mentorship master classes skill sharing quality collaboration authentic creativity AI-free platform verified community purpose-driven meaningful creative work",
+      content: "About Us ArtConnect mission human-verified artists educational focus social impact nonprofit projects community learning mentorship skill sharing quality collaboration authentic creativity verified community purpose-driven meaningful creative work platform values team contact",
       pageType: "Information"
     },
     {
       title: "Dashboard - Your Creative Hub",
       url: "/home",
-      content: "Dashboard welcome client creative hub portfolio projects messages notifications career development skill tracking progress analytics featured artists recommendations personalized feed activity timeline project history",
+      content: "Dashboard welcome creative hub profile portfolio projects messages notifications career development skill tracking progress analytics featured artists recommendations personalized feed activity timeline project history my account settings",
       pageType: "Personal"
     },
     {
       title: "Messages - Communication Center",
       url: "/messages",
-      content: "Messages communication center chat conversations project discussions collaboration artist client communication real-time messaging file sharing project updates feedback reviews testimonials",
+      content: "Messages communication center chat conversations project discussions collaboration artist client communication real-time messaging file sharing project updates feedback reviews testimonials inbox direct messages",
       pageType: "Communication"
     },
     {
       title: "Data Sources - Career Information",
       url: "/sources",
-      content: "Data Sources Bureau of Labor Statistics BLS career information salary data employment statistics graphic designer median salary $48000 $192000 $98090 web developer UI UX designer photographer videographer musician artist employment outlook career prospects education requirements",
+      content: "Data Sources Bureau of Labor Statistics BLS career information salary data employment statistics graphic designer median salary web developer UI UX designer photographer videographer musician artist employment outlook career prospects education requirements research citations",
       pageType: "Research"
     }
   ];

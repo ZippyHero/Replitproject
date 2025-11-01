@@ -406,7 +406,7 @@ export default function Learn() {
           </p>
           <div className="flex gap-4 justify-center">
             <Button asChild size="lg" data-testid="button-browse-jobs">
-              <Link href="/jobs">Browse Jobs</Link>
+              <Link href="/opportunities">Browse Opportunities</Link>
             </Button>
             <Button asChild variant="outline" size="lg" data-testid="button-create-profile">
               <Link href="/">Create Artist Profile</Link>

@@ -295,7 +295,7 @@ export default function About() {
               <Link href="/">Get Started Today</Link>
             </Button>
             <Button asChild size="lg" variant="outline" className="bg-transparent border-white text-white hover:bg-white hover:text-primary" data-testid="button-browse-artists-cta">
-              <Link href="/browse-artists">Browse Artists</Link>
+              <Link href="/portfolio">Browse Portfolio</Link>
             </Button>
           </div>
         </div>
