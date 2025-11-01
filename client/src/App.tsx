@@ -24,7 +24,6 @@ import Messages from "@/pages/messages";
 import Promotion from "@/pages/promotion";
 import Sources from "@/pages/sources";
 import Rules from "@/pages/rules";
-import Gallery from "@/pages/gallery";
 import UserGallery from "@/pages/user-gallery";
 import PublicGallery from "@/pages/public-gallery";
 import SignIn from "@/pages/signin";
@@ -56,7 +55,7 @@ function Router() {
       <Route path="/commission" component={Commission} />
       <Route path="/promotion" component={Promotion} />
       <Route path="/public-gallery" component={PublicGallery} />
-      <Route path="/gallery" component={Gallery} />
+      <Route path="/gallery" component={PublicGallery} />
       <Route path="/user-gallery" component={UserGallery} />
       
       {/* Other public pages */}
