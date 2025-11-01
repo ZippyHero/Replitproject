@@ -46,11 +46,11 @@ export default function Navigation() {
           {/* Desktop Navigation - Simplified core links */}
           <div className="hidden md:flex items-center flex-1 justify-center mx-2">
             <div className="flex items-center gap-2">
-              <Link href="/opportunities" className={getNavLinkClass("/opportunities")} data-testid="nav-opportunities">
-                Opportunities
-              </Link>
               <Link href="/learn" className={getNavLinkClass("/learn")} data-testid="nav-learn">
                 Learn
+              </Link>
+              <Link href="/opportunities" className={getNavLinkClass("/opportunities")} data-testid="nav-opportunities">
+                Opportunities
               </Link>
               <Link href="/portfolio" className={getNavLinkClass("/portfolio")} data-testid="nav-portfolio">
                 Portfolio
@@ -154,8 +154,8 @@ export default function Navigation() {
         {mobileMenuOpen && (
           <div className="md:hidden border-t border-neutral-200" data-testid="mobile-menu">
             <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
-              <Link href="/opportunities" className={getNavLinkClass("/opportunities", true)} data-testid="mobile-nav-opportunities">Opportunities</Link>
               <Link href="/learn" className={getNavLinkClass("/learn", true)} data-testid="mobile-nav-learn">Learn</Link>
+              <Link href="/opportunities" className={getNavLinkClass("/opportunities", true)} data-testid="mobile-nav-opportunities">Opportunities</Link>
               <Link href="/portfolio" className={getNavLinkClass("/portfolio", true)} data-testid="mobile-nav-portfolio">Portfolio</Link>
               <Link href="/forum" className={getNavLinkClass("/forum", true)} data-testid="mobile-nav-forum">Forum</Link>
               <Link href="/about" className={getNavLinkClass("/about", true)} data-testid="mobile-nav-about">About</Link>
