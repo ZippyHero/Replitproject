@@ -53,7 +53,7 @@ export default function Navigation() {
                 Opportunities
               </Link>
               <Link href="/portfolio" className={getNavLinkClass("/portfolio")} data-testid="nav-portfolio">
-                Portfolio
+                Gallery
               </Link>
               <Link href="/forum" className={getNavLinkClass("/forum")} data-testid="nav-forum">
                 Forum
@@ -156,7 +156,7 @@ export default function Navigation() {
             <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
               <Link href="/learn" className={getNavLinkClass("/learn", true)} data-testid="mobile-nav-learn">Learn</Link>
               <Link href="/opportunities" className={getNavLinkClass("/opportunities", true)} data-testid="mobile-nav-opportunities">Opportunities</Link>
-              <Link href="/portfolio" className={getNavLinkClass("/portfolio", true)} data-testid="mobile-nav-portfolio">Portfolio</Link>
+              <Link href="/portfolio" className={getNavLinkClass("/portfolio", true)} data-testid="mobile-nav-portfolio">Gallery</Link>
               <Link href="/forum" className={getNavLinkClass("/forum", true)} data-testid="mobile-nav-forum">Forum</Link>
               <Link href="/about" className={getNavLinkClass("/about", true)} data-testid="mobile-nav-about">About</Link>
               
