@@ -550,9 +550,68 @@ export default function Jobs() {
                   : "Explore opportunities and learn about creative career paths"}
               </p>
             </div>
-            
-
           </div>
+
+          {/* Understanding Jobs vs Commissions */}
+          {isOpportunitiesRoute && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+              <Card className="border-2 border-blue-200 bg-blue-50" data-testid="jobs-explanation">
+                <CardHeader className="pb-3">
+                  <div className="flex items-center gap-2">
+                    <Briefcase className="w-5 h-5 text-blue-600" />
+                    <CardTitle className="text-lg">Jobs</CardTitle>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-neutral-700 mb-3">
+                    Long-term employment opportunities with companies and organizations. These are ongoing positions like full-time, part-time, or contract roles.
+                  </p>
+                  <div className="space-y-1 text-xs text-neutral-600">
+                    <div className="flex items-center gap-2">
+                      <Check className="w-3 h-3 text-green-600" />
+                      <span>Regular salary or hourly wage</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Check className="w-3 h-3 text-green-600" />
+                      <span>Ongoing work relationship</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Check className="w-3 h-3 text-green-600" />
+                      <span>Often includes benefits</span>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="border-2 border-purple-200 bg-purple-50" data-testid="commissions-explanation">
+                <CardHeader className="pb-3">
+                  <div className="flex items-center gap-2">
+                    <PenTool className="w-5 h-5 text-purple-600" />
+                    <CardTitle className="text-lg">Commissions</CardTitle>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-neutral-700 mb-3">
+                    One-time custom creative projects posted by clients. These are specific pieces of work like illustrations, logos, or custom artwork.
+                  </p>
+                  <div className="space-y-1 text-xs text-neutral-600">
+                    <div className="flex items-center gap-2">
+                      <Check className="w-3 h-3 text-green-600" />
+                      <span>Project-based payment</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Check className="w-3 h-3 text-green-600" />
+                      <span>Specific deliverable</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Check className="w-3 h-3 text-green-600" />
+                      <span>Flexible timeline</span>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          )}
 
           {/* Tabs for Job Seekers vs Career Education */}
           <Tabs defaultValue="jobs" className="w-full" data-testid="career-tabs">
