@@ -11,11 +11,11 @@ The platform emphasizes human verification, quality over quantity, and combines 
 
 ## User Preferences
 - Preferred communication style: Simple, everyday language.
-- **Simplified Navigation (November 2025)**: Top navigation streamlined to 5 core links: Opportunities, Learn, Portfolio, Forum, About. Removed clutter from 10+ links to focus on core value propositions.
+- **Simplified Navigation (November 2025)**: Top navigation streamlined to 5 core links: Learn, Opportunities, Gallery, Forum, About. Removed clutter from 10+ links to focus on core value propositions.
 - **Route Structure**: 
+  - `/learn` - Career exploration hub with 100+ creative roles across 10 fields, salary ranges, and industry insights
   - `/opportunities` - Unified page for jobs and commissions (all work opportunities in one place)
-  - `/learn` - Educational content hub with career guides and skill-building resources
-  - `/portfolio` - Artist showcase and portfolio browsing (replaces /public-gallery)
+  - `/portfolio` - Gallery page for exploring artist portfolios, galleries, and discovering creative talent
   - `/forum` - Community forum for discussions (replaces /promotion)
   - `/about` - About page
 - Landing page: Simplified hero page with clear CTAs for "Find Opportunities" and "Start Learning"
