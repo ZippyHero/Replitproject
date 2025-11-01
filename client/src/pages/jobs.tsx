@@ -44,7 +44,12 @@ import {
   Plus,
   Edit,
   Check,
-  X as CloseIcon
+  X as CloseIcon,
+  PenTool,
+  MessageSquare,
+  Heart,
+  Share2,
+  Gamepad2
 } from "lucide-react";
 import { Link } from "wouter";
 import { getAllJobTitles } from "@shared/jobData";
@@ -73,6 +78,11 @@ export default function Jobs() {
   const [applyDialogOpen, setApplyDialogOpen] = useState(false);
   const [selectedJob, setSelectedJob] = useState<any | null>(null);
   
+  // Commission-related state
+  const [commissionSearchTerm, setCommissionSearchTerm] = useState("");
+  const [selectedCommissionCategory, setSelectedCommissionCategory] = useState<string>("all");
+  const [selectedCommission, setSelectedCommission] = useState<any | null>(null);
+  
   // Determine page title based on route
   const isOpportunitiesRoute = location === "/opportunities";
   const pageTitle = isOpportunitiesRoute ? "Opportunities" : "Career Hub";
@@ -94,6 +104,15 @@ export default function Jobs() {
       return res.json();
     },
     retry: false,
+  });
+
+  const { data: commissions = [], isLoading: commissionsLoading } = useQuery({
+    queryKey: ['/api/commissions'],
+    queryFn: async () => {
+      const res = await fetch('/api/commissions');
+      if (!res.ok) throw new Error('Failed to fetch commissions');
+      return res.json();
+    },
   });
 
   // Mock jobs for demonstration when no real jobs exist
@@ -222,6 +241,33 @@ export default function Jobs() {
       proposedRate: rate,
     });
   });
+
+  // Commission categories
+  const commissionCategories = [
+    { value: "digital_art", label: "Digital Art & Illustration", icon: PenTool },
+    { value: "traditional_art", label: "Traditional Art & Painting", icon: Palette },
+    { value: "photography", label: "Photography", icon: Camera },
+    { value: "video_animation", label: "Video & Animation", icon: Video },
+    { value: "music_audio", label: "Music & Audio", icon: Music },
+    { value: "game_art", label: "Game Art & Design", icon: Gamepad2 },
+  ];
+
+  const filteredCommissions = commissions.filter((commission: any) => {
+    const matchesSearch = commission.title.toLowerCase().includes(commissionSearchTerm.toLowerCase()) ||
+                         commission.description.toLowerCase().includes(commissionSearchTerm.toLowerCase());
+    const matchesCategory = selectedCommissionCategory === "all" || commission.category === selectedCommissionCategory;
+    return matchesSearch && matchesCategory;
+  });
+
+  const getCategoryLabel = (category: string) => {
+    return commissionCategories.find(cat => cat.value === category)?.label || category;
+  };
+
+  const getCategoryIcon = (category: string) => {
+    const categoryData = commissionCategories.find(cat => cat.value === category);
+    const IconComponent = categoryData?.icon || PenTool;
+    return <IconComponent className="w-4 h-4" />;
+  };
 
   const creativeFields = [
     {
@@ -510,10 +556,14 @@ export default function Jobs() {
 
           {/* Tabs for Job Seekers vs Career Education */}
           <Tabs defaultValue="jobs" className="w-full" data-testid="career-tabs">
-            <TabsList className="grid w-full grid-cols-2 mb-6">
+            <TabsList className="grid w-full grid-cols-3 mb-6">
               <TabsTrigger value="jobs" className="flex items-center space-x-2" data-testid="jobs-tab">
                 <Briefcase className="w-4 h-4" />
                 <span>Find Jobs</span>
+              </TabsTrigger>
+              <TabsTrigger value="commissions" className="flex items-center space-x-2" data-testid="commissions-tab">
+                <PenTool className="w-4 h-4" />
+                <span>Commissions</span>
               </TabsTrigger>
               <TabsTrigger value="learn" className="flex items-center space-x-2" data-testid="learn-tab">
                 <GraduationCap className="w-4 h-4" />
@@ -1238,6 +1288,157 @@ export default function Jobs() {
                     </CardContent>
                   </Card>
                 )}
+              </div>
+            </TabsContent>
+
+            {/* Commissions Tab */}
+            <TabsContent value="commissions" className="space-y-6" data-testid="commission-listings">
+              <Card className="bg-gradient-to-r from-purple-50 to-pink-50 border-purple-200">
+                <CardContent className="p-4">
+                  <p className="text-sm text-purple-900">
+                    <strong>Browse Commission Requests:</strong> Find custom creative work opportunities posted by clients. Filter by category, search for specific projects, and apply to commissions that match your skills.
+                  </p>
+                </CardContent>
+              </Card>
+
+              {/* Search and Filters */}
+              <div className="mb-6">
+                <div className="flex flex-col md:flex-row gap-4">
+                  <div className="flex-1">
+                    <div className="relative">
+                      <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-neutral-400" />
+                      <Input
+                        placeholder="Search commissions..."
+                        value={commissionSearchTerm}
+                        onChange={(e) => setCommissionSearchTerm(e.target.value)}
+                        className="pl-10"
+                        data-testid="search-commissions"
+                      />
+                    </div>
+                  </div>
+                  
+                  <div className="flex gap-2">
+                    <Button
+                      variant={selectedCommissionCategory === "all" ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => setSelectedCommissionCategory("all")}
+                      data-testid="filter-all-commissions"
+                    >
+                      All
+                    </Button>
+                    {commissionCategories.map((category) => {
+                      const IconComponent = category.icon;
+                      return (
+                        <Button
+                          key={category.value}
+                          variant={selectedCommissionCategory === category.value ? "default" : "outline"}
+                          size="sm"
+                          onClick={() => setSelectedCommissionCategory(category.value)}
+                          className="hidden md:flex items-center gap-2"
+                          data-testid={`filter-${category.value}`}
+                        >
+                          <IconComponent className="w-4 h-4" />
+                          {category.label}
+                        </Button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              {/* Commission Cards */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                {commissionsLoading ? (
+                  <div className="col-span-2 text-center py-12">
+                    <p className="text-neutral-600">Loading commissions...</p>
+                  </div>
+                ) : filteredCommissions.length === 0 ? (
+                  <div className="col-span-2 text-center py-12">
+                    <Card>
+                      <CardContent className="p-8">
+                        <PenTool className="w-16 h-16 text-neutral-400 mx-auto mb-4" />
+                        <h3 className="text-lg font-medium text-neutral-800 mb-2">No commissions found</h3>
+                        <p className="text-neutral-600">
+                          {commissionSearchTerm 
+                            ? `No commissions matching "${commissionSearchTerm}". Try adjusting your search.`
+                            : "No commission requests available at the moment. Check back soon!"
+                          }
+                        </p>
+                      </CardContent>
+                    </Card>
+                  </div>
+                ) : filteredCommissions.map((commission: any) => (
+                  <Card key={commission.id} className="hover:shadow-lg transition-shadow" data-testid={`commission-card-${commission.id}`}>
+                    <CardHeader>
+                      <div className="flex items-start justify-between">
+                        <div className="flex items-center gap-2 mb-2">
+                          {getCategoryIcon(commission.category)}
+                          <Badge variant="secondary">{getCategoryLabel(commission.category)}</Badge>
+                          <Badge 
+                            variant={commission.status === 'open' ? 'default' : 'outline'}
+                          >
+                            {commission.status.replace('_', ' ')}
+                          </Badge>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Button variant="ghost" size="sm" data-testid="save-commission">
+                            <Heart className="w-4 h-4" />
+                          </Button>
+                          <Button variant="ghost" size="sm" data-testid="share-commission">
+                            <Share2 className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </div>
+                      <CardTitle className="text-xl">{commission.title}</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <p className="text-neutral-600 mb-4 line-clamp-3">
+                        {commission.description}
+                      </p>
+                      
+                      {commission.style && (
+                        <div className="mb-4">
+                          <h4 className="font-medium text-sm text-neutral-700 mb-1">Style Preference:</h4>
+                          <p className="text-sm text-neutral-600">{commission.style}</p>
+                        </div>
+                      )}
+
+                      <div className="grid grid-cols-2 gap-4 mb-4 text-sm">
+                        <div className="flex items-center gap-2">
+                          <DollarSign className="w-4 h-4 text-green-500" />
+                          <span className="font-medium">{commission.budget}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Clock className="w-4 h-4 text-blue-500" />
+                          <span>{commission.timeline}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <MessageSquare className="w-4 h-4 text-purple-500" />
+                          <span>{commission.applications || 0} applications</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <MapPin className="w-4 h-4 text-orange-500" />
+                          <span>Remote</span>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between pt-4 border-t">
+                        <div>
+                          <p className="text-sm text-neutral-500">Posted by {commission.clientName}</p>
+                          <p className="text-xs text-neutral-400">{new Date(commission.createdAt).toLocaleDateString()}</p>
+                        </div>
+                        <Button 
+                          variant="outline" 
+                          size="sm" 
+                          onClick={() => setSelectedCommission(commission)}
+                          data-testid="view-commission-details"
+                        >
+                          View Details
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
               </div>
             </TabsContent>
           </Tabs>
