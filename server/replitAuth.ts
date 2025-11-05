@@ -58,7 +58,7 @@ async function upsertUser(
     firstName: claims["first_name"],
     lastName: claims["last_name"],
     profileImageUrl: claims["profile_image_url"],
-    userType: 'client', // Default user type, can be changed later
+    userTypes: ['client'], // Default user type, can be changed later
   });
 }
 

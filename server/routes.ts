@@ -192,14 +192,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Update user role endpoint
+  // Update user roles endpoint
   app.patch("/api/user/role", isAuthenticated, async (req: any, res) => {
     try {
       const roleSchema = z.object({
-        userType: z.enum(['artist', 'client', 'employer'])
+        userTypes: z.array(z.enum(['artist', 'client', 'employer'])).min(1)
       });
 
-      const { userType } = roleSchema.parse(req.body);
+      const { userTypes } = roleSchema.parse(req.body);
       
       // Get current user
       const sessionUser = (req.session as any)?.user;
@@ -215,8 +215,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: "Unauthorized" });
       }
 
-      // Update user role in storage
-      const updatedUser = await storage.updateUser(userId, { userType });
+      // Update user roles in storage
+      const updatedUser = await storage.updateUser(userId, { userTypes });
       
       if (!updatedUser) {
         return res.status(404).json({ message: "User not found" });
@@ -224,17 +224,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Update session if it's a demo user
       if (sessionUser) {
-        (req.session as any).user = { ...sessionUser, userType };
+        (req.session as any).user = { ...sessionUser, userTypes };
       }
 
       res.json({ 
-        message: "Role updated successfully", 
+        message: "Roles updated successfully", 
         user: {
           id: updatedUser.id,
           email: updatedUser.email,
           firstName: updatedUser.firstName,
           lastName: updatedUser.lastName,
-          userType: updatedUser.userType,
+          userTypes: updatedUser.userTypes,
           role: updatedUser.role
         }
       });
@@ -301,7 +301,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           firstName: updatedUser.firstName,
           lastName: updatedUser.lastName,
           profileImageUrl: updatedUser.profileImageUrl,
-          userType: updatedUser.userType,
+          userTypes: updatedUser.userTypes,
           role: updatedUser.role
         }
       });
@@ -391,7 +391,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           firstName: updatedUser.firstName,
           lastName: updatedUser.lastName,
           profileImageUrl: updatedUser.profileImageUrl,
-          userType: updatedUser.userType,
+          userTypes: updatedUser.userTypes,
           role: updatedUser.role
         }
       });
@@ -1047,9 +1047,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     password: z.string().min(6, 'Password must be at least 6 characters'),
     firstName: z.string().min(1, 'First name is required'),
     lastName: z.string().min(1, 'Last name is required'),
-    userType: z.enum(['artist', 'client', 'employer'], {
-      errorMap: () => ({ message: 'User type must be artist, client, or employer' })
-    })
+    userTypes: z.array(z.enum(['artist', 'client', 'employer'])).min(1, 'Please select at least one role')
   });
 
   const loginSchema = z.object({
@@ -1061,7 +1059,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/signup', async (req, res) => {
     try {
       const validatedData = signupSchema.parse(req.body);
-      const { email, password, firstName, lastName, userType } = validatedData;
+      const { email, password, firstName, lastName, userTypes } = validatedData;
 
       // Check if user already exists
       const existingUser = await storage.getUserByEmail(email);
@@ -1083,7 +1081,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         password: hashedPassword,
         firstName,
         lastName,
-        userType,
+        userTypes,
         role: 'user',
         isVerified: false,
         isActive: false, // Require verification before activation
@@ -1097,7 +1095,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         email: user.email,
         firstName: user.firstName,
         lastName: user.lastName,
-        userType: user.userType,
+        userTypes: user.userTypes,
         role: user.role,
         isVerified: user.isVerified
       };
@@ -1111,7 +1109,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           email: user.email,
           firstName: user.firstName,
           lastName: user.lastName,
-          userType: user.userType,
+          userTypes: user.userTypes,
           role: user.role,
           isVerified: user.isVerified
         }
@@ -1160,7 +1158,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         email: user.email,
         firstName: user.firstName,
         lastName: user.lastName,
-        userType: user.userType,
+        userTypes: user.userTypes,
         role: user.role,
         isVerified: user.isVerified
       };
@@ -1172,7 +1170,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           email: user.email,
           firstName: user.firstName,
           lastName: user.lastName,
-          userType: user.userType,
+          userTypes: user.userTypes,
           role: user.role,
           isVerified: user.isVerified
         }
@@ -1380,7 +1378,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const sessionUser = (req.session as any)?.user;
       if (sessionUser) {
         // Include artist profile if user is an artist
-        if (sessionUser.userType === 'artist') {
+        if (sessionUser.userTypes?.includes('artist')) {
           const artistProfile = await storage.getArtistProfile(sessionUser.id);
           return res.json({ ...sessionUser, artistProfile });
         }
@@ -1396,7 +1394,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
         
         // Include artist profile if user is an artist
-        if (user.userType === 'artist') {
+        if (user.userTypes?.includes('artist')) {
           const artistProfile = await storage.getArtistProfile(userId);
           return res.json({ ...user, artistProfile });
         }

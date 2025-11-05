@@ -6,7 +6,7 @@ export interface SimpleUser {
   email: string;
   firstName: string;
   lastName: string;
-  userType: 'artist' | 'client' | 'employer' | 'admin';
+  userTypes: Array<'artist' | 'client' | 'employer'>;
   role: 'user' | 'admin' | 'moderator';
   isVerified: boolean;
 }
@@ -18,7 +18,7 @@ export const demoUsers: { [key: string]: SimpleUser } = {
     email: 'client@artconnect.com',
     firstName: 'Demo',
     lastName: 'Client',
-    userType: 'client',
+    userTypes: ['client'],
     role: 'user',
     isVerified: true
   },
@@ -27,7 +27,7 @@ export const demoUsers: { [key: string]: SimpleUser } = {
     email: 'artist@artconnect.com',
     firstName: 'Demo',
     lastName: 'Artist',
-    userType: 'artist',
+    userTypes: ['artist'],
     role: 'user',
     isVerified: true
   },
@@ -36,7 +36,7 @@ export const demoUsers: { [key: string]: SimpleUser } = {
     email: 'admin@artconnect.com', 
     firstName: 'Admin',
     lastName: 'User',
-    userType: 'admin',
+    userTypes: ['employer'],
     role: 'admin',
     isVerified: true
   },
@@ -45,7 +45,7 @@ export const demoUsers: { [key: string]: SimpleUser } = {
     email: 'John.Doe@hotmail.com',
     firstName: 'John',
     lastName: 'Doe',
-    userType: 'client',
+    userTypes: ['client'],
     role: 'user',
     isVerified: true
   }
