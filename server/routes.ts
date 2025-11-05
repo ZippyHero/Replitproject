@@ -133,7 +133,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/files/portfolio/:fileId", async (req, res) => {
     try {
       const { fileId } = req.params;
-      console.log("🔒 Secure file route hit:", fileId);
       
       // Get file info from database
       const portfolioFile = await storage.getPortfolioFile(fileId);
