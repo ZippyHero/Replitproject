@@ -33,7 +33,7 @@ export const users = pgTable("users", {
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
   profileImageUrl: varchar("profile_image_url"),
-  userType: varchar("user_type").notNull(), // 'artist', 'employer', 'client'
+  userTypes: varchar("user_types").array().notNull().default(sql`ARRAY[]::varchar[]`), // ['artist', 'employer', 'client']
   role: varchar("role").default("user").notNull(), // 'user', 'admin', 'moderator'
   isVerified: boolean("is_verified").default(false),
   isActive: boolean("is_active").default(true).notNull(),
@@ -314,6 +314,8 @@ export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
   createdAt: true,
   updatedAt: true,
+}).extend({
+  userTypes: z.array(z.enum(['artist', 'employer', 'client'])).min(1, 'Please select at least one role'),
 });
 
 export const insertArtistProfileSchema = createInsertSchema(artistProfiles).omit({
