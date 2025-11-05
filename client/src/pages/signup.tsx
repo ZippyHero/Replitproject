@@ -22,7 +22,7 @@ export default function SignUp() {
     password: "",
     firstName: "",
     lastName: "",
-    userType: "client" // Default role, can be changed later
+    userTypes: ["client"] // Default role, can be changed later on profile page
   });
 
   // Redirect if already authenticated
@@ -73,7 +73,7 @@ export default function SignUp() {
             description: "Please check your email to verify your account before signing in.",
           });
           // Show verification message instead of redirecting
-          setFormData({ firstName: '', lastName: '', email: '', password: '', userType: 'client' });
+          setFormData({ firstName: '', lastName: '', email: '', password: '', userTypes: ['client'] });
           setVerificationSent(true);
         } else {
           toast({

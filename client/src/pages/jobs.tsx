@@ -209,7 +209,7 @@ export default function Jobs() {
       return;
     }
 
-    if (user?.userType !== 'artist') {
+    if (!user?.userTypes?.includes('artist')) {
       toast({
         title: "Artists only",
         description: "Only artists can apply for jobs",
@@ -482,7 +482,7 @@ export default function Jobs() {
             {/* Job Listings Tab */}
             <TabsContent value="jobs" className="space-y-6" data-testid="job-listings">
               {/* For Job Seekers - Quick Access with Post Job Button */}
-              {user?.userType === 'employer' && (
+              {user?.userTypes?.includes('employer') && (
                 <Card className="bg-gradient-to-r from-green-50 to-blue-50 border-green-200">
                   <CardContent className="p-6">
                     <div className="flex items-center justify-between">
@@ -692,7 +692,7 @@ export default function Jobs() {
                                     Posted {new Date(job.createdAt || job.postedDate).toLocaleDateString()}
                                   </span>
                                 </div>
-                                {user?.userType === 'artist' ? (
+                                {user?.userTypes?.includes('artist') ? (
                                   <Button 
                                     size="sm" 
                                     className="bg-primary hover:bg-primary/90"

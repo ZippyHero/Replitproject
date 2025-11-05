@@ -71,7 +71,7 @@ export default function Navigation() {
             {isAuthenticated && user ? (
               <>
                 {/* Cart Button - Only show for clients, employers, and non-artists */}
-                {user.userType !== 'artist' && (
+                {!user.userTypes?.includes('artist') && (
                   <Button 
                     variant="ghost" 
                     size="sm" 
@@ -179,7 +179,7 @@ export default function Navigation() {
                       Dashboard
                     </Link>
                     {/* Cart - Only show for clients, employers, and non-artists */}
-                    {user.userType !== 'artist' && (
+                    {!user.userTypes?.includes('artist') && (
                       <button
                         onClick={() => {
                           setIsCartOpen(true);
