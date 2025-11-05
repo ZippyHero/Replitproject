@@ -164,40 +164,64 @@ function SubscriptionStatusCard() {
   );
 }
 
-// Role Switcher Component
-function RoleSwitcher() {
+// Role Manager Component - Allows Multiple Roles
+function RoleManager() {
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [isUpdating, setIsUpdating] = useState(false);
+  const [selectedRoles, setSelectedRoles] = useState<string[]>(user?.userTypes || []);
 
-  const updateRoleMutation = useMutation({
-    mutationFn: async (newRole: string) => {
-      const response = await apiRequest("PATCH", "/api/user/role", { userType: newRole });
+  useEffect(() => {
+    if (user?.userTypes) {
+      setSelectedRoles(user.userTypes);
+    }
+  }, [user?.userTypes]);
+
+  const updateRolesMutation = useMutation({
+    mutationFn: async (newRoles: string[]) => {
+      const response = await apiRequest("PATCH", "/api/user/role", { userTypes: newRoles });
       return response;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
       toast({
-        title: "Role Updated",
-        description: "Your account role has been successfully changed.",
+        title: "Roles Updated",
+        description: "Your account roles have been successfully updated.",
       });
     },
     onError: (error) => {
       toast({
         title: "Update Failed",
-        description: "Failed to update your role. Please try again.",
+        description: "Failed to update your roles. Please try again.",
         variant: "destructive",
       });
     }
   });
 
-  const handleRoleChange = async (newRole: string) => {
-    if (newRole === user?.userType) return;
+  const handleRoleToggle = (role: string) => {
+    const newRoles = selectedRoles.includes(role)
+      ? selectedRoles.filter(r => r !== role)
+      : [...selectedRoles, role];
+    
+    if (newRoles.length === 0) {
+      toast({
+        title: "At least one role required",
+        description: "You must have at least one role selected.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    setSelectedRoles(newRoles);
+  };
+
+  const handleSaveRoles = async () => {
+    if (selectedRoles.length === 0) return;
     
     setIsUpdating(true);
     try {
-      await updateRoleMutation.mutateAsync(newRole);
+      await updateRolesMutation.mutateAsync(selectedRoles);
     } finally {
       setIsUpdating(false);
     }
@@ -229,67 +253,57 @@ function RoleSwitcher() {
     }
   };
 
+  const roleOptions = [
+    { value: 'artist', label: 'Artist', icon: Palette },
+    { value: 'client', label: 'Client', icon: Users },
+    { value: 'employer', label: 'Employer', icon: Briefcase },
+  ];
+
   return (
-    <Card className="mb-8" data-testid="role-switcher">
+    <Card className="mb-8" data-testid="role-manager">
       <CardHeader>
         <CardTitle className="flex items-center space-x-2">
           <Settings className="w-5 h-5" />
-          <span>Account Role</span>
+          <span>Account Roles</span>
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="space-y-2">
-          <Label htmlFor="role-select" className="text-sm font-medium">
-            Current Role: <span className="capitalize font-semibold text-primary">{user?.userType}</span>
+        <div className="space-y-3">
+          <Label className="text-sm font-medium">
+            Select your roles (you can select multiple):
           </Label>
-          <Select 
-            value={user?.userType || 'client'} 
-            onValueChange={handleRoleChange}
-            disabled={isUpdating}
-          >
-            <SelectTrigger className="w-full" data-testid="role-select">
-              <SelectValue placeholder="Select your role" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="artist">
+          
+          {roleOptions.map(({ value, label, icon: Icon }) => (
+            <div key={value} className="flex items-start space-x-3 p-3 border rounded-lg hover:bg-neutral-50 cursor-pointer" onClick={() => handleRoleToggle(value)}>
+              <input
+                type="checkbox"
+                checked={selectedRoles.includes(value)}
+                onChange={() => handleRoleToggle(value)}
+                className="mt-1 h-4 w-4 rounded border-neutral-300 text-primary focus:ring-primary"
+                data-testid={`role-checkbox-${value}`}
+              />
+              <div className="flex-1">
                 <div className="flex items-center space-x-2">
-                  <Palette className="w-4 h-4" />
-                  <span>Artist</span>
+                  <Icon className="w-4 h-4 text-primary" />
+                  <span className="font-medium capitalize">{label}</span>
                 </div>
-              </SelectItem>
-              <SelectItem value="client">
-                <div className="flex items-center space-x-2">
-                  <Users className="w-4 h-4" />
-                  <span>Client</span>
-                </div>
-              </SelectItem>
-              <SelectItem value="employer">
-                <div className="flex items-center space-x-2">
-                  <Briefcase className="w-4 h-4" />
-                  <span>Employer</span>
-                </div>
-              </SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-        
-        {user?.userType && (
-          <div className="p-3 bg-neutral-50 rounded-lg border">
-            <div className="flex items-start space-x-3">
-              {(() => {
-                const IconComponent = getRoleIcon(user.userType);
-                return <IconComponent className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />;
-              })()}
-              <div>
-                <h4 className="font-medium text-neutral-800 capitalize">{user.userType} Account</h4>
-                <p className="text-sm text-neutral-600">{getRoleDescription(user.userType)}</p>
+                <p className="text-sm text-neutral-600 mt-1">{getRoleDescription(value)}</p>
               </div>
             </div>
-          </div>
-        )}
+          ))}
+        </div>
+
+        <Button 
+          onClick={handleSaveRoles} 
+          disabled={isUpdating || selectedRoles.length === 0}
+          className="w-full"
+          data-testid="save-roles-button"
+        >
+          {isUpdating ? 'Saving...' : 'Save Roles'}
+        </Button>
         
         <div className="text-xs text-neutral-500">
-          <strong>Note:</strong> You can change your role anytime. Your profile and portfolio will remain the same.
+          <strong>Note:</strong> You can have multiple roles. Your profile and portfolio will remain the same.
         </div>
       </CardContent>
     </Card>
@@ -377,46 +391,24 @@ export default function Home() {
   }
 
   const getDashboardContent = () => {
-    switch (user.userType) {
-      case 'artist':
-        return {
-          title: "Welcome back, Artist!",
-          subtitle: "Manage your portfolio and find new opportunities",
-          quickActions: [
-            { icon: Palette, label: "Update Portfolio", href: "/create-profile" },
-            { icon: Briefcase, label: "Browse Jobs", href: "/browse-jobs" },
-            { icon: MessageSquare, label: "Messages", href: "/messages" },
-          ]
-        };
-      case 'employer':
-        return {
-          title: "Welcome back, Employer!",
-          subtitle: "Find talented artists and manage your job postings",
-          quickActions: [
-            { icon: Briefcase, label: "Post New Job", href: "/post-job" },
-            { icon: Palette, label: "Browse Artists", href: "/browse-artists" },
-            { icon: MessageSquare, label: "Messages", href: "/messages" },
-          ]
-        };
-      case 'client':
-        return {
-          title: "Welcome back, Client!",
-          subtitle: "Commission custom artwork and collaborate with artists",
-          quickActions: [
-            { icon: Briefcase, label: "Browse Jobs", href: "/browse-jobs" },
-          ]
-        };
-      default:
-        return {
-          title: "Welcome to ArtConnect!",
-          subtitle: "Get started by setting up your profile",
-          quickActions: [
-            { icon: Palette, label: "Browse Artists", href: "/browse-artists" },
-            { icon: Briefcase, label: "View Jobs", href: "/browse-jobs" },
-            { icon: MessageSquare, label: "Messages", href: "/messages" },
-          ]
-        };
-    }
+    const roles = user?.userTypes || [];
+    const rolesText = roles.length > 1 ? roles.join(', ') : roles[0] || 'User';
+    
+    return {
+      title: `Welcome back, ${rolesText.split(',')[0]}!`,
+      subtitle: roles.includes('artist') 
+        ? "Manage your portfolio and find new opportunities"
+        : roles.includes('employer')
+        ? "Find talented artists and manage your job postings"
+        : "Commission custom artwork and collaborate with artists",
+      quickActions: [
+        ...(roles.includes('artist') ? [{ icon: Palette, label: "Update Portfolio", href: "/create-profile" }] : []),
+        ...(roles.includes('employer') ? [{ icon: Briefcase, label: "Post New Job", href: "/post-job" }] : []),
+        { icon: Palette, label: "Browse Artists", href: "/browse-artists" },
+        { icon: Briefcase, label: "Browse Jobs", href: "/browse-jobs" },
+        { icon: MessageSquare, label: "Messages", href: "/messages" },
+      ].slice(0, 3)
+    };
   };
 
   const dashboardContent = getDashboardContent();
@@ -450,7 +442,7 @@ export default function Home() {
               </p>
               <BadgeDisplay badges={[]} maxDisplay={3} />
             </div>
-            {user.userType === 'artist' && !user.isVerified && (
+            {user.userTypes?.includes('artist') && !user.isVerified && (
               <Badge variant="outline" className="text-yellow-600 border-yellow-600" data-testid="verification-status">
                 Verification Pending
               </Badge>
@@ -458,11 +450,11 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Role Switcher */}
-        <RoleSwitcher />
+        {/* Role Manager */}
+        <RoleManager />
 
         {/* Subscription Status (Artists Only) */}
-        {user.userType === 'artist' && (
+        {user.userTypes?.includes('artist') && (
           <SubscriptionStatusCard />
         )}
 

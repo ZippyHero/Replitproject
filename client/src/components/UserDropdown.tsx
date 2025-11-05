@@ -58,10 +58,12 @@ export function UserDropdown({ user, onLogout }: UserDropdownProps) {
           <p className="text-xs leading-none text-muted-foreground" data-testid="user-email">
             {user.email}
           </p>
-          <div className="flex items-center space-x-2 mt-2">
-            <Badge variant="outline" className="text-xs" data-testid="user-type-badge">
-              {user.userType}
-            </Badge>
+          <div className="flex flex-wrap items-center gap-1 mt-2">
+            {user.userTypes?.map((type: string) => (
+              <Badge key={type} variant="outline" className="text-xs capitalize" data-testid={`user-type-badge-${type}`}>
+                {type}
+              </Badge>
+            ))}
             {user.role === 'admin' && (
               <Badge variant="destructive" className="text-xs" data-testid="admin-badge">
                 <Shield className="w-3 h-3 mr-1" />
@@ -83,7 +85,7 @@ export function UserDropdown({ user, onLogout }: UserDropdownProps) {
             <span>Dashboard</span>
           </Link>
         </DropdownMenuItem>
-        {(user.userType === 'employer' || user.userType === 'client') && (
+        {(user.userTypes?.includes('employer') || user.userTypes?.includes('client')) && (
           <>
             <DropdownMenuItem asChild data-testid="my-jobs-menu-item">
               <Link href="/my-jobs" className="flex items-center">

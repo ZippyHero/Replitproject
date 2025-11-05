@@ -260,7 +260,7 @@ export default function PostJob() {
     return null; // Will redirect to login
   }
 
-  if (user.userType !== 'employer') {
+  if (!user.userTypes?.includes('employer')) {
     return (
       <div className="min-h-screen bg-neutral-50" data-testid="post-job-page">
         <Navigation />
@@ -295,7 +295,7 @@ export default function PostJob() {
         </div>
 
         {/* Post Type Selector */}
-        {user.userType === 'employer' && (
+        {user.userTypes?.includes('employer') && (
           <Card className="mb-8" data-testid="post-type-selector">
             <CardContent className="p-6">
               <div className="grid md:grid-cols-2 gap-4">
