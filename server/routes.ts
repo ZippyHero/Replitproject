@@ -1311,13 +1311,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (userKey && demoUsers[userKey]) {
         demoUser = demoUsers[userKey];
       } else {
-        // Create simple demo user
+        // Create simple demo user with userTypes array
         demoUser = {
           id: `demo-${userType}`,
           email: `${userType}@artconnect.com`,
           firstName: 'Demo',
           lastName: userType.charAt(0).toUpperCase() + userType.slice(1),
-          userType: userType,
+          userTypes: [userType],
           role: userType === 'admin' ? 'admin' : 'user',
           isVerified: true,
         };
@@ -1339,7 +1339,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         email: 'admin@artconnect.com',
         firstName: 'Admin',
         lastName: 'User',
-        userType: 'admin',
+        userTypes: ['admin'],
         role: 'admin',
         isVerified: true,
       };
