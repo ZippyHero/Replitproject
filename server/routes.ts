@@ -1592,7 +1592,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Verify user is employer
-      if (sessionUser.userType !== 'employer') {
+      if (!sessionUser.userTypes?.includes('employer')) {
         return res.status(403).json({ message: 'Only employers can post jobs' });
       }
 
@@ -1691,7 +1691,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Only artists can apply for jobs
-      if (sessionUser.userType !== 'artist') {
+      if (!sessionUser.userTypes?.includes('artist')) {
         return res.status(403).json({ message: 'Only artists can apply for jobs' });
       }
 
@@ -2099,7 +2099,7 @@ Always provide concrete, helpful information tailored to the creative industry.`
         return res.status(404).json({ message: 'User not found' });
       }
 
-      if (user.userType !== 'client') {
+      if (!user.userTypes?.includes('client')) {
         return res.status(403).json({ message: 'Only clients can post commissions' });
       }
 
