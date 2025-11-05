@@ -214,14 +214,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: "Unauthorized" });
       }
 
-      // Update user roles in storage
+      // Check if this is a demo user (they don't exist in the database)
+      const isDemoUser = userId.startsWith('demo-');
+      
+      if (isDemoUser) {
+        // For demo users, just update the session
+        const updatedDemoUser = { ...sessionUser, userTypes };
+        (req.session as any).user = updatedDemoUser;
+        
+        return res.json({ 
+          message: "Roles updated successfully", 
+          user: {
+            id: updatedDemoUser.id,
+            email: updatedDemoUser.email,
+            firstName: updatedDemoUser.firstName,
+            lastName: updatedDemoUser.lastName,
+            userTypes: updatedDemoUser.userTypes,
+            role: updatedDemoUser.role
+          }
+        });
+      }
+
+      // For real users, update in database
       const updatedUser = await storage.updateUser(userId, { userTypes });
       
       if (!updatedUser) {
         return res.status(404).json({ message: "User not found" });
       }
 
-      // Update session if it's a demo user
+      // Update session if session-based auth
       if (sessionUser) {
         (req.session as any).user = { ...sessionUser, userTypes };
       }
