@@ -436,7 +436,7 @@ export default function CreateProfile() {
     return null; // Will redirect to login
   }
 
-  if (user.userType !== 'artist') {
+  if (!user.userTypes?.includes('artist')) {
     return (
       <div className="min-h-screen bg-neutral-50" data-testid="create-profile-page">
         <Navigation />
