@@ -497,6 +497,97 @@ export default function Home() {
           </Card>
         </div>
 
+        {/* My Artwork Section */}
+        <div className="mb-8" data-testid="my-artwork-section">
+          <Card className="border-2 border-primary/20 bg-gradient-to-br from-white to-primary/5">
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <CardTitle className="flex items-center space-x-2">
+                  <Palette className="w-5 h-5 text-primary" />
+                  <span>My Artwork</span>
+                </CardTitle>
+                <Button 
+                  onClick={() => setLocation("/user-gallery")}
+                  variant="outline"
+                  size="sm"
+                  data-testid="manage-gallery-button"
+                >
+                  <Settings className="w-4 h-4 mr-2" />
+                  Manage Gallery
+                </Button>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="bg-white/50 rounded-lg p-4 border border-primary/10">
+                <div className="flex items-center justify-between mb-3">
+                  <div>
+                    <h3 className="font-semibold text-neutral-800">Upload Your Creative Work</h3>
+                    <p className="text-sm text-neutral-600 mt-1">
+                      Share your artwork, photography, music, videos, and more. Make your work public to appear in the gallery!
+                    </p>
+                  </div>
+                </div>
+                
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+                  <div className="bg-gradient-to-br from-purple-50 to-purple-100 p-3 rounded-lg text-center">
+                    <Image className="w-6 h-6 mx-auto mb-2 text-purple-600" />
+                    <p className="text-xs font-medium text-neutral-700">Images</p>
+                  </div>
+                  <div className="bg-gradient-to-br from-blue-50 to-blue-100 p-3 rounded-lg text-center">
+                    <Video className="w-6 h-6 mx-auto mb-2 text-blue-600" />
+                    <p className="text-xs font-medium text-neutral-700">Videos</p>
+                  </div>
+                  <div className="bg-gradient-to-br from-pink-50 to-pink-100 p-3 rounded-lg text-center">
+                    <Music className="w-6 h-6 mx-auto mb-2 text-pink-600" />
+                    <p className="text-xs font-medium text-neutral-700">Audio</p>
+                  </div>
+                  <div className="bg-gradient-to-br from-green-50 to-green-100 p-3 rounded-lg text-center">
+                    <FileText className="w-6 h-6 mx-auto mb-2 text-green-600" />
+                    <p className="text-xs font-medium text-neutral-700">Documents</p>
+                  </div>
+                </div>
+
+                <Button 
+                  onClick={() => setLocation("/user-gallery")}
+                  className="w-full bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90"
+                  size="lg"
+                  data-testid="upload-artwork-button"
+                >
+                  <Upload className="w-5 h-5 mr-2" />
+                  Upload New Artwork
+                </Button>
+              </div>
+
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <div className="flex items-start space-x-3">
+                  <div className="bg-blue-100 rounded-full p-2">
+                    <Eye className="w-5 h-5 text-blue-600" />
+                  </div>
+                  <div className="flex-1">
+                    <h4 className="font-semibold text-blue-900 mb-1">Make Your Work Public</h4>
+                    <p className="text-sm text-blue-700">
+                      After uploading, mark your artwork as "Public" in the gallery to showcase it to everyone. 
+                      Public artwork appears on the main <strong>Gallery</strong> page where clients and employers can discover your talent!
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between text-sm text-neutral-600">
+                <span>Need help? Visit your gallery to upload and manage your portfolio.</span>
+                <Button 
+                  variant="link" 
+                  onClick={() => setLocation("/user-gallery")}
+                  data-testid="view-my-gallery-link"
+                  className="text-primary"
+                >
+                  View My Gallery →
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
         {/* Quick Actions */}
         <div className="grid md:grid-cols-3 gap-6 mb-8" data-testid="quick-actions">
           {dashboardContent.quickActions.map((action, index) => (
