@@ -45,12 +45,8 @@ export default function SignIn() {
           title: "Welcome to ArtConnect!",
           description: `Logged in as ${result.user.firstName} ${result.user.lastName}`,
         });
-        // Redirect based on user type
-        if (result.user.role === 'admin') {
-          navigate("/home");
-        } else {
-          navigate("/public-gallery");
-        }
+        // Redirect to landing page
+        navigate("/");
       } else {
         throw new Error("Login failed");
       }
@@ -91,12 +87,8 @@ export default function SignIn() {
           title: "Welcome Back!",
           description: `Successfully logged in as ${result.user.firstName}`,
         });
-        // Redirect based on user type
-        if (result.user.role === 'admin') {
-          navigate("/home");
-        } else {
-          navigate("/public-gallery");
-        }
+        // Redirect to landing page
+        navigate("/");
       } else {
         toast({
           title: "Login Failed",
@@ -128,7 +120,7 @@ export default function SignIn() {
           title: "Admin Access Granted",
           description: "Welcome to ArtConnect Admin Dashboard",
         });
-        navigate("/home");
+        navigate("/");
       } else {
         throw new Error("Admin login failed");
       }
