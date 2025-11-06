@@ -1,5 +1,5 @@
-import { Switch, Route } from "wouter";
-import { lazy } from "react";
+import { Switch, Route, Redirect, useLocation } from "wouter";
+import { lazy, useEffect } from "react";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -33,6 +33,32 @@ import AdminDashboard from "@/pages/admin-dashboard";
 import Subscription from "@/pages/subscription";
 import Checkout from "@/pages/checkout";
 import NotFound from "@/pages/not-found";
+
+// Protected Route Component - redirects to signin if not authenticated
+function ProtectedRoute({ component: Component, path }: { component: any; path: string }) {
+  const { isAuthenticated, isLoading } = useAuth();
+  const [, setLocation] = useLocation();
+
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      setLocation('/signin');
+    }
+  }, [isAuthenticated, isLoading, setLocation]);
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-neutral-50 flex items-center justify-center">
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return null;
+  }
+
+  return <Component />;
+}
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -69,17 +95,25 @@ function Router() {
       <Route path="/admin" component={AdminDashboard} />
       <Route path="/artist/:userId" component={ArtistProfile} />
       
-      {/* Protected routes for authenticated users */}
-      {!isLoading && isAuthenticated && (
-        <>
-          <Route path="/home" component={Home} />
-          <Route path="/browse-jobs" component={BrowseJobs} />
-          <Route path="/create-profile" component={CreateProfile} />
-          <Route path="/post-job" component={PostJob} />
-          <Route path="/my-jobs" component={MyJobs} />
-          <Route path="/messages" component={Messages} />
-        </>
-      )}
+      {/* Protected routes - redirect to signin if not authenticated */}
+      <Route path="/home">
+        {() => <ProtectedRoute component={Home} path="/home" />}
+      </Route>
+      <Route path="/browse-jobs">
+        {() => <ProtectedRoute component={BrowseJobs} path="/browse-jobs" />}
+      </Route>
+      <Route path="/create-profile">
+        {() => <ProtectedRoute component={CreateProfile} path="/create-profile" />}
+      </Route>
+      <Route path="/post-job">
+        {() => <ProtectedRoute component={PostJob} path="/post-job" />}
+      </Route>
+      <Route path="/my-jobs">
+        {() => <ProtectedRoute component={MyJobs} path="/my-jobs" />}
+      </Route>
+      <Route path="/messages">
+        {() => <ProtectedRoute component={Messages} path="/messages" />}
+      </Route>
       
       {/* Main landing page route - always shows for everyone */}
       <Route path="/" component={Landing} />
