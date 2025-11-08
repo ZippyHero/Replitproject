@@ -10,6 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -203,6 +204,14 @@ function GalleryItem({ file, onDelete, onToggleVisibility, onEdit }: any) {
           <Button
             size="sm"
             variant="secondary"
+            onClick={() => onEdit(file)}
+            data-testid={`edit-file-${file.id}`}
+          >
+            <Edit className="w-4 h-4" />
+          </Button>
+          <Button
+            size="sm"
+            variant="secondary"
             onClick={() => onToggleVisibility(file.id, !file.isPublic)}
             data-testid={`toggle-visibility-${file.id}`}
           >
@@ -258,6 +267,10 @@ export default function ProfilePage() {
   const [showUploader, setShowUploader] = useState(false);
   const [filterCategory, setFilterCategory] = useState<string>("all");
   const [filterVisibility, setFilterVisibility] = useState<string>("all");
+  const [editingFile, setEditingFile] = useState<any>(null);
+  const [editTitle, setEditTitle] = useState("");
+  const [editDescription, setEditDescription] = useState("");
+  const [editCategory, setEditCategory] = useState("");
   const queryClient = useQueryClient();
 
   useEffect(() => {
@@ -368,6 +381,65 @@ export default function ProfilePage() {
       });
     }
   });
+
+  // Edit file mutation
+  const editFileMutation = useMutation({
+    mutationFn: async (fileData: { fileId: string, title: string, description: string, category: string }) => {
+      const response = await fetch(`/api/portfolios/${portfolio.id}/files/${fileData.fileId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: fileData.title,
+          description: fileData.description,
+          category: fileData.category
+        })
+      });
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Failed to update file');
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({ title: "Artwork updated successfully!" });
+      setEditingFile(null);
+      refetchFiles();
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error updating artwork",
+        description: error.message,
+        variant: "destructive"
+      });
+    }
+  });
+
+  // Handle edit dialog open
+  const handleEditFile = (file: any) => {
+    setEditingFile(file);
+    setEditTitle(file.title || "");
+    setEditDescription(file.description || "");
+    setEditCategory(file.category || "digital_art");
+  };
+
+  // Handle edit save
+  const handleSaveEdit = () => {
+    if (!editingFile || !editTitle.trim()) {
+      toast({
+        title: "Title required",
+        description: "Please enter a title for your artwork",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    editFileMutation.mutate({
+      fileId: editingFile.id,
+      title: editTitle,
+      description: editDescription,
+      category: editCategory
+    });
+  };
 
   if (isLoading) {
     return (
@@ -620,7 +692,7 @@ export default function ProfilePage() {
                     onToggleVisibility={(id: string, isPublic: boolean) => 
                       toggleVisibilityMutation.mutate({ fileId: id, isPublic })
                     }
-                    onEdit={(file: any) => {}}
+                    onEdit={handleEditFile}
                   />
                 ))}
               </div>
@@ -677,6 +749,84 @@ export default function ProfilePage() {
           </div>
         </div>
       </main>
+
+      {/* Edit Dialog */}
+      <Dialog open={!!editingFile} onOpenChange={(open) => !open && setEditingFile(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center space-x-2">
+              <Edit className="w-5 h-5" />
+              <span>Edit Artwork</span>
+            </DialogTitle>
+            <DialogDescription>
+              Update the details of your artwork
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="edit-title">Title *</Label>
+              <Input
+                id="edit-title"
+                value={editTitle}
+                onChange={(e) => setEditTitle(e.target.value)}
+                placeholder="Enter artwork title"
+                data-testid="input-edit-title"
+              />
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="edit-description">Description</Label>
+              <Textarea
+                id="edit-description"
+                value={editDescription}
+                onChange={(e) => setEditDescription(e.target.value)}
+                placeholder="Describe your artwork..."
+                className="min-h-[100px]"
+                data-testid="textarea-edit-description"
+              />
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="edit-category">Category</Label>
+              <Select value={editCategory} onValueChange={setEditCategory}>
+                <SelectTrigger id="edit-category" data-testid="select-edit-category">
+                  <SelectValue placeholder="Select category" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="digital_art">Digital Art</SelectItem>
+                  <SelectItem value="traditional_art">Traditional Art</SelectItem>
+                  <SelectItem value="photography">Photography</SelectItem>
+                  <SelectItem value="3d_modeling">3D Modeling</SelectItem>
+                  <SelectItem value="animation">Animation</SelectItem>
+                  <SelectItem value="graphic_design">Graphic Design</SelectItem>
+                  <SelectItem value="illustration">Illustration</SelectItem>
+                  <SelectItem value="music">Music</SelectItem>
+                  <SelectItem value="video">Video</SelectItem>
+                  <SelectItem value="other">Other</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          
+          <div className="flex justify-end space-x-3">
+            <Button
+              variant="outline"
+              onClick={() => setEditingFile(null)}
+              data-testid="button-cancel-edit"
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleSaveEdit}
+              disabled={editFileMutation.isPending || !editTitle.trim()}
+              data-testid="button-save-edit"
+            >
+              {editFileMutation.isPending ? "Saving..." : "Save Changes"}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Upload Dialog */}
       {showUploader && portfolio && (
