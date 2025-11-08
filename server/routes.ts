@@ -1321,7 +1321,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Simple demo login that always works
-  app.post('/api/demo-login', (req, res) => {
+  app.post('/api/demo-login', async (req, res) => {
     try {
       const { userType = 'client', userKey } = req.body;
       
@@ -1343,16 +1343,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
         };
       }
       
+      // Ensure demo user exists in database
+      await storage.upsertUser({
+        id: demoUser.id,
+        email: demoUser.email,
+        firstName: demoUser.firstName,
+        lastName: demoUser.lastName,
+        userTypes: demoUser.userTypes,
+        role: demoUser.role,
+        isVerified: demoUser.isVerified
+      });
+      
       // Set session
       (req.session as any).user = demoUser;
       res.json({ user: demoUser });
     } catch (error) {
+      console.error('Demo login error:', error);
       res.status(500).json({ message: 'Demo login failed' });
     }
   });
 
   // Simple admin login 
-  app.post('/api/create-admin', (req, res) => {
+  app.post('/api/create-admin', async (req, res) => {
     try {
       const adminUser = {
         id: 'demo-admin',
@@ -1364,9 +1376,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
         isVerified: true,
       };
       
+      // Ensure admin user exists in database
+      await storage.upsertUser({
+        id: adminUser.id,
+        email: adminUser.email,
+        firstName: adminUser.firstName,
+        lastName: adminUser.lastName,
+        userTypes: adminUser.userTypes,
+        role: adminUser.role,
+        isVerified: adminUser.isVerified
+      });
+      
       (req.session as any).user = adminUser;
       res.json({ user: adminUser });
     } catch (error) {
+      console.error('Admin creation error:', error);
       res.status(500).json({ message: 'Admin creation failed' });
     }
   });
