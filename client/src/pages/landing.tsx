@@ -1,11 +1,12 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import Navigation from "@/components/navigation";
 import AIAssistant from "@/components/ai-assistant";
 import { Helmet } from "react-helmet-async";
-import { ArrowRight, RefreshCw } from "lucide-react";
+import { ArrowRight, RefreshCw, Image, ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "wouter";
+import { useQuery } from "@tanstack/react-query";
 
 // All creative jobs from the Learn page
 const allJobs = [
@@ -63,9 +64,39 @@ const allJobs = [
   "Metaverse Content Creator", "Interactive Media Artist"
 ];
 
+interface GalleryFile {
+  id: number;
+  userId: string;
+  fileName: string;
+  fileUrl: string;
+  fileType: string;
+  title?: string;
+  description?: string;
+  category?: string;
+  artistName?: string;
+}
+
 export default function Landing() {
   const [currentJob, setCurrentJob] = useState("");
   const [isAnimating, setIsAnimating] = useState(false);
+  const [currentSlide, setCurrentSlide] = useState(0);
+
+  // Fetch public gallery items
+  const { data: galleryData } = useQuery<{ files: GalleryFile[] }>({
+    queryKey: ['/api/gallery/public'],
+  });
+
+  // Get random gallery items (shuffle and pick 4)
+  const displayedArtwork = useMemo(() => {
+    if (!galleryData?.files?.length) return [];
+    // Filter for image files only
+    const imageFiles = galleryData.files.filter(file => 
+      file.fileType?.startsWith('image/')
+    );
+    // Shuffle and take up to 4
+    const shuffled = [...imageFiles].sort(() => Math.random() - 0.5);
+    return shuffled.slice(0, 4);
+  }, [galleryData]);
 
   // Pick a random job on initial load
   useEffect(() => {
@@ -77,6 +108,14 @@ export default function Landing() {
     const randomIndex = Math.floor(Math.random() * allJobs.length);
     setCurrentJob(allJobs[randomIndex]);
     setTimeout(() => setIsAnimating(false), 300);
+  };
+
+  const nextSlide = () => {
+    setCurrentSlide((prev) => (prev + 1) % Math.max(displayedArtwork.length, 1));
+  };
+
+  const prevSlide = () => {
+    setCurrentSlide((prev) => (prev - 1 + displayedArtwork.length) % Math.max(displayedArtwork.length, 1));
   };
 
   // Create the URL-friendly job slug
@@ -93,9 +132,10 @@ export default function Landing() {
       <AIAssistant />
       <Navigation />
 
-      {/* Main Content - Centered Box */}
-      <main className="flex items-center justify-center min-h-[calc(100vh-80px)] px-4">
-        <Card className="max-w-2xl w-full bg-white/10 backdrop-blur-lg border-white/20 shadow-2xl p-8 md:p-12 text-center">
+      {/* Main Content */}
+      <main className="flex flex-col items-center justify-center px-4 py-12">
+        {/* Career Discovery Box */}
+        <Card className="max-w-2xl w-full bg-white/10 backdrop-blur-lg border-white/20 shadow-2xl p-8 md:p-12 text-center mb-12">
           <div className="space-y-8">
             {/* Main Question */}
             <div className="space-y-4">
@@ -169,10 +209,156 @@ export default function Landing() {
             </div>
           </div>
         </Card>
+
+        {/* Gallery Section */}
+        {displayedArtwork.length > 0 && (
+          <div className="w-full max-w-6xl">
+            <div className="text-center mb-8">
+              <h2 className="text-2xl md:text-3xl font-bold text-white mb-2">
+                Featured Artwork
+              </h2>
+              <p className="text-white/60">
+                Discover amazing work from our creative community
+              </p>
+            </div>
+
+            {/* Desktop Grid View */}
+            <div className="hidden md:grid grid-cols-4 gap-4">
+              {displayedArtwork.map((artwork, index) => (
+                <Link key={artwork.id} href="/portfolio">
+                  <div 
+                    className="group relative aspect-square rounded-xl overflow-hidden bg-white/5 border border-white/10 hover:border-white/30 transition-all cursor-pointer"
+                    data-testid={`gallery-item-${index}`}
+                  >
+                    <img
+                      src={artwork.fileUrl}
+                      alt={artwork.title || artwork.fileName}
+                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
+                      <div className="absolute bottom-0 left-0 right-0 p-4">
+                        <p className="text-white font-medium truncate">
+                          {artwork.title || 'Untitled'}
+                        </p>
+                        {artwork.artistName && (
+                          <p className="text-white/70 text-sm truncate">
+                            by {artwork.artistName}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+
+            {/* Mobile Carousel View */}
+            <div className="md:hidden relative">
+              <div className="overflow-hidden rounded-xl">
+                {displayedArtwork[currentSlide] && (
+                  <Link href="/portfolio">
+                    <div 
+                      className="relative aspect-square bg-white/5 border border-white/10"
+                      data-testid="gallery-carousel"
+                    >
+                      <img
+                        src={displayedArtwork[currentSlide].fileUrl}
+                        alt={displayedArtwork[currentSlide].title || displayedArtwork[currentSlide].fileName}
+                        className="w-full h-full object-cover"
+                      />
+                      <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/80 to-transparent">
+                        <p className="text-white font-medium">
+                          {displayedArtwork[currentSlide].title || 'Untitled'}
+                        </p>
+                        {displayedArtwork[currentSlide].artistName && (
+                          <p className="text-white/70 text-sm">
+                            by {displayedArtwork[currentSlide].artistName}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </Link>
+                )}
+              </div>
+
+              {/* Carousel Controls */}
+              {displayedArtwork.length > 1 && (
+                <>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={prevSlide}
+                    className="absolute left-2 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white rounded-full"
+                    data-testid="carousel-prev"
+                  >
+                    <ChevronLeft className="h-6 w-6" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={nextSlide}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white rounded-full"
+                    data-testid="carousel-next"
+                  >
+                    <ChevronRight className="h-6 w-6" />
+                  </Button>
+
+                  {/* Dots Indicator */}
+                  <div className="flex justify-center gap-2 mt-4">
+                    {displayedArtwork.map((_, index) => (
+                      <button
+                        key={index}
+                        onClick={() => setCurrentSlide(index)}
+                        className={`w-2 h-2 rounded-full transition-all ${
+                          index === currentSlide ? 'bg-white w-4' : 'bg-white/40'
+                        }`}
+                        data-testid={`carousel-dot-${index}`}
+                      />
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+
+            {/* View Gallery Link */}
+            <div className="text-center mt-8">
+              <Link href="/portfolio">
+                <Button 
+                  variant="outline"
+                  className="bg-transparent border-white/30 text-white hover:bg-white/10"
+                  data-testid="view-gallery-button"
+                >
+                  <Image className="w-4 h-4 mr-2" />
+                  View Full Gallery
+                </Button>
+              </Link>
+            </div>
+          </div>
+        )}
+
+        {/* Empty Gallery State */}
+        {displayedArtwork.length === 0 && (
+          <div className="w-full max-w-2xl text-center">
+            <div className="bg-white/5 border border-white/10 rounded-xl p-8">
+              <Image className="w-12 h-12 mx-auto mb-4 text-white/40" />
+              <h3 className="text-xl font-semibold text-white mb-2">
+                Gallery Coming Soon
+              </h3>
+              <p className="text-white/60 mb-4">
+                Be the first to share your artwork with the community!
+              </p>
+              <Link href="/home">
+                <Button className="bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white">
+                  Upload Your Art
+                </Button>
+              </Link>
+            </div>
+          </div>
+        )}
       </main>
 
-      {/* Subtle Footer */}
-      <footer className="absolute bottom-0 left-0 right-0 py-4 text-center">
+      {/* Footer */}
+      <footer className="py-8 text-center">
         <p className="text-white/30 text-sm">
           ArtConnect - Helping artists find jobs & teaching the world about creative careers
         </p>
