@@ -240,7 +240,7 @@ export default function BrowseJobs() {
                   <JobCard 
                     key={job.id} 
                     job={job} 
-                    userType={user?.userType}
+                    userType={user?.userTypes?.[0]}
                     data-testid={`job-card-${index}`}
                   />
                 ))}

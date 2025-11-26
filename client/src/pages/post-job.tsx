@@ -68,12 +68,12 @@ export default function PostJob() {
 
   // Set default post type based on user type
   useEffect(() => {
-    if (user?.userType === 'client') {
+    if (user?.userTypes?.includes('client')) {
       setPostType('commission');
-    } else if (user?.userType === 'employer') {
+    } else if (user?.userTypes?.includes('employer')) {
       setPostType('job');
     }
-  }, [user?.userType]);
+  }, [user?.userTypes]);
 
   const {
     register: registerJob,
