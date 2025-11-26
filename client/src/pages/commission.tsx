@@ -136,7 +136,7 @@ export default function Commission() {
   // Fetch user's own commissions (for My Commissions tab)
   const { data: myCommissionsData, isLoading: myCommissionsLoading, isError: myCommissionsError } = useQuery<Commission[]>({
     queryKey: ['/api/commissions/my/client'],
-    enabled: isAuthenticated && user?.userType === 'client',
+    enabled: isAuthenticated && user?.userTypes?.includes('client'),
   });
 
   const myCommissions = myCommissionsData || [];
@@ -330,7 +330,7 @@ export default function Commission() {
               >
                 Browse Commissions
               </button>
-              {isAuthenticated && user?.userType === 'client' && (
+              {isAuthenticated && user?.userTypes?.includes('client') && (
                 <>
                   <button
                     onClick={() => setActiveTab('my-commissions')}
@@ -365,7 +365,7 @@ export default function Commission() {
         {activeTab === 'browse' ? (
           <>
             {/* Info banner for non-client users */}
-            {isAuthenticated && user?.userType !== 'client' && (
+            {isAuthenticated && !user?.userTypes?.includes('client') && (
               <Card className="mb-6 border-purple-200 bg-purple-50 dark:bg-purple-900/10" data-testid="non-client-info">
                 <CardContent className="p-4">
                   <p className="text-sm text-purple-900 dark:text-purple-100">
@@ -559,7 +559,7 @@ export default function Commission() {
                             </Button>
                           </>
                         )}
-                        {isAuthenticated && user?.userType === 'artist' && user?.id !== commission.clientId && (
+                        {isAuthenticated && user?.userTypes?.includes('artist') && user?.id !== commission.clientId && (
                           <Button size="sm" data-testid="apply-commission">
                             Apply Now
                           </Button>
@@ -972,7 +972,7 @@ export default function Commission() {
                 )}
               </div>
 
-              {isAuthenticated && user?.userType === 'artist' && user?.id !== selectedCommission.clientId && (
+              {isAuthenticated && user?.userTypes?.includes('artist') && user?.id !== selectedCommission.clientId && (
                 <Button className="w-full" size="lg" data-testid="apply-commission-modal">
                   Apply for This Commission
                 </Button>
