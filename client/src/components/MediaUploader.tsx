@@ -78,7 +78,7 @@ export function MediaUploader({ portfolioId, onClose, onUploadComplete }: MediaU
         title: file.name.split('.')[0], // Remove extension
         description: '',
         category: getFileCategory(file.type),
-        isPublic: true,
+        isPublic: false,
         preview: file.type.startsWith('image/') ? URL.createObjectURL(file) : undefined
       };
 
