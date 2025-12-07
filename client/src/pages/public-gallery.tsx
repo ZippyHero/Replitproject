@@ -386,16 +386,29 @@ export default function PublicGallery() {
                 {filteredGalleryItems.map((item, index) => {
                   const IconComponent = getCategoryIcon(item.category);
                   const gradient = getCategoryGradient(item.category);
+                  const isImage = item.fileType?.startsWith('image/');
                   
                   return (
                     <div 
                       key={item.id}
-                      className={`aspect-square bg-gradient-to-br ${gradient} rounded-lg overflow-hidden cursor-pointer hover:scale-105 transition-transform duration-300 group relative`}
+                      className="aspect-square rounded-lg overflow-hidden cursor-pointer hover:scale-105 transition-transform duration-300 group relative"
                       data-testid={`gallery-item-${index}`}
                     >
+                      {/* Image Preview or Gradient Fallback */}
+                      {isImage ? (
+                        <img 
+                          src={item.fileUrl}
+                          alt={item.title || item.fileName}
+                          className="absolute inset-0 w-full h-full object-cover"
+                        />
+                      ) : (
+                        <div className={`absolute inset-0 bg-gradient-to-br ${gradient}`}></div>
+                      )}
+                      
+                      {/* Overlay for text readability */}
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/20 group-hover:from-black/80 transition-colors"></div>
+                      
                       <div className="h-full flex flex-col relative p-3">
-                        <div className="absolute inset-0 bg-black/10 group-hover:bg-black/5 transition-colors"></div>
-                        
                         {/* Price Badge */}
                         {item.price && !item.isSold && (
                           <div className="absolute top-2 left-2 z-20">
@@ -427,17 +440,17 @@ export default function PublicGallery() {
                           </button>
                         </div>
 
-                        {/* Main Content */}
-                        <div className="flex-1 flex items-center justify-center text-center text-white relative z-10">
-                          <div>
-                            <IconComponent className="w-8 h-8 mx-auto mb-2 text-white/90" />
-                            <p className="text-xs font-medium truncate px-1" data-testid={`text-title-${item.id}`}>
-                              {item.title || item.fileName}
-                            </p>
-                            <p className="text-xs text-white/70 truncate px-1 mt-1" data-testid={`text-artist-${item.id}`}>
-                              {item.artistName}
-                            </p>
-                          </div>
+                        {/* Spacer to push content to bottom */}
+                        <div className="flex-1"></div>
+                        
+                        {/* Main Content - positioned at bottom */}
+                        <div className="text-white relative z-10">
+                          <p className="text-sm font-medium truncate" data-testid={`text-title-${item.id}`}>
+                            {item.title || item.fileName}
+                          </p>
+                          <p className="text-xs text-white/70 truncate mt-1" data-testid={`text-artist-${item.id}`}>
+                            by {item.artistName}
+                          </p>
                         </div>
 
                         {/* Engagement Stats and Buy Button */}
