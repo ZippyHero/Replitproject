@@ -214,8 +214,9 @@ function GalleryItem({ file, onDelete, onToggleVisibility, onEdit }: any) {
             variant="secondary"
             onClick={() => onToggleVisibility(file.id, !file.isPublic)}
             data-testid={`toggle-visibility-${file.id}`}
+            title={file.isPublic ? "Make Private" : "Make Public"}
           >
-            {file.isPublic ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            {file.isPublic ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
           </Button>
           <Button
             size="sm"
