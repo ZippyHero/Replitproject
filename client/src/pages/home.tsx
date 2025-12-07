@@ -73,8 +73,8 @@ function RoleManager() {
 
     setIsUpdating(true);
     try {
-      const response = await fetch('/api/user/update-roles', {
-        method: 'POST',
+      const response = await fetch('/api/user/role', {
+        method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ userTypes: selectedRoles })
       });
