@@ -169,8 +169,8 @@ function GalleryItem({ file, onDelete, onToggleVisibility, onEdit }: any) {
     return FileText;
   };
 
-  const FileIcon = getFileIcon(file.mimeType);
-  const isImage = file.mimeType?.startsWith('image/');
+  const FileIcon = getFileIcon(file.fileType);
+  const isImage = file.fileType?.startsWith('image/');
 
   return (
     <div className="group relative bg-white rounded-lg overflow-hidden border border-gray-200 hover:shadow-lg transition-all">
@@ -178,8 +178,8 @@ function GalleryItem({ file, onDelete, onToggleVisibility, onEdit }: any) {
       <div className="aspect-square bg-gray-100 relative overflow-hidden">
         {isImage ? (
           <img 
-            src={file.url} 
-            alt={file.title}
+            src={file.fileUrl} 
+            alt={file.title || file.fileName}
             className="w-full h-full object-cover"
           />
         ) : (
@@ -220,7 +220,7 @@ function GalleryItem({ file, onDelete, onToggleVisibility, onEdit }: any) {
           <Button
             size="sm"
             variant="secondary"
-            onClick={() => window.open(file.url, '_blank')}
+            onClick={() => window.open(file.fileUrl, '_blank')}
             data-testid={`view-file-${file.id}`}
           >
             <Download className="w-4 h-4" />
