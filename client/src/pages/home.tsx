@@ -252,7 +252,7 @@ function GalleryItem({ file, onDelete, onToggleVisibility, onEdit }: any) {
             {file.category?.replace('_', ' ')}
           </Badge>
           <span className="text-xs text-gray-500">
-            {new Date(file.createdAt).toLocaleDateString()}
+            {file.uploadedAt ? new Date(file.uploadedAt).toLocaleDateString() : ''}
           </span>
         </div>
       </div>
