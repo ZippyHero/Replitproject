@@ -46,6 +46,10 @@ export interface IStorage {
   deleteUnverifiedUsers(olderThanDate: Date): Promise<User[]>;
   getUnverifiedUsers(olderThanDate: Date): Promise<User[]>;
   deleteUserByEmail(email: string): Promise<User | undefined>;
+  getAllUsers(): Promise<User[]>;
+  adminUpdateUser(id: string, updates: Partial<User>): Promise<User | undefined>;
+  adminDeleteUser(id: string): Promise<User | undefined>;
+  getStats(): Promise<{ users: number; portfolios: number; files: number; jobs: number; commissions: number; forumPosts: number }>;
   
   // Artist profile operations
   createArtistProfile(profile: InsertArtistProfile): Promise<ArtistProfile>;
@@ -183,6 +187,45 @@ export class DatabaseStorage implements IStorage {
       .where(eq(users.email, email))
       .returning();
     return deletedUser;
+  }
+
+  async getAllUsers(): Promise<User[]> {
+    return await db.select().from(users).orderBy(desc(users.createdAt));
+  }
+
+  async adminUpdateUser(id: string, updates: Partial<User>): Promise<User | undefined> {
+    const [user] = await db
+      .update(users)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(users.id, id))
+      .returning();
+    return user;
+  }
+
+  async adminDeleteUser(id: string): Promise<User | undefined> {
+    const [deletedUser] = await db
+      .delete(users)
+      .where(eq(users.id, id))
+      .returning();
+    return deletedUser;
+  }
+
+  async getStats(): Promise<{ users: number; portfolios: number; files: number; jobs: number; commissions: number; forumPosts: number }> {
+    const [userCount] = await db.select({ count: sql<number>`count(*)` }).from(users);
+    const [portfolioCount] = await db.select({ count: sql<number>`count(*)` }).from(portfolios);
+    const [fileCount] = await db.select({ count: sql<number>`count(*)` }).from(portfolioFiles);
+    const [jobCount] = await db.select({ count: sql<number>`count(*)` }).from(jobs);
+    const [commissionCount] = await db.select({ count: sql<number>`count(*)` }).from(commissions);
+    const [forumPostCount] = await db.select({ count: sql<number>`count(*)` }).from(forumPosts);
+    
+    return {
+      users: Number(userCount.count),
+      portfolios: Number(portfolioCount.count),
+      files: Number(fileCount.count),
+      jobs: Number(jobCount.count),
+      commissions: Number(commissionCount.count),
+      forumPosts: Number(forumPostCount.count)
+    };
   }
 
   async upsertUser(userData: UpsertUser): Promise<User> {
