@@ -465,6 +465,39 @@ export default function JobDetailPage() {
           </Card>
         </div>
 
+        {/* Source Reference */}
+        {jobDetail.source && (
+          <Card className="mb-6 bg-blue-50 border-blue-200">
+            <CardContent className="p-4">
+              <div className="flex items-start space-x-3">
+                <div className="flex-shrink-0">
+                  <CheckCircle2 className="w-5 h-5 text-blue-600 mt-0.5" />
+                </div>
+                <div className="text-sm">
+                  <p className="font-medium text-blue-900">Data Source & Reference</p>
+                  <p className="text-blue-700 mt-1">
+                    Statistics sourced from: <span className="font-medium">{jobDetail.source}</span>
+                    {jobDetail.lastUpdated && (
+                      <span className="ml-2 text-blue-600">• Last updated: {jobDetail.lastUpdated}</span>
+                    )}
+                  </p>
+                  {jobDetail.sourceUrl && (
+                    <a 
+                      href={jobDetail.sourceUrl} 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="text-blue-600 hover:text-blue-800 underline mt-1 inline-block"
+                      data-testid="source-link"
+                    >
+                      View official source →
+                    </a>
+                  )}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         {/* Action Buttons */}
         <Card>
           <CardContent className="p-6">
