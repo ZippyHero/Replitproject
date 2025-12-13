@@ -664,7 +664,7 @@ export default function Jobs() {
                                     <DollarSign className="w-4 h-4 mr-1" />
                                     {job.budget 
                                       ? formatBudget(job.budget)
-                                      : formatSalary(job.salaryMin, job.salaryMax, job.jobType)
+                                      : formatSalary(job.salaryMin ?? 0, job.salaryMax ?? 0, job.jobType)
                                     }
                                   </span>
                                 )}
@@ -709,7 +709,7 @@ export default function Jobs() {
                                   </span>
                                   <span className="flex items-center" data-testid={`job-posted-${index}`}>
                                     <Calendar className="w-4 h-4 mr-1" />
-                                    Posted {new Date(job.createdAt || job.postedDate).toLocaleDateString()}
+                                    Posted {new Date(job.createdAt || job.postedDate || new Date()).toLocaleDateString()}
                                   </span>
                                 </div>
                                 {user?.userTypes?.includes('artist') ? (
@@ -903,7 +903,7 @@ export default function Jobs() {
                         </div>
                         <div className="flex items-center gap-2">
                           <MessageSquare className="w-4 h-4 text-purple-500" />
-                          <span>{commission.applications || 0} applications</span>
+                          <span>0 applications</span>
                         </div>
                         <div className="flex items-center gap-2">
                           <MapPin className="w-4 h-4 text-orange-500" />
@@ -914,7 +914,7 @@ export default function Jobs() {
                       <div className="flex items-center justify-between pt-4 border-t">
                         <div>
                           <p className="text-sm text-neutral-500">Posted by {commission.clientName}</p>
-                          <p className="text-xs text-neutral-400">{new Date(commission.createdAt).toLocaleDateString()}</p>
+                          <p className="text-xs text-neutral-400">{new Date(commission.createdAt || new Date()).toLocaleDateString()}</p>
                         </div>
                         <Button 
                           variant="outline" 
