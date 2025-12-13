@@ -10,6 +10,7 @@ import {
   commissions,
   messages,
   forumPosts,
+  pageContent,
   type User,
   type UpsertUser,
   type ArtistProfile,
@@ -32,6 +33,8 @@ import {
   type InsertMessage,
   type ForumPost,
   type InsertForumPost,
+  type PageContent,
+  type InsertPageContent,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, or, ilike, sql } from "drizzle-orm";
@@ -126,6 +129,12 @@ export interface IStorage {
   getForumPosts(category?: string, limit?: number, offset?: number): Promise<ForumPost[]>;
   getForumPost(id: string): Promise<ForumPost | undefined>;
   getUserForumPosts(userId: string): Promise<ForumPost[]>;
+  
+  // Page content operations
+  getPageContent(pageSlug: string): Promise<PageContent[]>;
+  getPageContentSection(pageSlug: string, sectionKey: string): Promise<PageContent | undefined>;
+  upsertPageContent(content: InsertPageContent): Promise<PageContent>;
+  deletePageContent(pageSlug: string, sectionKey: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1080,6 +1089,64 @@ export class DatabaseStorage implements IStorage {
       .from(forumPosts)
       .where(eq(forumPosts.userId, userId))
       .orderBy(desc(forumPosts.createdAt));
+  }
+
+  // Page content operations
+  async getPageContent(pageSlug: string): Promise<PageContent[]> {
+    return await db
+      .select()
+      .from(pageContent)
+      .where(eq(pageContent.pageSlug, pageSlug))
+      .orderBy(pageContent.sectionKey);
+  }
+
+  async getPageContentSection(pageSlug: string, sectionKey: string): Promise<PageContent | undefined> {
+    const [content] = await db
+      .select()
+      .from(pageContent)
+      .where(
+        and(
+          eq(pageContent.pageSlug, pageSlug),
+          eq(pageContent.sectionKey, sectionKey)
+        )
+      );
+    return content;
+  }
+
+  async upsertPageContent(content: InsertPageContent): Promise<PageContent> {
+    const existing = await this.getPageContentSection(content.pageSlug, content.sectionKey);
+    
+    if (existing) {
+      const [updated] = await db
+        .update(pageContent)
+        .set({
+          content: content.content,
+          contentType: content.contentType,
+          isAdminOnly: content.isAdminOnly,
+          lastEditedBy: content.lastEditedBy,
+          updatedAt: new Date(),
+        })
+        .where(eq(pageContent.id, existing.id))
+        .returning();
+      return updated;
+    } else {
+      const [newContent] = await db
+        .insert(pageContent)
+        .values(content)
+        .returning();
+      return newContent;
+    }
+  }
+
+  async deletePageContent(pageSlug: string, sectionKey: string): Promise<void> {
+    await db
+      .delete(pageContent)
+      .where(
+        and(
+          eq(pageContent.pageSlug, pageSlug),
+          eq(pageContent.sectionKey, sectionKey)
+        )
+      );
   }
 }
 
