@@ -83,15 +83,15 @@ export default function Landing() {
   const [rotatingIndex, setRotatingIndex] = useState(0);
 
   // Fetch public gallery items
-  const { data: galleryData } = useQuery<{ files: GalleryFile[] }>({
+  const { data: galleryData } = useQuery<GalleryFile[]>({
     queryKey: ['/api/gallery/public'],
   });
 
   // Get random gallery items (shuffle and pick 4)
   const displayedArtwork = useMemo(() => {
-    if (!galleryData?.files?.length) return [];
+    if (!galleryData?.length) return [];
     // Filter for image files only
-    const imageFiles = galleryData.files.filter(file => 
+    const imageFiles = galleryData.filter(file => 
       file.fileType?.startsWith('image/')
     );
     // Shuffle and take up to 4
