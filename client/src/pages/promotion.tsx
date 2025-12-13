@@ -8,6 +8,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import Navigation from "@/components/navigation";
 import AIAssistant from "@/components/ai-assistant";
+import { EditableContent, useCanEditPage } from "@/components/EditableContent";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { ForumPost } from "@shared/schema";
@@ -54,6 +55,7 @@ import { Link } from "wouter";
 export default function Forum() {
   const { isAuthenticated, user } = useAuth();
   const { toast } = useToast();
+  const canEdit = useCanEditPage("forum", user?.role);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [createPostOpen, setCreatePostOpen] = useState(false);
@@ -233,13 +235,23 @@ export default function Forum() {
             <MessageSquare className="w-4 h-4 mr-1" />
             Community Forum
           </Badge>
-          <h1 className="text-4xl lg:text-5xl font-inter font-bold text-neutral-800 leading-tight mb-6" data-testid="forum-title">
-            Connect with the
-            <span className="text-primary block">Creative Community</span>
-          </h1>
-          <p className="text-xl text-neutral-600 mb-8 leading-relaxed max-w-3xl mx-auto" data-testid="forum-description">
-            Share your work, get feedback, learn new techniques, and connect with fellow artists in our vibrant community forum.
-          </p>
+          <EditableContent
+            pageSlug="forum"
+            sectionKey="hero_title"
+            defaultContent="Connect with the Creative Community"
+            as="h1"
+            className="text-4xl lg:text-5xl font-inter font-bold text-neutral-800 leading-tight mb-6"
+            canEdit={canEdit}
+          />
+          <EditableContent
+            pageSlug="forum"
+            sectionKey="hero_description"
+            defaultContent="Share your work, get feedback, learn new techniques, and connect with fellow artists in our vibrant community forum."
+            as="p"
+            className="text-xl text-neutral-600 mb-8 leading-relaxed max-w-3xl mx-auto"
+            multiline={true}
+            canEdit={canEdit}
+          />
           {isAuthenticated ? (
             <Button size="lg" onClick={() => setCreatePostOpen(true)} data-testid="create-post-button">
               <Plus className="w-4 h-4 mr-2" />

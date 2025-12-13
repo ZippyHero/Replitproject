@@ -4,6 +4,7 @@ import { useToast } from "@/hooks/use-toast";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import Navigation from "@/components/navigation";
 import AIAssistant from "@/components/ai-assistant";
+import { EditableContent, useCanEditPage } from "@/components/EditableContent";
 import JobCard from "@/components/job-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,6 +17,7 @@ import type { Job } from "@shared/schema";
 export default function BrowseJobs() {
   const { user, isAuthenticated, isLoading } = useAuth();
   const { toast } = useToast();
+  const canEdit = useCanEditPage("opportunities", user?.role);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedJobType, setSelectedJobType] = useState("all");
   const [selectedLocation, setSelectedLocation] = useState("all");
@@ -123,12 +125,23 @@ export default function BrowseJobs() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <div className="mb-8" data-testid="page-header">
-          <h1 className="text-3xl font-inter font-bold text-neutral-800 mb-2" data-testid="page-title">
-            Browse Jobs
-          </h1>
-          <p className="text-lg text-neutral-600" data-testid="page-subtitle">
-            Find your next creative opportunity
-          </p>
+          <EditableContent
+            pageSlug="opportunities"
+            sectionKey="hero_title"
+            defaultContent="Browse Jobs"
+            as="h1"
+            className="text-3xl font-inter font-bold text-neutral-800 mb-2"
+            canEdit={canEdit}
+          />
+          <EditableContent
+            pageSlug="opportunities"
+            sectionKey="hero_description"
+            defaultContent="Find your next creative opportunity"
+            as="p"
+            className="text-lg text-neutral-600"
+            multiline={true}
+            canEdit={canEdit}
+          />
         </div>
 
         {/* Search and Filters */}

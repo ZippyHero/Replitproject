@@ -7,12 +7,14 @@ import { useAuth } from "@/hooks/useAuth";
 import { Helmet } from "react-helmet-async";
 import Navigation from "@/components/navigation";
 import AIAssistant from "@/components/ai-assistant";
-import { Shield, Users, Heart, Target, Zap, Globe, Search, Play } from "lucide-react";
+import { EditableContent, useCanEditPage } from "@/components/EditableContent";
+import { Shield, Users, Heart, Target, Zap, Globe, Search, Play, Pencil } from "lucide-react";
 import { Link, useLocation } from "wouter";
 
 export default function About() {
   const { isAuthenticated, user } = useAuth();
   const [, setLocation] = useLocation();
+  const canEdit = useCanEditPage("about", user?.role);
   
   const handleGetStarted = async () => {
     setLocation("/");
@@ -84,14 +86,23 @@ export default function About() {
               <Target className="w-4 h-4 mr-1" />
               Our Mission
             </Badge>
-            <h1 className="text-4xl lg:text-6xl font-inter font-bold text-neutral-800 leading-tight mb-6" data-testid="about-title">
-              Empowering the 
-              <span className="text-primary block">Creative</span>
-              <span className="text-secondary block">Economy</span>
-            </h1>
-            <p className="text-xl text-neutral-600 mb-8 leading-relaxed max-w-3xl mx-auto" data-testid="about-description">
-              ArtConnect was founded with a simple belief: talented artists deserve meaningful opportunities, and great projects need skilled creatives. We're building the bridge between them.
-            </p>
+            <EditableContent
+              pageSlug="about"
+              sectionKey="hero_title"
+              defaultContent="Empowering the Creative Economy"
+              as="h1"
+              className="text-4xl lg:text-6xl font-inter font-bold text-neutral-800 leading-tight mb-6"
+              canEdit={canEdit}
+            />
+            <EditableContent
+              pageSlug="about"
+              sectionKey="hero_description"
+              defaultContent="ArtConnect was founded with a simple belief: talented artists deserve meaningful opportunities, and great projects need skilled creatives. We're building the bridge between them."
+              as="p"
+              className="text-xl text-neutral-600 mb-8 leading-relaxed max-w-3xl mx-auto"
+              multiline={true}
+              canEdit={canEdit}
+            />
             <Button asChild size="lg" data-testid="button-get-started-about">
               <Link href="/">Sign-up to Join Our Community</Link>
             </Button>

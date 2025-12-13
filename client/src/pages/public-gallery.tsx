@@ -8,6 +8,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import Navigation from "@/components/navigation";
 import AIAssistant from "@/components/ai-assistant";
+import { EditableContent, useCanEditPage } from "@/components/EditableContent";
 import { Link } from "wouter";
 import { Helmet } from "react-helmet-async";
 import { useAuth } from "@/hooks/useAuth";
@@ -113,6 +114,7 @@ const getCategoryIcon = (category: string) => {
 export default function PublicGallery() {
   const { isAuthenticated, user } = useAuth();
   const { addToCart, isInCart } = useCart();
+  const canEdit = useCanEditPage("gallery", user?.role);
 
   // Gallery tab state
   const [gallerySearch, setGallerySearch] = useState("");
@@ -292,12 +294,23 @@ export default function PublicGallery() {
       <div className="max-w-7xl mx-auto px-4 py-8">
         {/* Hero Section */}
         <div className="text-center mb-8">
-          <h1 className="text-5xl font-bold text-gray-900 mb-4" data-testid="heading-gallery">
-            Gallery - Discover Art & Artists
-          </h1>
-          <p className="text-xl text-gray-600" data-testid="text-gallery-subtitle">
-            Explore artwork, portfolios, and connect with creative talent
-          </p>
+          <EditableContent
+            pageSlug="gallery"
+            sectionKey="hero_title"
+            defaultContent="Gallery - Discover Art & Artists"
+            as="h1"
+            className="text-5xl font-bold text-gray-900 mb-4"
+            canEdit={canEdit}
+          />
+          <EditableContent
+            pageSlug="gallery"
+            sectionKey="hero_description"
+            defaultContent="Explore artwork, portfolios, and connect with creative talent"
+            as="p"
+            className="text-xl text-gray-600"
+            multiline={true}
+            canEdit={canEdit}
+          />
         </div>
 
         {/* Tabs */}

@@ -49,7 +49,8 @@ import {
   insertMessageSchema,
   insertForumPostSchema,
   updatePortfolioFileSchema,
-  metadataSchemaByCategory
+  metadataSchemaByCategory,
+  insertPageContentSchema
 } from "@shared/schema";
 
 import path from 'path';
@@ -2962,6 +2963,126 @@ Could you ask me something more specific about any of these creative career area
     } catch (error: any) {
       console.error('Subscription upgrade error:', error);
       res.status(500).json({ message: 'Failed to process subscription upgrade: ' + error.message });
+    }
+  });
+
+  // Page content API endpoints
+  // Get all content for a page (public)
+  app.get('/api/page-content/:pageSlug', async (req, res) => {
+    try {
+      const { pageSlug } = req.params;
+      const content = await storage.getPageContent(pageSlug);
+      res.json(content);
+    } catch (error) {
+      console.error('Error fetching page content:', error);
+      res.status(500).json({ message: 'Failed to fetch page content' });
+    }
+  });
+
+  // Get specific section content (public)
+  app.get('/api/page-content/:pageSlug/:sectionKey', async (req, res) => {
+    try {
+      const { pageSlug, sectionKey } = req.params;
+      const content = await storage.getPageContentSection(pageSlug, sectionKey);
+      if (!content) {
+        return res.status(404).json({ message: 'Content not found' });
+      }
+      res.json(content);
+    } catch (error) {
+      console.error('Error fetching page content section:', error);
+      res.status(500).json({ message: 'Failed to fetch page content section' });
+    }
+  });
+
+  // Update or create page content (requires authentication)
+  app.put('/api/page-content/:pageSlug/:sectionKey', isAuthenticated, async (req: any, res) => {
+    try {
+      const { pageSlug, sectionKey } = req.params;
+      const { content, contentType } = req.body;
+
+      // Get current user
+      const sessionUser = (req.session as any)?.user;
+      let userId: string;
+      let userRole: string;
+
+      if (sessionUser) {
+        userId = sessionUser.id;
+        userRole = sessionUser.role || 'user';
+      } else {
+        userId = req.user?.claims?.sub;
+        const user = await storage.getUser(userId);
+        userRole = user?.role || 'user';
+      }
+
+      if (!userId) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+
+      // Check if section exists and is admin-only
+      const existingContent = await storage.getPageContentSection(pageSlug, sectionKey);
+      
+      // Admin-only pages: about, landing
+      const adminOnlyPages = ['about', 'landing'];
+      const isAdminOnlyPage = adminOnlyPages.includes(pageSlug);
+      const isAdminOnlySection = existingContent?.isAdminOnly;
+      
+      // Check permissions
+      if ((isAdminOnlyPage || isAdminOnlySection) && userRole !== 'admin' && userRole !== 'moderator') {
+        return res.status(403).json({ message: 'Only admins can edit this content' });
+      }
+
+      // Validate content
+      if (!content || typeof content !== 'string') {
+        return res.status(400).json({ message: 'Content is required' });
+      }
+
+      const updatedContent = await storage.upsertPageContent({
+        pageSlug,
+        sectionKey,
+        content,
+        contentType: contentType || 'text',
+        isAdminOnly: isAdminOnlyPage || isAdminOnlySection || false,
+        lastEditedBy: userId,
+      });
+
+      res.json(updatedContent);
+    } catch (error) {
+      console.error('Error updating page content:', error);
+      res.status(500).json({ message: 'Failed to update page content' });
+    }
+  });
+
+  // Create new page content (admin only)
+  app.post('/api/page-content', isAdminOrModerator, async (req: any, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      const userId = sessionUser?.id || req.user?.claims?.sub;
+
+      const validated = insertPageContentSchema.parse({
+        ...req.body,
+        lastEditedBy: userId,
+      });
+
+      const content = await storage.upsertPageContent(validated);
+      res.status(201).json(content);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: 'Validation error', errors: error.errors });
+      }
+      console.error('Error creating page content:', error);
+      res.status(500).json({ message: 'Failed to create page content' });
+    }
+  });
+
+  // Delete page content (admin only)
+  app.delete('/api/page-content/:pageSlug/:sectionKey', isAdminOrModerator, async (req, res) => {
+    try {
+      const { pageSlug, sectionKey } = req.params;
+      await storage.deletePageContent(pageSlug, sectionKey);
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error deleting page content:', error);
+      res.status(500).json({ message: 'Failed to delete page content' });
     }
   });
 

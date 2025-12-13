@@ -2,6 +2,8 @@ import { useState, useMemo } from "react";
 import { Helmet } from "react-helmet-async";
 import Navigation from "@/components/navigation";
 import AIAssistant from "@/components/ai-assistant";
+import { EditableContent, useCanEditPage } from "@/components/EditableContent";
+import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -27,6 +29,8 @@ import {
 import { Link } from "wouter";
 
 export default function Learn() {
+  const { user } = useAuth();
+  const canEdit = useCanEditPage("learn", user?.role);
   const [careerSearchQuery, setCareerSearchQuery] = useState("");
   const [expandedFields, setExpandedFields] = useState<Set<number>>(new Set());
   const [editingField, setEditingField] = useState<number | null>(null);
@@ -194,12 +198,23 @@ export default function Learn() {
                 <Lightbulb className="w-5 h-5 text-purple-600 dark:text-purple-300" />
               </div>
               <div className="flex-1">
-                <h2 className="text-lg font-semibold text-neutral-800 dark:text-white mb-1">
-                  Discover Your Creative Path
-                </h2>
-                <p className="text-neutral-600 dark:text-neutral-300 text-sm mb-3">
-                  Explore diverse creative career opportunities and learn what it takes to succeed.
-                </p>
+                <EditableContent
+                  pageSlug="learn"
+                  sectionKey="hero_title"
+                  defaultContent="Discover Your Creative Path"
+                  as="h2"
+                  className="text-lg font-semibold text-neutral-800 dark:text-white mb-1"
+                  canEdit={canEdit}
+                />
+                <EditableContent
+                  pageSlug="learn"
+                  sectionKey="hero_description"
+                  defaultContent="Explore diverse creative career opportunities and learn what it takes to succeed."
+                  as="p"
+                  className="text-neutral-600 dark:text-neutral-300 text-sm mb-3"
+                  multiline={true}
+                  canEdit={canEdit}
+                />
                 <div className="flex flex-wrap gap-2 items-center">
                   <Badge variant="secondary" className="bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200 text-xs">Career Planning</Badge>
                   <Badge variant="secondary" className="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 text-xs">Skill Development</Badge>
