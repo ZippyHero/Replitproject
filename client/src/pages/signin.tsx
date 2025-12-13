@@ -274,17 +274,6 @@ export default function SignIn() {
                 <h3 className="text-sm font-medium text-gray-700 text-center">Quick Login</h3>
                 
                 <Button
-                  onClick={() => handleDemoLogin("client", "john")}
-                  disabled={isLoading}
-                  className="w-full bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white"
-                  data-testid="john-login-button"
-                >
-                  <Users className="w-4 h-4 mr-2" />
-                  Login as John Doe (Client)
-                  <ArrowRight className="w-4 h-4 ml-2" />
-                </Button>
-                
-                <Button
                   onClick={() => handleDemoLogin("client")}
                   disabled={isLoading}
                   className="w-full bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white"
