@@ -21,7 +21,9 @@ import {
   CheckCircle2,
   Briefcase,
   Users,
-  Clock
+  Clock,
+  Plus,
+  Lock
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { jobDatabase, findJobByTitle, type JobDetail } from "@shared/jobData";
@@ -70,11 +72,14 @@ export default function JobDetailPage() {
     }
   };
 
+  const isAdminOrModerator = user?.role === 'admin' || user?.role === 'moderator';
+  const canCreateJob = user && isAdminOrModerator;
+
   if (!jobDetail) {
     return (
       <div className="min-h-screen bg-neutral-50">
         <Navigation />
-        <div className="max-w-4xl mx-auto px-4 py-8">
+        <div className="max-w-4xl mx-auto px-4 py-8 space-y-6">
           <Card>
             <CardContent className="p-8 text-center">
               <h1 className="text-2xl font-bold text-neutral-800 mb-4">Job Not Found</h1>
@@ -83,6 +88,47 @@ export default function JobDetailPage() {
                 <ArrowLeft className="w-4 h-4 mr-2" />
                 Back to Explore Careers
               </Button>
+            </CardContent>
+          </Card>
+
+          {/* Create Job Box */}
+          <Card className="border-2 border-dashed border-purple-300 bg-purple-50">
+            <CardContent className="p-8 text-center">
+              <div className="flex justify-center mb-4">
+                {canCreateJob ? (
+                  <Plus className="w-12 h-12 text-purple-600" />
+                ) : (
+                  <Lock className="w-12 h-12 text-neutral-400" />
+                )}
+              </div>
+              <h2 className="text-xl font-bold text-neutral-800 mb-2">Don't see your Job?</h2>
+              <p className="text-neutral-600 mb-6">
+                {canCreateJob 
+                  ? "Help us grow our career database by adding this job with verified information."
+                  : user 
+                    ? "Only administrators can create new job entries. Contact an admin if you'd like this job added."
+                    : "Sign in as an administrator to create new job entries."}
+              </p>
+              {canCreateJob ? (
+                <Button 
+                  onClick={() => navigate(`/jobs/create?title=${encodeURIComponent(jobTitle)}`)}
+                  className="bg-purple-600 hover:bg-purple-700"
+                  data-testid="create-job-button"
+                >
+                  <Plus className="w-4 h-4 mr-2" />
+                  Create it here
+                </Button>
+              ) : (
+                <Button 
+                  variant="outline" 
+                  disabled
+                  className="cursor-not-allowed"
+                  data-testid="create-job-disabled"
+                >
+                  <Lock className="w-4 h-4 mr-2" />
+                  Admin Access Required
+                </Button>
+              )}
             </CardContent>
           </Card>
         </div>
@@ -118,7 +164,7 @@ export default function JobDetailPage() {
               </Badge>
             </div>
             
-            {user && (
+            {isAdminOrModerator && (
               <div className="flex space-x-2">
                 {!isEditing ? (
                   <Button onClick={() => setIsEditing(true)} data-testid="edit-button">

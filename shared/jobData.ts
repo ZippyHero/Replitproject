@@ -404,6 +404,11 @@ export const getAllJobTitles = (): string[] => {
   return Array.from(allTitles).sort();
 };
 
+// Get all job titles that have pages in the database
+export const getAvailableJobTitles = (): string[] => {
+  return Object.keys(jobDatabase).sort();
+};
+
 // Find job by exact title or partial match
 export const findJobByTitle = (searchTitle: string): JobDetail | null => {
   // First try exact match

@@ -7,62 +7,10 @@ import { Helmet } from "react-helmet-async";
 import { ArrowRight, RefreshCw, Image, ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
+import { getAvailableJobTitles } from "@shared/jobData";
 
-// All creative jobs from the Learn page
-const allJobs = [
-  // Traditional & Fine Arts
-  "Portrait Painter", "Landscape Painter", "Abstract Artist", "Muralist", "Commissioned Fine Artist",
-  "Watercolor Illustrator", "Oil Painter", "Acrylic Painter", "Mixed Media Artist", "Printmaker",
-  "Charcoal Artist", "Pastel Artist", "Art Exhibition Artist", "Still Life Painter", "Urban Sketcher",
-  "Figure Drawing Artist", "Plein Air Painter", "Calligrapher", "Book Illustrator", "Children's Book Illustrator",
-  
-  // Digital Art & Design
-  "UI/UX Designer", "Digital Painter", "Graphic Designer", "Web Designer", "Digital Matte Painter",
-  "Vector Artist", "Pixel Artist", "Mobile Game Artist", "Motion Graphics Artist", "VR/AR Artist",
-  "NFT Artist", "Video Game Texture Artist", "Game Environment Artist", "Game Prop Artist", "Logo Designer",
-  "Emote/Sticker Artist", "Social Media Content Illustrator", "Digital Children's Book Illustrator",
-  
-  // Illustration & Concept Art
-  "Character Designer", "Creature Designer", "Concept Artist", "Storyboard Artist", "Comic Book Artist",
-  "Graphic Novel Illustrator", "Manga Artist", "Fantasy Map Illustrator", "Editorial Illustrator",
-  "Medical Illustrator", "Scientific Illustrator", "Botanical Illustrator", "Product Illustrator",
-  "Advertising Illustrator", "Packaging Illustrator", "Fashion Illustrator", "Infographic Illustrator",
-  "Coloring Book Artist", "Caricature Artist",
-  
-  // 3D & Sculpture
-  "Clay Sculptor", "Stone Sculptor", "Metal Sculptor", "Wood Sculptor", "Glass Artist",
-  "Ceramics/Pottery Artist", "Resin Sculptor", "3D Modeler", "3D Character Artist", "3D Environment Artist",
-  "Stop-Motion Puppet Maker", "Miniature Model Maker", "Toy Designer", "Prop Fabricator", "Jewelry Designer",
-  "Mask Maker", "Figurine Painter", "Architectural Model Maker", "Set Designer", "Themed Sculpture Installer",
-  
-  // Animation & Motion
-  "2D Animator", "Special Effects Artist", "Motion Graphics Designer", "Video Editor", "VFX Artist",
-  "2D Cutout Animation Artist", "Stop-Motion Animator", "Character Animator", "Technical Animator", "Compositing Artist",
-  
-  // Photography & Film
-  "Commercial Photographer", "Cinematographer", "Photo Retoucher", "Wedding Photographer",
-  "Product Photographer", "Portrait Photographer", "Event Photographer", "Documentary Filmmaker", "Drone Photographer",
-  
-  // Music & Audio
-  "Music Producer", "Sound Designer", "Audio Engineer", "Composer", "Mixing Engineer",
-  "Mastering Engineer", "Podcast Producer", "Foley Artist", "Music Supervisor", "Jingle Writer",
-  
-  // Game Development
-  "Game Artist", "Environment Artist", "UI Designer", "Technical Artist", "Lighting Artist",
-  "Texture Artist", "Level Designer",
-  
-  // Commercial & Applied Arts
-  "Tattoo Artist", "Henna Artist", "T-shirt Graphic Artist", "Poster Designer", "Album Cover Artist",
-  "Book Cover Artist", "Custom Sneaker Artist", "Vehicle Wrap Designer", "Wall Decal Illustrator",
-  "Merchandise Illustrator", "Greeting Card Artist", "Stationery Designer", "Board Game Illustrator",
-  "Trading Card Artist", "Puzzle Artwork Creator", "Menu Illustrator", "Festival Art Vendor",
-  "Custom Portrait Artist", "Sign Painter", "Live Event Painter",
-  
-  // Emerging & Tech
-  "AI Prompt Engineer", "Content Creator/Strategist", "Social Media Designer", "UX Content Strategist",
-  "VR Experience Designer", "AR Content Creator", "Blockchain Artist", "Digital Fashion Designer",
-  "Metaverse Content Creator", "Interactive Media Artist"
-];
+// Only show jobs that have pages in the database
+const allJobs = getAvailableJobTitles();
 
 interface GalleryFile {
   id: number;
