@@ -146,7 +146,7 @@ export function EditableContent({
   }
 
   return (
-    <div className="relative group inline-block">
+    <div className="relative group">
       <Component className={className}>{displayContent}</Component>
       {canEdit && (
         <Button
