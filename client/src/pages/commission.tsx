@@ -207,7 +207,7 @@ export default function Commission() {
       queryClient.invalidateQueries({ queryKey: ['/api/commissions'] });
       queryClient.invalidateQueries({ queryKey: ['/api/commissions/my/client'] });
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast({
         title: "Error",
         description: error.message || "Failed to post commission. Please try again.",
@@ -229,7 +229,7 @@ export default function Commission() {
       queryClient.invalidateQueries({ queryKey: ['/api/commissions'] });
       queryClient.invalidateQueries({ queryKey: ['/api/commissions/my/client'] });
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast({
         title: "Error",
         description: error.message || "Failed to update commission. Please try again.",
@@ -251,7 +251,7 @@ export default function Commission() {
       queryClient.invalidateQueries({ queryKey: ['/api/commissions'] });
       queryClient.invalidateQueries({ queryKey: ['/api/commissions/my/client'] });
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast({
         title: "Error",
         description: error.message || "Failed to delete commission. Please try again.",
@@ -278,7 +278,7 @@ export default function Commission() {
     createCommissionMutation.mutate(data);
   };
 
-  const onInvalid = (errors: any) => {
+  const onInvalid = () => {
     toast({
       title: "Form Validation Error",
       description: "Please fill in all required fields correctly.",

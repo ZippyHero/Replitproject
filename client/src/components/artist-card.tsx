@@ -11,19 +11,19 @@ interface ArtistCardProps {
     userId: string;
     displayName: string;
     specialty: string;
-    bio?: string;
-    location?: string;
-    hourlyRate?: string;
-    experience?: string;
-    skills?: string[];
+    bio?: string | null;
+    location?: string | null;
+    hourlyRate?: string | null;
+    experience?: string | null;
+    skills?: string[] | null;
     user?: {
       id: string;
-      email: string;
-      firstName?: string;
-      lastName?: string;
-      profileImageUrl?: string;
-      isVerified?: boolean;
-    };
+      email?: string | null;
+      firstName?: string | null;
+      lastName?: string | null;
+      profileImageUrl?: string | null;
+      isVerified?: boolean | null;
+    } | null;
   };
 }
 
@@ -89,7 +89,7 @@ export default function ArtistCard({ artist }: ArtistCardProps) {
         <div className="flex items-start space-x-3 mb-4">
           <Avatar className="w-12 h-12" data-testid="artist-avatar">
             <AvatarImage 
-              src={artist.user?.profileImageUrl} 
+              src={artist.user?.profileImageUrl || undefined} 
               alt={`${artist.displayName} profile picture`}
             />
             <AvatarFallback>{getUserInitials()}</AvatarFallback>

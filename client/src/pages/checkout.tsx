@@ -16,6 +16,20 @@ import { US_STATES, calculateTax, getTaxPercentage } from "@shared/taxRates";
 import { useLocation } from "wouter";
 import { ShoppingCart, CreditCard, MapPin } from "lucide-react";
 
+interface CartItem {
+  id: string;
+  title: string;
+  price: number;
+  artistName?: string;
+  thumbnailUrl?: string;
+}
+
+interface PaymentIntentResponse {
+  clientSecret: string;
+  tax: number;
+  total: number;
+}
+
 // Make sure to call `loadStripe` outside of a component's render to avoid
 // recreating the `Stripe` object on every render.
 if (!import.meta.env.VITE_STRIPE_PUBLIC_KEY) {
@@ -161,7 +175,7 @@ export default function Checkout() {
   const [isAddressComplete, setIsAddressComplete] = useState(false);
 
   // Calculate cart total (cart items don't have quantity, each item is separate)
-  const subtotal = cart.reduce((sum: number, item: any) => sum + item.price, 0);
+  const subtotal = cart.reduce((sum: number, item: CartItem) => sum + item.price, 0);
 
   // Check if address is complete
   useEffect(() => {
@@ -189,9 +203,10 @@ export default function Checkout() {
       amount: subtotal,
       billingAddress 
     })
-      .then((data: any) => {
-        setClientSecret(data.clientSecret);
-        setTaxAmount(data.tax);
+      .then((data) => {
+        const response = data as unknown as PaymentIntentResponse;
+        setClientSecret(response.clientSecret);
+        setTaxAmount(response.tax);
       })
       .catch((error) => {
         toast({
@@ -331,7 +346,7 @@ export default function Checkout() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-3">
-                  {cart.map((item: any) => (
+                  {cart.map((item: CartItem) => (
                     <div key={item.id} className="flex justify-between items-center text-sm">
                       <div className="flex-1">
                         <p className="font-medium">{item.title}</p>

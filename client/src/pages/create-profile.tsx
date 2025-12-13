@@ -36,6 +36,19 @@ const portfolioItemSchema = insertPortfolioItemSchema.pick({
 type CreateProfileForm = z.infer<typeof createProfileSchema>;
 type PortfolioItemForm = z.infer<typeof portfolioItemSchema>;
 
+// Portfolio file interface for display
+interface PortfolioFileDisplay {
+  portfolioFileId?: string;
+  id?: string;
+  fileName?: string;
+  name?: string;
+  fileSize?: number;
+  fileType?: string;
+  type?: string;
+  fileUrl?: string;
+  url?: string;
+}
+
 export default function CreateProfile() {
   const { user, isAuthenticated, isLoading } = useAuth();
   const { toast } = useToast();
@@ -787,7 +800,7 @@ export default function CreateProfile() {
                     <h4 className="font-medium text-neutral-800">
                       Uploaded Files ({portfolioFiles.length})
                     </h4>
-                    {portfolioFiles.map((file: any, index: number) => (
+                    {portfolioFiles.map((file: PortfolioFileDisplay, index: number) => (
                       <div key={file.portfolioFileId || index} className="p-4 border border-neutral-200 rounded-lg" data-testid={`portfolio-item-${index}`}>
                         <div className="flex items-start justify-between mb-3">
                           <div>

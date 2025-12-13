@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Card, CardContent } from "@/components/ui/card";
 import { useQuery } from "@tanstack/react-query";
 import { Search, Filter } from "lucide-react";
+import type { ArtistProfile } from "@shared/schema";
 
 export default function BrowseArtists() {
   const { isAuthenticated, isLoading, user } = useAuth();
@@ -180,7 +181,7 @@ export default function BrowseArtists() {
               </div>
               
               <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6" data-testid="artists-grid">
-                {artists.map((artist: any, index: number) => (
+                {artists.map((artist: ArtistProfile, index: number) => (
                   <ArtistCard 
                     key={artist.id} 
                     artist={artist} 

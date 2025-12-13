@@ -19,9 +19,10 @@ export default function Subscription() {
     mutationFn: async (tier: string) => {
       return apiRequest("POST", "/api/subscriptions/upgrade", { tier });
     },
-    onSuccess: async (data: any) => {
-      if (data.checkoutUrl) {
-        window.location.href = data.checkoutUrl;
+    onSuccess: async (data) => {
+      const response = data as { checkoutUrl?: string };
+      if (response.checkoutUrl) {
+        window.location.href = response.checkoutUrl;
       } else {
         toast({
           title: "Success!",
@@ -30,7 +31,7 @@ export default function Subscription() {
         await refetch();
       }
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast({
         title: "Error",
         description: error.message || "Failed to upgrade subscription",
