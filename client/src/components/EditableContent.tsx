@@ -64,6 +64,7 @@ export function EditableContent({
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/page-content", pageSlug, sectionKey] });
+      queryClient.invalidateQueries({ queryKey: ["/api/page-content", pageSlug] });
       setIsEditing(false);
       toast({
         title: "Content updated",
