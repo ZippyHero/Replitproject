@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Card, CardContent } from "@/components/ui/card";
 import { useQuery } from "@tanstack/react-query";
 import { Search, Filter, Briefcase } from "lucide-react";
+import type { Job } from "@shared/schema";
 
 export default function BrowseJobs() {
   const { user, isAuthenticated, isLoading } = useAuth();
@@ -236,10 +237,23 @@ export default function BrowseJobs() {
               </div>
               
               <div className="space-y-6" data-testid="jobs-list">
-                {jobs.map((job: any, index: number) => (
+                {jobs.map((job: Job, index: number) => (
                   <JobCard 
                     key={job.id} 
-                    job={job} 
+                    job={{
+                      id: job.id,
+                      title: job.title,
+                      company: job.company,
+                      description: job.description,
+                      jobType: job.jobType,
+                      employerId: job.employerId,
+                      location: job.location ?? undefined,
+                      experienceLevel: job.experienceLevel ?? undefined,
+                      skills: job.skills ?? undefined,
+                      budget: job.budget as { min?: number; max?: number; currency?: string; type?: string } | undefined,
+                      applicationsCount: job.applicationsCount ?? undefined,
+                      createdAt: job.createdAt ? job.createdAt.toISOString() : new Date().toISOString()
+                    }} 
                     userType={user?.userTypes?.[0]}
                     data-testid={`job-card-${index}`}
                   />

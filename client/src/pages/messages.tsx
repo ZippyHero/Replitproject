@@ -223,14 +223,16 @@ export default function Messages() {
     }
   };
 
-  const getUserDisplayName = (user: any) => {
+  const getUserDisplayName = (user: { firstName?: string; lastName?: string; email?: string } | undefined) => {
+    if (!user) return 'Unknown User';
     if (user.firstName && user.lastName) {
       return `${user.firstName} ${user.lastName}`;
     }
     return user.email || 'Unknown User';
   };
 
-  const getUserInitials = (user: any) => {
+  const getUserInitials = (user: { firstName?: string; lastName?: string; email?: string } | undefined) => {
+    if (!user) return 'U';
     if (user.firstName && user.lastName) {
       return `${user.firstName.charAt(0)}${user.lastName.charAt(0)}`;
     }

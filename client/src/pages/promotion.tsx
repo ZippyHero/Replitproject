@@ -101,7 +101,7 @@ export default function Forum() {
       setNewPostCategory("");
       setCreatePostOpen(false);
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast({
         title: "Error",
         description: error.message || "Failed to create forum post",

@@ -49,6 +49,28 @@ import {
   Filter
 } from "lucide-react";
 
+// Portfolio file interface for type safety
+interface PortfolioFile {
+  id: string;
+  portfolioId: string;
+  fileName: string;
+  fileUrl: string;
+  fileType: string;
+  fileSize: number;
+  title?: string | null;
+  description?: string | null;
+  category?: string | null;
+  isPublic: boolean;
+  uploadedAt?: string | null;
+}
+
+interface GalleryItemProps {
+  file: PortfolioFile;
+  onDelete: (fileId: string) => void;
+  onToggleVisibility: (fileId: string, isPublic: boolean) => void;
+  onEdit: (file: PortfolioFile) => void;
+}
+
 // Role Manager Component - Compact Sidebar Version
 function RoleManager() {
   const { user } = useAuth();
@@ -161,7 +183,7 @@ function RoleManager() {
 }
 
 // Gallery Item Component
-function GalleryItem({ file, onDelete, onToggleVisibility, onEdit }: any) {
+function GalleryItem({ file, onDelete, onToggleVisibility, onEdit }: GalleryItemProps) {
   const getFileIcon = (mimeType: string) => {
     if (mimeType?.startsWith('image/')) return Image;
     if (mimeType?.startsWith('video/')) return Video;
@@ -239,7 +261,7 @@ function GalleryItem({ file, onDelete, onToggleVisibility, onEdit }: any) {
 
       {/* File Info */}
       <div className="p-3">
-        <h3 className="font-semibold text-sm text-gray-900 truncate" title={file.title}>
+        <h3 className="font-semibold text-sm text-gray-900 truncate" title={file.title || undefined}>
           {file.title}
         </h3>
         {file.description && (
@@ -264,22 +286,23 @@ export default function ProfilePage() {
   const { user, isAuthenticated, isLoading } = useAuth();
   const { toast } = useToast();
   const [, setLocation] = useLocation();
-  const [bio, setBio] = useState((user as any)?.bio || "");
+  const [bio, setBio] = useState("");
   const [showUploader, setShowUploader] = useState(false);
   const [filterCategory, setFilterCategory] = useState<string>("all");
   const [filterVisibility, setFilterVisibility] = useState<string>("all");
-  const [editingFile, setEditingFile] = useState<any>(null);
+  const [editingFile, setEditingFile] = useState<PortfolioFile | null>(null);
   const [editTitle, setEditTitle] = useState("");
   const [editDescription, setEditDescription] = useState("");
   const [editCategory, setEditCategory] = useState("");
   const queryClient = useQueryClient();
 
   useEffect(() => {
-    setBio((user as any)?.bio || "");
-  }, [(user as any)?.bio]);
+    const userBio = (user as { bio?: string })?.bio || "";
+    setBio(userBio);
+  }, [user]);
 
   // Get user's portfolio
-  const { data: portfolio } = useQuery<any>({
+  const { data: portfolio } = useQuery<{ id: string; name: string; userId: string }>({
     queryKey: ['portfolio', user?.id],
     queryFn: async () => {
       const response = await fetch('/api/portfolios/current');
@@ -291,7 +314,7 @@ export default function ProfilePage() {
   });
 
   // Get portfolio files (artwork)
-  const { data: portfolioFiles = [], refetch: refetchFiles } = useQuery<any[]>({
+  const { data: portfolioFiles = [], refetch: refetchFiles } = useQuery<PortfolioFile[]>({
     queryKey: ['portfolio-files', user?.id, portfolio?.id],
     queryFn: async () => {
       if (!portfolio?.id) return [];
@@ -317,7 +340,7 @@ export default function ProfilePage() {
       toast({ title: "Bio saved successfully!" });
       queryClient.invalidateQueries({ queryKey: ['/api/user'] });
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       if (isUnauthorizedError(error)) {
         toast({
           title: "Session Expired",
@@ -338,6 +361,7 @@ export default function ProfilePage() {
   // Delete file mutation
   const deleteFileMutation = useMutation({
     mutationFn: async (fileId: string) => {
+      if (!portfolio?.id) throw new Error('No portfolio found');
       const response = await fetch(`/api/portfolios/${portfolio.id}/files/${fileId}`, {
         method: 'DELETE'
       });
@@ -359,6 +383,7 @@ export default function ProfilePage() {
   // Toggle visibility mutation
   const toggleVisibilityMutation = useMutation({
     mutationFn: async ({ fileId, isPublic }: { fileId: string, isPublic: boolean }) => {
+      if (!portfolio?.id) throw new Error('No portfolio found');
       const response = await fetch(`/api/portfolios/${portfolio.id}/files/${fileId}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
@@ -374,7 +399,7 @@ export default function ProfilePage() {
       toast({ title: "Visibility updated" });
       refetchFiles();
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast({
         title: "Error updating visibility",
         description: error.message,
@@ -386,6 +411,7 @@ export default function ProfilePage() {
   // Edit file mutation
   const editFileMutation = useMutation({
     mutationFn: async (fileData: { fileId: string, title: string, description: string, category: string }) => {
+      if (!portfolio?.id) throw new Error('No portfolio found');
       const response = await fetch(`/api/portfolios/${portfolio.id}/files/${fileData.fileId}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
@@ -406,7 +432,7 @@ export default function ProfilePage() {
       setEditingFile(null);
       refetchFiles();
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast({
         title: "Error updating artwork",
         description: error.message,
@@ -416,7 +442,7 @@ export default function ProfilePage() {
   });
 
   // Handle edit dialog open
-  const handleEditFile = (file: any) => {
+  const handleEditFile = (file: PortfolioFile) => {
     setEditingFile(file);
     setEditTitle(file.title || "");
     setEditDescription(file.description || "");
@@ -661,7 +687,7 @@ export default function ProfilePage() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">All Categories</SelectItem>
-                    {categories.map(cat => (
+                    {categories.map(cat => cat && (
                       <SelectItem key={cat} value={cat}>
                         {cat.replace('_', ' ')}
                       </SelectItem>

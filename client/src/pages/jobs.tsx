@@ -53,6 +53,26 @@ import {
 } from "lucide-react";
 import { Link } from "wouter";
 import { getAllJobTitles } from "@shared/jobData";
+import type { Job, Commission } from "@shared/schema";
+
+interface DisplayJob {
+  id: string;
+  title: string;
+  company: string;
+  location?: string | null;
+  jobType: string;
+  salaryMin?: number;
+  salaryMax?: number;
+  description: string;
+  requirements?: string[] | string | null;
+  skills?: string[] | null;
+  applicationsCount?: number | null;
+  postedDate?: string;
+  createdAt?: Date | null;
+  urgent?: boolean;
+  category?: string | null;
+  budget?: { min?: number; max?: number; type?: string } | null;
+}
 
 const applicationFormSchema = z.object({
   coverLetter: z.string().min(50, "Cover letter must be at least 50 characters"),
@@ -71,12 +91,12 @@ export default function Jobs() {
   const [searchQuery, setSearchQuery] = useState("");
   const [location, setLocation] = useLocation();
   const [applyDialogOpen, setApplyDialogOpen] = useState(false);
-  const [selectedJob, setSelectedJob] = useState<any | null>(null);
+  const [selectedJob, setSelectedJob] = useState<DisplayJob | null>(null);
   
   // Commission-related state
   const [commissionSearchTerm, setCommissionSearchTerm] = useState("");
   const [selectedCommissionCategory, setSelectedCommissionCategory] = useState<string>("all");
-  const [selectedCommission, setSelectedCommission] = useState<any | null>(null);
+  const [selectedCommission, setSelectedCommission] = useState<Commission | null>(null);
   
   // Determine page title based on route
   const isOpportunitiesRoute = location === "/opportunities";
@@ -190,7 +210,7 @@ export default function Jobs() {
       form.reset();
       setSelectedJob(null);
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast({
         title: "Error",
         description: error.message || "Failed to submit application",
@@ -199,7 +219,7 @@ export default function Jobs() {
     },
   });
 
-  const handleApplyClick = (job: any) => {
+  const handleApplyClick = (job: DisplayJob) => {
     if (!isAuthenticated) {
       toast({
         title: "Sign in required",
@@ -247,7 +267,7 @@ export default function Jobs() {
     { value: "game_art", label: "Game Art & Design", icon: Gamepad2 },
   ];
 
-  const filteredCommissions = commissions.filter((commission: any) => {
+  const filteredCommissions = commissions.filter((commission: Commission) => {
     const matchesSearch = commission.title.toLowerCase().includes(commissionSearchTerm.toLowerCase()) ||
                          commission.description.toLowerCase().includes(commissionSearchTerm.toLowerCase());
     const matchesCategory = selectedCommissionCategory === "all" || commission.category === selectedCommissionCategory;
@@ -272,7 +292,7 @@ export default function Jobs() {
     }
 
     const query = searchQuery.toLowerCase();
-    return displayJobs.filter((job: any) => 
+    return displayJobs.filter((job: DisplayJob) => 
       job.title?.toLowerCase().includes(query) ||
       job.company?.toLowerCase().includes(query) ||
       job.location?.toLowerCase().includes(query) ||
@@ -292,14 +312,14 @@ export default function Jobs() {
     if (!displayJobs || displayJobs.length === 0) return [];
     
     const categories = displayJobs
-      .map((job: any) => job.category)
-      .filter((category: string | undefined) => category) as string[];
+      .map((job: DisplayJob) => job.category)
+      .filter((category: string | undefined | null) => category) as string[];
     
     return Array.from(new Set(categories));
   }, [displayJobs]);
 
   // Category configuration for icons and colors
-  const categoryConfig: Record<string, { icon: any; color: string; label: string }> = {
+  const categoryConfig: Record<string, { icon: typeof Palette; color: string; label: string }> = {
     illustration: { icon: Palette, color: 'purple', label: 'Illustration' },
     logo_design: { icon: Palette, color: 'blue', label: 'Logo Design' },
     character_design: { icon: Palette, color: 'green', label: 'Character Design' },
@@ -614,7 +634,7 @@ export default function Jobs() {
                   </div>
                 ) : filteredJobs && filteredJobs.length > 0 ? (
                   <div className="space-y-4">
-                    {filteredJobs.map((job: any, index: number) => (
+                    {filteredJobs.map((job: DisplayJob, index: number) => (
                       <Card key={job.id} className="hover:shadow-lg transition-shadow duration-200 border border-neutral-200" data-testid={`job-card-${index}`}>
                         <CardContent className="p-6">
                           <div className="flex justify-between items-start mb-4">
@@ -836,7 +856,7 @@ export default function Jobs() {
                       </CardContent>
                     </Card>
                   </div>
-                ) : filteredCommissions.map((commission: any) => (
+                ) : filteredCommissions.map((commission: Commission) => (
                   <Card key={commission.id} className="hover:shadow-lg transition-shadow" data-testid={`commission-card-${commission.id}`}>
                     <CardHeader>
                       <div className="flex items-start justify-between">

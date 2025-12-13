@@ -94,7 +94,7 @@ export default function AdminDashboard() {
       queryClient.invalidateQueries({ queryKey: ['/api/admin/users'] });
       queryClient.invalidateQueries({ queryKey: ['/api/admin/stats'] });
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast({ 
         title: "Failed to update user", 
         description: error.message,
@@ -113,7 +113,7 @@ export default function AdminDashboard() {
       queryClient.invalidateQueries({ queryKey: ['/api/admin/users'] });
       queryClient.invalidateQueries({ queryKey: ['/api/admin/stats'] });
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast({ 
         title: "Failed to delete user", 
         description: error.message,
