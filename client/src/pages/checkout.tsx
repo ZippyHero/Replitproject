@@ -260,7 +260,7 @@ export default function Checkout() {
                     id="fullName"
                     value={billingAddress.fullName}
                     onChange={(e) => setBillingAddress({ ...billingAddress, fullName: e.target.value })}
-                    placeholder="John Doe"
+                    placeholder="Your full name"
                     required
                     data-testid="input-full-name"
                   />
