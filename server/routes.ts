@@ -1320,6 +1320,131 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin Stats endpoint
+  app.get('/api/admin/stats', isAdminOrModerator, async (req, res) => {
+    try {
+      const stats = await storage.getStats();
+      res.json(stats);
+    } catch (error) {
+      console.error('Error fetching admin stats:', error);
+      res.status(500).json({ message: 'Failed to fetch stats' });
+    }
+  });
+
+  // Get all users (admin only)
+  app.get('/api/admin/users', isAdminOrModerator, async (req, res) => {
+    try {
+      const allUsers = await storage.getAllUsers();
+      res.json(allUsers.map(user => ({
+        id: user.id,
+        email: user.email,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        role: user.role,
+        userTypes: user.userTypes,
+        isVerified: user.isVerified,
+        isActive: user.isActive,
+        subscriptionTier: user.subscriptionTier,
+        createdAt: user.createdAt
+      })));
+    } catch (error) {
+      console.error('Error fetching all users:', error);
+      res.status(500).json({ message: 'Failed to fetch users' });
+    }
+  });
+
+  // Update user (admin only)
+  app.patch('/api/admin/users/:id', isAdminOrModerator, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+      
+      // Prevent self-demotion from admin
+      const sessionUser = (req.session as any)?.user;
+      if (sessionUser?.id === id && updates.role && updates.role !== 'admin') {
+        return res.status(400).json({ message: 'Cannot remove your own admin privileges' });
+      }
+      
+      const updatedUser = await storage.adminUpdateUser(id, updates);
+      if (!updatedUser) {
+        return res.status(404).json({ message: 'User not found' });
+      }
+      
+      res.json({
+        message: 'User updated successfully',
+        user: {
+          id: updatedUser.id,
+          email: updatedUser.email,
+          firstName: updatedUser.firstName,
+          lastName: updatedUser.lastName,
+          role: updatedUser.role,
+          userTypes: updatedUser.userTypes,
+          isVerified: updatedUser.isVerified,
+          isActive: updatedUser.isActive
+        }
+      });
+    } catch (error) {
+      console.error('Error updating user:', error);
+      res.status(500).json({ message: 'Failed to update user' });
+    }
+  });
+
+  // Delete user by ID (admin only)
+  app.delete('/api/admin/users/:id', isAdminOrModerator, async (req, res) => {
+    try {
+      const { id } = req.params;
+      
+      // Prevent self-deletion
+      const sessionUser = (req.session as any)?.user;
+      if (sessionUser?.id === id) {
+        return res.status(400).json({ message: 'Cannot delete your own account' });
+      }
+      
+      const deletedUser = await storage.adminDeleteUser(id);
+      if (!deletedUser) {
+        return res.status(404).json({ message: 'User not found' });
+      }
+      
+      res.json({
+        message: 'User deleted successfully',
+        deletedUser: {
+          id: deletedUser.id,
+          email: deletedUser.email
+        }
+      });
+    } catch (error) {
+      console.error('Error deleting user:', error);
+      res.status(500).json({ message: 'Failed to delete user' });
+    }
+  });
+
+  // Database status endpoint (admin only)
+  app.get('/api/admin/db-status', isAdminOrModerator, async (req, res) => {
+    try {
+      const stats = await storage.getStats();
+      res.json({
+        status: 'healthy',
+        connected: true,
+        tables: {
+          users: stats.users,
+          portfolios: stats.portfolios,
+          portfolioFiles: stats.files,
+          jobs: stats.jobs,
+          commissions: stats.commissions,
+          forumPosts: stats.forumPosts
+        },
+        lastChecked: new Date().toISOString()
+      });
+    } catch (error) {
+      res.json({
+        status: 'error',
+        connected: false,
+        error: 'Database connection failed',
+        lastChecked: new Date().toISOString()
+      });
+    }
+  });
+
   // Simple demo login that always works
   app.post('/api/demo-login', async (req, res) => {
     try {
