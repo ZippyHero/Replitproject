@@ -532,3 +532,25 @@ export const updatePortfolioFileSchema = z.object({
   price: z.string().optional(),
   metadata: z.record(z.unknown()).optional() // Will be validated by category-specific schema
 });
+
+// Page content for editable sections
+export const pageContent = pgTable("page_content", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  pageSlug: varchar("page_slug").notNull(), // e.g., 'learn', 'opportunities', 'gallery', 'forum', 'about', 'landing'
+  sectionKey: varchar("section_key").notNull(), // e.g., 'hero_title', 'hero_description', 'cta_text'
+  content: text("content").notNull(),
+  contentType: varchar("content_type").default("text"), // 'text', 'html', 'markdown'
+  isAdminOnly: boolean("is_admin_only").default(false), // If true, only admins can edit
+  lastEditedBy: varchar("last_edited_by").references(() => users.id),
+  updatedAt: timestamp("updated_at").defaultNow(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertPageContentSchema = createInsertSchema(pageContent).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertPageContent = z.infer<typeof insertPageContentSchema>;
+export type PageContent = typeof pageContent.$inferSelect;
