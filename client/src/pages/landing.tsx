@@ -80,6 +80,7 @@ export default function Landing() {
   const [currentJob, setCurrentJob] = useState("");
   const [isAnimating, setIsAnimating] = useState(false);
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [rotatingIndex, setRotatingIndex] = useState(0);
 
   // Fetch public gallery items
   const { data: galleryData } = useQuery<{ files: GalleryFile[] }>({
@@ -117,6 +118,15 @@ export default function Landing() {
   const prevSlide = () => {
     setCurrentSlide((prev) => (prev - 1 + displayedArtwork.length) % Math.max(displayedArtwork.length, 1));
   };
+
+  // Auto-rotate through artwork under the box
+  useEffect(() => {
+    if (displayedArtwork.length <= 1) return;
+    const interval = setInterval(() => {
+      setRotatingIndex((prev) => (prev + 1) % displayedArtwork.length);
+    }, 3000);
+    return () => clearInterval(interval);
+  }, [displayedArtwork.length]);
 
   // Create the URL-friendly job slug
   const jobSlug = encodeURIComponent(currentJob);
@@ -209,6 +219,61 @@ export default function Landing() {
             </div>
           </div>
         </Card>
+
+        {/* Rotating Media Under the Box */}
+        {displayedArtwork.length > 0 && (
+          <div className="w-full max-w-2xl mb-12" data-testid="rotating-media-section">
+            <div className="relative h-48 md:h-64 rounded-xl overflow-hidden bg-white/5 border border-white/10">
+              {displayedArtwork.map((artwork, index) => (
+                <div
+                  key={artwork.id}
+                  className={`absolute inset-0 transition-all duration-700 ease-in-out ${
+                    index === rotatingIndex 
+                      ? 'opacity-100 scale-100' 
+                      : 'opacity-0 scale-105'
+                  }`}
+                  data-testid={`rotating-artwork-${index}`}
+                >
+                  <img
+                    src={artwork.fileUrl}
+                    alt={artwork.title || artwork.fileName}
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+                  <div className="absolute bottom-0 left-0 right-0 p-4">
+                    <p className="text-white font-medium text-lg truncate">
+                      {artwork.title || 'Untitled'}
+                    </p>
+                    {artwork.artistName && (
+                      <p className="text-white/70 text-sm">
+                        by {artwork.artistName}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              ))}
+              
+              {/* Progress Dots */}
+              <div className="absolute bottom-4 right-4 flex gap-1.5">
+                {displayedArtwork.map((_, index) => (
+                  <button
+                    key={index}
+                    onClick={() => setRotatingIndex(index)}
+                    className={`w-2 h-2 rounded-full transition-all ${
+                      index === rotatingIndex 
+                        ? 'bg-white w-6' 
+                        : 'bg-white/40 hover:bg-white/60'
+                    }`}
+                    data-testid={`rotating-dot-${index}`}
+                  />
+                ))}
+              </div>
+            </div>
+            <p className="text-center text-white/40 text-sm mt-3">
+              Artwork from our creative community
+            </p>
+          </div>
+        )}
 
         {/* Gallery Section */}
         {displayedArtwork.length > 0 && (
