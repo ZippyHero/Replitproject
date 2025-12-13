@@ -11,7 +11,8 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent } from "@/components/ui/card";
 import { useQuery } from "@tanstack/react-query";
-import { Search, Filter, Briefcase } from "lucide-react";
+import { Search, Filter, Briefcase, ChevronDown, HelpCircle, Palette, PenTool, Gamepad2, Film, Box, Video, Camera, Music, Scissors, Globe, MoreHorizontal, Clock, Calendar, FileText, Users, Zap } from "lucide-react";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import type { Job } from "@shared/schema";
 
 export default function BrowseJobs() {
@@ -22,6 +23,30 @@ export default function BrowseJobs() {
   const [selectedJobType, setSelectedJobType] = useState("all");
   const [selectedLocation, setSelectedLocation] = useState("all");
   const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [isCategoryGuideOpen, setIsCategoryGuideOpen] = useState(false);
+
+  const jobCategories = [
+    { id: "illustration", name: "Illustration", icon: Palette, description: "Book illustrations, editorial art, and visual storytelling" },
+    { id: "logo_design", name: "Logo Design", icon: PenTool, description: "Brand identity, logos, and visual branding" },
+    { id: "character_design", name: "Character Design", icon: Gamepad2, description: "Characters for games, animation, and media" },
+    { id: "concept_art", name: "Concept Art", icon: Film, description: "Pre-production art for games, films, and media" },
+    { id: "3d_modeling", name: "3D Modeling", icon: Box, description: "3D assets, characters, and environments" },
+    { id: "animation", name: "Animation", icon: Video, description: "2D/3D animation and motion work" },
+    { id: "motion_graphics", name: "Motion Graphics", icon: Zap, description: "Animated graphics for video and web" },
+    { id: "photography", name: "Photography", icon: Camera, description: "Professional photography services" },
+    { id: "music", name: "Music", icon: Music, description: "Composition, production, and audio work" },
+    { id: "video_editing", name: "Video Editing", icon: Scissors, description: "Video post-production and editing" },
+    { id: "web_design", name: "Web Design", icon: Globe, description: "Website design and UI/UX" },
+    { id: "other", name: "Other", icon: MoreHorizontal, description: "Miscellaneous creative work" },
+  ];
+
+  const jobTypeDescriptions = [
+    { id: "full_time", name: "Full Time", icon: Calendar, description: "Permanent position, typically 40 hours/week with benefits" },
+    { id: "part_time", name: "Part Time", icon: Clock, description: "Regular schedule with reduced hours, usually under 30 hours/week" },
+    { id: "contract", name: "Contract", icon: FileText, description: "Fixed-term employment with defined start and end dates" },
+    { id: "project_based", name: "Project Based", icon: Briefcase, description: "One-time projects with specific deliverables and deadlines" },
+    { id: "freelance", name: "Freelance", icon: Users, description: "Flexible, self-employed work on your own schedule" },
+  ];
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
@@ -194,6 +219,87 @@ export default function BrowseJobs() {
             </div>
           </CardContent>
         </Card>
+
+        {/* Category Guide - Collapsible */}
+        <Collapsible
+          open={isCategoryGuideOpen}
+          onOpenChange={setIsCategoryGuideOpen}
+          className="mb-8"
+        >
+          <Card data-testid="category-guide">
+            <CollapsibleTrigger asChild>
+              <button className="w-full p-4 flex items-center justify-between hover:bg-neutral-50 transition-colors rounded-lg" data-testid="category-guide-toggle">
+                <div className="flex items-center gap-2">
+                  <HelpCircle className="w-5 h-5 text-purple-600" />
+                  <span className="font-semibold text-neutral-800">Job Categories & Types Guide</span>
+                  <span className="text-sm text-neutral-500 ml-2">Click to learn about creative job categories</span>
+                </div>
+                <ChevronDown className={`w-5 h-5 text-neutral-500 transition-transform duration-200 ${isCategoryGuideOpen ? 'rotate-180' : ''}`} />
+              </button>
+            </CollapsibleTrigger>
+            <CollapsibleContent>
+              <CardContent className="pt-0 pb-6 px-6">
+                <div className="space-y-6">
+                  {/* Job Categories Section */}
+                  <div>
+                    <h3 className="text-lg font-semibold text-neutral-800 mb-4 flex items-center gap-2" data-testid="categories-section-title">
+                      <Palette className="w-5 h-5 text-purple-600" />
+                      Creative Categories
+                    </h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                      {jobCategories.map((category) => {
+                        const IconComponent = category.icon;
+                        return (
+                          <div
+                            key={category.id}
+                            className="flex items-start gap-3 p-3 bg-neutral-50 rounded-lg border border-neutral-100"
+                            data-testid={`category-info-${category.id}`}
+                          >
+                            <div className="w-8 h-8 rounded-lg bg-purple-100 flex items-center justify-center flex-shrink-0">
+                              <IconComponent className="w-4 h-4 text-purple-600" />
+                            </div>
+                            <div>
+                              <p className="font-medium text-neutral-800 text-sm">{category.name}</p>
+                              <p className="text-xs text-neutral-600 mt-0.5">{category.description}</p>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Job Types Section */}
+                  <div>
+                    <h3 className="text-lg font-semibold text-neutral-800 mb-4 flex items-center gap-2" data-testid="job-types-section-title">
+                      <Briefcase className="w-5 h-5 text-emerald-600" />
+                      Employment Types
+                    </h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                      {jobTypeDescriptions.map((jobType) => {
+                        const IconComponent = jobType.icon;
+                        return (
+                          <div
+                            key={jobType.id}
+                            className="flex items-start gap-3 p-3 bg-neutral-50 rounded-lg border border-neutral-100"
+                            data-testid={`job-type-info-${jobType.id}`}
+                          >
+                            <div className="w-8 h-8 rounded-lg bg-emerald-100 flex items-center justify-center flex-shrink-0">
+                              <IconComponent className="w-4 h-4 text-emerald-600" />
+                            </div>
+                            <div>
+                              <p className="font-medium text-neutral-800 text-sm">{jobType.name}</p>
+                              <p className="text-xs text-neutral-600 mt-0.5">{jobType.description}</p>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </CollapsibleContent>
+          </Card>
+        </Collapsible>
 
         {/* Results */}
         <div data-testid="jobs-results">
