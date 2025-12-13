@@ -112,3 +112,21 @@ Secure authentication is via **Replit OIDC** and **session-based** authenticatio
 
 ### SEO & Meta Management
 - `react-helmet-async`: Dynamic meta tag management for SEO optimization across all pages
+
+## Secrets & Environment Variables (Audited December 2025)
+
+### Required Secrets (All Configured)
+- `DATABASE_URL` - PostgreSQL connection string
+- `PGDATABASE`, `PGHOST`, `PGPORT`, `PGUSER`, `PGPASSWORD` - Database credentials
+- `SESSION_SECRET` - Session cookie security
+- `STRIPE_SECRET_KEY` - Backend payment processing
+- `VITE_STRIPE_PUBLIC_KEY` - Frontend Stripe integration
+- `OPENAI_API_KEY` - AI content moderation
+- `ANTHROPIC_API_KEY` - AI content moderation (backup)
+- `PRIVATE_OBJECT_DIR` - Private file storage path
+- `PUBLIC_OBJECT_SEARCH_PATHS` - Public file storage paths
+- `DEFAULT_OBJECT_STORAGE_BUCKET_ID` - Object storage bucket
+- `REPLIT_DOMAINS`, `REPLIT_DEV_DOMAIN`, `REPL_ID` - Replit authentication
+
+### Reserved for Future Use
+- `PERPLEXITY_API_KEY` - Available for future AI search/research features (not currently used in codebase)
