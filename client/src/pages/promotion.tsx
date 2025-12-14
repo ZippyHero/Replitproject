@@ -48,8 +48,20 @@ import {
   Camera,
   Music,
   Briefcase,
-  Award
+  Award,
+  Trash2
 } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Link } from "wouter";
 
 export default function Forum() {
@@ -107,6 +119,27 @@ export default function Forum() {
       toast({
         title: "Error",
         description: error.message || "Failed to create forum post",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Delete forum post mutation
+  const deletePostMutation = useMutation({
+    mutationFn: async (postId: string) => {
+      return await apiRequest("DELETE", `/api/forum-posts/${postId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/forum-posts'] });
+      toast({
+        title: "Post Deleted",
+        description: "Your forum post has been deleted.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to delete forum post",
         variant: "destructive",
       });
     },
@@ -382,7 +415,12 @@ export default function Forum() {
                 </h2>
                 <div className="grid md:grid-cols-2 gap-6">
                   {forumCategories.map((category) => (
-                    <Card key={category.id} className="hover:shadow-md transition-shadow" data-testid={`category-card-${category.id}`}>
+                    <Card 
+                      key={category.id} 
+                      className="hover:shadow-md transition-shadow cursor-pointer hover:border-primary/50" 
+                      onClick={() => setSelectedCategory(category.id)}
+                      data-testid={`category-card-${category.id}`}
+                    >
                       <CardContent className="p-6">
                         <div className="flex items-start space-x-4">
                           <div className={`w-12 h-12 rounded-lg bg-gradient-to-br ${category.color} p-2.5`}>
@@ -477,9 +515,42 @@ export default function Forum() {
                               </div>
                             </div>
                           </div>
-                          <Button variant="ghost" size="sm" data-testid={`bookmark-${post.id}`}>
-                            <Bookmark className="w-4 h-4" />
-                          </Button>
+                          <div className="flex flex-col space-y-1">
+                            <Button variant="ghost" size="sm" data-testid={`bookmark-${post.id}`}>
+                              <Bookmark className="w-4 h-4" />
+                            </Button>
+                            {user?.id === post.userId && (
+                              <AlertDialog>
+                                <AlertDialogTrigger asChild>
+                                  <Button 
+                                    variant="ghost" 
+                                    size="sm" 
+                                    className="text-red-500 hover:text-red-700 hover:bg-red-50"
+                                    data-testid={`delete-post-${post.id}`}
+                                  >
+                                    <Trash2 className="w-4 h-4" />
+                                  </Button>
+                                </AlertDialogTrigger>
+                                <AlertDialogContent>
+                                  <AlertDialogHeader>
+                                    <AlertDialogTitle>Delete Post?</AlertDialogTitle>
+                                    <AlertDialogDescription>
+                                      Are you sure you want to delete this post? This action cannot be undone.
+                                    </AlertDialogDescription>
+                                  </AlertDialogHeader>
+                                  <AlertDialogFooter>
+                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                    <AlertDialogAction
+                                      onClick={() => deletePostMutation.mutate(post.id)}
+                                      className="bg-red-500 hover:bg-red-600"
+                                    >
+                                      Delete
+                                    </AlertDialogAction>
+                                  </AlertDialogFooter>
+                                </AlertDialogContent>
+                              </AlertDialog>
+                            )}
+                          </div>
                         </div>
                       </CardContent>
                     </Card>

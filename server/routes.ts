@@ -1978,6 +1978,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.delete('/api/forum-posts/:id', async (req, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+      
+      await storage.deleteForumPost(req.params.id, sessionUser.id);
+      res.json({ message: 'Forum post deleted successfully' });
+    } catch (error: any) {
+      console.error('Error deleting forum post:', error);
+      res.status(error.message === 'You can only delete your own posts' ? 403 : 500)
+        .json({ message: error.message || 'Failed to delete forum post' });
+    }
+  });
+
   // Portfolio Items Routes
   app.post('/api/portfolio-items', async (req, res) => {
     try {
