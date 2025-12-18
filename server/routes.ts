@@ -2068,6 +2068,65 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Forum Comments Routes
+  app.get('/api/forum-posts/:postId/comments', async (req, res) => {
+    try {
+      const comments = await storage.getForumComments(req.params.postId);
+      res.json(comments);
+    } catch (error) {
+      console.error('Error fetching forum comments:', error);
+      res.status(500).json({ message: 'Failed to fetch comments' });
+    }
+  });
+
+  app.post('/api/forum-posts/:postId/comments', async (req, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+
+      // Get the post to check its category
+      const post = await storage.getForumPost(req.params.postId);
+      if (!post) {
+        return res.status(404).json({ message: 'Post not found' });
+      }
+
+      // Check if commenting is allowed on this category
+      const adminOnlyCategories = ['admin-updates', 'website-to-do-checklist'];
+      if (adminOnlyCategories.includes(post.category)) {
+        return res.status(403).json({ message: 'Comments are disabled for this category' });
+      }
+
+      const comment = await storage.createForumComment({
+        postId: req.params.postId,
+        userId: sessionUser.id,
+        content: req.body.content,
+        authorName: `${sessionUser.firstName} ${sessionUser.lastName}`,
+      });
+      res.json(comment);
+    } catch (error) {
+      console.error('Error creating forum comment:', error);
+      res.status(500).json({ message: 'Failed to create comment' });
+    }
+  });
+
+  app.delete('/api/forum-comments/:id', async (req, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+      
+      await storage.deleteForumComment(req.params.id, sessionUser.id);
+      res.json({ message: 'Comment deleted successfully' });
+    } catch (error: any) {
+      console.error('Error deleting forum comment:', error);
+      const status = error.message?.includes('only delete') ? 403 : 500;
+      res.status(status).json({ message: error.message || 'Failed to delete comment' });
+    }
+  });
+
   // Portfolio Items Routes
   app.post('/api/portfolio-items', async (req, res) => {
     try {
