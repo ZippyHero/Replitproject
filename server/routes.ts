@@ -48,6 +48,7 @@ import {
   insertCommissionSchema,
   insertMessageSchema,
   insertForumPostSchema,
+  insertForumCommentSchema,
   updatePortfolioFileSchema,
   metadataSchemaByCategory,
   insertPageContentSchema
@@ -2086,6 +2087,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: 'Unauthorized' });
       }
 
+      // Validate request body - content must be a non-empty string
+      const contentSchema = z.object({
+        content: z.string().min(1, 'Comment cannot be empty').max(5000, 'Comment is too long'),
+      });
+      
+      const validation = contentSchema.safeParse(req.body);
+      if (!validation.success) {
+        return res.status(400).json({ message: validation.error.errors[0]?.message || 'Invalid comment content' });
+      }
+
       // Get the post to check its category
       const post = await storage.getForumPost(req.params.postId);
       if (!post) {
@@ -2093,15 +2104,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Check if commenting is allowed on this category
-      const adminOnlyCategories = ['admin-updates', 'website-to-do-checklist'];
-      if (adminOnlyCategories.includes(post.category)) {
+      // Check hardcoded admin-only categories
+      const hardcodedAdminOnlyCategories = ['admin-updates', 'website-to-do-checklist'];
+      if (hardcodedAdminOnlyCategories.includes(post.category)) {
+        return res.status(403).json({ message: 'Comments are disabled for this category' });
+      }
+      
+      // Also check database categories for isAdminOnly flag
+      const dbCategories = await storage.getForumCategories();
+      const categoryFromDb = dbCategories.find(c => c.slug === post.category);
+      if (categoryFromDb?.isAdminOnly) {
         return res.status(403).json({ message: 'Comments are disabled for this category' });
       }
 
       const comment = await storage.createForumComment({
         postId: req.params.postId,
         userId: sessionUser.id,
-        content: req.body.content,
+        content: validation.data.content,
         authorName: `${sessionUser.firstName} ${sessionUser.lastName}`,
       });
       res.json(comment);

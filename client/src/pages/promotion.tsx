@@ -11,7 +11,7 @@ import AIAssistant from "@/components/ai-assistant";
 import { EditableContent, useCanEditPage } from "@/components/EditableContent";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import type { ForumPost, ForumCategory } from "@shared/schema";
+import type { ForumPost, ForumCategory, ForumComment } from "@shared/schema";
 import {
   Dialog,
   DialogContent,
@@ -68,6 +68,113 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Link } from "wouter";
 
+// PostComments component for displaying and adding comments
+function PostComments({ 
+  postId, 
+  user, 
+  isAuthenticated,
+  newCommentContent,
+  setNewCommentContent,
+  createCommentMutation,
+  deleteCommentMutation
+}: {
+  postId: string;
+  user: any;
+  isAuthenticated: boolean;
+  newCommentContent: string;
+  setNewCommentContent: (content: string) => void;
+  createCommentMutation: any;
+  deleteCommentMutation: any;
+}) {
+  const { data: comments = [], isLoading } = useQuery<ForumComment[]>({
+    queryKey: ['/api/forum-posts', postId, 'comments'],
+    queryFn: async () => {
+      const response = await fetch(`/api/forum-posts/${postId}/comments`);
+      if (!response.ok) throw new Error('Failed to fetch comments');
+      return response.json();
+    }
+  });
+
+  const formatCommentDate = (date: string | Date | null) => {
+    if (!date) return 'recently';
+    const d = new Date(date);
+    const now = new Date();
+    const diffMs = now.getTime() - d.getTime();
+    const diffMins = Math.floor(diffMs / 60000);
+    const diffHours = Math.floor(diffMs / 3600000);
+    const diffDays = Math.floor(diffMs / 86400000);
+    
+    if (diffMins < 1) return 'just now';
+    if (diffMins < 60) return `${diffMins}m ago`;
+    if (diffHours < 24) return `${diffHours}h ago`;
+    if (diffDays < 7) return `${diffDays}d ago`;
+    return d.toLocaleDateString();
+  };
+
+  const handleSubmitComment = () => {
+    if (!newCommentContent.trim()) return;
+    createCommentMutation.mutate({ postId, content: newCommentContent });
+  };
+
+  return (
+    <div className="mt-4 space-y-4">
+      {isLoading ? (
+        <p className="text-sm text-neutral-500">Loading comments...</p>
+      ) : comments.length === 0 ? (
+        <p className="text-sm text-neutral-500">No comments yet. Be the first to comment!</p>
+      ) : (
+        <div className="space-y-3">
+          {comments.map((comment: ForumComment) => (
+            <div key={comment.id} className="bg-neutral-50 rounded-lg p-3">
+              <div className="flex items-start justify-between">
+                <div className="flex items-center space-x-2">
+                  <div className="w-6 h-6 rounded-full bg-gradient-to-br from-primary/20 to-primary/40 flex items-center justify-center text-xs text-primary font-bold">
+                    {comment.authorName?.charAt(0).toUpperCase() || 'U'}
+                  </div>
+                  <span className="text-sm font-medium text-neutral-700">{comment.authorName}</span>
+                  <span className="text-xs text-neutral-400">{formatCommentDate(comment.createdAt)}</span>
+                </div>
+                {user?.id === comment.userId && (
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    className="h-6 w-6 p-0 text-red-500 hover:text-red-700"
+                    onClick={() => deleteCommentMutation.mutate(comment.id)}
+                  >
+                    <Trash2 className="w-3 h-3" />
+                  </Button>
+                )}
+              </div>
+              <p className="text-sm text-neutral-600 mt-2 ml-8">{comment.content}</p>
+            </div>
+          ))}
+        </div>
+      )}
+      
+      {isAuthenticated ? (
+        <div className="flex space-x-2 mt-4">
+          <Input
+            placeholder="Write a comment..."
+            value={newCommentContent}
+            onChange={(e) => setNewCommentContent(e.target.value)}
+            className="flex-1"
+            onKeyDown={(e) => e.key === 'Enter' && handleSubmitComment()}
+          />
+          <Button 
+            size="sm" 
+            onClick={handleSubmitComment}
+            disabled={!newCommentContent.trim() || createCommentMutation.isPending}
+          >
+            {createCommentMutation.isPending ? 'Posting...' : 'Post'}
+          </Button>
+        </div>
+      ) : (
+        <p className="text-sm text-neutral-500 mt-4">Sign in to leave a comment.</p>
+      )}
+    </div>
+  );
+}
+
 export default function Forum() {
   const { isAuthenticated, user } = useAuth();
   const { toast } = useToast();
@@ -81,6 +188,8 @@ export default function Forum() {
   const [createCategoryOpen, setCreateCategoryOpen] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState("");
   const [newCategoryDescription, setNewCategoryDescription] = useState("");
+  const [expandedPostId, setExpandedPostId] = useState<string | null>(null);
+  const [newCommentContent, setNewCommentContent] = useState("");
 
   // Fetch all forum posts for counting
   const { data: allForumPosts = [] } = useQuery<ForumPost[]>({
@@ -157,6 +266,53 @@ export default function Forum() {
       toast({
         title: "Error",
         description: error.message || "Failed to delete forum post",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Create comment mutation
+  const createCommentMutation = useMutation({
+    mutationFn: async ({ postId, content }: { postId: string; content: string }) => {
+      return await apiRequest("POST", `/api/forum-posts/${postId}/comments`, { content });
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['/api/forum-posts', variables.postId, 'comments'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/forum-posts'] });
+      setNewCommentContent("");
+      toast({
+        title: "Comment Added",
+        description: "Your comment has been posted.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to post comment",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Delete comment mutation
+  const deleteCommentMutation = useMutation({
+    mutationFn: async (commentId: string) => {
+      return await apiRequest("DELETE", `/api/forum-comments/${commentId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/forum-posts'] });
+      if (expandedPostId) {
+        queryClient.invalidateQueries({ queryKey: ['/api/forum-posts', expandedPostId, 'comments'] });
+      }
+      toast({
+        title: "Comment Deleted",
+        description: "Your comment has been deleted.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to delete comment",
         variant: "destructive",
       });
     },
@@ -830,6 +986,46 @@ export default function Forum() {
                             )}
                           </div>
                         </div>
+                        
+                        {/* Comment Section */}
+                        {(() => {
+                          const adminOnlyCategories = ['admin-updates', 'website-to-do-checklist'];
+                          const isAdminOnlyPost = adminOnlyCategories.includes(post.category);
+                          const isExpanded = expandedPostId === post.id;
+                          
+                          return (
+                            <div className="mt-4 pt-4 border-t">
+                              {isAdminOnlyPost ? (
+                                <p className="text-sm text-neutral-400 italic">Comments are disabled for this category.</p>
+                              ) : (
+                                <>
+                                  <Button 
+                                    variant="ghost" 
+                                    size="sm" 
+                                    className="text-neutral-600"
+                                    onClick={() => setExpandedPostId(isExpanded ? null : post.id)}
+                                    data-testid={`toggle-comments-${post.id}`}
+                                  >
+                                    <MessageSquare className="w-4 h-4 mr-2" />
+                                    {isExpanded ? 'Hide Comments' : `View Comments (${post.replyCount || 0})`}
+                                  </Button>
+                                  
+                                  {isExpanded && (
+                                    <PostComments 
+                                      postId={post.id} 
+                                      user={user}
+                                      isAuthenticated={isAuthenticated}
+                                      newCommentContent={newCommentContent}
+                                      setNewCommentContent={setNewCommentContent}
+                                      createCommentMutation={createCommentMutation}
+                                      deleteCommentMutation={deleteCommentMutation}
+                                    />
+                                  )}
+                                </>
+                              )}
+                            </div>
+                          );
+                        })()}
                       </CardContent>
                     </Card>
                   ))
