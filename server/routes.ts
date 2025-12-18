@@ -1951,6 +1951,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: 'Unauthorized' });
       }
 
+      const { category } = req.body;
+      
+      // Check if category is admin-only (either db category or hardcoded admin-updates)
+      if (category === 'admin-updates') {
+        if (sessionUser.role !== 'admin') {
+          return res.status(403).json({ message: 'Only admins can post in Admin Updates' });
+        }
+      } else {
+        // Check database categories for admin-only flag
+        const categories = await storage.getForumCategories();
+        const targetCategory = categories.find(c => c.slug === category);
+        if (targetCategory?.isAdminOnly && sessionUser.role !== 'admin') {
+          return res.status(403).json({ message: 'Only admins can post in this category' });
+        }
+      }
+
       const validatedData = insertForumPostSchema.parse({
         ...req.body,
         userId: sessionUser.id,

@@ -126,6 +126,7 @@ export const forumCategories = pgTable("forum_categories", {
   icon: varchar("icon").notNull().default("MessageSquare"),
   createdBy: varchar("created_by").references(() => users.id, { onDelete: 'set null' }),
   isDefault: boolean("is_default").default(false),
+  isAdminOnly: boolean("is_admin_only").default(false),
   createdAt: timestamp("created_at").defaultNow(),
 });
 

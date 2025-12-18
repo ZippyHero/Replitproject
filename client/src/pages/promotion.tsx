@@ -51,7 +51,8 @@ import {
   Award,
   Trash2,
   Gift,
-  MoreHorizontal
+  MoreHorizontal,
+  Shield
 } from "lucide-react";
 import {
   AlertDialog,
@@ -251,6 +252,7 @@ export default function Forum() {
       icon: MessageSquare,
       color: "from-blue-500 to-indigo-600",
       isDefault: true,
+      isAdminOnly: false,
       createdBy: null,
       ...getCategoryStats("general")
     },
@@ -262,6 +264,7 @@ export default function Forum() {
       icon: Palette,
       color: "from-purple-500 to-pink-600",
       isDefault: true,
+      isAdminOnly: false,
       createdBy: null,
       ...getCategoryStats("showcase")
     },
@@ -273,6 +276,7 @@ export default function Forum() {
       icon: Lightbulb,
       color: "from-emerald-500 to-teal-600",
       isDefault: true,
+      isAdminOnly: false,
       createdBy: null,
       ...getCategoryStats("tutorials")
     },
@@ -284,6 +288,7 @@ export default function Forum() {
       icon: Briefcase,
       color: "from-orange-500 to-red-600",
       isDefault: true,
+      isAdminOnly: false,
       createdBy: null,
       ...getCategoryStats("jobs")
     },
@@ -295,6 +300,7 @@ export default function Forum() {
       icon: Camera,
       color: "from-cyan-500 to-blue-600",
       isDefault: true,
+      isAdminOnly: false,
       createdBy: null,
       ...getCategoryStats("photography")
     },
@@ -306,6 +312,7 @@ export default function Forum() {
       icon: Music,
       color: "from-violet-500 to-purple-600",
       isDefault: true,
+      isAdminOnly: false,
       createdBy: null,
       ...getCategoryStats("music")
     },
@@ -317,6 +324,7 @@ export default function Forum() {
       icon: Gift,
       color: "from-green-500 to-emerald-600",
       isDefault: true,
+      isAdminOnly: false,
       createdBy: null,
       ...getCategoryStats("free-resources")
     },
@@ -328,8 +336,21 @@ export default function Forum() {
       icon: MoreHorizontal,
       color: "from-gray-500 to-slate-600",
       isDefault: true,
+      isAdminOnly: false,
       createdBy: null,
       ...getCategoryStats("other")
+    },
+    {
+      id: "admin-updates",
+      slug: "admin-updates",
+      name: "Admin Updates",
+      description: "Official announcements and updates from administrators",
+      icon: Shield,
+      color: "from-red-500 to-rose-600",
+      isDefault: true,
+      isAdminOnly: true,
+      createdBy: null,
+      ...getCategoryStats("admin-updates")
     }
   ];
 
@@ -342,6 +363,7 @@ export default function Forum() {
     icon: MessageSquare, // Default icon for user-created categories
     color: cat.color || "from-gray-500 to-slate-600",
     isDefault: false,
+    isAdminOnly: cat.isAdminOnly || false,
     createdBy: cat.createdBy,
     ...getCategoryStats(cat.slug)
   }));
@@ -647,12 +669,27 @@ export default function Forum() {
                 <h2 className="text-2xl font-inter font-bold text-neutral-800">
                   {selectedCategory === "all" ? "Recent Posts" : `${forumCategories.find(c => c.slug === selectedCategory)?.name || selectedCategory} Posts`}
                 </h2>
-                {isAuthenticated && (
-                  <Button size="sm" onClick={() => setCreatePostOpen(true)} data-testid="new-post-button">
-                    <Plus className="w-4 h-4 mr-2" />
-                    New Post
-                  </Button>
-                )}
+                {isAuthenticated && (() => {
+                  const currentCategory = forumCategories.find(c => c.slug === selectedCategory);
+                  const isAdminOnlyCategory = currentCategory?.isAdminOnly;
+                  const canPost = !isAdminOnlyCategory || user?.role === 'admin';
+                  
+                  if (isAdminOnlyCategory && user?.role !== 'admin') {
+                    return (
+                      <Badge variant="secondary" className="bg-red-100 text-red-700">
+                        <Shield className="w-3 h-3 mr-1" />
+                        Admin Only
+                      </Badge>
+                    );
+                  }
+                  
+                  return canPost ? (
+                    <Button size="sm" onClick={() => setCreatePostOpen(true)} data-testid="new-post-button">
+                      <Plus className="w-4 h-4 mr-2" />
+                      New Post
+                    </Button>
+                  ) : null;
+                })()}
               </div>
 
               <div className="space-y-4">
@@ -666,12 +703,24 @@ export default function Forum() {
                       <p className="text-neutral-600 mb-4">
                         Be the first to start a discussion in this category!
                       </p>
-                      {isAuthenticated && (
-                        <Button onClick={() => setCreatePostOpen(true)}>
-                          <Plus className="w-4 h-4 mr-2" />
-                          Create First Post
-                        </Button>
-                      )}
+                      {isAuthenticated && (() => {
+                        const currentCategory = forumCategories.find(c => c.slug === selectedCategory);
+                        const isAdminOnlyCategory = currentCategory?.isAdminOnly;
+                        const canPost = !isAdminOnlyCategory || user?.role === 'admin';
+                        
+                        if (isAdminOnlyCategory && user?.role !== 'admin') {
+                          return (
+                            <p className="text-sm text-neutral-500">Only admins can post in this category.</p>
+                          );
+                        }
+                        
+                        return canPost ? (
+                          <Button onClick={() => setCreatePostOpen(true)}>
+                            <Plus className="w-4 h-4 mr-2" />
+                            Create First Post
+                          </Button>
+                        ) : null;
+                      })()}
                     </CardContent>
                   </Card>
                 ) : (
@@ -779,9 +828,12 @@ export default function Forum() {
                   <SelectValue placeholder="Select a category" />
                 </SelectTrigger>
                 <SelectContent>
-                  {forumCategories.map((category) => (
+                  {forumCategories
+                    .filter(category => !category.isAdminOnly || user?.role === 'admin')
+                    .map((category) => (
                     <SelectItem key={category.id} value={category.slug}>
                       {category.name}
+                      {category.isAdminOnly && <span className="ml-2 text-xs text-red-500">(Admin)</span>}
                     </SelectItem>
                   ))}
                 </SelectContent>
