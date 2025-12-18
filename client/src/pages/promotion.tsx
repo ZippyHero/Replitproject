@@ -993,7 +993,7 @@ export default function Forum() {
                             <Button variant="ghost" size="sm" data-testid={`bookmark-${post.id}`}>
                               <Bookmark className="w-4 h-4" />
                             </Button>
-                            {user?.id === post.userId && (
+                            {(user?.id === post.userId || user?.role === 'admin') && (
                               <AlertDialog>
                                 <AlertDialogTrigger asChild>
                                   <Button 
