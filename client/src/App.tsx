@@ -33,6 +33,9 @@ import AdminDashboard from "@/pages/admin-dashboard";
 import Subscription from "@/pages/subscription";
 import Checkout from "@/pages/checkout";
 import NotFound from "@/pages/not-found";
+import MyApplications from "@/pages/my-applications";
+import PortfolioAnalytics from "@/pages/portfolio-analytics";
+import SavedItems from "@/pages/saved-items";
 
 // Protected Route Component - redirects to signin if not authenticated
 function ProtectedRoute({ component: Component, path }: { component: any; path: string }) {
@@ -113,6 +116,15 @@ function Router() {
       </Route>
       <Route path="/messages">
         {() => <ProtectedRoute component={Messages} path="/messages" />}
+      </Route>
+      <Route path="/my-applications">
+        {() => <ProtectedRoute component={MyApplications} path="/my-applications" />}
+      </Route>
+      <Route path="/portfolio-analytics">
+        {() => <ProtectedRoute component={PortfolioAnalytics} path="/portfolio-analytics" />}
+      </Route>
+      <Route path="/saved">
+        {() => <ProtectedRoute component={SavedItems} path="/saved" />}
       </Route>
       
       {/* Main landing page route - always shows for everyone */}

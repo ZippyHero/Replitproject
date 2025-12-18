@@ -8,7 +8,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { User, LogOut, Shield, Settings, Briefcase } from "lucide-react";
+import { User, LogOut, Shield, Settings, Briefcase, Heart, BarChart2, FileText } from "lucide-react";
 import { Link } from "wouter";
 import type { User as UserType } from "@shared/schema";
 
@@ -85,6 +85,28 @@ export function UserDropdown({ user, onLogout }: UserDropdownProps) {
             <span>Dashboard</span>
           </Link>
         </DropdownMenuItem>
+        <DropdownMenuItem asChild data-testid="saved-menu-item">
+          <Link href="/saved" className="flex items-center">
+            <Heart className="mr-2 h-4 w-4" />
+            <span>Saved Items</span>
+          </Link>
+        </DropdownMenuItem>
+        {user.userTypes?.includes('artist') && (
+          <>
+            <DropdownMenuItem asChild data-testid="my-applications-menu-item">
+              <Link href="/my-applications" className="flex items-center">
+                <FileText className="mr-2 h-4 w-4" />
+                <span>My Applications</span>
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild data-testid="portfolio-analytics-menu-item">
+              <Link href="/portfolio-analytics" className="flex items-center">
+                <BarChart2 className="mr-2 h-4 w-4" />
+                <span>Portfolio Analytics</span>
+              </Link>
+            </DropdownMenuItem>
+          </>
+        )}
         {(user.userTypes?.includes('employer') || user.userTypes?.includes('client')) && (
           <>
             <DropdownMenuItem asChild data-testid="my-jobs-menu-item">

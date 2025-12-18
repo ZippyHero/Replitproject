@@ -45,6 +45,7 @@ export const users = pgTable("users", {
   badgeSlots: integer("badge_slots").default(3), // Number of badges user can display
   bannerSlot: boolean("banner_slot").default(false), // Premium banner space access
   featuredListingCredits: integer("featured_listing_credits").default(0), // Credits for promoting posts/profiles
+  themePreference: varchar("theme_preference").default("light"), // 'light' or 'dark'
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -592,3 +593,221 @@ export const insertPageContentSchema = createInsertSchema(pageContent).omit({
 
 export type InsertPageContent = z.infer<typeof insertPageContentSchema>;
 export type PageContent = typeof pageContent.$inferSelect;
+
+// ============================================
+// NEW FEATURES - Application Tracking, Notifications, Analytics, etc.
+// ============================================
+
+// Application status history for tracking changes
+export const applicationStatusHistory = pgTable("application_status_history", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  applicationId: varchar("application_id").notNull().references(() => applications.id, { onDelete: 'cascade' }),
+  status: varchar("status").notNull(),
+  note: text("note"),
+  changedBy: varchar("changed_by").references(() => users.id, { onDelete: 'set null' }),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Saved entities (favorites/bookmarks for jobs and artists)
+export const savedEntities = pgTable("saved_entities", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  targetType: varchar("target_type").notNull(), // 'job' or 'artist'
+  targetId: varchar("target_id").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Notifications system
+export const notifications = pgTable("notifications", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  type: varchar("type").notNull(), // 'message', 'application_update', 'forum_reply', 'review', 'milestone'
+  title: varchar("title").notNull(),
+  message: text("message").notNull(),
+  payload: jsonb("payload"), // Additional data like IDs, links, etc.
+  isRead: boolean("is_read").default(false),
+  readAt: timestamp("read_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Forum thread subscriptions
+export const forumSubscriptions = pgTable("forum_subscriptions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  postId: varchar("post_id").notNull().references(() => forumPosts.id, { onDelete: 'cascade' }),
+  lastNotifiedAt: timestamp("last_notified_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Portfolio views for analytics
+export const portfolioViews = pgTable("portfolio_views", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  portfolioFileId: varchar("portfolio_file_id").notNull().references(() => portfolioFiles.id, { onDelete: 'cascade' }),
+  viewerId: varchar("viewer_id").references(() => users.id, { onDelete: 'set null' }),
+  source: varchar("source"), // 'gallery', 'profile', 'search', 'direct'
+  viewedAt: timestamp("viewed_at").defaultNow(),
+});
+
+// Artist reviews/testimonials
+export const artistReviews = pgTable("artist_reviews", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  commissionId: varchar("commission_id").references(() => commissions.id, { onDelete: 'set null' }),
+  reviewerId: varchar("reviewer_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  artistId: varchar("artist_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  rating: integer("rating").notNull(), // 1-5 stars
+  comment: text("comment"),
+  isPublic: boolean("is_public").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Commission milestones for large projects
+export const commissionMilestones = pgTable("commission_milestones", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  commissionId: varchar("commission_id").notNull().references(() => commissions.id, { onDelete: 'cascade' }),
+  title: varchar("title").notNull(),
+  description: text("description"),
+  amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
+  dueDate: timestamp("due_date"),
+  status: varchar("status").notNull().default('pending'), // 'pending', 'in_progress', 'completed', 'paid'
+  completedAt: timestamp("completed_at"),
+  paidAt: timestamp("paid_at"),
+  sortOrder: integer("sort_order").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Invoices for completed work
+export const invoices = pgTable("invoices", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  invoiceNumber: varchar("invoice_number").notNull().unique(),
+  issuerId: varchar("issuer_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  recipientId: varchar("recipient_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  commissionId: varchar("commission_id").references(() => commissions.id, { onDelete: 'set null' }),
+  lineItems: jsonb("line_items").notNull(), // Array of {description, quantity, unitPrice, total}
+  subtotal: decimal("subtotal", { precision: 10, scale: 2 }).notNull(),
+  tax: decimal("tax", { precision: 10, scale: 2 }).default("0"),
+  total: decimal("total", { precision: 10, scale: 2 }).notNull(),
+  status: varchar("status").notNull().default('draft'), // 'draft', 'sent', 'paid', 'overdue', 'cancelled'
+  dueDate: timestamp("due_date"),
+  paidAt: timestamp("paid_at"),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Contract templates
+export const contractTemplates = pgTable("contract_templates", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  ownerId: varchar("owner_id").references(() => users.id, { onDelete: 'cascade' }),
+  title: varchar("title").notNull(),
+  description: text("description"),
+  content: text("content").notNull(), // Template body with placeholders
+  category: varchar("category").notNull(), // 'freelance', 'commission', 'employment', 'nda', 'other'
+  isSystemTemplate: boolean("is_system_template").default(false),
+  isPublic: boolean("is_public").default(false),
+  usageCount: integer("usage_count").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Contracts created from templates
+export const contracts = pgTable("contracts", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  templateId: varchar("template_id").references(() => contractTemplates.id, { onDelete: 'set null' }),
+  commissionId: varchar("commission_id").references(() => commissions.id, { onDelete: 'set null' }),
+  creatorId: varchar("creator_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  counterpartyId: varchar("counterparty_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  title: varchar("title").notNull(),
+  content: text("content").notNull(), // Filled template content
+  status: varchar("status").notNull().default('draft'), // 'draft', 'pending_signature', 'signed', 'expired', 'cancelled'
+  creatorSignedAt: timestamp("creator_signed_at"),
+  counterpartySignedAt: timestamp("counterparty_signed_at"),
+  expiresAt: timestamp("expires_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Insert schemas for new tables
+export const insertApplicationStatusHistorySchema = createInsertSchema(applicationStatusHistory).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertSavedEntitySchema = createInsertSchema(savedEntities).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertNotificationSchema = createInsertSchema(notifications).omit({
+  id: true,
+  createdAt: true,
+  readAt: true,
+});
+
+export const insertForumSubscriptionSchema = createInsertSchema(forumSubscriptions).omit({
+  id: true,
+  createdAt: true,
+  lastNotifiedAt: true,
+});
+
+export const insertPortfolioViewSchema = createInsertSchema(portfolioViews).omit({
+  id: true,
+  viewedAt: true,
+});
+
+export const insertArtistReviewSchema = createInsertSchema(artistReviews).omit({
+  id: true,
+  createdAt: true,
+}).extend({
+  rating: z.number().min(1).max(5),
+});
+
+export const insertCommissionMilestoneSchema = createInsertSchema(commissionMilestones).omit({
+  id: true,
+  createdAt: true,
+  completedAt: true,
+  paidAt: true,
+});
+
+export const insertInvoiceSchema = createInsertSchema(invoices).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  paidAt: true,
+});
+
+export const insertContractTemplateSchema = createInsertSchema(contractTemplates).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  usageCount: true,
+});
+
+export const insertContractSchema = createInsertSchema(contracts).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  creatorSignedAt: true,
+  counterpartySignedAt: true,
+});
+
+// Types for new tables
+export type ApplicationStatusHistory = typeof applicationStatusHistory.$inferSelect;
+export type InsertApplicationStatusHistory = z.infer<typeof insertApplicationStatusHistorySchema>;
+export type SavedEntity = typeof savedEntities.$inferSelect;
+export type InsertSavedEntity = z.infer<typeof insertSavedEntitySchema>;
+export type Notification = typeof notifications.$inferSelect;
+export type InsertNotification = z.infer<typeof insertNotificationSchema>;
+export type ForumSubscription = typeof forumSubscriptions.$inferSelect;
+export type InsertForumSubscription = z.infer<typeof insertForumSubscriptionSchema>;
+export type PortfolioView = typeof portfolioViews.$inferSelect;
+export type InsertPortfolioView = z.infer<typeof insertPortfolioViewSchema>;
+export type ArtistReview = typeof artistReviews.$inferSelect;
+export type InsertArtistReview = z.infer<typeof insertArtistReviewSchema>;
+export type CommissionMilestone = typeof commissionMilestones.$inferSelect;
+export type InsertCommissionMilestone = z.infer<typeof insertCommissionMilestoneSchema>;
+export type Invoice = typeof invoices.$inferSelect;
+export type InsertInvoice = z.infer<typeof insertInvoiceSchema>;
+export type ContractTemplate = typeof contractTemplates.$inferSelect;
+export type InsertContractTemplate = z.infer<typeof insertContractTemplateSchema>;
+export type Contract = typeof contracts.$inferSelect;
+export type InsertContract = z.infer<typeof insertContractSchema>;

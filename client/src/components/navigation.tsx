@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { UserDropdown } from "@/components/UserDropdown";
 import GlobalSearch from "@/components/global-search";
+import NotificationCenter from "@/components/notification-center";
+import ThemeToggle from "@/components/theme-toggle";
 import { Menu, X, MessageSquare, Search, Users, ShoppingCart, Briefcase } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useCart } from "@/contexts/CartContext";
@@ -33,7 +35,7 @@ export default function Navigation() {
   };
 
   return (
-    <nav className="bg-white shadow-sm border-b border-neutral-200 sticky top-0 z-50" data-testid="navigation">
+    <nav className="bg-white dark:bg-neutral-900 shadow-sm border-b border-neutral-200 dark:border-neutral-800 sticky top-0 z-50" data-testid="navigation">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center min-h-16 py-2">
           {/* Logo - Always links to main page */}
@@ -99,6 +101,13 @@ export default function Navigation() {
                     <MessageSquare className="h-5 w-5 text-neutral-600" />
                   </Button>
                 </Link>
+                
+                {/* Notification Center */}
+                <NotificationCenter />
+                
+                {/* Theme Toggle */}
+                <ThemeToggle />
+                
                 <UserDropdown user={user} onLogout={async () => {
                   try {
                     await fetch("/api/demo-logout", { method: "POST" });
