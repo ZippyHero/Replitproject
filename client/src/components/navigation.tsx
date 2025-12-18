@@ -57,7 +57,12 @@ export default function Navigation() {
               <Link href="/portfolio" className={getNavLinkClass("/portfolio")} data-testid="nav-portfolio">
                 Gallery
               </Link>
-              <Link href="/forum" className={getNavLinkClass("/forum")} data-testid="nav-forum">
+              <Link 
+                href="/forum" 
+                className={getNavLinkClass("/forum")} 
+                data-testid="nav-forum"
+                onClick={() => window.dispatchEvent(new CustomEvent('forum-nav-click'))}
+              >
                 Forum
               </Link>
               <Link href="/about" className={getNavLinkClass("/about")} data-testid="nav-about">
@@ -166,7 +171,12 @@ export default function Navigation() {
               <Link href="/learn" className={getNavLinkClass("/learn", true)} data-testid="mobile-nav-learn">Learn</Link>
               <Link href="/opportunities" className={getNavLinkClass("/opportunities", true)} data-testid="mobile-nav-opportunities">Opportunities</Link>
               <Link href="/portfolio" className={getNavLinkClass("/portfolio", true)} data-testid="mobile-nav-portfolio">Gallery</Link>
-              <Link href="/forum" className={getNavLinkClass("/forum", true)} data-testid="mobile-nav-forum">Forum</Link>
+              <Link 
+                href="/forum" 
+                className={getNavLinkClass("/forum", true)} 
+                data-testid="mobile-nav-forum"
+                onClick={() => window.dispatchEvent(new CustomEvent('forum-nav-click'))}
+              >Forum</Link>
               <Link href="/about" className={getNavLinkClass("/about", true)} data-testid="mobile-nav-about">About</Link>
               
               {/* Mobile Search */}
