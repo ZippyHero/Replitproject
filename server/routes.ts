@@ -2037,6 +2037,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.patch('/api/forum-posts/:id', async (req, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+      
+      const { title, content } = req.body;
+      if (!title?.trim() || !content?.trim()) {
+        return res.status(400).json({ message: 'Title and content are required' });
+      }
+      
+      const updatedPost = await storage.updateForumPost(req.params.id, sessionUser.id, { title, content });
+      res.json(updatedPost);
+    } catch (error: any) {
+      console.error('Error updating forum post:', error);
+      res.status(error.message === 'You can only edit your own posts' ? 403 : 500)
+        .json({ message: error.message || 'Failed to update forum post' });
+    }
+  });
+
   app.delete('/api/forum-posts/:id', async (req, res) => {
     try {
       const sessionUser = (req.session as any)?.user;
