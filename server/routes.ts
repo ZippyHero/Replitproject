@@ -1493,26 +1493,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Simple admin login 
   app.post('/api/create-admin', async (req, res) => {
     try {
+      // Check if admin user already exists in database
+      let existingUser = await storage.getUserByEmail('admin@artconnect.com');
+      
+      if (existingUser) {
+        // Update existing user to have admin role
+        existingUser = await storage.updateUser(existingUser.id, {
+          role: 'admin',
+          isVerified: true,
+          userTypes: ['admin'],
+        }) || existingUser;
+      } else {
+        // Create new admin user
+        existingUser = await storage.upsertUser({
+          id: crypto.randomUUID(),
+          email: 'admin@artconnect.com',
+          firstName: 'Admin',
+          lastName: 'User',
+          userTypes: ['admin'],
+          role: 'admin',
+          isVerified: true,
+        });
+      }
+      
       const adminUser = {
-        id: 'demo-admin',
-        email: 'admin@artconnect.com',
-        firstName: 'Admin',
-        lastName: 'User',
-        userTypes: ['admin'],
+        id: existingUser.id,
+        email: existingUser.email,
+        firstName: existingUser.firstName,
+        lastName: existingUser.lastName,
+        userTypes: existingUser.userTypes || ['admin'],
         role: 'admin',
         isVerified: true,
       };
-      
-      // Ensure admin user exists in database
-      await storage.upsertUser({
-        id: adminUser.id,
-        email: adminUser.email,
-        firstName: adminUser.firstName,
-        lastName: adminUser.lastName,
-        userTypes: adminUser.userTypes,
-        role: adminUser.role,
-        isVerified: adminUser.isVerified
-      });
       
       (req.session as any).user = adminUser;
       res.json({ user: adminUser });
