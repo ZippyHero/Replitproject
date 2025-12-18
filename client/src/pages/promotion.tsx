@@ -663,6 +663,15 @@ export default function Forum() {
               </section>
             )}
 
+            {/* Security Warning */}
+            <div className="mb-6 p-4 bg-amber-50 border border-amber-200 rounded-lg flex items-start gap-3" data-testid="security-warning">
+              <AlertCircle className="w-5 h-5 text-amber-600 mt-0.5 flex-shrink-0" />
+              <div>
+                <p className="text-amber-800 font-medium">Click links at your own risk!</p>
+                <p className="text-amber-700 text-sm">Specialized security API still needs to be added!</p>
+              </div>
+            </div>
+
             {/* Recent Posts */}
             <section data-testid="recent-posts">
               <div className="flex items-center justify-between mb-6">
