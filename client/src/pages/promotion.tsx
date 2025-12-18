@@ -201,7 +201,20 @@ export default function Forum() {
   const [newCategoryName, setNewCategoryName] = useState("");
   const [newCategoryDescription, setNewCategoryDescription] = useState("");
   const [expandedPostId, setExpandedPostId] = useState<string | null>(null);
+  const [expandedContentIds, setExpandedContentIds] = useState<Set<string>>(new Set());
   const [newCommentContent, setNewCommentContent] = useState("");
+
+  const toggleContentExpanded = (postId: string) => {
+    setExpandedContentIds(prev => {
+      const next = new Set(prev);
+      if (next.has(postId)) {
+        next.delete(postId);
+      } else {
+        next.add(postId);
+      }
+      return next;
+    });
+  };
 
   // Fetch all forum posts for counting
   const { data: allForumPosts = [] } = useQuery<ForumPost[]>({
@@ -942,9 +955,24 @@ export default function Forum() {
                             <h3 className="font-semibold text-neutral-800 mb-2 hover:text-primary cursor-pointer">
                               {post.title}
                             </h3>
-                            <p className="text-sm text-neutral-600 mb-3 line-clamp-2">
-                              {post.content}
-                            </p>
+                            <div className="mb-3">
+                              <p className={`text-sm text-neutral-600 whitespace-pre-wrap ${
+                                expandedContentIds.has(post.id) ? '' : 'line-clamp-3'
+                              }`}>
+                                {post.content}
+                              </p>
+                              {post.content && post.content.length > 200 && (
+                                <Button
+                                  variant="link"
+                                  size="sm"
+                                  className="p-0 h-auto text-primary hover:text-primary/80"
+                                  onClick={() => toggleContentExpanded(post.id)}
+                                  data-testid={`expand-post-${post.id}`}
+                                >
+                                  {expandedContentIds.has(post.id) ? 'Show less' : 'Show more'}
+                                </Button>
+                              )}
+                            </div>
                             <div className="flex items-center space-x-6 text-sm text-neutral-500">
                               <span>by {post.authorName || 'Anonymous'}</span>
                               <div className="flex items-center space-x-1">
