@@ -165,7 +165,7 @@ export interface IStorage {
   getForumPosts(category?: string, limit?: number, offset?: number): Promise<ForumPost[]>;
   getForumPost(id: string): Promise<ForumPost | undefined>;
   getUserForumPosts(userId: string): Promise<ForumPost[]>;
-  deleteForumPost(id: string, userId: string): Promise<void>;
+  deleteForumPost(id: string, userId: string, isAdmin?: boolean): Promise<void>;
   
   // Forum category operations
   createForumCategory(category: InsertForumCategory): Promise<ForumCategory>;
@@ -1195,12 +1195,12 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(forumPosts.createdAt));
   }
 
-  async deleteForumPost(id: string, userId: string): Promise<void> {
+  async deleteForumPost(id: string, userId: string, isAdmin: boolean = false): Promise<void> {
     const post = await this.getForumPost(id);
     if (!post) {
       throw new Error('Forum post not found');
     }
-    if (post.userId !== userId) {
+    if (post.userId !== userId && !isAdmin) {
       throw new Error('You can only delete your own posts');
     }
     await db.delete(forumPosts).where(eq(forumPosts.id, id));

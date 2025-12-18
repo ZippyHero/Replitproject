@@ -2044,7 +2044,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: 'Unauthorized' });
       }
       
-      await storage.deleteForumPost(req.params.id, sessionUser.id);
+      // Admins can delete any post
+      const isAdmin = sessionUser.role === 'admin';
+      await storage.deleteForumPost(req.params.id, sessionUser.id, isAdmin);
       res.json({ message: 'Forum post deleted successfully' });
     } catch (error: any) {
       console.error('Error deleting forum post:', error);
