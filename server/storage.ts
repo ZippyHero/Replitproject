@@ -11,6 +11,7 @@ import {
   messages,
   forumPosts,
   forumCategories,
+  forumComments,
   pageContent,
   type User,
   type UpsertUser,
@@ -36,6 +37,8 @@ import {
   type InsertForumPost,
   type ForumCategory,
   type InsertForumCategory,
+  type ForumComment,
+  type InsertForumComment,
   type PageContent,
   type InsertPageContent,
 } from "@shared/schema";
@@ -139,6 +142,11 @@ export interface IStorage {
   getForumCategories(): Promise<ForumCategory[]>;
   getForumCategory(id: string): Promise<ForumCategory | undefined>;
   deleteForumCategory(id: string, userId: string): Promise<void>;
+  
+  // Forum comment operations
+  createForumComment(comment: InsertForumComment): Promise<ForumComment>;
+  getForumComments(postId: string): Promise<ForumComment[]>;
+  deleteForumComment(id: string, userId: string): Promise<void>;
   
   // Page content operations
   getPageContent(pageSlug: string): Promise<PageContent[]>;
@@ -1139,6 +1147,37 @@ export class DatabaseStorage implements IStorage {
       throw new Error('Only admins can delete categories');
     }
     await db.delete(forumCategories).where(eq(forumCategories.id, id));
+  }
+
+  // Forum comment operations
+  async createForumComment(comment: InsertForumComment): Promise<ForumComment> {
+    const [newComment] = await db.insert(forumComments).values(comment).returning();
+    // Increment reply count on the post
+    await db.update(forumPosts)
+      .set({ replyCount: sql`${forumPosts.replyCount} + 1` })
+      .where(eq(forumPosts.id, comment.postId));
+    return newComment;
+  }
+
+  async getForumComments(postId: string): Promise<ForumComment[]> {
+    return await db.select().from(forumComments)
+      .where(eq(forumComments.postId, postId))
+      .orderBy(forumComments.createdAt);
+  }
+
+  async deleteForumComment(id: string, userId: string): Promise<void> {
+    const [comment] = await db.select().from(forumComments).where(eq(forumComments.id, id));
+    if (!comment) {
+      throw new Error('Comment not found');
+    }
+    if (comment.userId !== userId) {
+      throw new Error('You can only delete your own comments');
+    }
+    await db.delete(forumComments).where(eq(forumComments.id, id));
+    // Decrement reply count on the post
+    await db.update(forumPosts)
+      .set({ replyCount: sql`GREATEST(${forumPosts.replyCount} - 1, 0)` })
+      .where(eq(forumPosts.id, comment.postId));
   }
 
   // Page content operations
