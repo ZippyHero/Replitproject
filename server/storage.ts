@@ -1127,7 +1127,7 @@ export class DatabaseStorage implements IStorage {
     return category;
   }
 
-  async deleteForumCategory(id: string, userId: string): Promise<void> {
+  async deleteForumCategory(id: string, userRole: string): Promise<void> {
     const category = await this.getForumCategory(id);
     if (!category) {
       throw new Error('Forum category not found');
@@ -1135,8 +1135,8 @@ export class DatabaseStorage implements IStorage {
     if (category.isDefault) {
       throw new Error('Cannot delete default categories');
     }
-    if (category.createdBy !== userId) {
-      throw new Error('You can only delete categories you created');
+    if (userRole !== 'admin') {
+      throw new Error('Only admins can delete categories');
     }
     await db.delete(forumCategories).where(eq(forumCategories.id, id));
   }
