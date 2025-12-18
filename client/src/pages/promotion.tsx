@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -179,8 +180,14 @@ export default function Forum() {
   const { isAuthenticated, user } = useAuth();
   const { toast } = useToast();
   const canEdit = useCanEditPage("forum", user?.role);
+  const [location] = useLocation();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
+
+  // Reset to All Categories when navigating to the forum page
+  useEffect(() => {
+    setSelectedCategory("all");
+  }, [location]);
   const [createPostOpen, setCreatePostOpen] = useState(false);
   const [newPostTitle, setNewPostTitle] = useState("");
   const [newPostContent, setNewPostContent] = useState("");
