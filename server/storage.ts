@@ -10,6 +10,7 @@ import {
   commissions,
   messages,
   forumPosts,
+  forumCategories,
   pageContent,
   type User,
   type UpsertUser,
@@ -33,6 +34,8 @@ import {
   type InsertMessage,
   type ForumPost,
   type InsertForumPost,
+  type ForumCategory,
+  type InsertForumCategory,
   type PageContent,
   type InsertPageContent,
 } from "@shared/schema";
@@ -130,6 +133,12 @@ export interface IStorage {
   getForumPost(id: string): Promise<ForumPost | undefined>;
   getUserForumPosts(userId: string): Promise<ForumPost[]>;
   deleteForumPost(id: string, userId: string): Promise<void>;
+  
+  // Forum category operations
+  createForumCategory(category: InsertForumCategory): Promise<ForumCategory>;
+  getForumCategories(): Promise<ForumCategory[]>;
+  getForumCategory(id: string): Promise<ForumCategory | undefined>;
+  deleteForumCategory(id: string, userId: string): Promise<void>;
   
   // Page content operations
   getPageContent(pageSlug: string): Promise<PageContent[]>;
@@ -1101,6 +1110,35 @@ export class DatabaseStorage implements IStorage {
       throw new Error('You can only delete your own posts');
     }
     await db.delete(forumPosts).where(eq(forumPosts.id, id));
+  }
+
+  // Forum category operations
+  async createForumCategory(category: InsertForumCategory): Promise<ForumCategory> {
+    const [newCategory] = await db.insert(forumCategories).values(category).returning();
+    return newCategory;
+  }
+
+  async getForumCategories(): Promise<ForumCategory[]> {
+    return await db.select().from(forumCategories).orderBy(forumCategories.createdAt);
+  }
+
+  async getForumCategory(id: string): Promise<ForumCategory | undefined> {
+    const [category] = await db.select().from(forumCategories).where(eq(forumCategories.id, id));
+    return category;
+  }
+
+  async deleteForumCategory(id: string, userId: string): Promise<void> {
+    const category = await this.getForumCategory(id);
+    if (!category) {
+      throw new Error('Forum category not found');
+    }
+    if (category.isDefault) {
+      throw new Error('Cannot delete default categories');
+    }
+    if (category.createdBy !== userId) {
+      throw new Error('You can only delete categories you created');
+    }
+    await db.delete(forumCategories).where(eq(forumCategories.id, id));
   }
 
   // Page content operations

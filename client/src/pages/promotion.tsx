@@ -11,7 +11,7 @@ import AIAssistant from "@/components/ai-assistant";
 import { EditableContent, useCanEditPage } from "@/components/EditableContent";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import type { ForumPost } from "@shared/schema";
+import type { ForumPost, ForumCategory } from "@shared/schema";
 import {
   Dialog,
   DialogContent,
@@ -76,6 +76,9 @@ export default function Forum() {
   const [newPostTitle, setNewPostTitle] = useState("");
   const [newPostContent, setNewPostContent] = useState("");
   const [newPostCategory, setNewPostCategory] = useState("");
+  const [createCategoryOpen, setCreateCategoryOpen] = useState(false);
+  const [newCategoryName, setNewCategoryName] = useState("");
+  const [newCategoryDescription, setNewCategoryDescription] = useState("");
 
   // Fetch all forum posts for counting
   const { data: allForumPosts = [] } = useQuery<ForumPost[]>({
@@ -96,6 +99,16 @@ export default function Forum() {
         : `/api/forum-posts?category=${selectedCategory}`;
       const response = await fetch(url);
       if (!response.ok) throw new Error('Failed to fetch forum posts');
+      return response.json();
+    }
+  });
+
+  // Fetch user-created forum categories from database
+  const { data: dbCategories = [] } = useQuery<ForumCategory[]>({
+    queryKey: ['/api/forum-categories'],
+    queryFn: async () => {
+      const response = await fetch('/api/forum-categories');
+      if (!response.ok) throw new Error('Failed to fetch forum categories');
       return response.json();
     }
   });
@@ -147,6 +160,52 @@ export default function Forum() {
     },
   });
 
+  // Create forum category mutation
+  const createCategoryMutation = useMutation({
+    mutationFn: async (categoryData: { name: string; description: string }) => {
+      return await apiRequest("POST", "/api/forum-categories", categoryData);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/forum-categories'] });
+      toast({
+        title: "Category Created!",
+        description: "Your forum category has been created successfully.",
+      });
+      setNewCategoryName("");
+      setNewCategoryDescription("");
+      setCreateCategoryOpen(false);
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to create forum category",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Delete forum category mutation
+  const deleteCategoryMutation = useMutation({
+    mutationFn: async (categoryId: string) => {
+      return await apiRequest("DELETE", `/api/forum-categories/${categoryId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/forum-categories'] });
+      setSelectedCategory("all");
+      toast({
+        title: "Category Deleted",
+        description: "Your forum category has been deleted.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to delete forum category",
+        variant: "destructive",
+      });
+    },
+  });
+
   // Helper function to format date
   const formatDate = (dateString: string | Date | null | undefined) => {
     if (!dateString) return 'recently';
@@ -182,72 +241,112 @@ export default function Forum() {
     return { postCount, lastPost };
   };
 
-  const forumCategories = [
+  // Default categories (built-in)
+  const defaultCategories = [
     {
       id: "general",
+      slug: "general",
       name: "General Discussion",
       description: "Chat about art, creativity, and anything else",
       icon: MessageSquare,
       color: "from-blue-500 to-indigo-600",
+      isDefault: true,
+      createdBy: null,
       ...getCategoryStats("general")
     },
     {
       id: "showcase",
+      slug: "showcase",
       name: "Showcase Your Work",
       description: "Share your latest creations and get feedback",
       icon: Palette,
       color: "from-purple-500 to-pink-600",
+      isDefault: true,
+      createdBy: null,
       ...getCategoryStats("showcase")
     },
     {
       id: "tutorials",
+      slug: "tutorials",
       name: "Tutorials & Tips",
       description: "Learn new techniques and share knowledge",
       icon: Lightbulb,
       color: "from-emerald-500 to-teal-600",
+      isDefault: true,
+      createdBy: null,
       ...getCategoryStats("tutorials")
     },
     {
       id: "jobs",
+      slug: "jobs",
       name: "Job Opportunities",
       description: "Discuss freelance work and career advice",
       icon: Briefcase,
       color: "from-orange-500 to-red-600",
+      isDefault: true,
+      createdBy: null,
       ...getCategoryStats("jobs")
     },
     {
       id: "photography",
+      slug: "photography",
       name: "Photography",
       description: "All things photography and visual arts",
       icon: Camera,
       color: "from-cyan-500 to-blue-600",
+      isDefault: true,
+      createdBy: null,
       ...getCategoryStats("photography")
     },
     {
       id: "music",
+      slug: "music",
       name: "Music & Audio",
       description: "Discuss music composition and audio production",
       icon: Music,
       color: "from-violet-500 to-purple-600",
+      isDefault: true,
+      createdBy: null,
       ...getCategoryStats("music")
     },
     {
       id: "free-resources",
+      slug: "free-resources",
       name: "Free Resources",
       description: "Share and discover free tools, assets, and learning materials",
       icon: Gift,
       color: "from-green-500 to-emerald-600",
+      isDefault: true,
+      createdBy: null,
       ...getCategoryStats("free-resources")
     },
     {
       id: "other",
+      slug: "other",
       name: "Other",
       description: "Everything else that doesn't fit other categories",
       icon: MoreHorizontal,
       color: "from-gray-500 to-slate-600",
+      isDefault: true,
+      createdBy: null,
       ...getCategoryStats("other")
     }
   ];
+
+  // Combine default categories with user-created categories from database
+  const userCreatedCategories = dbCategories.map(cat => ({
+    id: cat.id,
+    slug: cat.slug,
+    name: cat.name,
+    description: cat.description,
+    icon: MessageSquare, // Default icon for user-created categories
+    color: cat.color || "from-gray-500 to-slate-600",
+    isDefault: false,
+    createdBy: cat.createdBy,
+    ...getCategoryStats(cat.slug)
+  }));
+
+  const forumCategories = [...defaultCategories, ...userCreatedCategories];
 
   // Calculate unique active members from forum posts
   const activeMembers = new Set(allForumPosts.map(post => post.userId)).size;
@@ -255,7 +354,7 @@ export default function Forum() {
   const forumStats = [
     { label: "Total Posts", value: allForumPosts.length.toString(), icon: MessageSquare },
     { label: "Active Members", value: activeMembers.toString(), icon: Users },
-    { label: "Categories", value: "6", icon: Star }
+    { label: "Categories", value: forumCategories.length.toString(), icon: Star }
   ];
 
   const handleCreatePost = () => {
@@ -365,8 +464,18 @@ export default function Forum() {
           {/* Categories Sidebar */}
           <aside className="lg:col-span-1" data-testid="forum-categories">
             <Card>
-              <CardHeader>
+              <CardHeader className="flex flex-row items-center justify-between">
                 <CardTitle className="text-lg font-inter font-bold">Categories</CardTitle>
+                {isAuthenticated && (
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    onClick={() => setCreateCategoryOpen(true)}
+                    data-testid="create-category-button"
+                  >
+                    <Plus className="w-4 h-4" />
+                  </Button>
+                )}
               </CardHeader>
               <CardContent className="p-0">
                 <div className="space-y-1">
@@ -382,24 +491,58 @@ export default function Forum() {
                     All Categories
                   </button>
                   {forumCategories.map((category) => (
-                    <button
+                    <div
                       key={category.id}
-                      onClick={() => setSelectedCategory(category.id)}
-                      className={`w-full text-left px-4 py-3 text-sm transition-colors ${
-                        selectedCategory === category.id 
+                      className={`flex items-center px-4 py-3 text-sm transition-colors ${
+                        selectedCategory === category.slug 
                           ? "bg-primary/10 text-primary font-medium" 
                           : "hover:bg-neutral-100 text-neutral-700"
                       }`}
-                      data-testid={`category-${category.id}`}
                     >
-                      <div className="flex items-center space-x-2">
+                      <button
+                        onClick={() => setSelectedCategory(category.slug)}
+                        className="flex-1 text-left flex items-center space-x-2"
+                        data-testid={`category-${category.slug}`}
+                      >
                         <category.icon className="w-4 h-4" />
-                        <span>{category.name}</span>
+                        <span className="truncate">{category.name}</span>
                         <span className="ml-auto text-xs text-neutral-500">
                           {category.postCount}
                         </span>
-                      </div>
-                    </button>
+                      </button>
+                      {!category.isDefault && category.createdBy === user?.id && (
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button 
+                              variant="ghost" 
+                              size="sm" 
+                              className="ml-1 p-1 h-6 w-6 text-red-500 hover:text-red-700 hover:bg-red-50"
+                              onClick={(e) => e.stopPropagation()}
+                              data-testid={`delete-category-${category.slug}`}
+                            >
+                              <Trash2 className="w-3 h-3" />
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>Delete Category?</AlertDialogTitle>
+                              <AlertDialogDescription>
+                                Are you sure you want to delete "{category.name}"? This action cannot be undone.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>Cancel</AlertDialogCancel>
+                              <AlertDialogAction
+                                onClick={() => deleteCategoryMutation.mutate(category.id)}
+                                className="bg-red-500 hover:bg-red-600"
+                              >
+                                Delete
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
+                      )}
+                    </div>
                   ))}
                 </div>
               </CardContent>
@@ -435,8 +578,8 @@ export default function Forum() {
                   {forumCategories.map((category) => (
                     <Card 
                       key={category.id} 
-                      className="hover:shadow-md transition-shadow cursor-pointer hover:border-primary/50" 
-                      onClick={() => setSelectedCategory(category.id)}
+                      className="hover:shadow-md transition-shadow cursor-pointer hover:border-primary/50 relative" 
+                      onClick={() => setSelectedCategory(category.slug)}
                       data-testid={`category-card-${category.id}`}
                     >
                       <CardContent className="p-6">
@@ -445,9 +588,43 @@ export default function Forum() {
                             <category.icon className="w-full h-full text-white" />
                           </div>
                           <div className="flex-1 min-w-0">
-                            <h3 className="font-semibold text-neutral-800 mb-1">
-                              {category.name}
-                            </h3>
+                            <div className="flex items-center justify-between">
+                              <h3 className="font-semibold text-neutral-800 mb-1">
+                                {category.name}
+                              </h3>
+                              {!category.isDefault && category.createdBy === user?.id && (
+                                <AlertDialog>
+                                  <AlertDialogTrigger asChild>
+                                    <Button 
+                                      variant="ghost" 
+                                      size="sm" 
+                                      className="p-1 h-6 w-6 text-red-500 hover:text-red-700 hover:bg-red-50"
+                                      onClick={(e) => e.stopPropagation()}
+                                      data-testid={`delete-category-card-${category.id}`}
+                                    >
+                                      <Trash2 className="w-4 h-4" />
+                                    </Button>
+                                  </AlertDialogTrigger>
+                                  <AlertDialogContent>
+                                    <AlertDialogHeader>
+                                      <AlertDialogTitle>Delete Category?</AlertDialogTitle>
+                                      <AlertDialogDescription>
+                                        Are you sure you want to delete "{category.name}"? This action cannot be undone.
+                                      </AlertDialogDescription>
+                                    </AlertDialogHeader>
+                                    <AlertDialogFooter>
+                                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                      <AlertDialogAction
+                                        onClick={() => deleteCategoryMutation.mutate(category.id)}
+                                        className="bg-red-500 hover:bg-red-600"
+                                      >
+                                        Delete
+                                      </AlertDialogAction>
+                                    </AlertDialogFooter>
+                                  </AlertDialogContent>
+                                </AlertDialog>
+                              )}
+                            </div>
                             <p className="text-sm text-neutral-600 mb-3">
                               {category.description}
                             </p>
@@ -468,7 +645,7 @@ export default function Forum() {
             <section data-testid="recent-posts">
               <div className="flex items-center justify-between mb-6">
                 <h2 className="text-2xl font-inter font-bold text-neutral-800">
-                  {selectedCategory === "all" ? "Recent Posts" : `${forumCategories.find(c => c.id === selectedCategory)?.name} Posts`}
+                  {selectedCategory === "all" ? "Recent Posts" : `${forumCategories.find(c => c.slug === selectedCategory)?.name || selectedCategory} Posts`}
                 </h2>
                 {isAuthenticated && (
                   <Button size="sm" onClick={() => setCreatePostOpen(true)} data-testid="new-post-button">
@@ -603,7 +780,7 @@ export default function Forum() {
                 </SelectTrigger>
                 <SelectContent>
                   {forumCategories.map((category) => (
-                    <SelectItem key={category.id} value={category.id}>
+                    <SelectItem key={category.id} value={category.slug}>
                       {category.name}
                     </SelectItem>
                   ))}
@@ -642,6 +819,69 @@ export default function Forum() {
             </Button>
             <Button onClick={handleCreatePost}>
               Create Post
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Create Category Dialog */}
+      <Dialog open={createCategoryOpen} onOpenChange={setCreateCategoryOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Create New Category</DialogTitle>
+          </DialogHeader>
+          
+          <div className="space-y-4 py-4">
+            <div>
+              <Label htmlFor="category-name">Category Name *</Label>
+              <Input
+                id="category-name"
+                placeholder="e.g., 3D Art, Web Design, etc."
+                value={newCategoryName}
+                onChange={(e) => setNewCategoryName(e.target.value)}
+                data-testid="new-category-name"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="category-description">Description *</Label>
+              <Textarea
+                id="category-description"
+                placeholder="What is this category about?"
+                value={newCategoryDescription}
+                onChange={(e) => setNewCategoryDescription(e.target.value)}
+                rows={3}
+                data-testid="new-category-description"
+              />
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setCreateCategoryOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button 
+              onClick={() => {
+                if (!newCategoryName.trim() || !newCategoryDescription.trim()) {
+                  toast({
+                    title: "Missing Information",
+                    description: "Please fill in both name and description.",
+                    variant: "destructive",
+                  });
+                  return;
+                }
+                createCategoryMutation.mutate({
+                  name: newCategoryName,
+                  description: newCategoryDescription,
+                });
+              }}
+              disabled={createCategoryMutation.isPending}
+              data-testid="create-category-submit"
+            >
+              {createCategoryMutation.isPending ? "Creating..." : "Create Category"}
             </Button>
           </DialogFooter>
         </DialogContent>
