@@ -186,8 +186,13 @@ export default function Forum() {
 
   // Reset to All Categories when navigating to the forum page
   useEffect(() => {
-    setSelectedCategory("all");
-  }, [location]);
+    const handleForumNavClick = () => {
+      setSelectedCategory("all");
+    };
+    
+    window.addEventListener('forum-nav-click', handleForumNavClick);
+    return () => window.removeEventListener('forum-nav-click', handleForumNavClick);
+  }, []);
   const [createPostOpen, setCreatePostOpen] = useState(false);
   const [newPostTitle, setNewPostTitle] = useState("");
   const [newPostContent, setNewPostContent] = useState("");
