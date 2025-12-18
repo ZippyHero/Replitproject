@@ -364,6 +364,18 @@ export default function Forum() {
       isAdminOnly: true,
       createdBy: null,
       ...getCategoryStats("website-to-do-checklist")
+    },
+    {
+      id: "user-feedback",
+      slug: "user-feedback",
+      name: "User Feedback",
+      description: "Share your suggestions, ideas, and feedback about the platform",
+      icon: Heart,
+      color: "from-pink-500 to-rose-600",
+      isDefault: true,
+      isAdminOnly: false,
+      createdBy: null,
+      ...getCategoryStats("user-feedback")
     }
   ];
 
