@@ -144,6 +144,16 @@ export const forumPosts = pgTable("forum_posts", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Forum comments
+export const forumComments = pgTable("forum_comments", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  postId: varchar("post_id").notNull().references(() => forumPosts.id, { onDelete: 'cascade' }),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  content: text("content").notNull(),
+  authorName: varchar("author_name").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Commission requests
 export const commissions = pgTable("commissions", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -366,6 +376,11 @@ export const insertForumPostSchema = createInsertSchema(forumPosts).omit({
   updatedAt: true,
 });
 
+export const insertForumCommentSchema = createInsertSchema(forumComments).omit({
+  id: true,
+  createdAt: true,
+});
+
 export const insertForumCategorySchema = createInsertSchema(forumCategories).omit({
   id: true,
   createdAt: true,
@@ -450,6 +465,8 @@ export type InsertForumPost = z.infer<typeof insertForumPostSchema>;
 export type ForumPost = typeof forumPosts.$inferSelect;
 export type InsertForumCategory = z.infer<typeof insertForumCategorySchema>;
 export type ForumCategory = typeof forumCategories.$inferSelect;
+export type InsertForumComment = z.infer<typeof insertForumCommentSchema>;
+export type ForumComment = typeof forumComments.$inferSelect;
 export type InsertCommission = z.infer<typeof insertCommissionSchema>;
 export type Commission = typeof commissions.$inferSelect;
 
