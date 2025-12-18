@@ -49,7 +49,9 @@ import {
   Music,
   Briefcase,
   Award,
-  Trash2
+  Trash2,
+  Gift,
+  MoreHorizontal
 } from "lucide-react";
 import {
   AlertDialog,
@@ -228,6 +230,22 @@ export default function Forum() {
       icon: Music,
       color: "from-violet-500 to-purple-600",
       ...getCategoryStats("music")
+    },
+    {
+      id: "free-resources",
+      name: "Free Resources",
+      description: "Share and discover free tools, assets, and learning materials",
+      icon: Gift,
+      color: "from-green-500 to-emerald-600",
+      ...getCategoryStats("free-resources")
+    },
+    {
+      id: "other",
+      name: "Other",
+      description: "Everything else that doesn't fit other categories",
+      icon: MoreHorizontal,
+      color: "from-gray-500 to-slate-600",
+      ...getCategoryStats("other")
     }
   ];
 
