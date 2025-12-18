@@ -545,7 +545,7 @@ export default function Forum() {
                           {category.postCount}
                         </span>
                       </button>
-                      {!category.isDefault && category.createdBy === user?.id && (
+                      {!category.isDefault && user?.role === 'admin' && (
                         <AlertDialog>
                           <AlertDialogTrigger asChild>
                             <Button 
@@ -627,7 +627,7 @@ export default function Forum() {
                               <h3 className="font-semibold text-neutral-800 mb-1">
                                 {category.name}
                               </h3>
-                              {!category.isDefault && category.createdBy === user?.id && (
+                              {!category.isDefault && user?.role === 'admin' && (
                                 <AlertDialog>
                                   <AlertDialogTrigger asChild>
                                     <Button 

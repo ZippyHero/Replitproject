@@ -2059,11 +2059,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: 'Unauthorized' });
       }
       
-      await storage.deleteForumCategory(req.params.id, sessionUser.id);
+      await storage.deleteForumCategory(req.params.id, sessionUser.role);
       res.json({ message: 'Forum category deleted successfully' });
     } catch (error: any) {
       console.error('Error deleting forum category:', error);
-      const status = error.message?.includes('Cannot delete') || error.message?.includes('only delete') ? 403 : 500;
+      const status = error.message?.includes('Cannot delete') || error.message?.includes('Only admins') ? 403 : 500;
       res.status(status).json({ message: error.message || 'Failed to delete forum category' });
     }
   });
