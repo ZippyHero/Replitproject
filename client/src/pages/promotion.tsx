@@ -52,7 +52,8 @@ import {
   Trash2,
   Gift,
   MoreHorizontal,
-  Shield
+  Shield,
+  ClipboardList
 } from "lucide-react";
 import {
   AlertDialog,
@@ -351,6 +352,18 @@ export default function Forum() {
       isAdminOnly: true,
       createdBy: null,
       ...getCategoryStats("admin-updates")
+    },
+    {
+      id: "website-to-do-checklist",
+      slug: "website-to-do-checklist",
+      name: "Website To Do Checklist",
+      description: "Track website development tasks and improvements",
+      icon: ClipboardList,
+      color: "from-indigo-500 to-violet-600",
+      isDefault: true,
+      isAdminOnly: true,
+      createdBy: null,
+      ...getCategoryStats("website-to-do-checklist")
     }
   ];
 

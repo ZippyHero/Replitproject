@@ -1953,10 +1953,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const { category } = req.body;
       
-      // Check if category is admin-only (either db category or hardcoded admin-updates)
-      if (category === 'admin-updates') {
+      // Check if category is admin-only (either db category or hardcoded admin-only categories)
+      const hardcodedAdminOnlyCategories = ['admin-updates', 'website-to-do-checklist'];
+      if (hardcodedAdminOnlyCategories.includes(category)) {
         if (sessionUser.role !== 'admin') {
-          return res.status(403).json({ message: 'Only admins can post in Admin Updates' });
+          return res.status(403).json({ message: 'Only admins can post in this category' });
         }
       } else {
         // Check database categories for admin-only flag
