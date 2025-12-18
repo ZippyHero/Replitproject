@@ -165,6 +165,7 @@ export interface IStorage {
   getForumPosts(category?: string, limit?: number, offset?: number): Promise<ForumPost[]>;
   getForumPost(id: string): Promise<ForumPost | undefined>;
   getUserForumPosts(userId: string): Promise<ForumPost[]>;
+  updateForumPost(id: string, userId: string, updates: { title: string; content: string }): Promise<ForumPost>;
   deleteForumPost(id: string, userId: string, isAdmin?: boolean): Promise<void>;
   
   // Forum category operations
@@ -1193,6 +1194,22 @@ export class DatabaseStorage implements IStorage {
       .from(forumPosts)
       .where(eq(forumPosts.userId, userId))
       .orderBy(desc(forumPosts.createdAt));
+  }
+
+  async updateForumPost(id: string, userId: string, updates: { title: string; content: string }): Promise<ForumPost> {
+    const post = await this.getForumPost(id);
+    if (!post) {
+      throw new Error('Forum post not found');
+    }
+    if (post.userId !== userId) {
+      throw new Error('You can only edit your own posts');
+    }
+    const [updatedPost] = await db
+      .update(forumPosts)
+      .set({ title: updates.title, content: updates.content, updatedAt: new Date() })
+      .where(eq(forumPosts.id, id))
+      .returning();
+    return updatedPost;
   }
 
   async deleteForumPost(id: string, userId: string, isAdmin: boolean = false): Promise<void> {

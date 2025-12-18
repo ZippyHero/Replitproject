@@ -54,7 +54,8 @@ import {
   Gift,
   MoreHorizontal,
   Shield,
-  ClipboardList
+  ClipboardList,
+  Pencil
 } from "lucide-react";
 import {
   AlertDialog,
@@ -295,6 +296,38 @@ export default function Forum() {
       });
     },
   });
+
+  // Edit post state
+  const [editPostOpen, setEditPostOpen] = useState(false);
+  const [editingPost, setEditingPost] = useState<{ id: string; title: string; content: string } | null>(null);
+
+  // Edit forum post mutation
+  const editPostMutation = useMutation({
+    mutationFn: async ({ postId, title, content }: { postId: string; title: string; content: string }) => {
+      return await apiRequest("PATCH", `/api/forum-posts/${postId}`, { title, content });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/forum-posts'] });
+      toast({
+        title: "Post Updated",
+        description: "Your forum post has been updated.",
+      });
+      setEditPostOpen(false);
+      setEditingPost(null);
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update forum post",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const openEditDialog = (post: { id: string; title: string; content: string }) => {
+    setEditingPost({ id: post.id, title: post.title, content: post.content });
+    setEditPostOpen(true);
+  };
 
   // Create comment mutation
   const createCommentMutation = useMutation({
@@ -993,6 +1026,17 @@ export default function Forum() {
                             <Button variant="ghost" size="sm" data-testid={`bookmark-${post.id}`}>
                               <Bookmark className="w-4 h-4" />
                             </Button>
+                            {user?.id === post.userId && (
+                              <Button 
+                                variant="ghost" 
+                                size="sm" 
+                                className="text-blue-500 hover:text-blue-700 hover:bg-blue-50"
+                                onClick={() => openEditDialog(post)}
+                                data-testid={`edit-post-${post.id}`}
+                              >
+                                <Pencil className="w-4 h-4" />
+                              </Button>
+                            )}
                             {(user?.id === post.userId || user?.role === 'admin') && (
                               <AlertDialog>
                                 <AlertDialogTrigger asChild>
@@ -1141,6 +1185,67 @@ export default function Forum() {
             </Button>
             <Button onClick={handleCreatePost}>
               Create Post
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Post Dialog */}
+      <Dialog open={editPostOpen} onOpenChange={setEditPostOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Edit Forum Post</DialogTitle>
+          </DialogHeader>
+          
+          <div className="space-y-4 py-4">
+            <div>
+              <Label htmlFor="edit-post-title">Post Title *</Label>
+              <Input
+                id="edit-post-title"
+                placeholder="What's your post about?"
+                value={editingPost?.title || ''}
+                onChange={(e) => setEditingPost(prev => prev ? { ...prev, title: e.target.value } : null)}
+                data-testid="edit-post-title"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="edit-post-content">Post Content *</Label>
+              <Textarea
+                id="edit-post-content"
+                placeholder="Share your thoughts, ask questions, or start a discussion..."
+                value={editingPost?.content || ''}
+                onChange={(e) => setEditingPost(prev => prev ? { ...prev, content: e.target.value } : null)}
+                rows={8}
+                data-testid="edit-post-content"
+              />
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setEditPostOpen(false);
+                setEditingPost(null);
+              }}
+            >
+              Cancel
+            </Button>
+            <Button 
+              onClick={() => {
+                if (editingPost) {
+                  editPostMutation.mutate({
+                    postId: editingPost.id,
+                    title: editingPost.title,
+                    content: editingPost.content,
+                  });
+                }
+              }}
+              disabled={editPostMutation.isPending || !editingPost?.title.trim() || !editingPost?.content.trim()}
+              data-testid="save-edit-post"
+            >
+              {editPostMutation.isPending ? 'Saving...' : 'Save Changes'}
             </Button>
           </DialogFooter>
         </DialogContent>
