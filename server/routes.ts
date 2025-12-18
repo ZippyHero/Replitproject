@@ -1994,6 +1994,63 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Forum Categories Routes
+  app.get('/api/forum-categories', async (req, res) => {
+    try {
+      const categories = await storage.getForumCategories();
+      res.json(categories);
+    } catch (error) {
+      console.error('Error fetching forum categories:', error);
+      res.status(500).json({ message: 'Failed to fetch forum categories' });
+    }
+  });
+
+  app.post('/api/forum-categories', async (req, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+
+      const { name, description, color, icon } = req.body;
+      if (!name || !description) {
+        return res.status(400).json({ message: 'Name and description are required' });
+      }
+
+      const slug = name.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+      
+      const category = await storage.createForumCategory({
+        slug,
+        name,
+        description,
+        color: color || 'from-gray-500 to-slate-600',
+        icon: icon || 'MessageSquare',
+        createdBy: sessionUser.id,
+        isDefault: false,
+      });
+      res.json(category);
+    } catch (error) {
+      console.error('Error creating forum category:', error);
+      res.status(500).json({ message: 'Failed to create forum category' });
+    }
+  });
+
+  app.delete('/api/forum-categories/:id', async (req, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+      
+      await storage.deleteForumCategory(req.params.id, sessionUser.id);
+      res.json({ message: 'Forum category deleted successfully' });
+    } catch (error: any) {
+      console.error('Error deleting forum category:', error);
+      const status = error.message?.includes('Cannot delete') || error.message?.includes('only delete') ? 403 : 500;
+      res.status(status).json({ message: error.message || 'Failed to delete forum category' });
+    }
+  });
+
   // Portfolio Items Routes
   app.post('/api/portfolio-items', async (req, res) => {
     try {
