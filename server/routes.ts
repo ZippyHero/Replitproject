@@ -1747,7 +1747,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/jobs', async (req, res) => {
     try {
       const limit = req.query.limit ? parseInt(req.query.limit as string) : undefined;
-      const jobs = await storage.getJobs(limit);
+      const search = req.query.search as string | undefined;
+      const jobType = req.query.jobType as string | undefined;
+      const location = req.query.location as string | undefined;
+      
+      let jobs = await storage.getJobs(limit);
+      
+      // Filter by search query (title, description, company)
+      if (search) {
+        const searchLower = search.toLowerCase();
+        jobs = jobs.filter(job => 
+          job.title.toLowerCase().includes(searchLower) ||
+          job.description.toLowerCase().includes(searchLower) ||
+          job.company.toLowerCase().includes(searchLower) ||
+          (job.category && job.category.toLowerCase().replace(/_/g, ' ').includes(searchLower))
+        );
+      }
+      
+      // Filter by job type
+      if (jobType && jobType !== 'all') {
+        jobs = jobs.filter(job => job.jobType === jobType);
+      }
+      
+      // Filter by location
+      if (location && location !== 'all') {
+        const locationLower = location.toLowerCase();
+        jobs = jobs.filter(job => 
+          job.location && job.location.toLowerCase().includes(locationLower)
+        );
+      }
+      
       res.json(jobs);
     } catch (error) {
       console.error('Error fetching jobs:', error);
