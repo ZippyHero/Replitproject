@@ -3283,6 +3283,574 @@ Could you ask me something more specific about any of these creative career area
     }
   });
 
+  // ============================================
+  // NEW FEATURE ROUTES
+  // ============================================
+
+  // Saved entities (favorites) routes
+  app.get('/api/saved', async (req, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+      const targetType = req.query.type as string | undefined;
+      const saved = await storage.getSavedEntities(sessionUser.id, targetType);
+      res.json(saved);
+    } catch (error) {
+      console.error('Error fetching saved entities:', error);
+      res.status(500).json({ message: 'Failed to fetch saved items' });
+    }
+  });
+
+  app.post('/api/saved', async (req, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+      const { targetType, targetId } = req.body;
+      if (!targetType || !targetId) {
+        return res.status(400).json({ message: 'Target type and ID required' });
+      }
+      const saved = await storage.saveEntity({ userId: sessionUser.id, targetType, targetId });
+      res.json(saved);
+    } catch (error) {
+      console.error('Error saving entity:', error);
+      res.status(500).json({ message: 'Failed to save item' });
+    }
+  });
+
+  app.delete('/api/saved/:targetType/:targetId', async (req, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+      await storage.unsaveEntity(sessionUser.id, req.params.targetType, req.params.targetId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error unsaving entity:', error);
+      res.status(500).json({ message: 'Failed to remove saved item' });
+    }
+  });
+
+  app.get('/api/saved/:targetType/:targetId/check', async (req, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) {
+        return res.json({ isSaved: false });
+      }
+      const isSaved = await storage.isEntitySaved(sessionUser.id, req.params.targetType, req.params.targetId);
+      res.json({ isSaved });
+    } catch (error) {
+      console.error('Error checking saved status:', error);
+      res.json({ isSaved: false });
+    }
+  });
+
+  // Notification routes
+  app.get('/api/notifications', async (req, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+      const unreadOnly = req.query.unread === 'true';
+      const notifications = await storage.getUserNotifications(sessionUser.id, unreadOnly);
+      res.json(notifications);
+    } catch (error) {
+      console.error('Error fetching notifications:', error);
+      res.status(500).json({ message: 'Failed to fetch notifications' });
+    }
+  });
+
+  app.get('/api/notifications/count', async (req, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) {
+        return res.json({ count: 0 });
+      }
+      const count = await storage.getUnreadNotificationCount(sessionUser.id);
+      res.json({ count });
+    } catch (error) {
+      console.error('Error fetching notification count:', error);
+      res.json({ count: 0 });
+    }
+  });
+
+  app.post('/api/notifications/:id/read', async (req, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+      await storage.markNotificationAsRead(req.params.id, sessionUser.id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error marking notification as read:', error);
+      res.status(500).json({ message: 'Failed to mark notification as read' });
+    }
+  });
+
+  app.post('/api/notifications/read-all', async (req, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+      await storage.markAllNotificationsAsRead(sessionUser.id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error marking all notifications as read:', error);
+      res.status(500).json({ message: 'Failed to mark notifications as read' });
+    }
+  });
+
+  // Application tracking routes
+  app.get('/api/my-applications', async (req, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+      const applications = await storage.getUserApplications(sessionUser.id);
+      res.json(applications);
+    } catch (error) {
+      console.error('Error fetching user applications:', error);
+      res.status(500).json({ message: 'Failed to fetch applications' });
+    }
+  });
+
+  app.get('/api/applications/:id/history', async (req, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+      const history = await storage.getApplicationStatusHistory(req.params.id);
+      res.json(history);
+    } catch (error) {
+      console.error('Error fetching application history:', error);
+      res.status(500).json({ message: 'Failed to fetch application history' });
+    }
+  });
+
+  app.patch('/api/applications/:id/status', async (req, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+      const { status, note } = req.body;
+      if (!status) {
+        return res.status(400).json({ message: 'Status is required' });
+      }
+      const application = await storage.updateApplicationStatus(req.params.id, status);
+      await storage.addApplicationStatusHistory({
+        applicationId: req.params.id,
+        status,
+        note,
+        changedBy: sessionUser.id,
+      });
+      // Create notification for the artist
+      await storage.createNotification({
+        userId: application.artistId,
+        type: 'application_update',
+        title: 'Application Status Updated',
+        message: `Your application status has been updated to: ${status}`,
+        payload: { applicationId: req.params.id, status },
+      });
+      res.json(application);
+    } catch (error) {
+      console.error('Error updating application status:', error);
+      res.status(500).json({ message: 'Failed to update application status' });
+    }
+  });
+
+  // Portfolio analytics routes
+  app.post('/api/portfolio-files/:id/view', async (req, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      const { source } = req.body;
+      await storage.recordPortfolioView({
+        portfolioFileId: req.params.id,
+        viewerId: sessionUser?.id || null,
+        source: source || 'direct',
+      });
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error recording portfolio view:', error);
+      res.status(500).json({ message: 'Failed to record view' });
+    }
+  });
+
+  app.get('/api/portfolio-analytics', async (req, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+      const analytics = await storage.getPortfolioAnalytics(sessionUser.id);
+      res.json(analytics);
+    } catch (error) {
+      console.error('Error fetching portfolio analytics:', error);
+      res.status(500).json({ message: 'Failed to fetch analytics' });
+    }
+  });
+
+  // Artist review routes
+  app.get('/api/artists/:artistId/reviews', async (req, res) => {
+    try {
+      const reviews = await storage.getArtistReviews(req.params.artistId);
+      const avgRating = await storage.getArtistAverageRating(req.params.artistId);
+      res.json({ reviews, averageRating: avgRating, reviewCount: reviews.length });
+    } catch (error) {
+      console.error('Error fetching artist reviews:', error);
+      res.status(500).json({ message: 'Failed to fetch reviews' });
+    }
+  });
+
+  app.post('/api/artists/:artistId/reviews', async (req, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+      const { rating, comment, commissionId } = req.body;
+      if (!rating || rating < 1 || rating > 5) {
+        return res.status(400).json({ message: 'Rating must be between 1 and 5' });
+      }
+      const review = await storage.createArtistReview({
+        artistId: req.params.artistId,
+        reviewerId: sessionUser.id,
+        rating,
+        comment,
+        commissionId,
+      });
+      // Notify the artist
+      await storage.createNotification({
+        userId: req.params.artistId,
+        type: 'review',
+        title: 'New Review Received',
+        message: `You received a ${rating}-star review!`,
+        payload: { reviewId: review.id, rating },
+      });
+      res.json(review);
+    } catch (error) {
+      console.error('Error creating artist review:', error);
+      res.status(500).json({ message: 'Failed to create review' });
+    }
+  });
+
+  // Commission milestone routes
+  app.get('/api/commissions/:commissionId/milestones', async (req, res) => {
+    try {
+      const milestones = await storage.getCommissionMilestones(req.params.commissionId);
+      res.json(milestones);
+    } catch (error) {
+      console.error('Error fetching milestones:', error);
+      res.status(500).json({ message: 'Failed to fetch milestones' });
+    }
+  });
+
+  app.post('/api/commissions/:commissionId/milestones', async (req, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+      const milestone = await storage.createCommissionMilestone({
+        commissionId: req.params.commissionId,
+        ...req.body,
+      });
+      res.json(milestone);
+    } catch (error) {
+      console.error('Error creating milestone:', error);
+      res.status(500).json({ message: 'Failed to create milestone' });
+    }
+  });
+
+  app.patch('/api/milestones/:id', async (req, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+      const milestone = await storage.updateCommissionMilestone(req.params.id, req.body);
+      res.json(milestone);
+    } catch (error) {
+      console.error('Error updating milestone:', error);
+      res.status(500).json({ message: 'Failed to update milestone' });
+    }
+  });
+
+  app.delete('/api/milestones/:id', async (req, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+      await storage.deleteCommissionMilestone(req.params.id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error deleting milestone:', error);
+      res.status(500).json({ message: 'Failed to delete milestone' });
+    }
+  });
+
+  // Invoice routes
+  app.get('/api/invoices', async (req, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+      const type = (req.query.type as 'issued' | 'received') || 'issued';
+      const invoices = await storage.getUserInvoices(sessionUser.id, type);
+      res.json(invoices);
+    } catch (error) {
+      console.error('Error fetching invoices:', error);
+      res.status(500).json({ message: 'Failed to fetch invoices' });
+    }
+  });
+
+  app.get('/api/invoices/:id', async (req, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+      const invoice = await storage.getInvoice(req.params.id);
+      if (!invoice) {
+        return res.status(404).json({ message: 'Invoice not found' });
+      }
+      if (invoice.issuerId !== sessionUser.id && invoice.recipientId !== sessionUser.id) {
+        return res.status(403).json({ message: 'Access denied' });
+      }
+      res.json(invoice);
+    } catch (error) {
+      console.error('Error fetching invoice:', error);
+      res.status(500).json({ message: 'Failed to fetch invoice' });
+    }
+  });
+
+  app.post('/api/invoices', async (req, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+      const invoiceNumber = `INV-${Date.now()}-${Math.random().toString(36).substr(2, 9).toUpperCase()}`;
+      const invoice = await storage.createInvoice({
+        ...req.body,
+        invoiceNumber,
+        issuerId: sessionUser.id,
+      });
+      // Notify recipient
+      await storage.createNotification({
+        userId: req.body.recipientId,
+        type: 'invoice',
+        title: 'New Invoice Received',
+        message: `You have received a new invoice for $${req.body.total}`,
+        payload: { invoiceId: invoice.id },
+      });
+      res.json(invoice);
+    } catch (error) {
+      console.error('Error creating invoice:', error);
+      res.status(500).json({ message: 'Failed to create invoice' });
+    }
+  });
+
+  app.patch('/api/invoices/:id/status', async (req, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+      const { status } = req.body;
+      const invoice = await storage.updateInvoiceStatus(req.params.id, status);
+      res.json(invoice);
+    } catch (error) {
+      console.error('Error updating invoice status:', error);
+      res.status(500).json({ message: 'Failed to update invoice status' });
+    }
+  });
+
+  // Contract template routes
+  app.get('/api/contract-templates', async (req, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      const category = req.query.category as string | undefined;
+      if (sessionUser) {
+        const templates = await storage.getContractTemplates(category);
+        res.json(templates);
+      } else {
+        const templates = await storage.getPublicContractTemplates();
+        res.json(templates);
+      }
+    } catch (error) {
+      console.error('Error fetching contract templates:', error);
+      res.status(500).json({ message: 'Failed to fetch templates' });
+    }
+  });
+
+  app.post('/api/contract-templates', async (req, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+      const template = await storage.createContractTemplate({
+        ...req.body,
+        ownerId: sessionUser.id,
+      });
+      res.json(template);
+    } catch (error) {
+      console.error('Error creating contract template:', error);
+      res.status(500).json({ message: 'Failed to create template' });
+    }
+  });
+
+  // Contract routes
+  app.get('/api/contracts', async (req, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+      const contracts = await storage.getUserContracts(sessionUser.id);
+      res.json(contracts);
+    } catch (error) {
+      console.error('Error fetching contracts:', error);
+      res.status(500).json({ message: 'Failed to fetch contracts' });
+    }
+  });
+
+  app.get('/api/contracts/:id', async (req, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+      const contract = await storage.getContract(req.params.id);
+      if (!contract) {
+        return res.status(404).json({ message: 'Contract not found' });
+      }
+      if (contract.creatorId !== sessionUser.id && contract.counterpartyId !== sessionUser.id) {
+        return res.status(403).json({ message: 'Access denied' });
+      }
+      res.json(contract);
+    } catch (error) {
+      console.error('Error fetching contract:', error);
+      res.status(500).json({ message: 'Failed to fetch contract' });
+    }
+  });
+
+  app.post('/api/contracts', async (req, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+      const contract = await storage.createContract({
+        ...req.body,
+        creatorId: sessionUser.id,
+      });
+      // Notify counterparty
+      await storage.createNotification({
+        userId: req.body.counterpartyId,
+        type: 'contract',
+        title: 'New Contract for Review',
+        message: `You have received a new contract: ${req.body.title}`,
+        payload: { contractId: contract.id },
+      });
+      res.json(contract);
+    } catch (error) {
+      console.error('Error creating contract:', error);
+      res.status(500).json({ message: 'Failed to create contract' });
+    }
+  });
+
+  app.post('/api/contracts/:id/sign', async (req, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+      const contract = await storage.signContract(req.params.id, sessionUser.id);
+      res.json(contract);
+    } catch (error: any) {
+      console.error('Error signing contract:', error);
+      res.status(400).json({ message: error.message || 'Failed to sign contract' });
+    }
+  });
+
+  // Forum subscription routes
+  app.post('/api/forum-posts/:postId/subscribe', async (req, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+      const subscription = await storage.subscribeToPost({
+        userId: sessionUser.id,
+        postId: req.params.postId,
+      });
+      res.json(subscription);
+    } catch (error) {
+      console.error('Error subscribing to post:', error);
+      res.status(500).json({ message: 'Failed to subscribe' });
+    }
+  });
+
+  app.delete('/api/forum-posts/:postId/subscribe', async (req, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+      await storage.unsubscribeFromPost(sessionUser.id, req.params.postId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error unsubscribing from post:', error);
+      res.status(500).json({ message: 'Failed to unsubscribe' });
+    }
+  });
+
+  app.get('/api/forum-posts/:postId/subscription', async (req, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) {
+        return res.json({ isSubscribed: false });
+      }
+      const isSubscribed = await storage.isSubscribedToPost(sessionUser.id, req.params.postId);
+      res.json({ isSubscribed });
+    } catch (error) {
+      console.error('Error checking subscription:', error);
+      res.json({ isSubscribed: false });
+    }
+  });
+
+  // User theme preference route
+  app.patch('/api/user/theme', async (req, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+      const { theme } = req.body;
+      if (!['light', 'dark'].includes(theme)) {
+        return res.status(400).json({ message: 'Invalid theme' });
+      }
+      await storage.updateUser(sessionUser.id, { themePreference: theme });
+      res.json({ success: true, theme });
+    } catch (error) {
+      console.error('Error updating theme:', error);
+      res.status(500).json({ message: 'Failed to update theme' });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

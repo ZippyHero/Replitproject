@@ -13,6 +13,16 @@ import {
   forumCategories,
   forumComments,
   pageContent,
+  applicationStatusHistory,
+  savedEntities,
+  notifications,
+  forumSubscriptions,
+  portfolioViews,
+  artistReviews,
+  commissionMilestones,
+  invoices,
+  contractTemplates,
+  contracts,
   type User,
   type UpsertUser,
   type ArtistProfile,
@@ -41,6 +51,26 @@ import {
   type InsertForumComment,
   type PageContent,
   type InsertPageContent,
+  type ApplicationStatusHistory,
+  type InsertApplicationStatusHistory,
+  type SavedEntity,
+  type InsertSavedEntity,
+  type Notification,
+  type InsertNotification,
+  type ForumSubscription,
+  type InsertForumSubscription,
+  type PortfolioView,
+  type InsertPortfolioView,
+  type ArtistReview,
+  type InsertArtistReview,
+  type CommissionMilestone,
+  type InsertCommissionMilestone,
+  type Invoice,
+  type InsertInvoice,
+  type ContractTemplate,
+  type InsertContractTemplate,
+  type Contract,
+  type InsertContract,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, or, ilike, sql } from "drizzle-orm";
@@ -153,6 +183,62 @@ export interface IStorage {
   getPageContentSection(pageSlug: string, sectionKey: string): Promise<PageContent | undefined>;
   upsertPageContent(content: InsertPageContent): Promise<PageContent>;
   deletePageContent(pageSlug: string, sectionKey: string): Promise<void>;
+  
+  // Application status history operations
+  addApplicationStatusHistory(history: InsertApplicationStatusHistory): Promise<ApplicationStatusHistory>;
+  getApplicationStatusHistory(applicationId: string): Promise<ApplicationStatusHistory[]>;
+  
+  // Saved entities (favorites) operations
+  saveEntity(entity: InsertSavedEntity): Promise<SavedEntity>;
+  unsaveEntity(userId: string, targetType: string, targetId: string): Promise<void>;
+  getSavedEntities(userId: string, targetType?: string): Promise<SavedEntity[]>;
+  isEntitySaved(userId: string, targetType: string, targetId: string): Promise<boolean>;
+  
+  // Notification operations
+  createNotification(notification: InsertNotification): Promise<Notification>;
+  getUserNotifications(userId: string, unreadOnly?: boolean): Promise<Notification[]>;
+  markNotificationAsRead(id: string, userId: string): Promise<void>;
+  markAllNotificationsAsRead(userId: string): Promise<void>;
+  getUnreadNotificationCount(userId: string): Promise<number>;
+  
+  // Forum subscription operations
+  subscribeToPost(subscription: InsertForumSubscription): Promise<ForumSubscription>;
+  unsubscribeFromPost(userId: string, postId: string): Promise<void>;
+  getPostSubscribers(postId: string): Promise<ForumSubscription[]>;
+  isSubscribedToPost(userId: string, postId: string): Promise<boolean>;
+  
+  // Portfolio view/analytics operations
+  recordPortfolioView(view: InsertPortfolioView): Promise<PortfolioView>;
+  getPortfolioViewCount(portfolioFileId: string): Promise<number>;
+  getPortfolioAnalytics(userId: string): Promise<{ totalViews: number; fileViews: { fileId: string; views: number }[] }>;
+  
+  // Artist review operations
+  createArtistReview(review: InsertArtistReview): Promise<ArtistReview>;
+  getArtistReviews(artistId: string): Promise<ArtistReview[]>;
+  getArtistAverageRating(artistId: string): Promise<number>;
+  
+  // Commission milestone operations
+  createCommissionMilestone(milestone: InsertCommissionMilestone): Promise<CommissionMilestone>;
+  getCommissionMilestones(commissionId: string): Promise<CommissionMilestone[]>;
+  updateCommissionMilestone(id: string, updates: Partial<InsertCommissionMilestone>): Promise<CommissionMilestone>;
+  deleteCommissionMilestone(id: string): Promise<void>;
+  
+  // Invoice operations
+  createInvoice(invoice: InsertInvoice): Promise<Invoice>;
+  getUserInvoices(userId: string, type: 'issued' | 'received'): Promise<Invoice[]>;
+  getInvoice(id: string): Promise<Invoice | undefined>;
+  updateInvoiceStatus(id: string, status: string): Promise<Invoice>;
+  
+  // Contract template operations
+  createContractTemplate(template: InsertContractTemplate): Promise<ContractTemplate>;
+  getContractTemplates(category?: string): Promise<ContractTemplate[]>;
+  getPublicContractTemplates(): Promise<ContractTemplate[]>;
+  
+  // Contract operations
+  createContract(contract: InsertContract): Promise<Contract>;
+  getUserContracts(userId: string): Promise<Contract[]>;
+  getContract(id: string): Promise<Contract | undefined>;
+  signContract(id: string, userId: string): Promise<Contract>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1236,6 +1322,312 @@ export class DatabaseStorage implements IStorage {
           eq(pageContent.sectionKey, sectionKey)
         )
       );
+  }
+
+  // Application status history operations
+  async addApplicationStatusHistory(history: InsertApplicationStatusHistory): Promise<ApplicationStatusHistory> {
+    const [newHistory] = await db.insert(applicationStatusHistory).values(history).returning();
+    return newHistory;
+  }
+
+  async getApplicationStatusHistory(applicationId: string): Promise<ApplicationStatusHistory[]> {
+    return await db.select().from(applicationStatusHistory)
+      .where(eq(applicationStatusHistory.applicationId, applicationId))
+      .orderBy(desc(applicationStatusHistory.createdAt));
+  }
+
+  // Saved entities (favorites) operations
+  async saveEntity(entity: InsertSavedEntity): Promise<SavedEntity> {
+    const existing = await db.select().from(savedEntities)
+      .where(and(
+        eq(savedEntities.userId, entity.userId),
+        eq(savedEntities.targetType, entity.targetType),
+        eq(savedEntities.targetId, entity.targetId)
+      ));
+    if (existing.length > 0) {
+      return existing[0];
+    }
+    const [saved] = await db.insert(savedEntities).values(entity).returning();
+    return saved;
+  }
+
+  async unsaveEntity(userId: string, targetType: string, targetId: string): Promise<void> {
+    await db.delete(savedEntities)
+      .where(and(
+        eq(savedEntities.userId, userId),
+        eq(savedEntities.targetType, targetType),
+        eq(savedEntities.targetId, targetId)
+      ));
+  }
+
+  async getSavedEntities(userId: string, targetType?: string): Promise<SavedEntity[]> {
+    if (targetType) {
+      return await db.select().from(savedEntities)
+        .where(and(eq(savedEntities.userId, userId), eq(savedEntities.targetType, targetType)))
+        .orderBy(desc(savedEntities.createdAt));
+    }
+    return await db.select().from(savedEntities)
+      .where(eq(savedEntities.userId, userId))
+      .orderBy(desc(savedEntities.createdAt));
+  }
+
+  async isEntitySaved(userId: string, targetType: string, targetId: string): Promise<boolean> {
+    const [result] = await db.select().from(savedEntities)
+      .where(and(
+        eq(savedEntities.userId, userId),
+        eq(savedEntities.targetType, targetType),
+        eq(savedEntities.targetId, targetId)
+      ));
+    return !!result;
+  }
+
+  // Notification operations
+  async createNotification(notification: InsertNotification): Promise<Notification> {
+    const [newNotification] = await db.insert(notifications).values(notification).returning();
+    return newNotification;
+  }
+
+  async getUserNotifications(userId: string, unreadOnly = false): Promise<Notification[]> {
+    if (unreadOnly) {
+      return await db.select().from(notifications)
+        .where(and(eq(notifications.userId, userId), eq(notifications.isRead, false)))
+        .orderBy(desc(notifications.createdAt));
+    }
+    return await db.select().from(notifications)
+      .where(eq(notifications.userId, userId))
+      .orderBy(desc(notifications.createdAt));
+  }
+
+  async markNotificationAsRead(id: string, userId: string): Promise<void> {
+    await db.update(notifications)
+      .set({ isRead: true, readAt: new Date() })
+      .where(and(eq(notifications.id, id), eq(notifications.userId, userId)));
+  }
+
+  async markAllNotificationsAsRead(userId: string): Promise<void> {
+    await db.update(notifications)
+      .set({ isRead: true, readAt: new Date() })
+      .where(and(eq(notifications.userId, userId), eq(notifications.isRead, false)));
+  }
+
+  async getUnreadNotificationCount(userId: string): Promise<number> {
+    const result = await db.select({ count: sql<number>`count(*)` })
+      .from(notifications)
+      .where(and(eq(notifications.userId, userId), eq(notifications.isRead, false)));
+    return Number(result[0]?.count || 0);
+  }
+
+  // Forum subscription operations
+  async subscribeToPost(subscription: InsertForumSubscription): Promise<ForumSubscription> {
+    const existing = await db.select().from(forumSubscriptions)
+      .where(and(
+        eq(forumSubscriptions.userId, subscription.userId),
+        eq(forumSubscriptions.postId, subscription.postId)
+      ));
+    if (existing.length > 0) {
+      return existing[0];
+    }
+    const [newSub] = await db.insert(forumSubscriptions).values(subscription).returning();
+    return newSub;
+  }
+
+  async unsubscribeFromPost(userId: string, postId: string): Promise<void> {
+    await db.delete(forumSubscriptions)
+      .where(and(eq(forumSubscriptions.userId, userId), eq(forumSubscriptions.postId, postId)));
+  }
+
+  async getPostSubscribers(postId: string): Promise<ForumSubscription[]> {
+    return await db.select().from(forumSubscriptions)
+      .where(eq(forumSubscriptions.postId, postId));
+  }
+
+  async isSubscribedToPost(userId: string, postId: string): Promise<boolean> {
+    const [result] = await db.select().from(forumSubscriptions)
+      .where(and(eq(forumSubscriptions.userId, userId), eq(forumSubscriptions.postId, postId)));
+    return !!result;
+  }
+
+  // Portfolio view/analytics operations
+  async recordPortfolioView(view: InsertPortfolioView): Promise<PortfolioView> {
+    const [newView] = await db.insert(portfolioViews).values(view).returning();
+    return newView;
+  }
+
+  async getPortfolioViewCount(portfolioFileId: string): Promise<number> {
+    const result = await db.select({ count: sql<number>`count(*)` })
+      .from(portfolioViews)
+      .where(eq(portfolioViews.portfolioFileId, portfolioFileId));
+    return Number(result[0]?.count || 0);
+  }
+
+  async getPortfolioAnalytics(userId: string): Promise<{ totalViews: number; fileViews: { fileId: string; views: number }[] }> {
+    const userPortfolios = await this.getUserPortfolios(userId);
+    if (userPortfolios.length === 0) {
+      return { totalViews: 0, fileViews: [] };
+    }
+    
+    const portfolioId = userPortfolios[0].id;
+    const files = await this.getPortfolioFiles(portfolioId);
+    
+    let totalViews = 0;
+    const fileViews: { fileId: string; views: number }[] = [];
+    
+    for (const file of files) {
+      const viewCount = await this.getPortfolioViewCount(file.id);
+      totalViews += viewCount;
+      fileViews.push({ fileId: file.id, views: viewCount });
+    }
+    
+    return { totalViews, fileViews };
+  }
+
+  // Artist review operations
+  async createArtistReview(review: InsertArtistReview): Promise<ArtistReview> {
+    const [newReview] = await db.insert(artistReviews).values(review).returning();
+    return newReview;
+  }
+
+  async getArtistReviews(artistId: string): Promise<ArtistReview[]> {
+    return await db.select().from(artistReviews)
+      .where(and(eq(artistReviews.artistId, artistId), eq(artistReviews.isPublic, true)))
+      .orderBy(desc(artistReviews.createdAt));
+  }
+
+  async getArtistAverageRating(artistId: string): Promise<number> {
+    const result = await db.select({ avg: sql<number>`avg(rating)` })
+      .from(artistReviews)
+      .where(and(eq(artistReviews.artistId, artistId), eq(artistReviews.isPublic, true)));
+    return Number(result[0]?.avg || 0);
+  }
+
+  // Commission milestone operations
+  async createCommissionMilestone(milestone: InsertCommissionMilestone): Promise<CommissionMilestone> {
+    const [newMilestone] = await db.insert(commissionMilestones).values(milestone).returning();
+    return newMilestone;
+  }
+
+  async getCommissionMilestones(commissionId: string): Promise<CommissionMilestone[]> {
+    return await db.select().from(commissionMilestones)
+      .where(eq(commissionMilestones.commissionId, commissionId))
+      .orderBy(commissionMilestones.sortOrder);
+  }
+
+  async updateCommissionMilestone(id: string, updates: Partial<InsertCommissionMilestone>): Promise<CommissionMilestone> {
+    const [updated] = await db.update(commissionMilestones)
+      .set(updates)
+      .where(eq(commissionMilestones.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deleteCommissionMilestone(id: string): Promise<void> {
+    await db.delete(commissionMilestones).where(eq(commissionMilestones.id, id));
+  }
+
+  // Invoice operations
+  async createInvoice(invoice: InsertInvoice): Promise<Invoice> {
+    const [newInvoice] = await db.insert(invoices).values(invoice).returning();
+    return newInvoice;
+  }
+
+  async getUserInvoices(userId: string, type: 'issued' | 'received'): Promise<Invoice[]> {
+    const field = type === 'issued' ? invoices.issuerId : invoices.recipientId;
+    return await db.select().from(invoices)
+      .where(eq(field, userId))
+      .orderBy(desc(invoices.createdAt));
+  }
+
+  async getInvoice(id: string): Promise<Invoice | undefined> {
+    const [invoice] = await db.select().from(invoices).where(eq(invoices.id, id));
+    return invoice;
+  }
+
+  async updateInvoiceStatus(id: string, status: string): Promise<Invoice> {
+    const updates: Partial<Invoice> = { status, updatedAt: new Date() };
+    if (status === 'paid') {
+      updates.paidAt = new Date();
+    }
+    const [updated] = await db.update(invoices)
+      .set(updates)
+      .where(eq(invoices.id, id))
+      .returning();
+    return updated;
+  }
+
+  // Contract template operations
+  async createContractTemplate(template: InsertContractTemplate): Promise<ContractTemplate> {
+    const [newTemplate] = await db.insert(contractTemplates).values(template).returning();
+    return newTemplate;
+  }
+
+  async getContractTemplates(category?: string): Promise<ContractTemplate[]> {
+    if (category) {
+      return await db.select().from(contractTemplates)
+        .where(eq(contractTemplates.category, category))
+        .orderBy(desc(contractTemplates.createdAt));
+    }
+    return await db.select().from(contractTemplates)
+      .orderBy(desc(contractTemplates.createdAt));
+  }
+
+  async getPublicContractTemplates(): Promise<ContractTemplate[]> {
+    return await db.select().from(contractTemplates)
+      .where(or(eq(contractTemplates.isPublic, true), eq(contractTemplates.isSystemTemplate, true)))
+      .orderBy(desc(contractTemplates.createdAt));
+  }
+
+  // Contract operations
+  async createContract(contract: InsertContract): Promise<Contract> {
+    const [newContract] = await db.insert(contracts).values(contract).returning();
+    // Increment template usage count if applicable
+    if (contract.templateId) {
+      await db.update(contractTemplates)
+        .set({ usageCount: sql`${contractTemplates.usageCount} + 1` })
+        .where(eq(contractTemplates.id, contract.templateId));
+    }
+    return newContract;
+  }
+
+  async getUserContracts(userId: string): Promise<Contract[]> {
+    return await db.select().from(contracts)
+      .where(or(eq(contracts.creatorId, userId), eq(contracts.counterpartyId, userId)))
+      .orderBy(desc(contracts.createdAt));
+  }
+
+  async getContract(id: string): Promise<Contract | undefined> {
+    const [contract] = await db.select().from(contracts).where(eq(contracts.id, id));
+    return contract;
+  }
+
+  async signContract(id: string, userId: string): Promise<Contract> {
+    const contract = await this.getContract(id);
+    if (!contract) {
+      throw new Error('Contract not found');
+    }
+    
+    const updates: Partial<Contract> = { updatedAt: new Date() };
+    if (contract.creatorId === userId) {
+      updates.creatorSignedAt = new Date();
+    } else if (contract.counterpartyId === userId) {
+      updates.counterpartySignedAt = new Date();
+    } else {
+      throw new Error('You are not a party to this contract');
+    }
+    
+    // Check if both parties have signed
+    const creatorSigned = updates.creatorSignedAt || contract.creatorSignedAt;
+    const counterpartySigned = updates.counterpartySignedAt || contract.counterpartySignedAt;
+    if (creatorSigned && counterpartySigned) {
+      updates.status = 'signed';
+    } else {
+      updates.status = 'pending_signature';
+    }
+    
+    const [updated] = await db.update(contracts)
+      .set(updates)
+      .where(eq(contracts.id, id))
+      .returning();
+    return updated;
   }
 }
 
