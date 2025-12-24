@@ -726,11 +726,12 @@ export default function Forum() {
             <Card>
               <CardHeader className="flex flex-row items-center justify-between">
                 <CardTitle className="text-lg font-inter font-bold">Categories</CardTitle>
-                {isAuthenticated && (
+                {user?.role === 'admin' && (
                   <Button 
                     variant="ghost" 
                     size="sm" 
                     onClick={() => setCreateCategoryOpen(true)}
+                    title="Create new category (Admin only)"
                     data-testid="create-category-button"
                   >
                     <Plus className="w-4 h-4" />

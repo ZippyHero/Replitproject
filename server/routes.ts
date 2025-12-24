@@ -2093,6 +2093,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!sessionUser) {
         return res.status(401).json({ message: 'Unauthorized' });
       }
+      
+      if (sessionUser.role !== 'admin') {
+        return res.status(403).json({ message: 'Only admins can create categories' });
+      }
 
       const { name, description, color, icon } = req.body;
       if (!name || !description) {
