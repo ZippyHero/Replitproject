@@ -32,10 +32,8 @@ interface PaymentIntentResponse {
 
 // Make sure to call `loadStripe` outside of a component's render to avoid
 // recreating the `Stripe` object on every render.
-if (!import.meta.env.VITE_STRIPE_PUBLIC_KEY) {
-  throw new Error('Missing required Stripe key: VITE_STRIPE_PUBLIC_KEY');
-}
-const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLIC_KEY);
+const stripePublicKey = import.meta.env.VITE_STRIPE_PUBLIC_KEY;
+const stripePromise = stripePublicKey ? loadStripe(stripePublicKey) : null;
 
 interface BillingAddress {
   fullName: string;
@@ -362,7 +360,15 @@ export default function Checkout() {
 
           {/* Payment Form */}
           <div>
-            {!isAddressComplete ? (
+            {!stripePromise ? (
+              <Card>
+                <CardContent className="py-12 text-center">
+                  <p className="text-gray-500">
+                    Payment processing is not yet configured. Please contact support.
+                  </p>
+                </CardContent>
+              </Card>
+            ) : !isAddressComplete ? (
               <Card>
                 <CardContent className="py-12 text-center">
                   <p className="text-gray-500">
