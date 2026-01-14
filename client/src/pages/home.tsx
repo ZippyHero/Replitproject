@@ -15,6 +15,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Switch } from "@/components/ui/switch";
 import { getArtworkLimit, getTotalArtworkLimit, getTierName, getTierPrice } from "@shared/subscriptions";
 import { MediaUploader } from "@/components/MediaUploader";
 import { 
@@ -60,6 +61,7 @@ interface PortfolioFile {
   title?: string | null;
   description?: string | null;
   category?: string | null;
+  price?: number | null;
   isPublic: boolean;
   uploadedAt?: string | null;
 }
@@ -294,6 +296,8 @@ export default function ProfilePage() {
   const [editTitle, setEditTitle] = useState("");
   const [editDescription, setEditDescription] = useState("");
   const [editCategory, setEditCategory] = useState("");
+  const [editPrice, setEditPrice] = useState<string>("");
+  const [editIsPublic, setEditIsPublic] = useState(false);
   const queryClient = useQueryClient();
 
   useEffect(() => {
@@ -410,7 +414,7 @@ export default function ProfilePage() {
 
   // Edit file mutation
   const editFileMutation = useMutation({
-    mutationFn: async (fileData: { fileId: string, title: string, description: string, category: string }) => {
+    mutationFn: async (fileData: { fileId: string, title: string, description: string, category: string, price: number | null, isPublic: boolean }) => {
       if (!portfolio?.id) throw new Error('No portfolio found');
       const response = await fetch(`/api/portfolios/${portfolio.id}/files/${fileData.fileId}`, {
         method: 'PATCH',
@@ -418,7 +422,9 @@ export default function ProfilePage() {
         body: JSON.stringify({
           title: fileData.title,
           description: fileData.description,
-          category: fileData.category
+          category: fileData.category,
+          price: fileData.price,
+          isPublic: fileData.isPublic
         })
       });
       if (!response.ok) {
@@ -447,6 +453,8 @@ export default function ProfilePage() {
     setEditTitle(file.title || "");
     setEditDescription(file.description || "");
     setEditCategory(file.category || "digital_art");
+    setEditPrice(file.price ? String(file.price) : "");
+    setEditIsPublic(file.isPublic || false);
   };
 
   // Handle edit save
@@ -464,7 +472,9 @@ export default function ProfilePage() {
       fileId: editingFile.id,
       title: editTitle,
       description: editDescription,
-      category: editCategory
+      category: editCategory,
+      price: editPrice ? parseFloat(editPrice) : null,
+      isPublic: editIsPublic
     });
   };
 
@@ -833,6 +843,34 @@ export default function ProfilePage() {
                   <SelectItem value="other">Other</SelectItem>
                 </SelectContent>
               </Select>
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="edit-price">Price ($)</Label>
+              <Input
+                id="edit-price"
+                type="number"
+                min="0"
+                step="0.01"
+                value={editPrice}
+                onChange={(e) => setEditPrice(e.target.value)}
+                placeholder="Leave empty if not for sale"
+                data-testid="input-edit-price"
+              />
+              <p className="text-xs text-muted-foreground">Leave empty if artwork is not for sale</p>
+            </div>
+            
+            <div className="flex items-center justify-between">
+              <div className="space-y-0.5">
+                <Label htmlFor="edit-public">Public Visibility</Label>
+                <p className="text-xs text-muted-foreground">Show in public gallery</p>
+              </div>
+              <Switch
+                id="edit-public"
+                checked={editIsPublic}
+                onCheckedChange={setEditIsPublic}
+                data-testid="switch-edit-public"
+              />
             </div>
           </div>
           
