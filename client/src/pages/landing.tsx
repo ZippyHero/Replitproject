@@ -168,70 +168,34 @@ export default function Landing() {
           </div>
         </Card>
 
-        {/* Image Slideshow */}
+        {/* Image Gallery - 3 Images Side by Side */}
         {displayedArtwork.length > 0 && (
-          <div className="w-72 md:w-80 mb-12" data-testid="slideshow-section">
-            <div className="relative aspect-square rounded-2xl overflow-hidden bg-white/5 border border-white/20 shadow-2xl">
+          <div className="w-full max-w-4xl mb-12 px-4" data-testid="slideshow-section">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {displayedArtwork.map((artwork, index) => (
                 <div
                   key={artwork.id}
-                  className={`absolute inset-0 transition-all duration-1000 ease-in-out ${
-                    index === rotatingIndex 
-                      ? 'opacity-100 scale-100' 
-                      : 'opacity-0 scale-105'
-                  }`}
+                  className="relative aspect-square rounded-2xl overflow-hidden bg-white/5 border border-white/20 shadow-2xl group"
                   data-testid={`slideshow-image-${index}`}
                 >
                   <img
                     src={artwork.fileUrl}
                     alt={artwork.title || artwork.fileName}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-                  <div className="absolute bottom-0 left-0 right-0 p-6 md:p-8">
-                    <p className="text-white font-semibold text-xl md:text-2xl truncate">
+                  <div className="absolute bottom-0 left-0 right-0 p-4">
+                    <p className="text-white font-semibold text-lg truncate">
                       {artwork.title || 'Untitled'}
                     </p>
                     {artwork.artistName && (
-                      <p className="text-white/80 text-sm md:text-base mt-1">
+                      <p className="text-white/80 text-sm mt-1">
                         by {artwork.artistName}
                       </p>
                     )}
                   </div>
                 </div>
               ))}
-              
-              {/* Navigation Arrows */}
-              <button
-                onClick={() => setRotatingIndex((prev) => (prev - 1 + displayedArtwork.length) % displayedArtwork.length)}
-                className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center transition-all"
-                data-testid="slideshow-prev"
-              >
-                <ChevronLeft className="w-6 h-6" />
-              </button>
-              <button
-                onClick={() => setRotatingIndex((prev) => (prev + 1) % displayedArtwork.length)}
-                className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center transition-all"
-                data-testid="slideshow-next"
-              >
-                <ChevronRight className="w-6 h-6" />
-              </button>
-              
-              {/* Progress Indicator */}
-              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
-                {displayedArtwork.map((_, index) => (
-                  <button
-                    key={index}
-                    onClick={() => setRotatingIndex(index)}
-                    className={`h-2 rounded-full transition-all duration-300 ${
-                      index === rotatingIndex 
-                        ? 'bg-white w-8' 
-                        : 'bg-white/40 hover:bg-white/60 w-2'
-                    }`}
-                    data-testid={`slideshow-dot-${index}`}
-                  />
-                ))}
-              </div>
             </div>
             <p className="text-center text-white/50 text-sm mt-4">
               Featured artwork from our creative community
