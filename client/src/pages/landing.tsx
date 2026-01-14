@@ -13,7 +13,7 @@ import { getAvailableJobTitles } from "@shared/jobData";
 const allJobs = getAvailableJobTitles();
 
 interface GalleryFile {
-  id: number;
+  id: string;
   userId: string;
   fileName: string;
   fileUrl: string;
