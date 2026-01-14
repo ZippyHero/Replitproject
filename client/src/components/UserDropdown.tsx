@@ -8,7 +8,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { User, LogOut, Shield, Settings, Briefcase, Heart, BarChart2, FileText } from "lucide-react";
+import { User, LogOut, Shield, Settings, Briefcase, Heart, BarChart2, FileText, ImageIcon } from "lucide-react";
 import { Link } from "wouter";
 import type { User as UserType } from "@shared/schema";
 
@@ -93,6 +93,12 @@ export function UserDropdown({ user, onLogout }: UserDropdownProps) {
         </DropdownMenuItem>
         {user.userTypes?.includes('artist') && (
           <>
+            <DropdownMenuItem asChild data-testid="my-portfolio-menu-item">
+              <Link href="/home" className="flex items-center">
+                <ImageIcon className="mr-2 h-4 w-4" />
+                <span>My Portfolio</span>
+              </Link>
+            </DropdownMenuItem>
             <DropdownMenuItem asChild data-testid="my-applications-menu-item">
               <Link href="/my-applications" className="flex items-center">
                 <FileText className="mr-2 h-4 w-4" />
