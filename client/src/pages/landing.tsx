@@ -64,12 +64,13 @@ export default function Landing() {
     setCurrentSlide((prev) => (prev - 1 + displayedArtwork.length) % Math.max(displayedArtwork.length, 1));
   };
 
-  // Auto-rotate through artwork under the box
+  // Auto-rotate through artwork carousel
   useEffect(() => {
-    if (displayedArtwork.length <= 1) return;
+    if (displayedArtwork.length <= 3) return;
+    const maxIndex = displayedArtwork.length - 3;
     const interval = setInterval(() => {
-      setRotatingIndex((prev) => (prev + 1) % displayedArtwork.length);
-    }, 3000);
+      setRotatingIndex((prev) => (prev >= maxIndex ? 0 : prev + 1));
+    }, 4000);
     return () => clearInterval(interval);
   }, [displayedArtwork.length]);
 
@@ -165,72 +166,80 @@ export default function Landing() {
           </div>
         </Card>
 
-        {/* Revolving Image Carousel */}
+        {/* Revolving Carousel - 3 Images at a Time */}
         {displayedArtwork.length > 0 && (
-          <div className="w-full max-w-md mb-12 px-4" data-testid="slideshow-section">
-            <div className="relative aspect-square rounded-2xl overflow-hidden bg-white/5 border border-white/20 shadow-2xl">
-              {displayedArtwork.map((artwork, index) => (
-                <div
-                  key={artwork.id}
-                  className={`absolute inset-0 transition-all duration-1000 ease-in-out ${
-                    index === rotatingIndex 
-                      ? 'opacity-100 scale-100 z-10' 
-                      : 'opacity-0 scale-105 z-0'
-                  }`}
-                  data-testid={`slideshow-image-${index}`}
+          <div className="w-full max-w-5xl mb-12 px-4" data-testid="slideshow-section">
+            <div className="relative">
+              {/* Carousel Container */}
+              <div className="overflow-hidden rounded-2xl">
+                <div 
+                  className="flex transition-transform duration-700 ease-in-out"
+                  style={{ transform: `translateX(-${rotatingIndex * (100 / 3)}%)` }}
                 >
-                  <img
-                    src={artwork.fileUrl}
-                    alt={artwork.title || artwork.fileName}
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-                  <div className="absolute bottom-12 left-0 right-0 p-4">
-                    <p className="text-white font-semibold text-xl truncate">
-                      {artwork.title || 'Untitled'}
-                    </p>
-                    {artwork.artistName && (
-                      <p className="text-white/80 text-sm mt-1">
-                        by {artwork.artistName}
-                      </p>
-                    )}
-                  </div>
+                  {displayedArtwork.map((artwork, index) => (
+                    <div
+                      key={artwork.id}
+                      className="w-1/3 flex-shrink-0 px-2"
+                      data-testid={`slideshow-image-${index}`}
+                    >
+                      <div className="relative aspect-square rounded-xl overflow-hidden bg-white/5 border border-white/20 shadow-xl group">
+                        <img
+                          src={artwork.fileUrl}
+                          alt={artwork.title || artwork.fileName}
+                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                        <div className="absolute bottom-0 left-0 right-0 p-3">
+                          <p className="text-white font-semibold text-sm truncate">
+                            {artwork.title || 'Untitled'}
+                          </p>
+                          {artwork.artistName && (
+                            <p className="text-white/80 text-xs mt-1 truncate">
+                              by {artwork.artistName}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
                 </div>
-              ))}
+              </div>
               
               {/* Navigation Arrows */}
               <button
-                onClick={() => setRotatingIndex((prev) => (prev - 1 + displayedArtwork.length) % displayedArtwork.length)}
-                className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/50 hover:bg-black/70 text-white flex items-center justify-center transition-all z-20"
+                onClick={() => setRotatingIndex((prev) => Math.max(0, prev - 1))}
+                className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 w-10 h-10 rounded-full bg-black/50 hover:bg-black/70 text-white flex items-center justify-center transition-all z-20 disabled:opacity-30"
+                disabled={rotatingIndex === 0}
                 data-testid="slideshow-prev"
               >
                 <ChevronLeft className="w-6 h-6" />
               </button>
               <button
-                onClick={() => setRotatingIndex((prev) => (prev + 1) % displayedArtwork.length)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/50 hover:bg-black/70 text-white flex items-center justify-center transition-all z-20"
+                onClick={() => setRotatingIndex((prev) => Math.min(Math.max(0, displayedArtwork.length - 3), prev + 1))}
+                className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 w-10 h-10 rounded-full bg-black/50 hover:bg-black/70 text-white flex items-center justify-center transition-all z-20 disabled:opacity-30"
+                disabled={rotatingIndex >= displayedArtwork.length - 3}
                 data-testid="slideshow-next"
               >
                 <ChevronRight className="w-6 h-6" />
               </button>
-              
-              {/* Progress Dots */}
-              <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-2 z-20">
-                {displayedArtwork.map((_, index) => (
-                  <button
-                    key={index}
-                    onClick={() => setRotatingIndex(index)}
-                    className={`h-2 rounded-full transition-all duration-300 ${
-                      index === rotatingIndex 
-                        ? 'bg-white w-6' 
-                        : 'bg-white/40 hover:bg-white/60 w-2'
-                    }`}
-                    data-testid={`slideshow-dot-${index}`}
-                  />
-                ))}
-              </div>
             </div>
-            <p className="text-center text-white/50 text-sm mt-4">
+            
+            {/* Progress Dots */}
+            <div className="flex justify-center gap-2 mt-4">
+              {Array.from({ length: Math.max(1, displayedArtwork.length - 2) }).map((_, index) => (
+                <button
+                  key={index}
+                  onClick={() => setRotatingIndex(index)}
+                  className={`h-2 rounded-full transition-all duration-300 ${
+                    index === rotatingIndex 
+                      ? 'bg-white w-6' 
+                      : 'bg-white/40 hover:bg-white/60 w-2'
+                  }`}
+                  data-testid={`slideshow-dot-${index}`}
+                />
+              ))}
+            </div>
+            <p className="text-center text-white/50 text-sm mt-3">
               Featured artwork from our creative community ({displayedArtwork.length} pieces)
             </p>
           </div>
