@@ -1093,11 +1093,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const saltRounds = 10;
       const hashedPassword = await bcrypt.hash(password, saltRounds);
 
-      // Generate verification token
-      const verificationToken = crypto.randomUUID();
-      const verificationTokenExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
-
-      // Create user (inactive until verified)
+      // Create user (active immediately - no email verification required)
       const user = await storage.upsertUser({
         email,
         password: hashedPassword,
@@ -1105,10 +1101,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         lastName,
         userTypes,
         role: 'user',
-        isVerified: false,
-        isActive: false, // Require verification before activation
-        verificationToken,
-        verificationTokenExpiry
+        isVerified: true,
+        isActive: true
       });
 
       // Set session (same as demo login)
@@ -1123,9 +1117,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       };
 
       res.status(201).json({ 
-        message: 'Account created successfully! Please check your email to verify your account before signing in.',
-        requiresVerification: true,
-        verificationUrl: `/verify-email?token=${verificationToken}`,
+        message: 'Account created successfully! You can now sign in.',
+        requiresVerification: false,
         user: {
           id: user.id,
           email: user.email,
@@ -1166,11 +1159,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: 'Invalid email or password' });
       }
 
-      // Check if user is verified and active
-      if (!user.isVerified || !user.isActive) {
+      // Check if user is active (no email verification required)
+      if (!user.isActive) {
         return res.status(401).json({ 
-          message: 'Please verify your email address before signing in. Check your email for a verification link.',
-          requiresVerification: true
+          message: 'Your account is not active. Please contact support.',
+          requiresVerification: false
         });
       }
 
