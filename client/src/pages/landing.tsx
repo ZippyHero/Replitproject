@@ -170,7 +170,7 @@ export default function Landing() {
 
         {/* Image Slideshow */}
         {displayedArtwork.length > 0 && (
-          <div className="w-full max-w-2xl mb-12" data-testid="slideshow-section">
+          <div className="w-full max-w-xl mb-12" data-testid="slideshow-section">
             <div className="relative aspect-square rounded-2xl overflow-hidden bg-white/5 border border-white/20 shadow-2xl">
               {displayedArtwork.map((artwork, index) => (
                 <div
