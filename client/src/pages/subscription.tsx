@@ -16,8 +16,8 @@ export default function Subscription() {
   const { toast } = useToast();
 
   const upgradeMutation = useMutation({
-    mutationFn: async (tier: string) => {
-      const res = await apiRequest("POST", "/api/subscriptions/upgrade", { tier });
+    mutationFn: async ({ tier, bypassPayment }: { tier: string; bypassPayment?: boolean }) => {
+      const res = await apiRequest("POST", "/api/subscriptions/upgrade", { tier, bypassPayment });
       return res.json();
     },
     onSuccess: async (data: { checkoutUrl?: string; success?: boolean; message?: string }) => {
@@ -40,8 +40,8 @@ export default function Subscription() {
     },
   });
 
-  const handleUpgrade = (tier: string) => {
-    upgradeMutation.mutate(tier);
+  const handleUpgrade = (tier: string, bypassPayment: boolean = false) => {
+    upgradeMutation.mutate({ tier, bypassPayment });
   };
 
   const tierIcons = {
@@ -154,14 +154,25 @@ export default function Subscription() {
                         Current Plan
                       </Button>
                     ) : (
-                      <Button 
-                        className="w-full bg-emerald-600 hover:bg-emerald-700"
-                        data-testid={`button-upgrade-${tier}`}
-                        onClick={() => handleUpgrade(tier)}
-                        disabled={upgradeMutation.isPending}
-                      >
-                        {upgradeMutation.isPending ? 'Processing...' : tier === 'free' ? 'Downgrade' : 'Upgrade Now'}
-                      </Button>
+                      <div className="space-y-2">
+                        <Button 
+                          className="w-full bg-emerald-600 hover:bg-emerald-700"
+                          data-testid={`button-upgrade-${tier}`}
+                          onClick={() => handleUpgrade(tier)}
+                          disabled={upgradeMutation.isPending}
+                        >
+                          {upgradeMutation.isPending ? 'Processing...' : tier === 'free' ? 'Downgrade' : 'Upgrade Now'}
+                        </Button>
+                        {tier !== 'free' && (
+                          <button
+                            className="w-full text-xs text-gray-400 hover:text-gray-600 underline"
+                            onClick={() => handleUpgrade(tier, true)}
+                            disabled={upgradeMutation.isPending}
+                          >
+                            Demo: Upgrade without payment
+                          </button>
+                        )}
+                      </div>
                     )
                   ) : (
                     <Link href="/signin">
