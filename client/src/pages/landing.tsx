@@ -41,7 +41,6 @@ export default function Landing() {
   
   const { user } = useAuth();
   const isArtist = user?.userTypes?.includes('artist');
-  const isClient = user?.userTypes?.includes('client');
   const { addToCart, isInCart } = useCart();
 
   // Fetch public gallery items
@@ -247,42 +246,30 @@ export default function Landing() {
                     <span className="text-emerald-400 font-bold text-lg">
                       ${parseFloat(selectedArtwork.price).toFixed(2)}
                     </span>
-                    {isClient ? (
-                      <Button
-                        size="sm"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          addToCart({
-                            id: selectedArtwork.id,
-                            fileId: selectedArtwork.id,
-                            title: selectedArtwork.title || 'Untitled',
-                            artistName: selectedArtwork.artistName || 'Unknown Artist',
-                            price: parseFloat(selectedArtwork.price!),
-                            fileUrl: selectedArtwork.fileUrl,
-                            fileType: selectedArtwork.fileType,
-                            category: selectedArtwork.category || 'uncategorized'
-                          });
-                        }}
-                        disabled={isInCart(selectedArtwork.id)}
-                        className={isInCart(selectedArtwork.id) 
-                          ? "bg-gray-500 text-white" 
-                          : "bg-emerald-500 hover:bg-emerald-600 text-white"
-                        }
-                      >
-                        <ShoppingCart className="w-4 h-4 mr-1" />
-                        {isInCart(selectedArtwork.id) ? 'In Cart' : 'Buy Now'}
-                      </Button>
-                    ) : (
-                      <Button
-                        size="sm"
-                        disabled
-                        className="bg-gray-400 cursor-not-allowed text-white"
-                        title="Only clients can purchase artwork"
-                      >
-                        <ShoppingCart className="w-4 h-4 mr-1" />
-                        Clients Only
-                      </Button>
-                    )}
+                    <Button
+                      size="sm"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        addToCart({
+                          id: selectedArtwork.id,
+                          fileId: selectedArtwork.id,
+                          title: selectedArtwork.title || 'Untitled',
+                          artistName: selectedArtwork.artistName || 'Unknown Artist',
+                          price: parseFloat(selectedArtwork.price!),
+                          fileUrl: selectedArtwork.fileUrl,
+                          fileType: selectedArtwork.fileType,
+                          category: selectedArtwork.category || 'uncategorized'
+                        });
+                      }}
+                      disabled={isInCart(selectedArtwork.id)}
+                      className={isInCart(selectedArtwork.id) 
+                        ? "bg-gray-500 text-white" 
+                        : "bg-emerald-500 hover:bg-emerald-600 text-white"
+                      }
+                    >
+                      <ShoppingCart className="w-4 h-4 mr-1" />
+                      {isInCart(selectedArtwork.id) ? 'In Cart' : 'Buy Now'}
+                    </Button>
                   </div>
                 )}
                 {selectedArtwork.isSold && (
