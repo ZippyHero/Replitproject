@@ -1173,7 +1173,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         lastName: user.lastName,
         userTypes: user.userTypes,
         role: user.role,
-        isVerified: user.isVerified
+        isVerified: user.isVerified,
+        subscriptionTier: user.subscriptionTier || 'free',
+        subscriptionEndDate: user.subscriptionEndDate
       };
 
       res.status(201).json({ 
@@ -1186,7 +1188,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           lastName: user.lastName,
           userTypes: user.userTypes,
           role: user.role,
-          isVerified: user.isVerified
+          isVerified: user.isVerified,
+          subscriptionTier: user.subscriptionTier || 'free',
+          subscriptionEndDate: user.subscriptionEndDate
         }
       });
     } catch (error) {
@@ -1235,7 +1239,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         lastName: user.lastName,
         userTypes: user.userTypes,
         role: user.role,
-        isVerified: user.isVerified
+        isVerified: user.isVerified,
+        subscriptionTier: user.subscriptionTier || 'free',
+        subscriptionEndDate: user.subscriptionEndDate
       };
 
       res.json({ 
@@ -1247,7 +1253,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           lastName: user.lastName,
           userTypes: user.userTypes,
           role: user.role,
-          isVerified: user.isVerified
+          isVerified: user.isVerified,
+          subscriptionTier: user.subscriptionTier || 'free',
+          subscriptionEndDate: user.subscriptionEndDate
         }
       });
     } catch (error) {
@@ -1523,8 +1531,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         };
       }
       
-      // Ensure demo user exists in database
-      await storage.upsertUser({
+      // Ensure demo user exists in database and get the latest data
+      const dbUser = await storage.upsertUser({
         id: demoUser.id,
         email: demoUser.email,
         firstName: demoUser.firstName,
@@ -1534,9 +1542,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         isVerified: demoUser.isVerified
       });
       
+      // Merge demo user with database values (keep subscription tier from DB)
+      const sessionUser = {
+        ...demoUser,
+        subscriptionTier: dbUser.subscriptionTier || 'free',
+        subscriptionEndDate: dbUser.subscriptionEndDate
+      };
+      
       // Set session
-      (req.session as any).user = demoUser;
-      res.json({ user: demoUser });
+      (req.session as any).user = sessionUser;
+      res.json({ user: sessionUser });
     } catch (error) {
       console.error('Demo login error:', error);
       res.status(500).json({ message: 'Demo login failed' });
@@ -1613,12 +1628,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const sessionUser = (req.session as any)?.user;
       if (sessionUser) {
+        // Fetch fresh user data from database to get latest subscription tier
+        const dbUser = await storage.getUser(sessionUser.id);
+        const freshUser = {
+          ...sessionUser,
+          subscriptionTier: dbUser?.subscriptionTier || sessionUser.subscriptionTier || 'free',
+          subscriptionEndDate: dbUser?.subscriptionEndDate || sessionUser.subscriptionEndDate,
+          bio: dbUser?.bio || sessionUser.bio
+        };
+        
         // Include artist profile if user is an artist
-        if (sessionUser.userTypes?.includes('artist')) {
-          const artistProfile = await storage.getArtistProfile(sessionUser.id);
-          return res.json({ ...sessionUser, artistProfile });
+        if (freshUser.userTypes?.includes('artist')) {
+          const artistProfile = await storage.getArtistProfile(freshUser.id);
+          return res.json({ ...freshUser, artistProfile });
         }
-        return res.json(sessionUser);
+        return res.json(freshUser);
       }
       
       // Fallback to OIDC auth
