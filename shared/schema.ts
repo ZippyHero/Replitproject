@@ -46,6 +46,7 @@ export const users = pgTable("users", {
   bannerSlot: boolean("banner_slot").default(false), // Premium banner space access
   featuredListingCredits: integer("featured_listing_credits").default(0), // Credits for promoting posts/profiles
   themePreference: varchar("theme_preference").default("light"), // 'light' or 'dark'
+  bio: text("bio"), // User bio/about text
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
