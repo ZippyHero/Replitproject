@@ -37,13 +37,20 @@ export default function Landing() {
     queryKey: ['/api/gallery/public'],
   });
 
-  // Get all public image files for the carousel
+  // Get all public image files for the carousel, sorted by artist's last name
   const displayedArtwork = useMemo(() => {
     if (!galleryData?.length) return [];
-    // Filter for image files only
-    return galleryData.filter(file => 
-      file.fileType?.startsWith('image/')
-    );
+    // Filter for image files only and sort by artist's last name
+    return galleryData
+      .filter(file => file.fileType?.startsWith('image/'))
+      .sort((a, b) => {
+        const getLastName = (name?: string) => {
+          if (!name) return 'zzz'; // Put items without artist name at the end
+          const parts = name.trim().split(/\s+/);
+          return parts[parts.length - 1].toLowerCase();
+        };
+        return getLastName(a.artistName).localeCompare(getLastName(b.artistName));
+      });
   }, [galleryData]);
 
   // Pick a random job on initial load
