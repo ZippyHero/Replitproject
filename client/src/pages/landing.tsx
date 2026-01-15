@@ -4,11 +4,12 @@ import { Card } from "@/components/ui/card";
 import Navigation from "@/components/navigation";
 import AIAssistant from "@/components/ai-assistant";
 import { Helmet } from "react-helmet-async";
-import { ArrowRight, RefreshCw, Image, ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { ArrowRight, RefreshCw, Image, ChevronLeft, ChevronRight, Search, User } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { getAvailableJobTitles } from "@shared/jobData";
+import { useAuth } from "@/hooks/useAuth";
 
 // Only show jobs that have pages in the database
 const allJobs = getAvailableJobTitles();
@@ -33,6 +34,9 @@ export default function Landing() {
   const [selectedArtwork, setSelectedArtwork] = useState<GalleryFile | null>(null);
   const [isPaused, setIsPaused] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  
+  const { user } = useAuth();
+  const isArtist = user?.userTypes?.includes('artist');
 
   // Fetch public gallery items
   const { data: galleryData } = useQuery<GalleryFile[]>({
@@ -191,6 +195,17 @@ export default function Landing() {
                     Find Jobs
                   </Button>
                 </Link>
+                {isArtist && (
+                  <Link href="/home">
+                    <Button 
+                      className="bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white"
+                      data-testid="my-portfolio-button"
+                    >
+                      <User className="w-4 h-4 mr-2" />
+                      My Portfolio
+                    </Button>
+                  </Link>
+                )}
               </div>
             </div>
           </div>
