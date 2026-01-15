@@ -182,7 +182,7 @@ export default function Landing() {
         {/* Enlarged Image Overlay */}
         {selectedArtwork && (
           <div 
-            className="fixed inset-0 z-50 bg-black/90 flex flex-col items-center justify-center p-8 cursor-pointer"
+            className="fixed inset-0 z-50 bg-black/95 flex flex-col items-center justify-center p-2 cursor-pointer"
             onClick={() => {
               setSelectedArtwork(null);
               setIsPaused(false);
@@ -192,7 +192,7 @@ export default function Landing() {
             <img
               src={selectedArtwork.fileUrl}
               alt={selectedArtwork.title || selectedArtwork.fileName}
-              className="max-w-[80vw] max-h-[70vh] object-contain rounded-xl shadow-2xl"
+              className="max-w-[95vw] max-h-[85vh] object-contain rounded-xl shadow-2xl"
             />
             <div className="mt-4 text-center">
               <p className="text-white font-semibold text-xl">
