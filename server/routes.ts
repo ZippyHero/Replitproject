@@ -3924,6 +3924,25 @@ Could you ask me something more specific about any of these creative career area
     }
   });
 
+  // User bio update route
+  app.post('/api/user/bio', async (req, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+      const { bio } = req.body;
+      if (typeof bio !== 'string') {
+        return res.status(400).json({ message: 'Bio must be a string' });
+      }
+      await storage.updateUser(sessionUser.id, { bio });
+      res.json({ success: true, bio });
+    } catch (error) {
+      console.error('Error updating bio:', error);
+      res.status(500).json({ message: 'Failed to update bio' });
+    }
+  });
+
   // User theme preference route
   app.patch('/api/user/theme', async (req, res) => {
     try {
