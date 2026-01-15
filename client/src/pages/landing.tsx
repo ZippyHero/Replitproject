@@ -4,7 +4,8 @@ import { Card } from "@/components/ui/card";
 import Navigation from "@/components/navigation";
 import AIAssistant from "@/components/ai-assistant";
 import { Helmet } from "react-helmet-async";
-import { ArrowRight, RefreshCw, Image, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowRight, RefreshCw, Image, ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { getAvailableJobTitles } from "@shared/jobData";
@@ -31,6 +32,7 @@ export default function Landing() {
   const [rotatingIndex, setRotatingIndex] = useState(0);
   const [selectedArtwork, setSelectedArtwork] = useState<GalleryFile | null>(null);
   const [isPaused, setIsPaused] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
 
   // Fetch public gallery items
   const { data: galleryData } = useQuery<GalleryFile[]>({
@@ -40,9 +42,17 @@ export default function Landing() {
   // Get all public image files for the carousel, sorted by artist's last name
   const displayedArtwork = useMemo(() => {
     if (!galleryData?.length) return [];
-    // Filter for image files only and sort by artist's last name
+    const query = searchQuery.toLowerCase().trim();
+    
+    // Filter for image files, apply search filter, and sort by artist's last name
     return galleryData
       .filter(file => file.fileType?.startsWith('image/'))
+      .filter(file => {
+        if (!query) return true;
+        const title = (file.title || '').toLowerCase();
+        const artistName = (file.artistName || '').toLowerCase();
+        return title.includes(query) || artistName.includes(query);
+      })
       .sort((a, b) => {
         const getLastName = (name?: string) => {
           if (!name) return 'zzz'; // Put items without artist name at the end
@@ -51,7 +61,7 @@ export default function Landing() {
         };
         return getLastName(a.artistName).localeCompare(getLastName(b.artistName));
       });
-  }, [galleryData]);
+  }, [galleryData, searchQuery]);
 
   // Pick a random job on initial load
   useEffect(() => {
@@ -220,9 +230,37 @@ export default function Landing() {
         )}
 
         {/* Revolving Carousel - 10 Images at a Time */}
-        {displayedArtwork.length > 0 && (
+        {(displayedArtwork.length > 0 || searchQuery) && (
           <div className="w-full max-w-7xl mb-12 px-4" data-testid="slideshow-section">
-            <h2 className="text-4xl md:text-5xl font-bold text-white text-center mb-8">Featured Artwork</h2>
+            <div className="flex flex-col md:flex-row items-center justify-center gap-4 mb-8">
+              <h2 className="text-4xl md:text-5xl font-bold text-white text-center">Featured Artwork</h2>
+              <div className="relative w-full max-w-xs">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/50" />
+                <Input
+                  type="text"
+                  placeholder="Search by artist or title..."
+                  value={searchQuery}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setRotatingIndex(0);
+                  }}
+                  className="pl-10 bg-white/10 border-white/20 text-white placeholder:text-white/50 focus:border-white/50"
+                />
+              </div>
+            </div>
+            
+            {displayedArtwork.length === 0 && searchQuery ? (
+              <div className="text-center py-12">
+                <p className="text-white/70 text-lg">No artwork found matching "{searchQuery}"</p>
+                <button 
+                  onClick={() => setSearchQuery("")}
+                  className="mt-4 text-purple-400 hover:text-purple-300 underline"
+                >
+                  Clear search
+                </button>
+              </div>
+            ) : (
+            <>
             <div className="relative">
               {/* Carousel Container */}
               <div className="overflow-hidden rounded-2xl">
@@ -303,6 +341,8 @@ export default function Landing() {
             <p className="text-center text-white/50 text-sm mt-3">
               {isPaused ? 'Carousel paused - click image to close' : 'Click any image to enlarge'} ({displayedArtwork.length} pieces)
             </p>
+            </>
+            )}
           </div>
         )}
 
