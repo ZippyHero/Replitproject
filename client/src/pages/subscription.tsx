@@ -17,16 +17,16 @@ export default function Subscription() {
 
   const upgradeMutation = useMutation({
     mutationFn: async (tier: string) => {
-      return apiRequest("POST", "/api/subscriptions/upgrade", { tier });
+      const res = await apiRequest("POST", "/api/subscriptions/upgrade", { tier });
+      return res.json();
     },
-    onSuccess: async (data) => {
-      const response = data as { checkoutUrl?: string };
-      if (response.checkoutUrl) {
-        window.location.href = response.checkoutUrl;
-      } else {
+    onSuccess: async (data: { checkoutUrl?: string; success?: boolean; message?: string }) => {
+      if (data.checkoutUrl) {
+        window.location.href = data.checkoutUrl;
+      } else if (data.success) {
         toast({
           title: "Success!",
-          description: "Your subscription has been updated.",
+          description: data.message || "Your subscription has been updated.",
         });
         await refetch();
       }
