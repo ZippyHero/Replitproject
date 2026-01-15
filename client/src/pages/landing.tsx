@@ -246,6 +246,11 @@ export default function Landing() {
                           <p className="text-white font-semibold text-[10px] truncate">
                             {artwork.title || 'Untitled'}
                           </p>
+                          {artwork.artistName && (
+                            <p className="text-white/70 text-[8px] truncate">
+                              {artwork.artistName}
+                            </p>
+                          )}
                         </div>
                       </div>
                     </div>
