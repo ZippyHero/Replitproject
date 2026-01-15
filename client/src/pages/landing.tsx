@@ -64,10 +64,10 @@ export default function Landing() {
     setCurrentSlide((prev) => (prev - 1 + displayedArtwork.length) % Math.max(displayedArtwork.length, 1));
   };
 
-  // Auto-rotate through artwork carousel
+  // Auto-rotate through artwork carousel (8 images at a time)
   useEffect(() => {
-    if (displayedArtwork.length <= 3) return;
-    const maxIndex = displayedArtwork.length - 3;
+    if (displayedArtwork.length <= 8) return;
+    const maxIndex = displayedArtwork.length - 8;
     const interval = setInterval(() => {
       setRotatingIndex((prev) => (prev >= maxIndex ? 0 : prev + 1));
     }, 4000);
@@ -166,38 +166,33 @@ export default function Landing() {
           </div>
         </Card>
 
-        {/* Revolving Carousel - 3 Images at a Time */}
+        {/* Revolving Carousel - 8 Images at a Time */}
         {displayedArtwork.length > 0 && (
-          <div className="w-full max-w-5xl mb-12 px-4" data-testid="slideshow-section">
+          <div className="w-full max-w-6xl mb-12 px-4" data-testid="slideshow-section">
             <div className="relative">
               {/* Carousel Container */}
               <div className="overflow-hidden rounded-2xl">
                 <div 
                   className="flex transition-transform duration-700 ease-in-out"
-                  style={{ transform: `translateX(-${rotatingIndex * (100 / 3)}%)` }}
+                  style={{ transform: `translateX(-${rotatingIndex * (100 / 8)}%)` }}
                 >
                   {displayedArtwork.map((artwork, index) => (
                     <div
                       key={artwork.id}
-                      className="w-1/3 flex-shrink-0 px-2"
+                      className="w-[12.5%] flex-shrink-0 px-1"
                       data-testid={`slideshow-image-${index}`}
                     >
-                      <div className="relative aspect-square rounded-xl overflow-hidden bg-white/5 border border-white/20 shadow-xl group">
+                      <div className="relative aspect-square rounded-lg overflow-hidden bg-white/5 border border-white/20 shadow-xl group">
                         <img
                           src={artwork.fileUrl}
                           alt={artwork.title || artwork.fileName}
                           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-                        <div className="absolute bottom-0 left-0 right-0 p-3">
-                          <p className="text-white font-semibold text-sm truncate">
+                        <div className="absolute bottom-0 left-0 right-0 p-2">
+                          <p className="text-white font-semibold text-xs truncate">
                             {artwork.title || 'Untitled'}
                           </p>
-                          {artwork.artistName && (
-                            <p className="text-white/80 text-xs mt-1 truncate">
-                              by {artwork.artistName}
-                            </p>
-                          )}
                         </div>
                       </div>
                     </div>
@@ -208,25 +203,25 @@ export default function Landing() {
               {/* Navigation Arrows */}
               <button
                 onClick={() => setRotatingIndex((prev) => Math.max(0, prev - 1))}
-                className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 w-10 h-10 rounded-full bg-black/50 hover:bg-black/70 text-white flex items-center justify-center transition-all z-20 disabled:opacity-30"
+                className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 w-8 h-8 rounded-full bg-black/50 hover:bg-black/70 text-white flex items-center justify-center transition-all z-20 disabled:opacity-30"
                 disabled={rotatingIndex === 0}
                 data-testid="slideshow-prev"
               >
-                <ChevronLeft className="w-6 h-6" />
+                <ChevronLeft className="w-5 h-5" />
               </button>
               <button
-                onClick={() => setRotatingIndex((prev) => Math.min(Math.max(0, displayedArtwork.length - 3), prev + 1))}
-                className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 w-10 h-10 rounded-full bg-black/50 hover:bg-black/70 text-white flex items-center justify-center transition-all z-20 disabled:opacity-30"
-                disabled={rotatingIndex >= displayedArtwork.length - 3}
+                onClick={() => setRotatingIndex((prev) => Math.min(Math.max(0, displayedArtwork.length - 8), prev + 1))}
+                className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 w-8 h-8 rounded-full bg-black/50 hover:bg-black/70 text-white flex items-center justify-center transition-all z-20 disabled:opacity-30"
+                disabled={rotatingIndex >= displayedArtwork.length - 8}
                 data-testid="slideshow-next"
               >
-                <ChevronRight className="w-6 h-6" />
+                <ChevronRight className="w-5 h-5" />
               </button>
             </div>
             
             {/* Progress Dots */}
             <div className="flex justify-center gap-2 mt-4">
-              {Array.from({ length: Math.max(1, displayedArtwork.length - 2) }).map((_, index) => (
+              {Array.from({ length: Math.max(1, displayedArtwork.length - 7) }).map((_, index) => (
                 <button
                   key={index}
                   onClick={() => setRotatingIndex(index)}
