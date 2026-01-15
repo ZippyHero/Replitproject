@@ -4,12 +4,13 @@ import { Card } from "@/components/ui/card";
 import Navigation from "@/components/navigation";
 import AIAssistant from "@/components/ai-assistant";
 import { Helmet } from "react-helmet-async";
-import { ArrowRight, RefreshCw, Image, ChevronLeft, ChevronRight, Search, User } from "lucide-react";
+import { ArrowRight, RefreshCw, Image, ChevronLeft, ChevronRight, Search, User, ShoppingCart } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { getAvailableJobTitles } from "@shared/jobData";
 import { useAuth } from "@/hooks/useAuth";
+import { useCart } from "@/contexts/CartContext";
 
 // Only show jobs that have pages in the database
 const allJobs = getAvailableJobTitles();
@@ -24,6 +25,9 @@ interface GalleryFile {
   description?: string;
   category?: string;
   artistName?: string;
+  artistId?: string;
+  price?: string;
+  isSold?: boolean;
 }
 
 export default function Landing() {
@@ -37,6 +41,7 @@ export default function Landing() {
   
   const { user } = useAuth();
   const isArtist = user?.userTypes?.includes('artist');
+  const { addToCart, isInCart } = useCart();
 
   // Fetch public gallery items
   const { data: galleryData } = useQuery<GalleryFile[]>({
@@ -227,7 +232,7 @@ export default function Landing() {
                 alt={selectedArtwork.title || selectedArtwork.fileName}
                 className="w-full h-full object-contain max-w-none max-h-none rounded-xl shadow-2xl"
               />
-              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-center bg-black/70 px-6 py-3 rounded-lg">
+              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-center bg-black/70 px-6 py-4 rounded-lg">
                 <p className="text-white font-semibold text-xl">
                   {selectedArtwork.title || 'Untitled'}
                 </p>
@@ -235,6 +240,40 @@ export default function Landing() {
                   <p className="text-white/80 text-sm mt-1">
                     by {selectedArtwork.artistName}
                   </p>
+                )}
+                {selectedArtwork.price && !selectedArtwork.isSold && (
+                  <div className="mt-3 flex items-center justify-center gap-3">
+                    <span className="text-emerald-400 font-bold text-lg">
+                      ${parseFloat(selectedArtwork.price).toFixed(2)}
+                    </span>
+                    <Button
+                      size="sm"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        addToCart({
+                          id: selectedArtwork.id,
+                          fileId: selectedArtwork.id,
+                          title: selectedArtwork.title || 'Untitled',
+                          artistName: selectedArtwork.artistName || 'Unknown Artist',
+                          price: parseFloat(selectedArtwork.price!),
+                          fileUrl: selectedArtwork.fileUrl,
+                          fileType: selectedArtwork.fileType,
+                          category: selectedArtwork.category || 'uncategorized'
+                        });
+                      }}
+                      disabled={isInCart(selectedArtwork.id)}
+                      className={isInCart(selectedArtwork.id) 
+                        ? "bg-gray-500 text-white" 
+                        : "bg-emerald-500 hover:bg-emerald-600 text-white"
+                      }
+                    >
+                      <ShoppingCart className="w-4 h-4 mr-1" />
+                      {isInCart(selectedArtwork.id) ? 'In Cart' : 'Buy Now'}
+                    </Button>
+                  </div>
+                )}
+                {selectedArtwork.isSold && (
+                  <p className="text-red-400 font-semibold mt-2">SOLD</p>
                 )}
                 <p className="text-white/50 text-xs mt-2">
                   Click anywhere to close
@@ -303,6 +342,16 @@ export default function Landing() {
                           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                        {artwork.price && !artwork.isSold && (
+                          <div className="absolute top-1 right-1 px-1 py-0.5 rounded bg-emerald-500/90 text-white text-[8px] font-semibold">
+                            ${parseFloat(artwork.price).toFixed(0)}
+                          </div>
+                        )}
+                        {artwork.isSold && (
+                          <div className="absolute top-1 right-1 px-1 py-0.5 rounded bg-red-500/90 text-white text-[8px] font-semibold">
+                            SOLD
+                          </div>
+                        )}
                         <div className="absolute bottom-0 left-0 right-0 p-1">
                           <p className="text-white font-semibold text-[10px] truncate">
                             {artwork.title || 'Untitled'}
