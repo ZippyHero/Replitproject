@@ -299,9 +299,6 @@ export default function ProfilePage() {
   const [editPrice, setEditPrice] = useState<string>("");
   const [editIsPublic, setEditIsPublic] = useState(false);
   const queryClient = useQueryClient();
-  
-  // Check if user has artist role
-  const isArtist = user?.userTypes?.includes('artist') ?? false;
 
   useEffect(() => {
     const userBio = (user as { bio?: string })?.bio || "";
@@ -661,150 +658,128 @@ export default function ProfilePage() {
             </Card>
           </div>
 
-          {/* Main Content - Gallery (Artists Only) */}
+          {/* Main Content - Gallery */}
           <div className="lg:col-span-3 space-y-6">
-            {isArtist ? (
-              <>
-                {/* Gallery Header */}
-                <div className="bg-white rounded-lg border border-gray-200 p-6">
-                  <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                    <div>
-                      <h1 className="text-3xl font-bold text-gray-900 flex items-center space-x-3">
-                        <Palette className="w-8 h-8 text-primary" />
-                        <span>My Gallery</span>
-                      </h1>
-                      <p className="text-gray-600 mt-1">
-                        {filteredFiles.length} {filteredFiles.length === 1 ? 'artwork' : 'artworks'}
-                        {filterCategory !== 'all' && ` in ${filterCategory.replace('_', ' ')}`}
-                      </p>
-                    </div>
-                    <Button 
-                      size="lg"
-                      className="bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90"
-                      onClick={() => setShowUploader(true)}
-                      data-testid="upload-artwork-button"
-                    >
-                      <Upload className="w-5 h-5 mr-2" />
-                      Upload Artwork
-                    </Button>
-                  </div>
-
-                  {/* Filters */}
-                  <div className="flex flex-wrap gap-4 mt-6 pt-6 border-t border-gray-200">
-                    <div className="flex items-center space-x-2">
-                      <Filter className="w-4 h-4 text-gray-500" />
-                      <span className="text-sm font-medium text-gray-700">Filters:</span>
-                    </div>
-                    
-                    <Select value={filterCategory} onValueChange={setFilterCategory}>
-                      <SelectTrigger className="w-40" data-testid="filter-category">
-                        <SelectValue placeholder="Category" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="all">All Categories</SelectItem>
-                        {categories.map(cat => cat && (
-                          <SelectItem key={cat} value={cat}>
-                            {cat.replace('_', ' ')}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-
-                    <Select value={filterVisibility} onValueChange={setFilterVisibility}>
-                      <SelectTrigger className="w-32" data-testid="filter-visibility">
-                        <SelectValue placeholder="Visibility" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="all">All</SelectItem>
-                        <SelectItem value="public">Public</SelectItem>
-                        <SelectItem value="private">Private</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
+            {/* Gallery Header */}
+            <div className="bg-white rounded-lg border border-gray-200 p-6">
+              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                  <h1 className="text-3xl font-bold text-gray-900 flex items-center space-x-3">
+                    <Palette className="w-8 h-8 text-primary" />
+                    <span>My Gallery</span>
+                  </h1>
+                  <p className="text-gray-600 mt-1">
+                    {filteredFiles.length} {filteredFiles.length === 1 ? 'artwork' : 'artworks'}
+                    {filterCategory !== 'all' && ` in ${filterCategory.replace('_', ' ')}`}
+                  </p>
                 </div>
+                <Button 
+                  size="lg"
+                  className="bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90"
+                  onClick={() => setShowUploader(true)}
+                  data-testid="upload-artwork-button"
+                >
+                  <Upload className="w-5 h-5 mr-2" />
+                  Upload Artwork
+                </Button>
+              </div>
 
-                {/* Gallery Grid */}
-                {filteredFiles.length > 0 ? (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" data-testid="gallery-grid">
-                    {filteredFiles.map(file => (
-                      <GalleryItem
-                        key={file.id}
-                        file={file}
-                        onDelete={(id: string) => deleteFileMutation.mutate(id)}
-                        onToggleVisibility={(id: string, isPublic: boolean) => 
-                          toggleVisibilityMutation.mutate({ fileId: id, isPublic })
-                        }
-                        onEdit={handleEditFile}
-                      />
+              {/* Filters */}
+              <div className="flex flex-wrap gap-4 mt-6 pt-6 border-t border-gray-200">
+                <div className="flex items-center space-x-2">
+                  <Filter className="w-4 h-4 text-gray-500" />
+                  <span className="text-sm font-medium text-gray-700">Filters:</span>
+                </div>
+                
+                <Select value={filterCategory} onValueChange={setFilterCategory}>
+                  <SelectTrigger className="w-40" data-testid="filter-category">
+                    <SelectValue placeholder="Category" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Categories</SelectItem>
+                    {categories.map(cat => cat && (
+                      <SelectItem key={cat} value={cat}>
+                        {cat.replace('_', ' ')}
+                      </SelectItem>
                     ))}
-                  </div>
-                ) : (
-                  <div className="bg-white rounded-lg border-2 border-dashed border-gray-300 p-12 text-center">
-                    <div className="max-w-md mx-auto">
-                      <div className="w-20 h-20 bg-gray-100 rounded-full mx-auto mb-4 flex items-center justify-center">
-                        <Image className="w-10 h-10 text-gray-400" />
-                      </div>
-                      <h3 className="text-xl font-semibold text-gray-900 mb-2">
-                        No Artwork Yet
-                      </h3>
-                      <p className="text-gray-600 mb-6">
-                        Start building your portfolio by uploading your first piece of artwork.
-                      </p>
-                      <Button 
-                        size="lg"
-                        onClick={() => setShowUploader(true)}
-                        data-testid="upload-first-artwork"
-                      >
-                        <Upload className="w-5 h-5 mr-2" />
-                        Upload Your First Artwork
-                      </Button>
-                    </div>
-                  </div>
-                )}
+                  </SelectContent>
+                </Select>
 
-                {/* Upload Tips */}
-                {filteredFiles.length === 0 && (
-                  <Card className="bg-blue-50 border-blue-200">
-                    <CardContent className="pt-6">
-                      <h3 className="font-semibold text-blue-900 mb-3">Tips for Your Gallery</h3>
-                      <ul className="space-y-2 text-sm text-blue-800">
-                        <li className="flex items-start space-x-2">
-                          <CheckCircle className="w-4 h-4 mt-0.5 text-blue-600 flex-shrink-0" />
-                          <span>Upload high-quality images (at least 1920x1080 for best results)</span>
-                        </li>
-                        <li className="flex items-start space-x-2">
-                          <CheckCircle className="w-4 h-4 mt-0.5 text-blue-600 flex-shrink-0" />
-                          <span>Add descriptive titles and descriptions to help people find your work</span>
-                        </li>
-                        <li className="flex items-start space-x-2">
-                          <CheckCircle className="w-4 h-4 mt-0.5 text-blue-600 flex-shrink-0" />
-                          <span>Make artwork public to appear in the main Gallery for discovery</span>
-                        </li>
-                        <li className="flex items-start space-x-2">
-                          <CheckCircle className="w-4 h-4 mt-0.5 text-blue-600 flex-shrink-0" />
-                          <span>Supported formats: Images, Videos, Audio, and Documents up to 100MB</span>
-                        </li>
-                      </ul>
-                    </CardContent>
-                  </Card>
-                )}
-              </>
+                <Select value={filterVisibility} onValueChange={setFilterVisibility}>
+                  <SelectTrigger className="w-32" data-testid="filter-visibility">
+                    <SelectValue placeholder="Visibility" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All</SelectItem>
+                    <SelectItem value="public">Public</SelectItem>
+                    <SelectItem value="private">Private</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            {/* Gallery Grid */}
+            {filteredFiles.length > 0 ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" data-testid="gallery-grid">
+                {filteredFiles.map(file => (
+                  <GalleryItem
+                    key={file.id}
+                    file={file}
+                    onDelete={(id: string) => deleteFileMutation.mutate(id)}
+                    onToggleVisibility={(id: string, isPublic: boolean) => 
+                      toggleVisibilityMutation.mutate({ fileId: id, isPublic })
+                    }
+                    onEdit={handleEditFile}
+                  />
+                ))}
+              </div>
             ) : (
-              /* Non-artist view */
-              <Card className="bg-white border-gray-200">
-                <CardContent className="py-12 text-center">
-                  <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <Palette className="w-8 h-8 text-gray-400" />
+              <div className="bg-white rounded-lg border-2 border-dashed border-gray-300 p-12 text-center">
+                <div className="max-w-md mx-auto">
+                  <div className="w-20 h-20 bg-gray-100 rounded-full mx-auto mb-4 flex items-center justify-center">
+                    <Image className="w-10 h-10 text-gray-400" />
                   </div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                    Artist Gallery
+                  <h3 className="text-xl font-semibold text-gray-900 mb-2">
+                    No Artwork Yet
                   </h3>
-                  <p className="text-gray-600 mb-4">
-                    The gallery feature is only available for users with the artist role.
+                  <p className="text-gray-600 mb-6">
+                    Start building your portfolio by uploading your first piece of artwork.
                   </p>
-                  <p className="text-sm text-gray-500">
-                    Update your profile roles in the sidebar to access this feature.
-                  </p>
+                  <Button 
+                    size="lg"
+                    onClick={() => setShowUploader(true)}
+                    data-testid="upload-first-artwork"
+                  >
+                    <Upload className="w-5 h-5 mr-2" />
+                    Upload Your First Artwork
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {/* Upload Tips */}
+            {filteredFiles.length === 0 && (
+              <Card className="bg-blue-50 border-blue-200">
+                <CardContent className="pt-6">
+                  <h3 className="font-semibold text-blue-900 mb-3">Tips for Your Gallery</h3>
+                  <ul className="space-y-2 text-sm text-blue-800">
+                    <li className="flex items-start space-x-2">
+                      <CheckCircle className="w-4 h-4 mt-0.5 text-blue-600 flex-shrink-0" />
+                      <span>Upload high-quality images (at least 1920x1080 for best results)</span>
+                    </li>
+                    <li className="flex items-start space-x-2">
+                      <CheckCircle className="w-4 h-4 mt-0.5 text-blue-600 flex-shrink-0" />
+                      <span>Add descriptive titles and descriptions to help people find your work</span>
+                    </li>
+                    <li className="flex items-start space-x-2">
+                      <CheckCircle className="w-4 h-4 mt-0.5 text-blue-600 flex-shrink-0" />
+                      <span>Make artwork public to appear in the main Gallery for discovery</span>
+                    </li>
+                    <li className="flex items-start space-x-2">
+                      <CheckCircle className="w-4 h-4 mt-0.5 text-blue-600 flex-shrink-0" />
+                      <span>Supported formats: Images, Videos, Audio, and Documents up to 100MB</span>
+                    </li>
+                  </ul>
                 </CardContent>
               </Card>
             )}

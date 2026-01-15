@@ -928,34 +928,6 @@ export default function UserGallery() {
     return categoryMap[category] || category;
   };
 
-  // Show message for non-artists
-  if (!isArtist) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-purple-50">
-        <Navigation />
-        <div className="max-w-7xl mx-auto px-4 py-8">
-          <Card className="bg-white border-gray-200">
-            <CardContent className="py-12 text-center">
-              <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Image className="w-8 h-8 text-gray-400" />
-              </div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                Artist Gallery
-              </h3>
-              <p className="text-gray-600 mb-4">
-                The gallery feature is only available for users with the artist role.
-              </p>
-              <p className="text-sm text-gray-500">
-                Update your profile to include the artist role to access this feature.
-              </p>
-            </CardContent>
-          </Card>
-        </div>
-        <AIAssistant />
-      </div>
-    );
-  }
-
   return (
     <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-purple-50">
       <Navigation />
