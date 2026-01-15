@@ -3172,7 +3172,7 @@ Could you ask me something more specific about any of these creative career area
   // Subscription upgrade endpoint
   app.post('/api/subscriptions/upgrade', isAuthenticated, async (req, res) => {
     try {
-      const { tier } = req.body;
+      const { tier, bypassPayment } = req.body;
       const userId = (req.user as any)?.claims?.sub || (req.session as any)?.user?.id;
 
       if (!tier || !['free', 'intermediate', 'pro'].includes(tier)) {
@@ -3180,10 +3180,10 @@ Could you ask me something more specific about any of these creative career area
       }
 
       // For development/demo: update directly without payment
-      // In production, you'd want to require payment for paid tiers
+      // bypassPayment allows upgrading without Stripe (temporary demo feature)
       const isDevelopment = process.env.NODE_ENV === 'development';
       
-      if (isDevelopment || tier === 'free') {
+      if (isDevelopment || tier === 'free' || bypassPayment) {
         await storage.updateUser(userId, { 
           subscriptionTier: tier,
           subscriptionEndDate: tier === 'free' ? null : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
