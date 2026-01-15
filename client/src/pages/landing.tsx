@@ -222,6 +222,7 @@ export default function Landing() {
         {/* Revolving Carousel - 10 Images at a Time */}
         {displayedArtwork.length > 0 && (
           <div className="w-full max-w-7xl mb-12 px-4" data-testid="slideshow-section">
+            <h2 className="text-4xl md:text-5xl font-bold text-white text-center mb-8">Featured Artwork</h2>
             <div className="relative">
               {/* Carousel Container */}
               <div className="overflow-hidden rounded-2xl">
