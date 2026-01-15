@@ -113,6 +113,7 @@ const getCategoryIcon = (category: string) => {
 
 export default function PublicGallery() {
   const { isAuthenticated, user } = useAuth();
+  const isClient = user?.userTypes?.includes('client');
   const { addToCart, isInCart } = useCart();
   const canEdit = useCanEditPage("gallery", user?.role);
 
@@ -469,37 +470,50 @@ export default function PublicGallery() {
                         {/* Engagement Stats and Buy Button */}
                         <div className="flex justify-between items-center relative z-10">
                           {item.price && !item.isSold ? (
-                            <Button
-                              onClick={async (e) => {
-                                e.stopPropagation();
-                                if (!isInCart(item.id)) {
-                                  await addToCart({
-                                    id: item.id,
-                                    fileId: item.id,
-                                    title: item.title || 'Untitled',
-                                    artistName: item.artistName,
-                                    price: parseFloat(item.price!),
-                                    fileUrl: item.fileUrl,
-                                    fileType: item.fileType,
-                                    category: item.category,
-                                  });
-                                }
-                              }}
-                              disabled={isInCart(item.id)}
-                              size="sm"
-                              className={`${
-                                isInCart(item.id) 
-                                  ? 'bg-emerald-600/90 hover:bg-emerald-700/90' 
-                                  : 'bg-purple-600/90 hover:bg-purple-700/90'
-                              } text-white text-xs h-7 px-2`}
-                              data-testid={`button-add-to-cart-${item.id}`}
-                            >
-                              {isInCart(item.id) ? (
-                                <><Check className="w-3 h-3 mr-1" />In Cart</>
-                              ) : (
-                                <><ShoppingCart className="w-3 h-3 mr-1" />Buy</>
-                              )}
-                            </Button>
+                            isClient ? (
+                              <Button
+                                onClick={async (e) => {
+                                  e.stopPropagation();
+                                  if (!isInCart(item.id)) {
+                                    await addToCart({
+                                      id: item.id,
+                                      fileId: item.id,
+                                      title: item.title || 'Untitled',
+                                      artistName: item.artistName,
+                                      price: parseFloat(item.price!),
+                                      fileUrl: item.fileUrl,
+                                      fileType: item.fileType,
+                                      category: item.category,
+                                    });
+                                  }
+                                }}
+                                disabled={isInCart(item.id)}
+                                size="sm"
+                                className={`${
+                                  isInCart(item.id) 
+                                    ? 'bg-emerald-600/90 hover:bg-emerald-700/90' 
+                                    : 'bg-purple-600/90 hover:bg-purple-700/90'
+                                } text-white text-xs h-7 px-2`}
+                                data-testid={`button-add-to-cart-${item.id}`}
+                              >
+                                {isInCart(item.id) ? (
+                                  <><Check className="w-3 h-3 mr-1" />In Cart</>
+                                ) : (
+                                  <><ShoppingCart className="w-3 h-3 mr-1" />Buy</>
+                                )}
+                              </Button>
+                            ) : (
+                              <Button
+                                disabled
+                                size="sm"
+                                className="bg-gray-400/90 cursor-not-allowed text-white text-xs h-7 px-2"
+                                title="Only clients can purchase artwork"
+                                data-testid={`button-clients-only-${item.id}`}
+                              >
+                                <ShoppingCart className="w-3 h-3 mr-1" />
+                                Clients Only
+                              </Button>
+                            )
                           ) : null}
                           <div className="flex items-center gap-3 text-white/80 text-xs ml-auto">
                             <div className="flex items-center gap-1">
