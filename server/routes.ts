@@ -57,37 +57,44 @@ import {
 import path from 'path';
 import express from 'express';
 
-// Configure multer for file uploads
+// Helper function to validate file types
+const fileFilter = (req: any, file: Express.Multer.File, cb: multer.FileFilterCallback) => {
+  const allowedExtensions = /jpeg|jpg|png|gif|webp|bmp|tiff|mp4|webm|ogg|avi|mov|wmv|flv|mkv|mp3|wav|aac|flac|wma|m4a|pdf|txt|doc|docx|xls|xlsx|ppt|pptx/;
+  const allowedMimeTypes = [
+    'image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/bmp', 'image/tiff',
+    'video/mp4', 'video/webm', 'video/ogg', 'video/avi', 'video/quicktime', 'video/x-msvideo', 'video/x-ms-wmv', 'video/x-flv', 'video/x-matroska',
+    'audio/mp3', 'audio/wav', 'audio/ogg', 'audio/aac', 'audio/flac', 'audio/x-ms-wma', 'audio/mp4', 'audio/mpeg',
+    'application/pdf', 'text/plain', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    'application/vnd.ms-powerpoint', 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+  ];
+  
+  const extname = allowedExtensions.test(path.extname(file.originalname).toLowerCase());
+  const mimetype = allowedMimeTypes.includes(file.mimetype);
+  
+  if (mimetype && extname) {
+    return cb(null, true);
+  } else {
+    cb(new Error(`File type not supported. Allowed: images, videos, audio, documents. Your file: ${file.mimetype}`));
+  }
+};
+
+// Configure multer for file uploads - use memory storage for cloud uploads
 const upload = multer({
-  dest: 'uploads/',
+  storage: multer.memoryStorage(),
   limits: {
     fileSize: 100 * 1024 * 1024, // 100MB limit
   },
-  fileFilter: (req, file, cb) => {
-    // Allow images, videos, audio, and documents
-    const allowedExtensions = /jpeg|jpg|png|gif|webp|bmp|tiff|mp4|webm|ogg|avi|mov|wmv|flv|mkv|mp3|wav|aac|flac|wma|m4a|pdf|txt|doc|docx|xls|xlsx|ppt|pptx/;
-    const allowedMimeTypes = [
-      // Images
-      'image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/bmp', 'image/tiff',
-      // Videos  
-      'video/mp4', 'video/webm', 'video/ogg', 'video/avi', 'video/quicktime', 'video/x-msvideo', 'video/x-ms-wmv', 'video/x-flv', 'video/x-matroska',
-      // Audio
-      'audio/mp3', 'audio/wav', 'audio/ogg', 'audio/aac', 'audio/flac', 'audio/x-ms-wma', 'audio/mp4', 'audio/mpeg',
-      // Documents
-      'application/pdf', 'text/plain', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-      'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-      'application/vnd.ms-powerpoint', 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
-    ];
-    
-    const extname = allowedExtensions.test(path.extname(file.originalname).toLowerCase());
-    const mimetype = allowedMimeTypes.includes(file.mimetype);
-    
-    if (mimetype && extname) {
-      return cb(null, true);
-    } else {
-      cb(new Error(`File type not supported. Allowed: images, videos, audio, documents. Your file: ${file.mimetype}`));
-    }
-  }
+  fileFilter
+});
+
+// Legacy disk storage for backwards compatibility
+const uploadDisk = multer({
+  dest: 'uploads/',
+  limits: {
+    fileSize: 100 * 1024 * 1024,
+  },
+  fileFilter
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -142,11 +149,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "File not found" });
       }
 
+      // Helper function to serve file from appropriate storage
+      const serveFile = async () => {
+        const fileUrl = portfolioFile.fileUrl;
+        
+        // Check if file is stored in cloud storage
+        if (fileUrl.startsWith('/objects/')) {
+          try {
+            const storageService = new ObjectStorageService();
+            const objectFile = await storageService.getObjectEntityFile(fileUrl);
+            return storageService.downloadObject(objectFile, res);
+          } catch (error) {
+            if (error instanceof ObjectNotFoundError) {
+              return res.status(404).json({ message: "File not found in cloud storage" });
+            }
+            throw error;
+          }
+        }
+        
+        // Legacy: serve from local file system
+        const filePath = path.resolve(process.cwd(), fileUrl.replace(/^\//, ''));
+        const fs = await import('fs');
+        try {
+          await fs.promises.access(filePath);
+          res.sendFile(filePath);
+        } catch (fileError) {
+          console.error("File not found on disk:", filePath, fileError);
+          res.status(404).json({ message: "File not found on server" });
+        }
+      };
+
       // Check if file is public
       if (portfolioFile.isPublic) {
-        // File is public, serve it
-        const filePath = path.resolve(process.cwd(), portfolioFile.fileUrl.replace(/^\//, ''));
-        return res.sendFile(filePath);
+        return serveFile();
       }
 
       // File is private, check authentication and ownership
@@ -174,18 +209,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Access denied - you don't own this file" });
       }
 
-      // User owns the file, serve it - portfolioFile is guaranteed to be defined here
-      const filePath = path.resolve(process.cwd(), portfolioFile.fileUrl.replace(/^\//, ''));
-      
-      // Check if file exists before serving
-      const fs = await import('fs');
-      try {
-        await fs.promises.access(filePath);
-        res.sendFile(filePath);
-      } catch (fileError) {
-        console.error("File not found on disk:", filePath, fileError);
-        res.status(404).json({ message: "File not found on server" });
-      }
+      // User owns the file, serve it
+      return serveFile();
       
     } catch (error) {
       console.error("Error serving portfolio file:", error);
@@ -599,13 +624,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // File upload with FormData for portfolios
+  // File upload with FormData for portfolios - uses cloud storage
   app.post('/api/portfolios/:id/files', upload.single('file'), isAuthenticated, async (req, res) => {
     try {
       const { id } = req.params;
       const uploadedFile = req.file;
       
-      if (!uploadedFile) {
+      if (!uploadedFile || !uploadedFile.buffer) {
         return res.status(400).json({ error: "No file uploaded" });
       }
 
@@ -616,20 +641,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Check subscription limits
       const sessionUser = (req.session as any)?.user;
       if (sessionUser) {
-        // Get user's subscription tier
         const user = await storage.getUserByEmail(sessionUser.email);
         if (user) {
-          // Import subscription config
           const { getArtworkLimit, getTotalArtworkLimit } = await import('@shared/subscriptions');
           const publicLimit = getArtworkLimit(user.subscriptionTier || 'free');
           const totalLimit = getTotalArtworkLimit(user.subscriptionTier || 'free');
           
-          // Count current artwork
           const allFiles = await storage.getPortfolioFiles(id);
           const totalFilesCount = allFiles.length;
           const publicFilesCount = allFiles.filter(f => f.isPublic).length;
           
-          // Check total artwork limit first
           if (totalFilesCount >= totalLimit) {
             return res.status(403).json({ 
               error: "Total artwork limit reached",
@@ -640,7 +661,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
             });
           }
           
-          // Check public artwork limit if uploading as public
           if (isPublicBool && publicFilesCount >= publicLimit) {
             return res.status(403).json({ 
               error: "Public artwork limit reached",
@@ -653,23 +673,53 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
       
-      // Create file record in database
+      // Upload to cloud storage
+      const objectStorageService = new ObjectStorageService();
+      const signedUploadUrl = await objectStorageService.getObjectEntityUploadURL();
+      
+      // Upload file to cloud storage using signed URL
+      const uploadResponse = await fetch(signedUploadUrl, {
+        method: 'PUT',
+        body: uploadedFile.buffer,
+        headers: {
+          'Content-Type': uploadedFile.mimetype,
+        }
+      });
+      
+      if (!uploadResponse.ok) {
+        console.error('Cloud storage upload failed:', uploadResponse.status, await uploadResponse.text());
+        return res.status(500).json({ error: "Failed to upload file to cloud storage" });
+      }
+      
+      // Get user ID for ACL
+      const userId = sessionUser?.id || (req.user as any)?.claims?.sub;
+      
+      // Set ACL policy on the uploaded object and get normalized path
+      const cloudStoragePath = await objectStorageService.trySetObjectEntityAclPolicy(
+        signedUploadUrl,
+        {
+          owner: userId,
+          visibility: isPublicBool ? 'public' : 'private'
+        }
+      );
+      
+      // Create file record in database with cloud storage path
       const file = await storage.addPortfolioFile({
         portfolioId: id,
         fileName: uploadedFile.originalname,
-        fileUrl: `/uploads/${uploadedFile.filename}`, // Keep original path for file system access
+        fileUrl: cloudStoragePath,
         fileType: uploadedFile.mimetype,
         fileSize: uploadedFile.size,
         title: title || uploadedFile.originalname,
         description: description || '',
-        category: category || 'digital_art', // Default to digital_art instead of image
+        category: category || 'digital_art',
         isPublic: isPublicBool
       });
       
       // Return the file with secure URL for API consumers
       const fileWithSecureUrl = {
         ...file,
-        fileUrl: `/api/files/portfolio/${file.id}` // Use secure endpoint for client access
+        fileUrl: `/api/files/portfolio/${file.id}`
       };
       
       res.json(fileWithSecureUrl);
