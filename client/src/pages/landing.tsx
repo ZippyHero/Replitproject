@@ -182,30 +182,28 @@ export default function Landing() {
         {/* Enlarged Image Overlay */}
         {selectedArtwork && (
           <div 
-            className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4 cursor-pointer"
+            className="fixed inset-0 z-50 bg-black/90 flex flex-col items-center justify-center p-8 cursor-pointer"
             onClick={() => {
               setSelectedArtwork(null);
               setIsPaused(false);
             }}
             data-testid="enlarged-overlay"
           >
-            <div className="relative max-w-4xl max-h-[80vh] w-full">
-              <img
-                src={selectedArtwork.fileUrl}
-                alt={selectedArtwork.title || selectedArtwork.fileName}
-                className="w-full h-full object-contain rounded-xl"
-              />
-              <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/80 to-transparent rounded-b-xl">
-                <p className="text-white font-semibold text-xl">
-                  {selectedArtwork.title || 'Untitled'}
+            <img
+              src={selectedArtwork.fileUrl}
+              alt={selectedArtwork.title || selectedArtwork.fileName}
+              className="max-w-[80vw] max-h-[70vh] object-contain rounded-xl shadow-2xl"
+            />
+            <div className="mt-4 text-center">
+              <p className="text-white font-semibold text-xl">
+                {selectedArtwork.title || 'Untitled'}
+              </p>
+              {selectedArtwork.artistName && (
+                <p className="text-white/80 text-sm mt-1">
+                  by {selectedArtwork.artistName}
                 </p>
-                {selectedArtwork.artistName && (
-                  <p className="text-white/80 text-sm mt-1">
-                    by {selectedArtwork.artistName}
-                  </p>
-                )}
-              </div>
-              <p className="text-center text-white/60 text-sm mt-4">
+              )}
+              <p className="text-white/50 text-sm mt-3">
                 Click anywhere to close
               </p>
             </div>
