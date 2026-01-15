@@ -184,26 +184,34 @@ export class ObjectStorageService {
   normalizeObjectEntityPath(
     rawPath: string,
   ): string {
+    console.log('[normalizeObjectEntityPath] rawPath:', rawPath);
     if (!rawPath.startsWith("https://storage.googleapis.com/")) {
+      console.log('[normalizeObjectEntityPath] rawPath does not start with https://storage.googleapis.com/, returning as-is');
       return rawPath;
     }
   
     // Extract the path from the URL by removing query parameters and domain
     const url = new URL(rawPath);
     const rawObjectPath = url.pathname;
+    console.log('[normalizeObjectEntityPath] rawObjectPath (pathname):', rawObjectPath);
   
     let objectEntityDir = this.getPrivateObjectDir();
+    console.log('[normalizeObjectEntityPath] objectEntityDir (PRIVATE_OBJECT_DIR):', objectEntityDir);
     if (!objectEntityDir.endsWith("/")) {
       objectEntityDir = `${objectEntityDir}/`;
     }
+    console.log('[normalizeObjectEntityPath] objectEntityDir (with trailing slash):', objectEntityDir);
   
     if (!rawObjectPath.startsWith(objectEntityDir)) {
+      console.log('[normalizeObjectEntityPath] rawObjectPath does NOT start with objectEntityDir, returning rawObjectPath:', rawObjectPath);
       return rawObjectPath;
     }
   
     // Extract the entity ID from the path
     const entityId = rawObjectPath.slice(objectEntityDir.length);
-    return `/objects/${entityId}`;
+    const normalizedPath = `/objects/${entityId}`;
+    console.log('[normalizeObjectEntityPath] entityId:', entityId, 'normalizedPath:', normalizedPath);
+    return normalizedPath;
   }
 
   // Tries to set the ACL policy for the object entity and return the normalized path.

@@ -152,20 +152,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Helper function to serve file from appropriate storage
       const serveFile = async () => {
         const fileUrl = portfolioFile.fileUrl;
+        console.log('[ServeFile] Attempting to serve file:', fileId, 'with fileUrl:', fileUrl);
         
         // Check if file is stored in cloud storage
         if (fileUrl.startsWith('/objects/')) {
+          console.log('[ServeFile] File is in cloud storage, fetching from /objects/ path');
           try {
             const storageService = new ObjectStorageService();
             const objectFile = await storageService.getObjectEntityFile(fileUrl);
+            console.log('[ServeFile] Got object file, downloading...');
             return storageService.downloadObject(objectFile, res);
           } catch (error) {
+            console.error('[ServeFile] Error retrieving from cloud storage:', error);
             if (error instanceof ObjectNotFoundError) {
               return res.status(404).json({ message: "File not found in cloud storage" });
             }
             throw error;
           }
         }
+        console.log('[ServeFile] File is in legacy local storage');
         
         // Legacy: serve from local file system
         const filePath = path.resolve(process.cwd(), fileUrl.replace(/^\//, ''));
@@ -675,7 +680,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Upload to cloud storage
       const objectStorageService = new ObjectStorageService();
+      console.log('[Upload] Getting signed URL for upload...');
       const signedUploadUrl = await objectStorageService.getObjectEntityUploadURL();
+      console.log('[Upload] Got signed URL:', signedUploadUrl.substring(0, 100) + '...');
       
       // Upload file to cloud storage using signed URL
       const uploadResponse = await fetch(signedUploadUrl, {
@@ -687,12 +694,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
       
       if (!uploadResponse.ok) {
-        console.error('Cloud storage upload failed:', uploadResponse.status, await uploadResponse.text());
+        console.error('[Upload] Cloud storage upload failed:', uploadResponse.status, await uploadResponse.text());
         return res.status(500).json({ error: "Failed to upload file to cloud storage" });
       }
+      console.log('[Upload] File uploaded to cloud storage successfully');
       
       // Get user ID for ACL
       const userId = sessionUser?.id || (req.user as any)?.claims?.sub;
+      console.log('[Upload] Setting ACL with userId:', userId, 'visibility:', isPublicBool ? 'public' : 'private');
       
       // Set ACL policy on the uploaded object and get normalized path
       const cloudStoragePath = await objectStorageService.trySetObjectEntityAclPolicy(
@@ -702,6 +711,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           visibility: isPublicBool ? 'public' : 'private'
         }
       );
+      console.log('[Upload] Normalized cloud storage path:', cloudStoragePath);
       
       // Create file record in database with cloud storage path
       const file = await storage.addPortfolioFile({
