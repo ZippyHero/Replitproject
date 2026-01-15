@@ -643,8 +643,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { title, description, category, isPublic } = req.body;
       const isPublicBool = isPublic === 'true' || isPublic === true;
       
-      // Check subscription limits
+      // Check if user has artist role
       const sessionUser = (req.session as any)?.user;
+      const oidcUser = req.user as any;
+      
+      let userTypes: string[] = [];
+      if (sessionUser?.email) {
+        const user = await storage.getUserByEmail(sessionUser.email);
+        userTypes = user?.userTypes || [];
+      } else if (oidcUser?.claims?.sub) {
+        const user = await storage.getUser(oidcUser.claims.sub);
+        userTypes = user?.userTypes || [];
+      }
+      
+      if (!userTypes.includes('artist')) {
+        return res.status(403).json({ 
+          error: "Artist role required",
+          message: "Only users with the artist role can upload artwork. Please update your profile to include artist role."
+        });
+      }
+      
+      // Check subscription limits
       if (sessionUser) {
         const user = await storage.getUserByEmail(sessionUser.email);
         if (user) {

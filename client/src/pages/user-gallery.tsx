@@ -742,6 +742,9 @@ export default function UserGallery() {
   const { toast } = useToast();
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [showUploader, setShowUploader] = useState(false);
+  
+  // Check if user has artist role
+  const isArtist = user?.userTypes?.includes('artist') ?? false;
 
   // Get or create user's portfolio atomically
   const { data: portfolio, isLoading: portfolioLoading } = useQuery<Portfolio>({
@@ -938,14 +941,25 @@ export default function UserGallery() {
                 Manage your creative media collection
               </p>
             </div>
-            <Button 
-              onClick={() => setShowUploader(true)}
-              className="bg-purple-600 hover:bg-purple-700"
-              data-testid="button-upload-media"
-            >
-              <Plus className="w-4 h-4 mr-2" />
-              Upload Media
-            </Button>
+            {isArtist ? (
+              <Button 
+                onClick={() => setShowUploader(true)}
+                className="bg-purple-600 hover:bg-purple-700"
+                data-testid="button-upload-media"
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                Upload Media
+              </Button>
+            ) : (
+              <Button 
+                disabled
+                className="bg-gray-400 cursor-not-allowed"
+                title="Only artists can upload artwork"
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                Artists Only
+              </Button>
+            )}
           </div>
 
           {/* Statistics - Only show categories with files */}
@@ -1150,15 +1164,27 @@ export default function UserGallery() {
                   No {selectedCategory === 'all' ? 'media files' : selectedCategory + ' files'} yet
                 </h3>
                 <p className="text-gray-600 mb-4">
-                  Upload your creative work to start building your gallery
+                  {isArtist 
+                    ? "Upload your creative work to start building your gallery" 
+                    : "Only users with the artist role can upload artwork"}
                 </p>
-                <Button 
-                  onClick={() => setShowUploader(true)}
-                  className="bg-purple-600 hover:bg-purple-700"
-                >
-                  <Upload className="w-4 h-4 mr-2" />
-                  Upload Your First File
-                </Button>
+                {isArtist ? (
+                  <Button 
+                    onClick={() => setShowUploader(true)}
+                    className="bg-purple-600 hover:bg-purple-700"
+                  >
+                    <Upload className="w-4 h-4 mr-2" />
+                    Upload Your First File
+                  </Button>
+                ) : (
+                  <Button 
+                    disabled
+                    className="bg-gray-400 cursor-not-allowed"
+                  >
+                    <Upload className="w-4 h-4 mr-2" />
+                    Artists Only
+                  </Button>
+                )}
               </CardContent>
             </Card>
           )}
