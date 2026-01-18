@@ -204,8 +204,8 @@ export default function Checkout() {
       amount: subtotal,
       billingAddress 
     })
-      .then((data) => {
-        const response = data as unknown as PaymentIntentResponse;
+      .then((res) => res.json())
+      .then((response: PaymentIntentResponse) => {
         setClientSecret(response.clientSecret);
         setTaxAmount(response.tax);
       })
