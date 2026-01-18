@@ -171,6 +171,7 @@ export default function Checkout() {
   });
   const [taxAmount, setTaxAmount] = useState(0);
   const [isAddressComplete, setIsAddressComplete] = useState(false);
+  const [paymentInitialized, setPaymentInitialized] = useState(false);
 
   // Calculate cart total (cart items don't have quantity, each item is separate)
   const subtotal = cart.reduce((sum: number, item: CartItem) => sum + item.price, 0);
@@ -193,10 +194,12 @@ export default function Checkout() {
     }
   }, [billingAddress, subtotal]);
 
-  // Create PaymentIntent when address is complete
+  // Create PaymentIntent when address is complete - only once
   useEffect(() => {
-    if (!isAddressComplete || subtotal === 0) return;
+    if (!isAddressComplete || subtotal === 0 || paymentInitialized) return;
 
+    setPaymentInitialized(true);
+    
     apiRequest("POST", "/api/create-payment-intent", { 
       amount: subtotal,
       billingAddress 
@@ -207,13 +210,14 @@ export default function Checkout() {
         setTaxAmount(response.tax);
       })
       .catch((error) => {
+        setPaymentInitialized(false); // Allow retry on error
         toast({
           title: "Error",
           description: "Failed to initialize payment. Please try again.",
           variant: "destructive",
         });
       });
-  }, [isAddressComplete, subtotal, billingAddress]);
+  }, [isAddressComplete, subtotal, paymentInitialized]);
 
   // Redirect if cart is empty
   useEffect(() => {
