@@ -8,6 +8,7 @@ import { demoUsers } from "./simpleAuth";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import crypto from "crypto";
+import { sendVerificationEmail } from "./services/emailService";
 
 // Admin middleware to check if user has admin or moderator role
 const isAdminOrModerator: RequestHandler = async (req: any, res, next) => {
@@ -1172,7 +1173,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const saltRounds = 10;
       const hashedPassword = await bcrypt.hash(password, saltRounds);
 
-      // Create user (active immediately - no email verification required)
+      // Generate verification token
+      const verificationToken = crypto.randomBytes(32).toString('hex');
+      const verificationTokenExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
+
+      // Create user (requires email verification)
       const user = await storage.upsertUser({
         email,
         password: hashedPassword,
@@ -1180,37 +1185,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
         lastName,
         userTypes,
         role: 'user',
-        isVerified: true,
-        isActive: true
+        isVerified: false,
+        isActive: false,
+        verificationToken,
+        verificationTokenExpiry
       });
 
-      // Set session (same as demo login)
-      (req.session as any).user = {
-        id: user.id,
-        email: user.email,
-        firstName: user.firstName,
-        lastName: user.lastName,
-        userTypes: user.userTypes,
-        role: user.role,
-        isVerified: user.isVerified,
-        subscriptionTier: user.subscriptionTier || 'free',
-        subscriptionEndDate: user.subscriptionEndDate
-      };
+      // Send verification email
+      const emailResult = await sendVerificationEmail(email, firstName, verificationToken);
+      
+      if (!emailResult.success) {
+        console.error('Failed to send verification email:', emailResult.error);
+        // Still create the account but log the error - user can request resend
+      }
 
       res.status(201).json({ 
-        message: 'Account created successfully! You can now sign in.',
-        requiresVerification: false,
-        user: {
-          id: user.id,
-          email: user.email,
-          firstName: user.firstName,
-          lastName: user.lastName,
-          userTypes: user.userTypes,
-          role: user.role,
-          isVerified: user.isVerified,
-          subscriptionTier: user.subscriptionTier || 'free',
-          subscriptionEndDate: user.subscriptionEndDate
-        }
+        message: 'Account created! Please check your email to verify your account.',
+        requiresVerification: true
       });
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -1221,6 +1212,89 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       console.error('Signup error:', error);
       res.status(500).json({ message: 'Failed to create account' });
+    }
+  });
+
+  // Email verification endpoint
+  app.get('/api/verify-email', async (req, res) => {
+    try {
+      const { token } = req.query;
+      
+      if (!token || typeof token !== 'string') {
+        return res.status(400).json({ message: 'Invalid verification token' });
+      }
+
+      const user = await storage.getUserByVerificationToken(token);
+      
+      if (!user) {
+        return res.status(400).json({ message: 'Invalid or expired verification token' });
+      }
+
+      // Check if token is expired
+      if (user.verificationTokenExpiry && new Date(user.verificationTokenExpiry) < new Date()) {
+        return res.status(400).json({ message: 'Verification token has expired. Please request a new one.' });
+      }
+
+      // Update user to verified
+      await storage.upsertUser({
+        id: user.id,
+        email: user.email,
+        isVerified: true,
+        isActive: true,
+        verificationToken: null,
+        verificationTokenExpiry: null
+      });
+
+      res.json({ message: 'Email verified successfully! You can now sign in.' });
+    } catch (error) {
+      console.error('Email verification error:', error);
+      res.status(500).json({ message: 'Failed to verify email' });
+    }
+  });
+
+  // Resend verification email endpoint
+  app.post('/api/resend-verification', async (req, res) => {
+    try {
+      const { email } = req.body;
+      
+      if (!email) {
+        return res.status(400).json({ message: 'Email is required' });
+      }
+
+      const user = await storage.getUserByEmail(email);
+      
+      if (!user) {
+        // Don't reveal if user exists or not for security
+        return res.json({ message: 'If an account exists with this email, a verification link will be sent.' });
+      }
+
+      if (user.isVerified) {
+        return res.status(400).json({ message: 'This email is already verified. You can sign in.' });
+      }
+
+      // Generate new verification token
+      const verificationToken = crypto.randomBytes(32).toString('hex');
+      const verificationTokenExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
+
+      await storage.upsertUser({
+        id: user.id,
+        email: user.email,
+        verificationToken,
+        verificationTokenExpiry
+      });
+
+      // Send verification email
+      const emailResult = await sendVerificationEmail(email, user.firstName || 'User', verificationToken);
+      
+      if (!emailResult.success) {
+        console.error('Failed to resend verification email:', emailResult.error);
+        return res.status(500).json({ message: 'Failed to send verification email. Please try again later.' });
+      }
+
+      res.json({ message: 'Verification email sent. Please check your inbox.' });
+    } catch (error) {
+      console.error('Resend verification error:', error);
+      res.status(500).json({ message: 'Failed to resend verification email' });
     }
   });
 
@@ -1242,7 +1316,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: 'Invalid email or password' });
       }
 
-      // Check if user is active (no email verification required)
+      // Check if user email is verified
+      if (!user.isVerified) {
+        return res.status(401).json({ 
+          message: 'Please verify your email address before signing in. Check your inbox for the verification link.',
+          requiresVerification: true,
+          email: user.email
+        });
+      }
+
+      // Check if user is active
       if (!user.isActive) {
         return res.status(401).json({ 
           message: 'Your account is not active. Please contact support.',

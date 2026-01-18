@@ -8,7 +8,7 @@ import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import AIAssistant from "@/components/ai-assistant";
-import { Palette, Users, Shield, Mail, Lock, ArrowRight, CheckCircle } from "lucide-react";
+import { Palette, Users, Shield, Mail, Lock, ArrowRight, CheckCircle, RefreshCw } from "lucide-react";
 import { Link, useLocation } from "wouter";
 
 export default function SignIn() {
@@ -18,6 +18,8 @@ export default function SignIn() {
   const [isLoading, setIsLoading] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [needsVerification, setNeedsVerification] = useState(false);
+  const [resendingVerification, setResendingVerification] = useState(false);
 
   // Redirect if already authenticated - use useEffect to avoid state update during render
   useEffect(() => {
@@ -90,11 +92,20 @@ export default function SignIn() {
         // Redirect to landing page
         navigate("/");
       } else {
-        toast({
-          title: "Login Failed",
-          description: result.message || "Invalid email or password",
-          variant: "destructive",
-        });
+        if (result.requiresVerification) {
+          setNeedsVerification(true);
+          toast({
+            title: "Email Verification Required",
+            description: "Please check your email for the verification link",
+            variant: "destructive",
+          });
+        } else {
+          toast({
+            title: "Login Failed",
+            description: result.message || "Invalid email or password",
+            variant: "destructive",
+          });
+        }
       }
     } catch (error) {
       toast({
@@ -104,6 +115,49 @@ export default function SignIn() {
       });
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleResendVerification = async () => {
+    if (!email) {
+      toast({
+        title: "Email Required",
+        description: "Please enter your email address",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setResendingVerification(true);
+    try {
+      const response = await fetch("/api/resend-verification", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      
+      const result = await response.json();
+      
+      if (response.ok) {
+        toast({
+          title: "Verification Email Sent",
+          description: "Please check your inbox for the verification link",
+        });
+      } else {
+        toast({
+          title: "Failed to Send",
+          description: result.message || "Please try again later",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to send verification email",
+        variant: "destructive",
+      });
+    } finally {
+      setResendingVerification(false);
     }
   };
 
@@ -265,6 +319,24 @@ export default function SignIn() {
                   {isLoading ? "Signing In..." : "Sign In"}
                   <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
+
+                {needsVerification && (
+                  <div className="p-4 bg-amber-50 rounded-lg border border-amber-200 space-y-3">
+                    <p className="text-sm text-amber-700">
+                      <strong>Email verification required.</strong> Please check your inbox for the verification link, or click below to resend.
+                    </p>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={handleResendVerification}
+                      disabled={resendingVerification}
+                      className="w-full border-amber-300 text-amber-700 hover:bg-amber-100"
+                    >
+                      <RefreshCw className={`w-4 h-4 mr-2 ${resendingVerification ? 'animate-spin' : ''}`} />
+                      {resendingVerification ? "Sending..." : "Resend Verification Email"}
+                    </Button>
+                  </div>
+                )}
               </form>
 
               <Separator className="my-6" />
