@@ -1177,7 +1177,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const verificationToken = crypto.randomBytes(32).toString('hex');
       const verificationTokenExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
 
-      // Create user (requires email verification)
+      // TEMPORARY: Skip email verification while domain is being set up
+      // TODO: Re-enable email verification once domain is verified in Resend
+      const skipEmailVerification = true; // Set to false once domain is verified
+      
+      // Create user
       const user = await storage.upsertUser({
         email,
         password: hashedPassword,
@@ -1185,24 +1189,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
         lastName,
         userTypes,
         role: 'user',
-        isVerified: false,
-        isActive: false,
-        verificationToken,
-        verificationTokenExpiry
+        isVerified: skipEmailVerification,
+        isActive: skipEmailVerification,
+        verificationToken: skipEmailVerification ? null : verificationToken,
+        verificationTokenExpiry: skipEmailVerification ? null : verificationTokenExpiry
       });
 
-      // Send verification email
-      const emailResult = await sendVerificationEmail(email, firstName, verificationToken);
-      
-      if (!emailResult.success) {
-        console.error('Failed to send verification email:', emailResult.error);
-        // Still create the account but log the error - user can request resend
+      if (!skipEmailVerification) {
+        // Send verification email
+        const emailResult = await sendVerificationEmail(email, firstName, verificationToken);
+        
+        if (!emailResult.success) {
+          console.error('Failed to send verification email:', emailResult.error);
+        }
+
+        res.status(201).json({ 
+          message: 'Account created! Please check your email to verify your account.',
+          requiresVerification: true
+        });
+      } else {
+        res.status(201).json({ 
+          message: 'Account created successfully! You can now sign in.',
+          requiresVerification: false
+        });
       }
-
-      res.status(201).json({ 
-        message: 'Account created! Please check your email to verify your account.',
-        requiresVerification: true
-      });
     } catch (error) {
       if (error instanceof z.ZodError) {
         return res.status(400).json({ 
