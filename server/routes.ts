@@ -1372,44 +1372,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Email verification route
-  app.get('/api/verify-email', async (req, res) => {
-    try {
-      const { token } = req.query;
-      
-      if (!token || typeof token !== 'string') {
-        return res.status(400).json({ message: 'Invalid verification token' });
-      }
-
-      // Find user by verification token
-      const user = await storage.getUserByVerificationToken(token);
-      if (!user) {
-        return res.status(400).json({ message: 'Invalid or expired verification token' });
-      }
-
-      // Check if token is expired
-      if (user.verificationTokenExpiry && new Date() > user.verificationTokenExpiry) {
-        return res.status(400).json({ message: 'Verification token has expired. Please request a new verification email.' });
-      }
-
-      // Update user to verified and active
-      await storage.updateUser(user.id, {
-        isVerified: true,
-        isActive: true,
-        verificationToken: null,
-        verificationTokenExpiry: null
-      });
-
-      res.json({ 
-        message: 'Email verified successfully! You can now sign in to your account.',
-        success: true
-      });
-    } catch (error) {
-      console.error('Email verification error:', error);
-      res.status(500).json({ message: 'Failed to verify email' });
-    }
-  });
-
   // Cleanup endpoint to delete old unverified users
   app.delete('/api/cleanup/unverified-users', isAdminOrModerator, async (req, res) => {
     try {
