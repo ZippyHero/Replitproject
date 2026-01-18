@@ -33,7 +33,11 @@ interface PaymentIntentResponse {
 // Make sure to call `loadStripe` outside of a component's render to avoid
 // recreating the `Stripe` object on every render.
 const stripePublicKey = import.meta.env.VITE_STRIPE_PUBLIC_KEY;
-const stripePromise = stripePublicKey ? loadStripe(stripePublicKey) : null;
+// Debug: Check if key starts with correct prefix
+if (stripePublicKey && !stripePublicKey.startsWith('pk_')) {
+  console.error('STRIPE KEY ERROR: VITE_STRIPE_PUBLIC_KEY must start with "pk_" but got:', stripePublicKey.substring(0, 7) + '...');
+}
+const stripePromise = stripePublicKey && stripePublicKey.startsWith('pk_') ? loadStripe(stripePublicKey) : null;
 
 interface BillingAddress {
   fullName: string;
