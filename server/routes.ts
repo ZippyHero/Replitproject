@@ -1201,12 +1201,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         if (!emailResult.success) {
           console.error('Failed to send verification email:', emailResult.error);
+          // Account created but email failed - user can resend from login page
+          res.status(201).json({ 
+            message: 'Account created! We had trouble sending the verification email. Please use the "Resend Verification" option on the sign-in page.',
+            requiresVerification: true,
+            emailSendFailed: true
+          });
+        } else {
+          res.status(201).json({ 
+            message: 'Account created! Please check your email to verify your account.',
+            requiresVerification: true,
+            emailSendFailed: false
+          });
         }
-
-        res.status(201).json({ 
-          message: 'Account created! Please check your email to verify your account.',
-          requiresVerification: true
-        });
       } else {
         res.status(201).json({ 
           message: 'Account created successfully! You can now sign in.',
