@@ -1177,9 +1177,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const verificationToken = crypto.randomBytes(32).toString('hex');
       const verificationTokenExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
 
-      // TEMPORARY: Skip email verification while domain is being set up
-      // TODO: Re-enable email verification once domain is verified in Resend
-      const skipEmailVerification = true; // Set to false once domain is verified
+      // Email verification - set to false to require email verification
+      // Set to true to skip verification (for testing without verified domain)
+      const skipEmailVerification = false; // Domain verification test
       
       // Create user
       const user = await storage.upsertUser({
