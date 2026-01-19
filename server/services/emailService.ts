@@ -1,6 +1,6 @@
 import { Resend } from 'resend';
 
-const FROM_EMAIL = process.env.FROM_EMAIL || 'ArtConnect <noreply@artconnect.app>';
+const FROM_EMAIL = process.env.FROM_EMAIL || 'ArtConnect <noreply@buajittiassociates.com>';
 const APP_NAME = 'ArtConnect';
 
 function getResendClient(): Resend | null {
