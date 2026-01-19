@@ -339,41 +339,44 @@ export default function SignIn() {
                 )}
               </form>
 
-              <Separator className="my-6" />
+              {/* Demo Login Option - Development Only */}
+              {import.meta.env.DEV && (
+                <>
+                  <Separator className="my-6" />
+                  <div className="space-y-4">
+                    <h3 className="text-sm font-medium text-gray-700 text-center">Quick Login (Dev Only)</h3>
+                    
+                    <Button
+                      onClick={() => handleDemoLogin("client")}
+                      disabled={isLoading}
+                      className="w-full bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white"
+                      data-testid="demo-login-button"
+                    >
+                      <Users className="w-4 h-4 mr-2" />
+                      Try Demo Account
+                      <ArrowRight className="w-4 h-4 ml-2" />
+                    </Button>
+                    
+                    <p className="text-xs text-gray-500 text-center">
+                      Demo account lets you explore all features. You can change your role (Artist, Client, Employer) from your profile page.
+                    </p>
 
-              {/* Demo Login Option */}
-              <div className="space-y-4">
-                <h3 className="text-sm font-medium text-gray-700 text-center">Quick Login</h3>
-                
-                <Button
-                  onClick={() => handleDemoLogin("client")}
-                  disabled={isLoading}
-                  className="w-full bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white"
-                  data-testid="demo-login-button"
-                >
-                  <Users className="w-4 h-4 mr-2" />
-                  Try Demo Account
-                  <ArrowRight className="w-4 h-4 ml-2" />
-                </Button>
-                
-                <p className="text-xs text-gray-500 text-center">
-                  Demo account lets you explore all features. You can change your role (Artist, Client, Employer) from your profile page.
-                </p>
+                    <Separator className="my-4" />
 
-                <Separator className="my-4" />
-
-                {/* Admin Access */}
-                <Button
-                  onClick={handleAdminLogin}
-                  disabled={isLoading}
-                  variant="outline"
-                  className="w-full border-red-200 text-red-700 hover:bg-red-50"
-                  data-testid="admin-login-button"
-                >
-                  <Shield className="w-4 h-4 mr-2" />
-                  Admin Access
-                </Button>
-              </div>
+                    {/* Admin Access */}
+                    <Button
+                      onClick={handleAdminLogin}
+                      disabled={isLoading}
+                      variant="outline"
+                      className="w-full border-red-200 text-red-700 hover:bg-red-50"
+                      data-testid="admin-login-button"
+                    >
+                      <Shield className="w-4 h-4 mr-2" />
+                      Admin Access
+                    </Button>
+                  </div>
+                </>
+              )}
 
               {/* Footer */}
               <div className="text-center pt-4">
