@@ -1246,9 +1246,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Update user to verified
-      await storage.upsertUser({
-        id: user.id,
-        email: user.email,
+      await storage.updateUser(user.id, {
         isVerified: true,
         isActive: true,
         verificationToken: null,
