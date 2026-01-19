@@ -1587,8 +1587,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Simple demo login that always works
+  // Simple demo login that always works - DEVELOPMENT ONLY
   app.post('/api/demo-login', async (req, res) => {
+    // Block in production for security
+    if (process.env.NODE_ENV === 'production') {
+      return res.status(404).json({ message: 'Not found' });
+    }
+    
     try {
       const { userType = 'client', userKey } = req.body;
       
@@ -1637,8 +1642,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Simple admin login 
+  // Simple admin login - DEVELOPMENT ONLY
   app.post('/api/create-admin', async (req, res) => {
+    // Block in production for security
+    if (process.env.NODE_ENV === 'production') {
+      return res.status(404).json({ message: 'Not found' });
+    }
+    
     try {
       // Check if admin user already exists in database
       let existingUser = await storage.getUserByEmail('admin@artconnect.com');
