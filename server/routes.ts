@@ -168,7 +168,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             if (error instanceof ObjectNotFoundError) {
               return res.status(404).json({ message: "File not found in cloud storage" });
             }
-            throw error;
+            return res.status(500).json({ message: "Error retrieving file from cloud storage" });
           }
         }
         console.log('[ServeFile] File is in legacy local storage');
