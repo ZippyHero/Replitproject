@@ -68,6 +68,7 @@ interface TierSettings {
   price: string;
   publicArtworkLimit: number;
   totalArtworkLimit: number;
+  featuredArtworkLimit: number;
   features: string[];
   sortOrder: number;
   updatedAt: string;
@@ -142,6 +143,7 @@ export default function AdminDashboard() {
   const [tierPrice, setTierPrice] = useState("");
   const [tierPublicLimit, setTierPublicLimit] = useState("");
   const [tierTotalLimit, setTierTotalLimit] = useState("");
+  const [tierFeaturedLimit, setTierFeaturedLimit] = useState("");
 
   const { data: tierSettings = [], isLoading: tierSettingsLoading, refetch: refetchTierSettings } = useQuery<TierSettings[]>({
     queryKey: ['/api/admin/tier-settings'],
@@ -188,6 +190,7 @@ export default function AdminDashboard() {
     setTierPrice(tier.price);
     setTierPublicLimit(tier.publicArtworkLimit.toString());
     setTierTotalLimit(tier.totalArtworkLimit.toString());
+    setTierFeaturedLimit((tier.featuredArtworkLimit || 0).toString());
   };
 
   const handleSaveTier = () => {
@@ -197,7 +200,8 @@ export default function AdminDashboard() {
       updates: {
         price: tierPrice,
         publicArtworkLimit: parseInt(tierPublicLimit) || 0,
-        totalArtworkLimit: parseInt(tierTotalLimit) || 0
+        totalArtworkLimit: parseInt(tierTotalLimit) || 0,
+        featuredArtworkLimit: parseInt(tierFeaturedLimit) || 0
       }
     });
   };
@@ -552,6 +556,10 @@ export default function AdminDashboard() {
                               <span className="text-gray-600">Total Artworks:</span>
                               <span className="font-semibold">{tier.totalArtworkLimit === 0 ? 'Unlimited' : tier.totalArtworkLimit}</span>
                             </div>
+                            <div className="flex justify-between text-sm">
+                              <span className="text-gray-600">Featured Artworks:</span>
+                              <span className="font-semibold">{tier.featuredArtworkLimit || 0}</span>
+                            </div>
                           </div>
                           <div className="pt-2">
                             <p className="text-xs text-gray-500 mb-2">Features:</p>
@@ -736,6 +744,16 @@ export default function AdminDashboard() {
                   placeholder="0 = unlimited"
                 />
                 <p className="text-xs text-gray-500">Set to 0 for unlimited</p>
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Featured Artwork Limit</label>
+                <Input 
+                  type="number"
+                  value={tierFeaturedLimit}
+                  onChange={(e) => setTierFeaturedLimit(e.target.value)}
+                  placeholder="0"
+                />
+                <p className="text-xs text-gray-500">Number of artworks that can be featured on landing page</p>
               </div>
             </div>
             <DialogFooter>

@@ -81,23 +81,25 @@ const fileFilter = (req: any, file: Express.Multer.File, cb: multer.FileFilterCa
 };
 
 // Helper function to get tier limits from database with static fallback
-async function getTierLimitsFromDB(tierKey: string): Promise<{ publicLimit: number; totalLimit: number }> {
+async function getTierLimitsFromDB(tierKey: string): Promise<{ publicLimit: number; totalLimit: number; featuredLimit: number }> {
   try {
     const tier = await storage.getTierSetting(tierKey.toLowerCase());
     if (tier) {
       return {
         publicLimit: tier.publicArtworkLimit === 0 ? Infinity : tier.publicArtworkLimit,
-        totalLimit: tier.totalArtworkLimit === 0 ? Infinity : tier.totalArtworkLimit
+        totalLimit: tier.totalArtworkLimit === 0 ? Infinity : tier.totalArtworkLimit,
+        featuredLimit: tier.featuredArtworkLimit || 0
       };
     }
   } catch (error) {
     console.error('Error fetching tier settings from database:', error);
   }
   // Fallback to static values
-  const { getArtworkLimit, getTotalArtworkLimit } = await import('@shared/subscriptions');
+  const { getArtworkLimit, getTotalArtworkLimit, getFeaturedLimit } = await import('@shared/subscriptions');
   return {
     publicLimit: getArtworkLimit(tierKey),
-    totalLimit: getTotalArtworkLimit(tierKey)
+    totalLimit: getTotalArtworkLimit(tierKey),
+    featuredLimit: getFeaturedLimit(tierKey)
   };
 }
 
@@ -893,6 +895,110 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Toggle featured status for artwork (automatically makes it public)
+  app.patch('/api/portfolio-files/:fileId/featured', isAuthenticated, async (req, res) => {
+    try {
+      const { fileId } = req.params;
+      const { isFeatured } = req.body;
+      
+      const featuredSchema = z.object({
+        isFeatured: z.boolean()
+      });
+      
+      const validation = featuredSchema.safeParse({ isFeatured });
+      if (!validation.success) {
+        return res.status(400).json({ message: "Invalid request body. isFeatured must be a boolean." });
+      }
+
+      const sessionUser = (req.session as any)?.user;
+      let currentUserId: string | null = null;
+      
+      if (sessionUser) {
+        currentUserId = sessionUser.id;
+      } else if (req.isAuthenticated && req.isAuthenticated() && req.user) {
+        currentUserId = (req.user as any).claims?.sub;
+      }
+
+      if (!currentUserId) {
+        return res.status(401).json({ message: "Authentication required" });
+      }
+
+      // Get user for subscription tier check - support both session and OIDC auth
+      let user = null;
+      if (sessionUser) {
+        user = await storage.getUserByEmail(sessionUser.email);
+      } else if (currentUserId) {
+        user = await storage.getUser(currentUserId);
+      }
+      if (!user) {
+        return res.status(401).json({ message: "User not found" });
+      }
+
+      // Get user's portfolio
+      const portfolio = await storage.getOrCreateUserPortfolio(currentUserId);
+      if (!portfolio) {
+        return res.status(404).json({ message: "Portfolio not found" });
+      }
+
+      // Get all portfolio files
+      const allFiles = await storage.getPortfolioFiles(portfolio.id);
+      const targetFile = allFiles.find(f => f.id === fileId);
+      
+      if (!targetFile) {
+        return res.status(404).json({ message: "File not found" });
+      }
+
+      // If enabling featured, check limits
+      if (isFeatured && !targetFile.isFeatured) {
+        const { featuredLimit, publicLimit } = await getTierLimitsFromDB(user.subscriptionTier || 'free');
+        
+        const featuredCount = allFiles.filter(f => f.isFeatured).length;
+        
+        if (featuredCount >= featuredLimit) {
+          return res.status(403).json({ 
+            error: "Featured limit reached",
+            message: `Your ${user.subscriptionTier || 'free'} plan allows ${featuredLimit} featured artwork${featuredLimit !== 1 ? 's' : ''}. Upgrade to feature more.`,
+            currentCount: featuredCount,
+            limit: featuredLimit,
+            tier: user.subscriptionTier || 'free'
+          });
+        }
+
+        // If file is not public, check if we can make it public (featured items must be public)
+        if (!targetFile.isPublic) {
+          const publicFilesCount = allFiles.filter(f => f.isPublic).length;
+          
+          if (publicFilesCount >= publicLimit) {
+            return res.status(403).json({ 
+              error: "Public artwork limit reached",
+              message: `Featured artwork must be public, but your ${user.subscriptionTier || 'free'} plan has reached its public limit of ${publicLimit}.`,
+              currentCount: publicFilesCount,
+              limit: publicLimit,
+              tier: user.subscriptionTier || 'free'
+            });
+          }
+        }
+      }
+
+      // Update the file - set both isFeatured and isPublic (featured items are always public)
+      const updates: any = { isFeatured };
+      if (isFeatured) {
+        updates.isPublic = true; // Featured items must be public
+      }
+
+      const updatedFile = await storage.updatePortfolioFile(fileId, portfolio.id, updates);
+      
+      if (!updatedFile) {
+        return res.status(404).json({ message: "Failed to update file" });
+      }
+      
+      res.json(updatedFile);
+    } catch (error) {
+      console.error("Error updating featured status:", error);
+      res.status(500).json({ message: "Failed to update featured status" });
+    }
+  });
+
   // Reserve artwork when added to cart
   app.post('/api/portfolio-files/:fileId/reserve', isAuthenticated, async (req, res) => {
     try {
@@ -1158,6 +1264,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Error fetching public gallery files:', error);
       res.status(500).json({ message: 'Failed to fetch public gallery files' });
+    }
+  });
+
+  // Featured Gallery Route - returns only featured public artwork
+  app.get('/api/gallery/featured', async (req, res) => {
+    try {
+      const limit = req.query.limit ? parseInt(req.query.limit as string) : 20;
+      
+      const featuredFiles = await storage.getFeaturedPortfolioFiles(limit);
+
+      // Transform the data to match frontend interface
+      const transformedFiles = featuredFiles.map((file: any) => ({
+        id: file.id,
+        fileName: file.fileName,
+        fileUrl: `/api/files/portfolio/${file.id}`,
+        fileType: file.fileType,
+        fileSize: file.fileSize || 0,
+        duration: file.duration,
+        category: file.category || 'uncategorized',
+        title: file.title || file.fileName,
+        description: file.description || '',
+        metadata: file.metadata || {},
+        price: file.price || null,
+        artistName: file.artistName || 'Unknown Artist',
+        artistId: file.artistId,
+        uploadedAt: file.uploadedAt?.toISOString() || new Date().toISOString(),
+        isSold: file.isSold || false,
+        isFeatured: true
+      }));
+
+      res.json(transformedFiles);
+    } catch (error) {
+      console.error('Error fetching featured gallery files:', error);
+      res.status(500).json({ message: 'Failed to fetch featured gallery files' });
     }
   });
 
@@ -1683,6 +1823,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           price: tier.price.toString(),
           publicArtworkLimit: tier.artworkLimit,
           totalArtworkLimit: tier.totalArtworkLimit,
+          featuredArtworkLimit: tier.featuredLimit,
           features: [...tier.features],
           sortOrder: key === 'free' ? 0 : key === 'intermediate' ? 1 : 2
         });

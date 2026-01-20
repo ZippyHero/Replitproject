@@ -28,6 +28,7 @@ interface GalleryFile {
   artistId?: string;
   price?: string;
   isSold?: boolean;
+  isFeatured?: boolean;
 }
 
 export default function Landing() {
@@ -44,6 +45,17 @@ export default function Landing() {
   const { data: galleryData } = useQuery<GalleryFile[]>({
     queryKey: ['/api/gallery/public'],
   });
+
+  // Fetch featured artwork (items marked as featured by paid artists)
+  const { data: featuredData } = useQuery<GalleryFile[]>({
+    queryKey: ['/api/gallery/featured'],
+  });
+
+  // Get featured artwork for the spotlight section
+  const featuredArtwork = useMemo(() => {
+    if (!featuredData?.length) return [];
+    return featuredData.filter(file => file.fileType?.startsWith('image/'));
+  }, [featuredData]);
 
   // Get all public image files for the carousel, sorted by artist's last name
   const displayedArtwork = useMemo(() => {
@@ -255,6 +267,66 @@ export default function Landing() {
                   Click anywhere to close
                 </p>
               </div>
+            </div>
+          </div>
+        )}
+
+        {/* Featured Spotlight Section - Shows artwork marked as featured by paid artists */}
+        {featuredArtwork.length > 0 && (
+          <div className="w-full max-w-7xl mb-12 px-4" data-testid="featured-spotlight-section">
+            <div className="flex items-center justify-center gap-3 mb-8">
+              <div className="h-px flex-1 bg-gradient-to-r from-transparent to-amber-500/50" />
+              <h2 className="text-3xl md:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-amber-300 to-yellow-500 text-center flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-8 h-8 text-amber-400">
+                  <path fillRule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.006 5.404.434c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.434 2.082-5.005Z" clipRule="evenodd" />
+                </svg>
+                Featured Spotlight
+              </h2>
+              <div className="h-px flex-1 bg-gradient-to-l from-transparent to-amber-500/50" />
+            </div>
+            
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+              {featuredArtwork.map((artwork, index) => (
+                <div
+                  key={artwork.id}
+                  className="relative aspect-square rounded-xl overflow-hidden bg-white/5 border-2 border-amber-500/50 shadow-xl group cursor-pointer hover:border-amber-400 transition-all duration-300 hover:scale-105"
+                  onClick={() => handleArtworkClick(artwork)}
+                  data-testid={`featured-artwork-${index}`}
+                >
+                  <img
+                    src={artwork.fileUrl}
+                    alt={artwork.title || artwork.fileName}
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                  <div className="absolute top-2 left-2 px-2 py-1 rounded bg-amber-500/90 text-white text-xs font-semibold flex items-center gap-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-3 h-3">
+                      <path fillRule="evenodd" d="M10.868 2.884c-.321-.772-1.415-.772-1.736 0l-1.83 4.401-4.753.381c-.833.067-1.171 1.107-.536 1.651l3.62 3.102-1.106 4.637c-.194.813.691 1.456 1.405 1.02L10 15.591l4.069 2.485c.713.436 1.598-.207 1.404-1.02l-1.106-4.637 3.62-3.102c.635-.544.297-1.584-.536-1.65l-4.752-.382-1.831-4.401Z" clipRule="evenodd" />
+                    </svg>
+                    Featured
+                  </div>
+                  {artwork.price && !artwork.isSold && (
+                    <div className="absolute top-2 right-2 px-2 py-1 rounded bg-emerald-500/90 text-white text-xs font-semibold">
+                      ${parseFloat(artwork.price).toFixed(0)}
+                    </div>
+                  )}
+                  {artwork.isSold && (
+                    <div className="absolute top-2 right-2 px-2 py-1 rounded bg-red-500/90 text-white text-xs font-semibold">
+                      SOLD
+                    </div>
+                  )}
+                  <div className="absolute bottom-0 left-0 right-0 p-3">
+                    <p className="text-white font-semibold text-sm truncate">
+                      {artwork.title || 'Untitled'}
+                    </p>
+                    {artwork.artistName && (
+                      <p className="text-white/70 text-xs truncate">
+                        by {artwork.artistName}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         )}

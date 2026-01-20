@@ -5,6 +5,7 @@ export const SUBSCRIPTION_TIERS = {
     price: 0,
     artworkLimit: 1,
     totalArtworkLimit: 10,
+    featuredLimit: 0,
     features: [
       '1 public artwork piece',
       '10 total artworks',
@@ -18,9 +19,11 @@ export const SUBSCRIPTION_TIERS = {
     price: 9.99,
     artworkLimit: 5,
     totalArtworkLimit: 50,
+    featuredLimit: 1,
     features: [
       '5 public artwork pieces',
       '50 total artworks',
+      '1 featured artwork',
       'Enhanced profile visibility',
       'Priority job alerts',
       'Client messaging',
@@ -32,9 +35,11 @@ export const SUBSCRIPTION_TIERS = {
     price: 24.99,
     artworkLimit: 20,
     totalArtworkLimit: 100,
+    featuredLimit: 3,
     features: [
       '20 public artwork pieces',
       '100 total artworks',
+      '3 featured artworks',
       'Premium profile badge',
       'Featured artist placement',
       'Priority job alerts',
@@ -70,4 +75,9 @@ export function getTierFeatures(tier: string): readonly string[] {
 export function getTotalArtworkLimit(tier: string): number {
   const normalizedTier = tier?.toLowerCase() as SubscriptionTier;
   return SUBSCRIPTION_TIERS[normalizedTier]?.totalArtworkLimit || SUBSCRIPTION_TIERS.free.totalArtworkLimit;
+}
+
+export function getFeaturedLimit(tier: string): number {
+  const normalizedTier = tier?.toLowerCase() as SubscriptionTier;
+  return SUBSCRIPTION_TIERS[normalizedTier]?.featuredLimit || 0;
 }

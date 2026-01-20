@@ -121,6 +121,7 @@ export interface IStorage {
   markPortfolioFileAsSold(fileId: string, userId: string, isSold: boolean): Promise<PortfolioFile | undefined>;
   deletePortfolioFile(id: string, portfolioId: string): Promise<void>;
   getPublicPortfolioFiles(category?: string, searchQuery?: string, sortBy?: string, limit?: number, artistId?: string): Promise<PortfolioFile[]>;
+  getFeaturedPortfolioFiles(limit?: number): Promise<any[]>;
   getUserPublicPortfolioFiles(userId: string): Promise<PortfolioFile[]>;
   getUserAllPortfolioFiles(userId: string): Promise<PortfolioFile[]>;
   reservePortfolioFile(fileId: string, userId: string): Promise<{ success: boolean; message?: string; file?: PortfolioFile }>;
@@ -688,6 +689,7 @@ export class DatabaseStorage implements IStorage {
         category: portfolioFiles.category,
         price: portfolioFiles.price,
         isPublic: portfolioFiles.isPublic,
+        isFeatured: portfolioFiles.isFeatured,
         isSold: portfolioFiles.isSold,
         metadata: portfolioFiles.metadata,
         thumbnailUrl: portfolioFiles.thumbnailUrl,
@@ -702,6 +704,45 @@ export class DatabaseStorage implements IStorage {
       .innerJoin(portfolios, eq(portfolioFiles.portfolioId, portfolios.id))
       .innerJoin(users, eq(portfolios.userId, users.id))
       .where(and(...whereConditions))
+      .orderBy(desc(portfolioFiles.uploadedAt))
+      .limit(limit);
+
+    return await query;
+  }
+
+  async getFeaturedPortfolioFiles(limit: number = 20): Promise<any[]> {
+    const query = db
+      .select({
+        id: portfolioFiles.id,
+        portfolioId: portfolioFiles.portfolioId,
+        fileName: portfolioFiles.fileName,
+        fileUrl: portfolioFiles.fileUrl,
+        fileType: portfolioFiles.fileType,
+        fileSize: portfolioFiles.fileSize,
+        duration: portfolioFiles.duration,
+        title: portfolioFiles.title,
+        description: portfolioFiles.description,
+        category: portfolioFiles.category,
+        price: portfolioFiles.price,
+        isPublic: portfolioFiles.isPublic,
+        isFeatured: portfolioFiles.isFeatured,
+        isSold: portfolioFiles.isSold,
+        metadata: portfolioFiles.metadata,
+        thumbnailUrl: portfolioFiles.thumbnailUrl,
+        cartStatus: portfolioFiles.cartStatus,
+        reservedBy: portfolioFiles.reservedBy,
+        reservedAt: portfolioFiles.reservedAt,
+        uploadedAt: portfolioFiles.uploadedAt,
+        artistName: sql<string>`CONCAT(${users.firstName}, ' ', ${users.lastName})`,
+        artistId: users.id,
+      })
+      .from(portfolioFiles)
+      .innerJoin(portfolios, eq(portfolioFiles.portfolioId, portfolios.id))
+      .innerJoin(users, eq(portfolios.userId, users.id))
+      .where(and(
+        eq(portfolioFiles.isPublic, true),
+        eq(portfolioFiles.isFeatured, true)
+      ))
       .orderBy(desc(portfolioFiles.uploadedAt))
       .limit(limit);
 
@@ -729,6 +770,7 @@ export class DatabaseStorage implements IStorage {
         category: portfolioFiles.category,
         price: portfolioFiles.price,
         isPublic: portfolioFiles.isPublic,
+        isFeatured: portfolioFiles.isFeatured,
         isSold: portfolioFiles.isSold,
         metadata: portfolioFiles.metadata,
         thumbnailUrl: portfolioFiles.thumbnailUrl,
@@ -768,6 +810,7 @@ export class DatabaseStorage implements IStorage {
         category: portfolioFiles.category,
         price: portfolioFiles.price,
         isPublic: portfolioFiles.isPublic,
+        isFeatured: portfolioFiles.isFeatured,
         isSold: portfolioFiles.isSold,
         metadata: portfolioFiles.metadata,
         thumbnailUrl: portfolioFiles.thumbnailUrl,
