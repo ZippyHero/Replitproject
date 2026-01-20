@@ -276,29 +276,23 @@ export default function Landing() {
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-                  <div className="absolute top-2 left-2 px-2 py-1 rounded bg-amber-500/90 text-white text-xs font-semibold flex items-center gap-1">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-3 h-3">
-                      <path fillRule="evenodd" d="M10.868 2.884c-.321-.772-1.415-.772-1.736 0l-1.83 4.401-4.753.381c-.833.067-1.171 1.107-.536 1.651l3.62 3.102-1.106 4.637c-.194.813.691 1.456 1.405 1.02L10 15.591l4.069 2.485c.713.436 1.598-.207 1.404-1.02l-1.106-4.637 3.62-3.102c.635-.544.297-1.584-.536-1.65l-4.752-.382-1.831-4.401Z" clipRule="evenodd" />
-                    </svg>
-                    Featured
-                  </div>
                   {artwork.price && !artwork.isSold && (
-                    <div className="absolute top-2 right-2 px-2 py-1 rounded bg-emerald-500/90 text-white text-xs font-semibold">
+                    <div className="absolute top-1 right-1 px-1 py-0.5 rounded bg-emerald-500/90 text-white text-[10px] font-semibold">
                       ${parseFloat(artwork.price).toFixed(0)}
                     </div>
                   )}
                   {artwork.isSold && (
-                    <div className="absolute top-2 right-2 px-2 py-1 rounded bg-red-500/90 text-white text-xs font-semibold">
+                    <div className="absolute top-1 right-1 px-1 py-0.5 rounded bg-red-500/90 text-white text-[10px] font-semibold">
                       SOLD
                     </div>
                   )}
-                  <div className="absolute bottom-0 left-0 right-0 p-3">
-                    <p className="text-white font-semibold text-sm truncate">
+                  <div className="absolute bottom-0 left-0 right-0 p-1.5">
+                    <p className="text-white font-semibold text-[10px] truncate">
                       {artwork.title || 'Untitled'}
                     </p>
                     {artwork.artistName && (
-                      <p className="text-white/70 text-xs truncate">
-                        by {artwork.artistName}
+                      <p className="text-white/70 text-[9px] truncate">
+                        {artwork.artistName}
                       </p>
                     )}
                   </div>
