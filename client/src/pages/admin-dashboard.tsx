@@ -23,7 +23,10 @@ import {
   Image,
   MessageSquare,
   FileText,
-  Crown
+  Crown,
+  Settings,
+  DollarSign,
+  Save
 } from "lucide-react";
 import Navigation from "@/components/navigation";
 import AIAssistant from "@/components/ai-assistant";
@@ -56,6 +59,18 @@ interface AdminUser {
   isActive: boolean;
   subscriptionTier: string;
   createdAt: string;
+}
+
+interface TierSettings {
+  id: number;
+  tierKey: string;
+  tierName: string;
+  price: string;
+  publicArtworkLimit: number;
+  totalArtworkLimit: number;
+  features: string[];
+  sortOrder: number;
+  updatedAt: string;
 }
 
 export default function AdminDashboard() {
@@ -121,6 +136,54 @@ export default function AdminDashboard() {
       });
     }
   });
+
+  // Tier settings state and queries
+  const [editingTier, setEditingTier] = useState<TierSettings | null>(null);
+  const [tierPrice, setTierPrice] = useState("");
+  const [tierPublicLimit, setTierPublicLimit] = useState("");
+  const [tierTotalLimit, setTierTotalLimit] = useState("");
+
+  const { data: tierSettings = [], isLoading: tierSettingsLoading, refetch: refetchTierSettings } = useQuery<TierSettings[]>({
+    queryKey: ['/api/admin/tier-settings'],
+    enabled: isAuthenticated && isAdmin
+  });
+
+  const updateTierMutation = useMutation({
+    mutationFn: async ({ tierKey, updates }: { tierKey: string; updates: Partial<TierSettings> }) => {
+      return await apiRequest('PATCH', `/api/admin/tier-settings/${tierKey}`, updates);
+    },
+    onSuccess: () => {
+      toast({ title: "Tier settings updated successfully" });
+      setEditingTier(null);
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/tier-settings'] });
+    },
+    onError: (error: Error) => {
+      toast({ 
+        title: "Failed to update tier settings", 
+        description: error.message,
+        variant: "destructive" 
+      });
+    }
+  });
+
+  const handleEditTier = (tier: TierSettings) => {
+    setEditingTier(tier);
+    setTierPrice(tier.price);
+    setTierPublicLimit(tier.publicArtworkLimit.toString());
+    setTierTotalLimit(tier.totalArtworkLimit.toString());
+  };
+
+  const handleSaveTier = () => {
+    if (!editingTier) return;
+    updateTierMutation.mutate({
+      tierKey: editingTier.tierKey,
+      updates: {
+        price: tierPrice,
+        publicArtworkLimit: parseInt(tierPublicLimit) || 0,
+        totalArtworkLimit: parseInt(tierTotalLimit) || 0
+      }
+    });
+  };
 
   const handleEditUser = (adminUser: AdminUser) => {
     setEditingUser(adminUser);
@@ -205,18 +268,22 @@ export default function AdminDashboard() {
         </div>
 
         <Tabs defaultValue="overview" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="overview" className="flex items-center gap-2" data-testid="tab-overview">
               <BarChart3 className="h-4 w-4" />
-              Overview & Stats
+              Overview
             </TabsTrigger>
             <TabsTrigger value="users" className="flex items-center gap-2" data-testid="tab-users">
               <Users className="h-4 w-4" />
-              User Management
+              Users
+            </TabsTrigger>
+            <TabsTrigger value="tiers" className="flex items-center gap-2" data-testid="tab-tiers">
+              <Settings className="h-4 w-4" />
+              Tier Settings
             </TabsTrigger>
             <TabsTrigger value="database" className="flex items-center gap-2" data-testid="tab-database">
               <Database className="h-4 w-4" />
-              Database Status
+              Database
             </TabsTrigger>
           </TabsList>
 
@@ -414,6 +481,80 @@ export default function AdminDashboard() {
             </Card>
           </TabsContent>
 
+          {/* Tier Settings Tab */}
+          <TabsContent value="tiers" className="space-y-4">
+            <Card>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <CardTitle>Subscription Tier Settings</CardTitle>
+                    <CardDescription>Configure pricing and limits for each subscription tier</CardDescription>
+                  </div>
+                  <Button onClick={() => refetchTierSettings()} variant="outline" size="sm">
+                    <RefreshCw className="w-4 h-4 mr-2" />
+                    Refresh
+                  </Button>
+                </div>
+              </CardHeader>
+              <CardContent>
+                {tierSettingsLoading ? (
+                  <div className="text-center py-8 text-gray-500">Loading tier settings...</div>
+                ) : tierSettings.length === 0 ? (
+                  <div className="text-center py-8 text-gray-500">No tier settings found</div>
+                ) : (
+                  <div className="grid gap-6 md:grid-cols-3">
+                    {tierSettings.map((tier) => (
+                      <Card key={tier.tierKey} className="border-2">
+                        <CardHeader className="pb-2">
+                          <CardTitle className="text-lg flex items-center gap-2">
+                            <DollarSign className="h-5 w-5 text-green-600" />
+                            {tier.tierName}
+                          </CardTitle>
+                          <Badge variant="outline">{tier.tierKey}</Badge>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                          <div className="space-y-2">
+                            <div className="flex justify-between text-sm">
+                              <span className="text-gray-600">Price:</span>
+                              <span className="font-semibold">${tier.price}/month</span>
+                            </div>
+                            <div className="flex justify-between text-sm">
+                              <span className="text-gray-600">Public Artworks:</span>
+                              <span className="font-semibold">{tier.publicArtworkLimit === 0 ? 'Unlimited' : tier.publicArtworkLimit}</span>
+                            </div>
+                            <div className="flex justify-between text-sm">
+                              <span className="text-gray-600">Total Artworks:</span>
+                              <span className="font-semibold">{tier.totalArtworkLimit === 0 ? 'Unlimited' : tier.totalArtworkLimit}</span>
+                            </div>
+                          </div>
+                          <div className="pt-2">
+                            <p className="text-xs text-gray-500 mb-2">Features:</p>
+                            <div className="flex flex-wrap gap-1">
+                              {tier.features.map((feature, idx) => (
+                                <Badge key={idx} variant="secondary" className="text-xs">
+                                  {feature}
+                                </Badge>
+                              ))}
+                            </div>
+                          </div>
+                          <Button 
+                            variant="outline" 
+                            size="sm" 
+                            className="w-full mt-4"
+                            onClick={() => handleEditTier(tier)}
+                          >
+                            <Edit className="w-4 h-4 mr-2" />
+                            Edit Settings
+                          </Button>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
           {/* Database Status Tab */}
           <TabsContent value="database" className="space-y-4">
             <Card>
@@ -528,6 +669,54 @@ export default function AdminDashboard() {
                 disabled={deleteUserMutation.isPending}
               >
                 {deleteUserMutation.isPending ? 'Deleting...' : 'Delete User'}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Edit Tier Settings Dialog */}
+        <Dialog open={!!editingTier} onOpenChange={() => setEditingTier(null)}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Edit {editingTier?.tierName} Tier Settings</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4 py-4">
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Monthly Price ($)</label>
+                <Input 
+                  type="number"
+                  step="0.01"
+                  value={tierPrice}
+                  onChange={(e) => setTierPrice(e.target.value)}
+                  placeholder="0.00"
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Public Artwork Limit</label>
+                <Input 
+                  type="number"
+                  value={tierPublicLimit}
+                  onChange={(e) => setTierPublicLimit(e.target.value)}
+                  placeholder="0 = unlimited"
+                />
+                <p className="text-xs text-gray-500">Set to 0 for unlimited</p>
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Total Artwork Limit</label>
+                <Input 
+                  type="number"
+                  value={tierTotalLimit}
+                  onChange={(e) => setTierTotalLimit(e.target.value)}
+                  placeholder="0 = unlimited"
+                />
+                <p className="text-xs text-gray-500">Set to 0 for unlimited</p>
+              </div>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setEditingTier(null)}>Cancel</Button>
+              <Button onClick={handleSaveTier} disabled={updateTierMutation.isPending}>
+                <Save className="w-4 h-4 mr-2" />
+                {updateTierMutation.isPending ? 'Saving...' : 'Save Changes'}
               </Button>
             </DialogFooter>
           </DialogContent>
