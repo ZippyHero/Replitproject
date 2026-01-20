@@ -263,7 +263,7 @@ export default function Landing() {
               {featuredArtwork.map((artwork, index) => (
                 <div
                   key={artwork.id}
-                  className="w-40 md:w-48 flex-shrink-0"
+                  className="w-24 md:w-28 flex-shrink-0"
                   data-testid={`featured-artwork-${index}`}
                 >
                   <div 
