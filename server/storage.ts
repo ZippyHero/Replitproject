@@ -248,6 +248,7 @@ export interface IStorage {
   getTierSettings(): Promise<TierSettings[]>;
   getTierSetting(tierKey: string): Promise<TierSettings | undefined>;
   updateTierSetting(tierKey: string, updates: Partial<InsertTierSettings>): Promise<TierSettings | undefined>;
+  createTierSetting(setting: InsertTierSettings): Promise<TierSettings>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1671,6 +1672,11 @@ export class DatabaseStorage implements IStorage {
       .where(eq(tierSettings.tierKey, tierKey))
       .returning();
     return updated;
+  }
+
+  async createTierSetting(setting: InsertTierSettings): Promise<TierSettings> {
+    const [created] = await db.insert(tierSettings).values(setting).returning();
+    return created;
   }
 }
 

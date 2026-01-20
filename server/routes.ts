@@ -1665,6 +1665,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin endpoint to initialize tier settings with default values
+  app.post('/api/admin/tier-settings/initialize', isAdminOrModerator, async (req, res) => {
+    try {
+      const existingSettings = await storage.getTierSettings();
+      if (existingSettings.length > 0) {
+        return res.status(400).json({ message: 'Tier settings already exist', count: existingSettings.length });
+      }
+      
+      const { SUBSCRIPTION_TIERS } = await import('@shared/subscriptions');
+      const created = [];
+      
+      for (const [key, tier] of Object.entries(SUBSCRIPTION_TIERS)) {
+        const setting = await storage.createTierSetting({
+          tierKey: key,
+          name: tier.name,
+          price: tier.price.toString(),
+          publicArtworkLimit: tier.artworkLimit,
+          totalArtworkLimit: tier.totalArtworkLimit,
+          features: [...tier.features],
+          sortOrder: key === 'free' ? 0 : key === 'intermediate' ? 1 : 2
+        });
+        created.push(setting);
+      }
+      
+      res.json({ message: 'Tier settings initialized successfully', tiers: created });
+    } catch (error) {
+      console.error('Error initializing tier settings:', error);
+      res.status(500).json({ message: 'Failed to initialize tier settings' });
+    }
+  });
+
   // Simple demo login that always works - DEVELOPMENT ONLY
   app.post('/api/demo-login', async (req, res) => {
     // Block in production for security
