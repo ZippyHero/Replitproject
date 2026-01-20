@@ -425,6 +425,7 @@ export const portfolioFiles = pgTable("portfolio_files", {
   description: text("description"),
   category: varchar("category"), // 'digital_art', 'traditional_art', 'video', 'music', etc.
   isPublic: boolean("is_public").default(false), // Privacy setting
+  isFeatured: boolean("is_featured").default(false), // Featured on landing page
   isSold: boolean("is_sold").default(false), // Sold status for artwork
   price: decimal("price", { precision: 10, scale: 2 }), // Artwork price
   metadata: jsonb("metadata").default({}), // Category-specific metadata
@@ -799,6 +800,7 @@ export const tierSettings = pgTable("tier_settings", {
   price: decimal("price", { precision: 10, scale: 2 }).notNull().default("0"),
   publicArtworkLimit: integer("public_artwork_limit").notNull().default(1),
   totalArtworkLimit: integer("total_artwork_limit").notNull().default(10),
+  featuredArtworkLimit: integer("featured_artwork_limit").notNull().default(0),
   features: text("features").array().default(sql`ARRAY[]::text[]`),
   isActive: boolean("is_active").default(true).notNull(),
   sortOrder: integer("sort_order").default(0),

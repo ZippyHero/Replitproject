@@ -24,6 +24,7 @@ interface TierSettings {
   price: string;
   publicArtworkLimit: number;
   totalArtworkLimit: number;
+  featuredArtworkLimit: number;
   features: string[];
 }
 import { MediaUploader } from "@/components/MediaUploader";
@@ -72,6 +73,7 @@ interface PortfolioFile {
   category?: string | null;
   price?: number | null;
   isPublic: boolean;
+  isFeatured?: boolean;
   uploadedAt?: string | null;
 }
 
@@ -79,7 +81,10 @@ interface GalleryItemProps {
   file: PortfolioFile;
   onDelete: (fileId: string) => void;
   onToggleVisibility: (fileId: string, isPublic: boolean) => void;
+  onToggleFeatured: (fileId: string, isFeatured: boolean) => void;
   onEdit: (file: PortfolioFile) => void;
+  featuredLimit: number;
+  currentFeaturedCount: number;
 }
 
 // Role Manager Component - Compact Sidebar Version
@@ -194,7 +199,7 @@ function RoleManager() {
 }
 
 // Gallery Item Component
-function GalleryItem({ file, onDelete, onToggleVisibility, onEdit }: GalleryItemProps) {
+function GalleryItem({ file, onDelete, onToggleVisibility, onToggleFeatured, onEdit, featuredLimit, currentFeaturedCount }: GalleryItemProps) {
   const getFileIcon = (mimeType: string) => {
     if (mimeType?.startsWith('image/')) return Image;
     if (mimeType?.startsWith('video/')) return Video;
@@ -204,6 +209,7 @@ function GalleryItem({ file, onDelete, onToggleVisibility, onEdit }: GalleryItem
 
   const FileIcon = getFileIcon(file.fileType);
   const isImage = file.fileType?.startsWith('image/');
+  const canFeature = file.isFeatured || currentFeaturedCount < featuredLimit;
 
   return (
     <div className="group relative bg-white rounded-lg overflow-hidden border border-gray-200 hover:shadow-lg transition-all">
@@ -221,8 +227,8 @@ function GalleryItem({ file, onDelete, onToggleVisibility, onEdit }: GalleryItem
           </div>
         )}
         
-        {/* Visibility Badge */}
-        <div className="absolute top-2 left-2">
+        {/* Badges */}
+        <div className="absolute top-2 left-2 flex flex-col gap-1">
           <Badge className={file.isPublic ? "bg-green-500" : "bg-gray-500"}>
             {file.isPublic ? (
               <><Globe className="w-3 h-3 mr-1" /> Public</>
@@ -230,6 +236,11 @@ function GalleryItem({ file, onDelete, onToggleVisibility, onEdit }: GalleryItem
               <><Lock className="w-3 h-3 mr-1" /> Private</>
             )}
           </Badge>
+          {file.isFeatured && (
+            <Badge className="bg-amber-500">
+              <Star className="w-3 h-3 mr-1 fill-current" /> Featured
+            </Badge>
+          )}
         </div>
 
         {/* Hover Actions */}
@@ -251,6 +262,19 @@ function GalleryItem({ file, onDelete, onToggleVisibility, onEdit }: GalleryItem
           >
             {file.isPublic ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
           </Button>
+          {(featuredLimit > 0 || file.isFeatured) && (
+            <Button
+              size="sm"
+              variant={file.isFeatured ? "default" : "secondary"}
+              onClick={() => onToggleFeatured(file.id, !file.isFeatured)}
+              data-testid={`toggle-featured-${file.id}`}
+              title={file.isFeatured ? "Remove from Featured" : canFeature ? "Add to Featured" : `Featured limit (${featuredLimit}) reached`}
+              disabled={!file.isFeatured && !canFeature}
+              className={file.isFeatured ? "bg-amber-500 hover:bg-amber-600" : ""}
+            >
+              <Star className={`w-4 h-4 ${file.isFeatured ? "fill-current" : ""}`} />
+            </Button>
+          )}
           <Button
             size="sm"
             variant="secondary"
@@ -426,6 +450,33 @@ export default function ProfilePage() {
     }
   });
 
+  // Toggle featured mutation
+  const toggleFeaturedMutation = useMutation({
+    mutationFn: async ({ fileId, isFeatured }: { fileId: string, isFeatured: boolean }) => {
+      const response = await fetch(`/api/portfolio-files/${fileId}/featured`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ isFeatured })
+      });
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Failed to update featured status');
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({ title: "Featured status updated" });
+      refetchFiles();
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error updating featured status",
+        description: error.message,
+        variant: "destructive"
+      });
+    }
+  });
+
   // Edit file mutation
   const editFileMutation = useMutation({
     mutationFn: async (fileData: { fileId: string, title: string, description: string, category: string, price: number | null, isPublic: boolean }) => {
@@ -514,8 +565,10 @@ export default function ProfilePage() {
   const totalLimit = currentTierSettings ? 
     (currentTierSettings.totalArtworkLimit === 0 ? Infinity : currentTierSettings.totalArtworkLimit) : 
     getTotalArtworkLimit(tier);
+  const featuredLimit = currentTierSettings?.featuredArtworkLimit || 0;
   const publicFilesCount = portfolioFiles.filter(f => f.isPublic).length;
   const totalFilesCount = portfolioFiles.length;
+  const featuredFilesCount = portfolioFiles.filter(f => f.isFeatured).length;
 
   // Filter files
   const filteredFiles = portfolioFiles.filter(file => {
@@ -748,7 +801,12 @@ export default function ProfilePage() {
                     onToggleVisibility={(id: string, isPublic: boolean) => 
                       toggleVisibilityMutation.mutate({ fileId: id, isPublic })
                     }
+                    onToggleFeatured={(id: string, isFeatured: boolean) => 
+                      toggleFeaturedMutation.mutate({ fileId: id, isFeatured })
+                    }
                     onEdit={handleEditFile}
+                    featuredLimit={featuredLimit}
+                    currentFeaturedCount={featuredFilesCount}
                   />
                 ))}
               </div>
