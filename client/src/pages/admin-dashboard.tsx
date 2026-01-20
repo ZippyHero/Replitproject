@@ -64,7 +64,7 @@ interface AdminUser {
 interface TierSettings {
   id: number;
   tierKey: string;
-  tierName: string;
+  name: string;
   price: string;
   publicArtworkLimit: number;
   totalArtworkLimit: number;
@@ -160,6 +160,23 @@ export default function AdminDashboard() {
     onError: (error: Error) => {
       toast({ 
         title: "Failed to update tier settings", 
+        description: error.message,
+        variant: "destructive" 
+      });
+    }
+  });
+
+  const initializeTiersMutation = useMutation({
+    mutationFn: async () => {
+      return await apiRequest('POST', '/api/admin/tier-settings/initialize', {});
+    },
+    onSuccess: () => {
+      toast({ title: "Tier settings initialized successfully" });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/tier-settings'] });
+    },
+    onError: (error: Error) => {
+      toast({ 
+        title: "Failed to initialize tier settings", 
         description: error.message,
         variant: "destructive" 
       });
@@ -500,7 +517,16 @@ export default function AdminDashboard() {
                 {tierSettingsLoading ? (
                   <div className="text-center py-8 text-gray-500">Loading tier settings...</div>
                 ) : tierSettings.length === 0 ? (
-                  <div className="text-center py-8 text-gray-500">No tier settings found</div>
+                  <div className="text-center py-8 space-y-4">
+                    <p className="text-gray-500">No tier settings found in the database.</p>
+                    <Button 
+                      onClick={() => initializeTiersMutation.mutate()}
+                      disabled={initializeTiersMutation.isPending}
+                    >
+                      <Settings className="w-4 h-4 mr-2" />
+                      {initializeTiersMutation.isPending ? 'Initializing...' : 'Initialize Default Tier Settings'}
+                    </Button>
+                  </div>
                 ) : (
                   <div className="grid gap-6 md:grid-cols-3">
                     {tierSettings.map((tier) => (
@@ -508,7 +534,7 @@ export default function AdminDashboard() {
                         <CardHeader className="pb-2">
                           <CardTitle className="text-lg flex items-center gap-2">
                             <DollarSign className="h-5 w-5 text-green-600" />
-                            {tier.tierName}
+                            {tier.name}
                           </CardTitle>
                           <Badge variant="outline">{tier.tierKey}</Badge>
                         </CardHeader>
@@ -678,7 +704,7 @@ export default function AdminDashboard() {
         <Dialog open={!!editingTier} onOpenChange={() => setEditingTier(null)}>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Edit {editingTier?.tierName} Tier Settings</DialogTitle>
+              <DialogTitle>Edit {editingTier?.name} Tier Settings</DialogTitle>
             </DialogHeader>
             <div className="space-y-4 py-4">
               <div className="space-y-2">
