@@ -35,16 +35,10 @@ export default function Landing() {
   const [currentJob, setCurrentJob] = useState("");
   const [isAnimating, setIsAnimating] = useState(false);
   const [selectedArtwork, setSelectedArtwork] = useState<GalleryFile | null>(null);
-  const [searchQuery, setSearchQuery] = useState("");
   
   const { user } = useAuth();
   const isArtist = user?.userTypes?.includes('artist');
   const { addToCart, isInCart } = useCart();
-
-  // Fetch public gallery items
-  const { data: galleryData } = useQuery<GalleryFile[]>({
-    queryKey: ['/api/gallery/public'],
-  });
 
   // Fetch featured artwork (items marked as featured by paid artists)
   const { data: featuredData } = useQuery<GalleryFile[]>({
@@ -56,30 +50,6 @@ export default function Landing() {
     if (!featuredData?.length) return [];
     return featuredData.filter(file => file.fileType?.startsWith('image/'));
   }, [featuredData]);
-
-  // Get all public image files for the carousel, sorted by artist's last name
-  const displayedArtwork = useMemo(() => {
-    if (!galleryData?.length) return [];
-    const query = searchQuery.toLowerCase().trim();
-    
-    // Filter for image files, apply search filter, and sort by artist's last name
-    return galleryData
-      .filter(file => file.fileType?.startsWith('image/'))
-      .filter(file => {
-        if (!query) return true;
-        const title = (file.title || '').toLowerCase();
-        const artistName = (file.artistName || '').toLowerCase();
-        return title.includes(query) || artistName.includes(query);
-      })
-      .sort((a, b) => {
-        const getLastName = (name?: string) => {
-          if (!name) return 'zzz'; // Put items without artist name at the end
-          const parts = name.trim().split(/\s+/);
-          return parts[parts.length - 1].toLowerCase();
-        };
-        return getLastName(a.artistName).localeCompare(getLastName(b.artistName));
-      });
-  }, [galleryData, searchQuery]);
 
   // Pick a random job on initial load
   useEffect(() => {
@@ -331,98 +301,8 @@ export default function Landing() {
           </div>
         )}
 
-        {/* Revolving Carousel - 10 Images at a Time */}
-        {(displayedArtwork.length > 0 || searchQuery) && (
-          <div className="w-full max-w-7xl mb-12 px-4" data-testid="slideshow-section">
-            <div className="flex flex-col md:flex-row items-center justify-center gap-4 mb-8">
-              <h2 className="text-4xl md:text-5xl font-bold text-white text-center">Featured Artwork</h2>
-              <div className="relative w-full max-w-xs">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/50" />
-                <Input
-                  type="text"
-                  placeholder="Search by artist or title..."
-                  value={searchQuery}
-                  onChange={(e) => {
-                    setSearchQuery(e.target.value);
-                  }}
-                  className="pl-10 bg-white/10 border-white/20 text-white placeholder:text-white/50 focus:border-white/50"
-                />
-              </div>
-            </div>
-            
-            {displayedArtwork.length === 0 && searchQuery ? (
-              <div className="text-center py-12">
-                <p className="text-white/70 text-lg">No artwork found matching "{searchQuery}"</p>
-                <button 
-                  onClick={() => setSearchQuery("")}
-                  className="mt-4 text-purple-400 hover:text-purple-300 underline"
-                >
-                  Clear search
-                </button>
-              </div>
-            ) : (
-            <>
-            {/* Horizontal Scroll Gallery */}
-            <div 
-              className="overflow-x-auto pb-4 scrollbar-thin scrollbar-thumb-white/30 scrollbar-track-transparent hover:scrollbar-thumb-white/50"
-              style={{ scrollbarWidth: 'thin' }}
-            >
-              <div className="flex gap-3 min-w-max px-2">
-                {displayedArtwork.map((artwork, index) => (
-                  <div
-                    key={artwork.id}
-                    className="w-40 md:w-48 flex-shrink-0"
-                    data-testid={`slideshow-image-${index}`}
-                  >
-                    <div 
-                      className={`relative aspect-square rounded-lg overflow-hidden bg-white/5 border shadow-xl group cursor-pointer transition-all duration-300 ${
-                        selectedArtwork?.id === artwork.id 
-                          ? 'border-white ring-2 ring-white' 
-                          : 'border-white/20 hover:border-white/50'
-                      }`}
-                      onClick={() => handleArtworkClick(artwork)}
-                    >
-                      <img
-                        src={artwork.fileUrl}
-                        alt={artwork.title || artwork.fileName}
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-                      {artwork.price && !artwork.isSold && (
-                        <div className="absolute top-2 right-2 px-2 py-1 rounded bg-emerald-500/90 text-white text-xs font-semibold">
-                          ${parseFloat(artwork.price).toFixed(0)}
-                        </div>
-                      )}
-                      {artwork.isSold && (
-                        <div className="absolute top-2 right-2 px-2 py-1 rounded bg-red-500/90 text-white text-xs font-semibold">
-                          SOLD
-                        </div>
-                      )}
-                      <div className="absolute bottom-0 left-0 right-0 p-2">
-                        <p className="text-white font-semibold text-sm truncate">
-                          {artwork.title || 'Untitled'}
-                        </p>
-                        {artwork.artistName && (
-                          <p className="text-white/70 text-xs truncate">
-                            {artwork.artistName}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <p className="text-center text-white/50 text-sm mt-3">
-              Scroll to browse • Click any image to enlarge ({displayedArtwork.length} pieces)
-            </p>
-            </>
-            )}
-          </div>
-        )}
-
         {/* View Gallery Link */}
-        {displayedArtwork.length > 0 && (
+        {featuredArtwork.length > 0 && (
           <div className="text-center">
             <Link href="/portfolio">
               <Button 
@@ -439,7 +319,7 @@ export default function Landing() {
         )}
 
         {/* Empty Gallery State */}
-        {displayedArtwork.length === 0 && (
+        {featuredArtwork.length === 0 && (
           <div className="w-full max-w-2xl text-center">
             <div className="bg-white/5 border border-white/10 rounded-xl p-8">
               <Image className="w-12 h-12 mx-auto mb-4 text-white/40" />
