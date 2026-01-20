@@ -1587,6 +1587,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Tier settings endpoints (admin only)
+  app.get('/api/admin/tier-settings', isAdminOrModerator, async (req, res) => {
+    try {
+      const settings = await storage.getTierSettings();
+      res.json(settings);
+    } catch (error) {
+      console.error('Error fetching tier settings:', error);
+      res.status(500).json({ message: 'Failed to fetch tier settings' });
+    }
+  });
+
+  app.patch('/api/admin/tier-settings/:tierKey', isAdminOrModerator, async (req, res) => {
+    try {
+      const { tierKey } = req.params;
+      const updates = req.body;
+      
+      // Validate required fields
+      if (updates.price !== undefined && isNaN(parseFloat(updates.price))) {
+        return res.status(400).json({ message: 'Invalid price value' });
+      }
+      if (updates.publicArtworkLimit !== undefined && (!Number.isInteger(updates.publicArtworkLimit) || updates.publicArtworkLimit < 0)) {
+        return res.status(400).json({ message: 'Invalid public artwork limit' });
+      }
+      if (updates.totalArtworkLimit !== undefined && (!Number.isInteger(updates.totalArtworkLimit) || updates.totalArtworkLimit < 0)) {
+        return res.status(400).json({ message: 'Invalid total artwork limit' });
+      }
+      
+      const updated = await storage.updateTierSetting(tierKey, updates);
+      if (!updated) {
+        return res.status(404).json({ message: 'Tier not found' });
+      }
+      res.json(updated);
+    } catch (error) {
+      console.error('Error updating tier settings:', error);
+      res.status(500).json({ message: 'Failed to update tier settings' });
+    }
+  });
+
   // Simple demo login that always works - DEVELOPMENT ONLY
   app.post('/api/demo-login', async (req, res) => {
     // Block in production for security
