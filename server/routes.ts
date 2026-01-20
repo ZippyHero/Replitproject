@@ -1642,11 +1642,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Simple admin login - DEVELOPMENT ONLY
+  // Secure admin login - works in both development and production
   app.post('/api/create-admin', async (req, res) => {
-    // Block in production for security
+    const { adminPassword } = req.body;
+    const expectedPassword = process.env.ADMIN_SECRET_PASSWORD;
+    
+    // In production, require the secret password
     if (process.env.NODE_ENV === 'production') {
-      return res.status(404).json({ message: 'Not found' });
+      if (!expectedPassword) {
+        return res.status(503).json({ message: 'Admin login not configured' });
+      }
+      if (!adminPassword || adminPassword !== expectedPassword) {
+        return res.status(401).json({ message: 'Invalid admin password' });
+      }
     }
     
     try {
