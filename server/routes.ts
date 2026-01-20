@@ -80,6 +80,27 @@ const fileFilter = (req: any, file: Express.Multer.File, cb: multer.FileFilterCa
   }
 };
 
+// Helper function to get tier limits from database with static fallback
+async function getTierLimitsFromDB(tierKey: string): Promise<{ publicLimit: number; totalLimit: number }> {
+  try {
+    const tier = await storage.getTierSetting(tierKey.toLowerCase());
+    if (tier) {
+      return {
+        publicLimit: tier.publicArtworkLimit === 0 ? Infinity : tier.publicArtworkLimit,
+        totalLimit: tier.totalArtworkLimit === 0 ? Infinity : tier.totalArtworkLimit
+      };
+    }
+  } catch (error) {
+    console.error('Error fetching tier settings from database:', error);
+  }
+  // Fallback to static values
+  const { getArtworkLimit, getTotalArtworkLimit } = await import('@shared/subscriptions');
+  return {
+    publicLimit: getArtworkLimit(tierKey),
+    totalLimit: getTotalArtworkLimit(tierKey)
+  };
+}
+
 // Configure multer for file uploads - use memory storage for cloud uploads
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -668,9 +689,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (sessionUser) {
         const user = await storage.getUserByEmail(sessionUser.email);
         if (user) {
-          const { getArtworkLimit, getTotalArtworkLimit } = await import('@shared/subscriptions');
-          const publicLimit = getArtworkLimit(user.subscriptionTier || 'free');
-          const totalLimit = getTotalArtworkLimit(user.subscriptionTier || 'free');
+          const { publicLimit, totalLimit } = await getTierLimitsFromDB(user.subscriptionTier || 'free');
           
           const allFiles = await storage.getPortfolioFiles(id);
           const totalFilesCount = allFiles.length;
@@ -805,17 +824,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
             
             // Only check limits if changing from private to public
             if (targetFile && !targetFile.isPublic) {
-              const { getArtworkLimit } = await import('@shared/subscriptions');
-              const limit = getArtworkLimit(user.subscriptionTier || 'free');
+              const { publicLimit } = await getTierLimitsFromDB(user.subscriptionTier || 'free');
               
               const publicFilesCount = currentFile.filter(f => f.isPublic).length;
               
-              if (publicFilesCount >= limit) {
+              if (publicFilesCount >= publicLimit) {
                 return res.status(403).json({ 
                   error: "Artwork limit reached",
-                  message: `Your ${user.subscriptionTier || 'free'} plan allows ${limit} public artwork piece${limit > 1 ? 's' : ''}. Upgrade to add more.`,
+                  message: `Your ${user.subscriptionTier || 'free'} plan allows ${publicLimit} public artwork piece${publicLimit > 1 ? 's' : ''}. Upgrade to add more.`,
                   currentCount: publicFilesCount,
-                  limit: limit,
+                  limit: publicLimit,
                   tier: user.subscriptionTier || 'free'
                 });
               }
@@ -1622,6 +1640,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Error updating tier settings:', error);
       res.status(500).json({ message: 'Failed to update tier settings' });
+    }
+  });
+
+  // Public endpoint to get tier settings (for subscription page, pricing display)
+  app.get('/api/tier-settings', async (req, res) => {
+    try {
+      const settings = await storage.getTierSettings();
+      res.json(settings);
+    } catch (error) {
+      console.error('Error fetching public tier settings:', error);
+      // Fallback to static values if database fails
+      const { SUBSCRIPTION_TIERS } = await import('@shared/subscriptions');
+      const fallbackSettings = Object.entries(SUBSCRIPTION_TIERS).map(([key, tier], index) => ({
+        tierKey: key,
+        tierName: tier.name,
+        price: tier.price.toString(),
+        publicArtworkLimit: tier.artworkLimit,
+        totalArtworkLimit: tier.totalArtworkLimit,
+        features: tier.features,
+        sortOrder: index
+      }));
+      res.json(fallbackSettings);
     }
   });
 
