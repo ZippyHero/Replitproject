@@ -366,61 +366,62 @@ export default function SignIn() {
                     <p className="text-xs text-gray-500 text-center">
                       Demo account lets you explore all features. You can change your role (Artist, Client, Employer) from your profile page.
                     </p>
-
-                    <Separator className="my-4" />
-
-                    {/* Admin Access */}
-                    {!showAdminLogin ? (
-                      <Button
-                        onClick={() => setShowAdminLogin(true)}
-                        disabled={isLoading}
-                        variant="outline"
-                        className="w-full border-red-200 text-red-700 hover:bg-red-50"
-                        data-testid="admin-login-button"
-                      >
-                        <Shield className="w-4 h-4 mr-2" />
-                        Admin Access
-                      </Button>
-                    ) : (
-                      <div className="space-y-3 p-4 border border-red-200 rounded-lg bg-red-50/50">
-                        <div className="flex items-center gap-2 text-red-700 font-medium">
-                          <Shield className="w-4 h-4" />
-                          Admin Login
-                        </div>
-                        <Input
-                          type="password"
-                          placeholder="Enter admin password"
-                          value={adminPassword}
-                          onChange={(e) => setAdminPassword(e.target.value)}
-                          className="border-red-200"
-                          data-testid="admin-password-input"
-                          onKeyDown={(e) => e.key === 'Enter' && handleAdminLogin()}
-                        />
-                        <div className="flex gap-2">
-                          <Button
-                            onClick={handleAdminLogin}
-                            disabled={isLoading || !adminPassword}
-                            className="flex-1 bg-red-600 hover:bg-red-700"
-                            data-testid="admin-submit-button"
-                          >
-                            {isLoading ? "Logging in..." : "Login as Admin"}
-                          </Button>
-                          <Button
-                            onClick={() => {
-                              setShowAdminLogin(false);
-                              setAdminPassword("");
-                            }}
-                            variant="outline"
-                            className="border-red-200"
-                          >
-                            Cancel
-                          </Button>
-                        </div>
-                      </div>
-                    )}
                   </div>
                 </>
               )}
+
+              {/* Admin Access - Available in both dev and production */}
+              <Separator className="my-4" />
+              <div className="space-y-3">
+                {!showAdminLogin ? (
+                  <Button
+                    onClick={() => setShowAdminLogin(true)}
+                    disabled={isLoading}
+                    variant="outline"
+                    className="w-full border-red-200 text-red-700 hover:bg-red-50"
+                    data-testid="admin-login-button"
+                  >
+                    <Shield className="w-4 h-4 mr-2" />
+                    Admin Access
+                  </Button>
+                ) : (
+                  <div className="space-y-3 p-4 border border-red-200 rounded-lg bg-red-50/50">
+                    <div className="flex items-center gap-2 text-red-700 font-medium">
+                      <Shield className="w-4 h-4" />
+                      Admin Login
+                    </div>
+                    <Input
+                      type="password"
+                      placeholder="Enter admin password"
+                      value={adminPassword}
+                      onChange={(e) => setAdminPassword(e.target.value)}
+                      className="border-red-200"
+                      data-testid="admin-password-input"
+                      onKeyDown={(e) => e.key === 'Enter' && handleAdminLogin()}
+                    />
+                    <div className="flex gap-2">
+                      <Button
+                        onClick={handleAdminLogin}
+                        disabled={isLoading || !adminPassword}
+                        className="flex-1 bg-red-600 hover:bg-red-700"
+                        data-testid="admin-submit-button"
+                      >
+                        {isLoading ? "Logging in..." : "Login as Admin"}
+                      </Button>
+                      <Button
+                        onClick={() => {
+                          setShowAdminLogin(false);
+                          setAdminPassword("");
+                        }}
+                        variant="outline"
+                        className="border-red-200"
+                      >
+                        Cancel
+                      </Button>
+                    </div>
+                  </div>
+                )}
+              </div>
 
               {/* Footer */}
               <div className="text-center pt-4">
