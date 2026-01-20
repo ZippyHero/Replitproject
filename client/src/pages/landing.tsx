@@ -255,14 +255,21 @@ export default function Landing() {
               <div className="h-px flex-1 bg-gradient-to-l from-transparent to-amber-500/50" />
             </div>
             
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            <div 
+              className="overflow-x-auto pb-4 scrollbar-thin scrollbar-thumb-amber-500/50 scrollbar-track-transparent hover:scrollbar-thumb-amber-500/80"
+              style={{ scrollbarWidth: 'thin' }}
+            >
+              <div className="flex gap-4 min-w-max px-2">
               {featuredArtwork.map((artwork, index) => (
                 <div
                   key={artwork.id}
-                  className="relative aspect-square rounded-xl overflow-hidden bg-white/5 border-2 border-amber-500/50 shadow-xl group cursor-pointer hover:border-amber-400 transition-all duration-300 hover:scale-105"
-                  onClick={() => handleArtworkClick(artwork)}
+                  className="w-40 md:w-48 flex-shrink-0"
                   data-testid={`featured-artwork-${index}`}
                 >
+                  <div 
+                    className="relative aspect-square rounded-xl overflow-hidden bg-white/5 border-2 border-amber-500/50 shadow-xl group cursor-pointer hover:border-amber-400 transition-all duration-300 hover:scale-105"
+                    onClick={() => handleArtworkClick(artwork)}
+                  >
                   <img
                     src={artwork.fileUrl}
                     alt={artwork.title || artwork.fileName}
@@ -295,9 +302,14 @@ export default function Landing() {
                       </p>
                     )}
                   </div>
+                  </div>
                 </div>
               ))}
+              </div>
             </div>
+            <p className="text-center text-white/50 text-sm mt-3">
+              Scroll to browse • Click any image to enlarge ({featuredArtwork.length} pieces)
+            </p>
           </div>
         )}
 
