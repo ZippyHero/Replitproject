@@ -3,17 +3,30 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import Navigation from "@/components/navigation";
-import { Check, Sparkles, Crown, Zap } from "lucide-react";
-import { SUBSCRIPTION_TIERS, getTierName } from "@shared/subscriptions";
+import { Check, Sparkles, Crown, Zap, Loader2 } from "lucide-react";
 import { Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
+
+interface TierSettings {
+  tierKey: string;
+  name: string;
+  price: string;
+  publicArtworkLimit: number;
+  totalArtworkLimit: number;
+  features: string[];
+  sortOrder: number;
+}
 
 export default function Subscription() {
   const { user, refetch } = useAuth();
   const currentTier = user?.subscriptionTier?.toLowerCase() || 'free';
   const { toast } = useToast();
+
+  const { data: tierSettings = [], isLoading: tierSettingsLoading } = useQuery<TierSettings[]>({
+    queryKey: ['/api/tier-settings']
+  });
 
   const upgradeMutation = useMutation({
     mutationFn: async ({ tier, bypassPayment }: { tier: string; bypassPayment?: boolean }) => {
@@ -78,22 +91,29 @@ export default function Subscription() {
           {user && (
             <div className="mt-4">
               <Badge className="text-lg px-4 py-2 bg-emerald-100 text-emerald-700">
-                Current Plan: {getTierName(currentTier)}
+                Current Plan: {tierSettings.find(t => t.tierKey === currentTier)?.name || currentTier}
               </Badge>
             </div>
           )}
         </div>
 
         {/* Pricing Cards */}
+        {tierSettingsLoading ? (
+          <div className="flex justify-center py-12">
+            <Loader2 className="w-8 h-8 animate-spin text-gray-400" />
+          </div>
+        ) : (
         <div className="grid md:grid-cols-3 gap-8 mb-12">
-          {Object.entries(SUBSCRIPTION_TIERS).map(([tier, config]) => {
-            const Icon = tierIcons[tier as keyof typeof tierIcons];
+          {tierSettings.map((config) => {
+            const tier = config.tierKey;
+            const Icon = tierIcons[tier as keyof typeof tierIcons] || Zap;
             const isCurrentTier = currentTier === tier;
+            const price = parseFloat(config.price);
             
             return (
               <Card 
                 key={tier}
-                className={`relative ${tierBgColors[tier as keyof typeof tierBgColors]} ${
+                className={`relative ${tierBgColors[tier as keyof typeof tierBgColors] || 'bg-gray-50 border-gray-200'} ${
                   isCurrentTier ? 'ring-2 ring-emerald-500' : ''
                 } ${tier === 'pro' ? 'md:scale-105 shadow-xl' : ''}`}
                 data-testid={`tier-card-${tier}`}
@@ -115,14 +135,14 @@ export default function Subscription() {
                 )}
 
                 <CardHeader className="text-center pb-4">
-                  <div className={`mx-auto w-16 h-16 ${tierBgColors[tier as keyof typeof tierBgColors]} rounded-full flex items-center justify-center mb-4`}>
-                    <Icon className={`w-8 h-8 ${tierColors[tier as keyof typeof tierColors]}`} />
+                  <div className={`mx-auto w-16 h-16 ${tierBgColors[tier as keyof typeof tierBgColors] || 'bg-gray-50 border-gray-200'} rounded-full flex items-center justify-center mb-4`}>
+                    <Icon className={`w-8 h-8 ${tierColors[tier as keyof typeof tierColors] || 'text-gray-600'}`} />
                   </div>
                   <CardTitle className="text-2xl font-bold text-gray-900">
                     {config.name}
                   </CardTitle>
                   <CardDescription className="text-3xl font-bold text-gray-900 mt-4">
-                    {config.price === 0 ? 'Free' : `$${config.price}/mo`}
+                    {price === 0 ? 'Free' : `$${config.price}/mo`}
                   </CardDescription>
                 </CardHeader>
 
@@ -130,8 +150,8 @@ export default function Subscription() {
                   <div className="space-y-4 mb-6">
                     <div className="text-center py-3 bg-white rounded-lg border-2 border-gray-200">
                       <p className="text-sm text-gray-600 font-medium">Public Artwork</p>
-                      <p className="text-3xl font-bold text-gray-900">{config.artworkLimit}</p>
-                      <p className="text-xs text-gray-500">piece{config.artworkLimit > 1 ? 's' : ''}</p>
+                      <p className="text-3xl font-bold text-gray-900">{config.publicArtworkLimit === 0 ? 'Unlimited' : config.publicArtworkLimit}</p>
+                      <p className="text-xs text-gray-500">{config.publicArtworkLimit === 0 ? '' : `piece${config.publicArtworkLimit > 1 ? 's' : ''}`}</p>
                     </div>
 
                     <ul className="space-y-3">
@@ -189,6 +209,7 @@ export default function Subscription() {
             );
           })}
         </div>
+        )}
 
         {/* FAQ Section */}
         <div className="max-w-3xl mx-auto">

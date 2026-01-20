@@ -16,7 +16,16 @@ import { apiRequest } from "@/lib/queryClient";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
-import { getArtworkLimit, getTotalArtworkLimit, getTierName, getTierPrice } from "@shared/subscriptions";
+import { getArtworkLimit, getTotalArtworkLimit, getTierName } from "@shared/subscriptions";
+
+interface TierSettings {
+  tierKey: string;
+  name: string;
+  price: string;
+  publicArtworkLimit: number;
+  totalArtworkLimit: number;
+  features: string[];
+}
 import { MediaUploader } from "@/components/MediaUploader";
 import { 
   Palette, 
@@ -329,6 +338,11 @@ export default function ProfilePage() {
     enabled: !!portfolio?.id
   });
 
+  // Get tier settings from database
+  const { data: tierSettings = [] } = useQuery<TierSettings[]>({
+    queryKey: ['/api/tier-settings']
+  });
+
   // Save Bio Mutation
   const saveBioMutation = useMutation({
     mutationFn: async (bioText: string) => {
@@ -490,11 +504,16 @@ export default function ProfilePage() {
     return null;
   }
 
-  // Get subscription info
+  // Get subscription info from API with fallback to static values
   const tier = user?.subscriptionTier?.toLowerCase() || 'free';
-  const tierName = getTierName(tier);
-  const publicLimit = getArtworkLimit(tier);
-  const totalLimit = getTotalArtworkLimit(tier);
+  const currentTierSettings = tierSettings.find(t => t.tierKey === tier);
+  const tierName = currentTierSettings?.name || getTierName(tier);
+  const publicLimit = currentTierSettings ? 
+    (currentTierSettings.publicArtworkLimit === 0 ? Infinity : currentTierSettings.publicArtworkLimit) : 
+    getArtworkLimit(tier);
+  const totalLimit = currentTierSettings ? 
+    (currentTierSettings.totalArtworkLimit === 0 ? Infinity : currentTierSettings.totalArtworkLimit) : 
+    getTotalArtworkLimit(tier);
   const publicFilesCount = portfolioFiles.filter(f => f.isPublic).length;
   const totalFilesCount = portfolioFiles.length;
 
