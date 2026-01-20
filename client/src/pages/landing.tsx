@@ -4,7 +4,7 @@ import { Card } from "@/components/ui/card";
 import Navigation from "@/components/navigation";
 import AIAssistant from "@/components/ai-assistant";
 import { Helmet } from "react-helmet-async";
-import { ArrowRight, RefreshCw, Image, ChevronLeft, ChevronRight, Search, User, ShoppingCart } from "lucide-react";
+import { ArrowRight, RefreshCw, Image, Search, User, ShoppingCart } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
@@ -33,10 +33,7 @@ interface GalleryFile {
 export default function Landing() {
   const [currentJob, setCurrentJob] = useState("");
   const [isAnimating, setIsAnimating] = useState(false);
-  const [currentSlide, setCurrentSlide] = useState(0);
-  const [rotatingIndex, setRotatingIndex] = useState(0);
   const [selectedArtwork, setSelectedArtwork] = useState<GalleryFile | null>(null);
-  const [isPaused, setIsPaused] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   
   const { user } = useAuth();
@@ -84,32 +81,12 @@ export default function Landing() {
     setTimeout(() => setIsAnimating(false), 300);
   };
 
-  const nextSlide = () => {
-    setCurrentSlide((prev) => (prev + 1) % Math.max(displayedArtwork.length, 1));
-  };
-
-  const prevSlide = () => {
-    setCurrentSlide((prev) => (prev - 1 + displayedArtwork.length) % Math.max(displayedArtwork.length, 1));
-  };
-
-  // Auto-rotate through artwork carousel (10 images at a time)
-  useEffect(() => {
-    if (displayedArtwork.length <= 10 || isPaused || selectedArtwork) return;
-    const maxIndex = displayedArtwork.length - 10;
-    const interval = setInterval(() => {
-      setRotatingIndex((prev) => (prev >= maxIndex ? 0 : prev + 1));
-    }, 4000);
-    return () => clearInterval(interval);
-  }, [displayedArtwork.length, isPaused, selectedArtwork]);
-
   // Handle artwork click - show enlarged view
   const handleArtworkClick = (artwork: GalleryFile) => {
     if (selectedArtwork?.id === artwork.id) {
       setSelectedArtwork(null);
-      setIsPaused(false);
     } else {
       setSelectedArtwork(artwork);
-      setIsPaused(true);
     }
   };
 
@@ -222,7 +199,6 @@ export default function Landing() {
             className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center cursor-pointer"
             onClick={() => {
               setSelectedArtwork(null);
-              setIsPaused(false);
             }}
             data-testid="enlarged-overlay"
           >
@@ -296,7 +272,6 @@ export default function Landing() {
                   value={searchQuery}
                   onChange={(e) => {
                     setSearchQuery(e.target.value);
-                    setRotatingIndex(0);
                   }}
                   className="pl-10 bg-white/10 border-white/20 text-white placeholder:text-white/50 focus:border-white/50"
                 />
@@ -315,95 +290,59 @@ export default function Landing() {
               </div>
             ) : (
             <>
-            <div className="relative">
-              {/* Carousel Container */}
-              <div className="overflow-hidden rounded-2xl">
-                <div 
-                  className="flex transition-transform duration-700 ease-in-out"
-                  style={{ transform: `translateX(-${rotatingIndex * 10}%)` }}
-                >
-                  {displayedArtwork.map((artwork, index) => (
-                    <div
-                      key={artwork.id}
-                      className="w-[10%] flex-shrink-0 px-0.5"
-                      data-testid={`slideshow-image-${index}`}
+            {/* Horizontal Scroll Gallery */}
+            <div 
+              className="overflow-x-auto pb-4 scrollbar-thin scrollbar-thumb-white/30 scrollbar-track-transparent hover:scrollbar-thumb-white/50"
+              style={{ scrollbarWidth: 'thin' }}
+            >
+              <div className="flex gap-3 min-w-max px-2">
+                {displayedArtwork.map((artwork, index) => (
+                  <div
+                    key={artwork.id}
+                    className="w-40 md:w-48 flex-shrink-0"
+                    data-testid={`slideshow-image-${index}`}
+                  >
+                    <div 
+                      className={`relative aspect-square rounded-lg overflow-hidden bg-white/5 border shadow-xl group cursor-pointer transition-all duration-300 ${
+                        selectedArtwork?.id === artwork.id 
+                          ? 'border-white ring-2 ring-white' 
+                          : 'border-white/20 hover:border-white/50'
+                      }`}
+                      onClick={() => handleArtworkClick(artwork)}
                     >
-                      <div 
-                        className={`relative aspect-square rounded-lg overflow-hidden bg-white/5 border shadow-xl group cursor-pointer transition-all duration-300 ${
-                          selectedArtwork?.id === artwork.id 
-                            ? 'border-white ring-2 ring-white' 
-                            : 'border-white/20 hover:border-white/50'
-                        }`}
-                        onClick={() => handleArtworkClick(artwork)}
-                      >
-                        <img
-                          src={artwork.fileUrl}
-                          alt={artwork.title || artwork.fileName}
-                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-                        {artwork.price && !artwork.isSold && (
-                          <div className="absolute top-1 right-1 px-1 py-0.5 rounded bg-emerald-500/90 text-white text-[8px] font-semibold">
-                            ${parseFloat(artwork.price).toFixed(0)}
-                          </div>
-                        )}
-                        {artwork.isSold && (
-                          <div className="absolute top-1 right-1 px-1 py-0.5 rounded bg-red-500/90 text-white text-[8px] font-semibold">
-                            SOLD
-                          </div>
-                        )}
-                        <div className="absolute bottom-0 left-0 right-0 p-1">
-                          <p className="text-white font-semibold text-[10px] truncate">
-                            {artwork.title || 'Untitled'}
-                          </p>
-                          {artwork.artistName && (
-                            <p className="text-white/70 text-[8px] truncate">
-                              {artwork.artistName}
-                            </p>
-                          )}
+                      <img
+                        src={artwork.fileUrl}
+                        alt={artwork.title || artwork.fileName}
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                      {artwork.price && !artwork.isSold && (
+                        <div className="absolute top-2 right-2 px-2 py-1 rounded bg-emerald-500/90 text-white text-xs font-semibold">
+                          ${parseFloat(artwork.price).toFixed(0)}
                         </div>
+                      )}
+                      {artwork.isSold && (
+                        <div className="absolute top-2 right-2 px-2 py-1 rounded bg-red-500/90 text-white text-xs font-semibold">
+                          SOLD
+                        </div>
+                      )}
+                      <div className="absolute bottom-0 left-0 right-0 p-2">
+                        <p className="text-white font-semibold text-sm truncate">
+                          {artwork.title || 'Untitled'}
+                        </p>
+                        {artwork.artistName && (
+                          <p className="text-white/70 text-xs truncate">
+                            {artwork.artistName}
+                          </p>
+                        )}
                       </div>
                     </div>
-                  ))}
-                </div>
+                  </div>
+                ))}
               </div>
-              
-              {/* Navigation Arrows */}
-              <button
-                onClick={() => setRotatingIndex((prev) => Math.max(0, prev - 1))}
-                className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 w-8 h-8 rounded-full bg-black/50 hover:bg-black/70 text-white flex items-center justify-center transition-all z-20 disabled:opacity-30"
-                disabled={rotatingIndex === 0}
-                data-testid="slideshow-prev"
-              >
-                <ChevronLeft className="w-5 h-5" />
-              </button>
-              <button
-                onClick={() => setRotatingIndex((prev) => Math.min(Math.max(0, displayedArtwork.length - 10), prev + 1))}
-                className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 w-8 h-8 rounded-full bg-black/50 hover:bg-black/70 text-white flex items-center justify-center transition-all z-20 disabled:opacity-30"
-                disabled={rotatingIndex >= displayedArtwork.length - 10}
-                data-testid="slideshow-next"
-              >
-                <ChevronRight className="w-5 h-5" />
-              </button>
-            </div>
-            
-            {/* Progress Dots */}
-            <div className="flex justify-center gap-2 mt-4">
-              {Array.from({ length: Math.max(1, displayedArtwork.length - 9) }).map((_, index) => (
-                <button
-                  key={index}
-                  onClick={() => setRotatingIndex(index)}
-                  className={`h-2 rounded-full transition-all duration-300 ${
-                    index === rotatingIndex 
-                      ? 'bg-white w-6' 
-                      : 'bg-white/40 hover:bg-white/60 w-2'
-                  }`}
-                  data-testid={`slideshow-dot-${index}`}
-                />
-              ))}
             </div>
             <p className="text-center text-white/50 text-sm mt-3">
-              {isPaused ? 'Carousel paused - click image to close' : 'Click any image to enlarge'} ({displayedArtwork.length} pieces)
+              Scroll to browse • Click any image to enlarge ({displayedArtwork.length} pieces)
             </p>
             </>
             )}
