@@ -791,7 +791,30 @@ export const insertContractSchema = createInsertSchema(contracts).omit({
   counterpartySignedAt: true,
 });
 
+// Tier settings - configurable subscription tier limits and pricing
+export const tierSettings = pgTable("tier_settings", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  tierKey: varchar("tier_key").notNull().unique(), // 'free', 'intermediate', 'pro'
+  name: varchar("name").notNull(),
+  price: decimal("price", { precision: 10, scale: 2 }).notNull().default("0"),
+  publicArtworkLimit: integer("public_artwork_limit").notNull().default(1),
+  totalArtworkLimit: integer("total_artwork_limit").notNull().default(10),
+  features: text("features").array().default(sql`ARRAY[]::text[]`),
+  isActive: boolean("is_active").default(true).notNull(),
+  sortOrder: integer("sort_order").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertTierSettingsSchema = createInsertSchema(tierSettings).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 // Types for new tables
+export type TierSettings = typeof tierSettings.$inferSelect;
+export type InsertTierSettings = z.infer<typeof insertTierSettingsSchema>;
 export type ApplicationStatusHistory = typeof applicationStatusHistory.$inferSelect;
 export type InsertApplicationStatusHistory = z.infer<typeof insertApplicationStatusHistorySchema>;
 export type SavedEntity = typeof savedEntities.$inferSelect;
