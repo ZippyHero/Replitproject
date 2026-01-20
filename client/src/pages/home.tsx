@@ -639,6 +639,20 @@ export default function ProfilePage() {
                       />
                     </div>
                   </div>
+                  {featuredLimit > 0 && (
+                    <div>
+                      <div className="flex items-center justify-between text-xs mb-1">
+                        <span className="text-gray-600">Featured Pieces</span>
+                        <span className="font-semibold">{featuredFilesCount}/{featuredLimit}</span>
+                      </div>
+                      <div className="w-full bg-gray-200 rounded-full h-2">
+                        <div 
+                          className="h-full bg-amber-500 rounded-full transition-all"
+                          style={{ width: `${Math.min((featuredFilesCount / featuredLimit) * 100, 100)}%` }}
+                        />
+                      </div>
+                    </div>
+                  )}
                   <div>
                     <div className="flex items-center justify-between text-xs mb-1">
                       <span className="text-gray-600">Total Storage</span>
