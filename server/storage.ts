@@ -71,6 +71,9 @@ import {
   type InsertContractTemplate,
   type Contract,
   type InsertContract,
+  tierSettings,
+  type TierSettings,
+  type InsertTierSettings,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, or, ilike, sql } from "drizzle-orm";
@@ -240,6 +243,11 @@ export interface IStorage {
   getUserContracts(userId: string): Promise<Contract[]>;
   getContract(id: string): Promise<Contract | undefined>;
   signContract(id: string, userId: string): Promise<Contract>;
+  
+  // Tier settings operations
+  getTierSettings(): Promise<TierSettings[]>;
+  getTierSetting(tierKey: string): Promise<TierSettings | undefined>;
+  updateTierSetting(tierKey: string, updates: Partial<InsertTierSettings>): Promise<TierSettings | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1643,6 +1651,24 @@ export class DatabaseStorage implements IStorage {
     const [updated] = await db.update(contracts)
       .set(updates)
       .where(eq(contracts.id, id))
+      .returning();
+    return updated;
+  }
+
+  // Tier settings operations
+  async getTierSettings(): Promise<TierSettings[]> {
+    return db.select().from(tierSettings).orderBy(tierSettings.sortOrder);
+  }
+
+  async getTierSetting(tierKey: string): Promise<TierSettings | undefined> {
+    const [setting] = await db.select().from(tierSettings).where(eq(tierSettings.tierKey, tierKey));
+    return setting;
+  }
+
+  async updateTierSetting(tierKey: string, updates: Partial<InsertTierSettings>): Promise<TierSettings | undefined> {
+    const [updated] = await db.update(tierSettings)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(tierSettings.tierKey, tierKey))
       .returning();
     return updated;
   }
