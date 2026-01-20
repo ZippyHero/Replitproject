@@ -16,10 +16,15 @@ function getBaseUrl(): string {
   if (process.env.APP_URL) {
     return process.env.APP_URL;
   }
-  if (process.env.NODE_ENV === 'production' && process.env.REPLIT_DOMAINS) {
+  if (process.env.REPLIT_DEPLOYMENT_URL) {
+    return process.env.REPLIT_DEPLOYMENT_URL;
+  }
+  if (process.env.REPLIT_DOMAINS) {
     const domains = process.env.REPLIT_DOMAINS.split(',');
     const primaryDomain = domains.find(d => d.endsWith('.replit.app')) || domains[0];
-    return `https://${primaryDomain}`;
+    if (primaryDomain) {
+      return `https://${primaryDomain}`;
+    }
   }
   if (process.env.REPLIT_DEV_DOMAIN) {
     return `https://${process.env.REPLIT_DEV_DOMAIN}`;
