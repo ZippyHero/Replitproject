@@ -14,10 +14,12 @@ export default function BackgroundMusic() {
   const [userInteracted, setUserInteracted] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  const { data: musicData } = useQuery<MusicStreamResponse>({
+  const { data: musicData, isError } = useQuery<MusicStreamResponse>({
     queryKey: ['/api/music/stream'],
     retry: false,
-    staleTime: 1000 * 60 * 5
+    staleTime: 1000 * 30,
+    refetchOnWindowFocus: true,
+    refetchInterval: 1000 * 60
   });
 
   useEffect(() => {
@@ -55,7 +57,7 @@ export default function BackgroundMusic() {
     }
   };
 
-  if (!musicData?.url) {
+  if (!musicData?.url || isError) {
     return null;
   }
 
