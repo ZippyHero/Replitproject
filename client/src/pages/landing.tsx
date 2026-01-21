@@ -3,7 +3,6 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import Navigation from "@/components/navigation";
 import AIAssistant from "@/components/ai-assistant";
-import BackgroundMusic from "@/components/background-music";
 import { Helmet } from "react-helmet-async";
 import { ArrowRight, RefreshCw, Image, Search, User, ShoppingCart, Sparkles } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -111,7 +110,6 @@ export default function Landing() {
       
       
       <AIAssistant />
-      <BackgroundMusic />
       <Navigation />
 
       {/* Main Content */}
