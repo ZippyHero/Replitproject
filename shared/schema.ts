@@ -39,6 +39,8 @@ export const users = pgTable("users", {
   isActive: boolean("is_active").default(true).notNull(),
   verificationToken: varchar("verification_token"),
   verificationTokenExpiry: timestamp("verification_token_expiry"),
+  passwordResetToken: varchar("password_reset_token"),
+  passwordResetTokenExpiry: timestamp("password_reset_token_expiry"),
   // Revenue Features
   subscriptionTier: varchar("subscription_tier").default("free"), // 'free', 'pro', 'enterprise'
   subscriptionEndDate: timestamp("subscription_end_date"),
