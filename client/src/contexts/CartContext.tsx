@@ -68,11 +68,19 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
       if (!response.ok) {
         const data = await response.json();
-        toast({
-          title: "Unable to add to cart",
-          description: data.message || "This artwork may already be reserved",
-          variant: "destructive",
-        });
+        if (response.status === 401) {
+          toast({
+            title: "Sign in required",
+            description: "Please sign-up/sign-in to purchase art",
+            variant: "destructive",
+          });
+        } else {
+          toast({
+            title: "Unable to add to cart",
+            description: data.message || "This artwork may already be reserved",
+            variant: "destructive",
+          });
+        }
         return false;
       }
 
