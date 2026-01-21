@@ -29,6 +29,8 @@ import PublicGallery from "@/pages/public-gallery";
 import SignIn from "@/pages/signin";
 import SignUp from "@/pages/signup";
 import VerifyEmail from "@/pages/verify-email";
+import ForgotPassword from "@/pages/forgot-password";
+import ResetPassword from "@/pages/reset-password";
 import ModerationDemo from "@/pages/moderation-demo";
 import AdminDashboard from "@/pages/admin-dashboard";
 import Subscription from "@/pages/subscription";
@@ -73,6 +75,8 @@ function Router() {
       <Route path="/signin" component={SignIn} />
       <Route path="/signup" component={SignUp} />
       <Route path="/verify-email" component={VerifyEmail} />
+      <Route path="/forgot-password" component={ForgotPassword} />
+      <Route path="/reset-password" component={ResetPassword} />
       
       {/* Simplified navigation routes */}
       <Route path="/opportunities" component={Jobs} />
