@@ -126,16 +126,17 @@ export default function Landing() {
         {particles.map((particle) => (
           <div
             key={particle.id}
-            className="absolute rounded-full animate-float animate-twinkle"
+            className="absolute rounded-full animate-bounce"
             style={{
               left: `${particle.left}%`,
-              bottom: '-20px',
+              top: `${20 + Math.random() * 60}%`,
               width: `${particle.size}px`,
               height: `${particle.size}px`,
               backgroundColor: particle.color,
               animationDelay: `${particle.delay}s`,
-              animationDuration: `${particle.duration}s, 2s`,
-              boxShadow: `0 0 ${particle.size * 2}px ${particle.color}`,
+              animationDuration: `${1 + Math.random() * 2}s`,
+              boxShadow: `0 0 ${particle.size * 3}px ${particle.color}, 0 0 ${particle.size * 6}px ${particle.color}`,
+              opacity: 0.9,
             }}
           />
         ))}
