@@ -115,6 +115,15 @@ const upload = multer({
   fileFilter
 });
 
+// Configure multer for portfolio uploads with companion media
+const portfolioUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 100 * 1024 * 1024, // 100MB limit
+  },
+  fileFilter
+});
+
 // Legacy disk storage for backwards compatibility
 const uploadDisk = multer({
   dest: 'uploads/',
@@ -249,6 +258,94 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error serving portfolio file:", error);
       res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Serve companion audio clip for portfolio file (with privacy check)
+  app.get("/api/files/media/:fileId/audio", async (req, res) => {
+    try {
+      const { fileId } = req.params;
+      
+      const portfolioFile = await storage.getPortfolioFile(fileId);
+      if (!portfolioFile || !portfolioFile.audioClipUrl) {
+        return res.status(404).json({ message: "Audio clip not found" });
+      }
+
+      // Check access: if file is not public, require ownership
+      if (!portfolioFile.isPublic) {
+        const sessionUser = (req.session as any)?.user;
+        const oidcUser = req.user as any;
+        const currentUserId = sessionUser?.id || oidcUser?.claims?.sub;
+        
+        if (!currentUserId) {
+          return res.status(401).json({ message: "Authentication required for private files" });
+        }
+        
+        const portfolio = await storage.getPortfolio(portfolioFile.portfolioId);
+        if (!portfolio || portfolio.userId !== currentUserId) {
+          return res.status(403).json({ message: "Access denied - you don't own this file" });
+        }
+      }
+
+      const audioUrl = portfolioFile.audioClipUrl;
+      
+      if (audioUrl.startsWith('/objects/')) {
+        const storageService = new ObjectStorageService();
+        const objectFile = await storageService.getObjectEntityFile(audioUrl);
+        
+        res.setHeader('Content-Type', 'audio/mpeg');
+        res.setHeader('Content-Disposition', 'inline');
+        res.send(objectFile);
+      } else {
+        res.redirect(audioUrl);
+      }
+    } catch (error) {
+      console.error("Error serving audio clip:", error);
+      res.status(500).json({ message: "Failed to serve audio clip" });
+    }
+  });
+
+  // Serve companion video trailer for portfolio file (with privacy check)
+  app.get("/api/files/media/:fileId/video", async (req, res) => {
+    try {
+      const { fileId } = req.params;
+      
+      const portfolioFile = await storage.getPortfolioFile(fileId);
+      if (!portfolioFile || !portfolioFile.videoTrailerUrl) {
+        return res.status(404).json({ message: "Video trailer not found" });
+      }
+
+      // Check access: if file is not public, require ownership
+      if (!portfolioFile.isPublic) {
+        const sessionUser = (req.session as any)?.user;
+        const oidcUser = req.user as any;
+        const currentUserId = sessionUser?.id || oidcUser?.claims?.sub;
+        
+        if (!currentUserId) {
+          return res.status(401).json({ message: "Authentication required for private files" });
+        }
+        
+        const portfolio = await storage.getPortfolio(portfolioFile.portfolioId);
+        if (!portfolio || portfolio.userId !== currentUserId) {
+          return res.status(403).json({ message: "Access denied - you don't own this file" });
+        }
+      }
+
+      const videoUrl = portfolioFile.videoTrailerUrl;
+      
+      if (videoUrl.startsWith('/objects/')) {
+        const storageService = new ObjectStorageService();
+        const objectFile = await storageService.getObjectEntityFile(videoUrl);
+        
+        res.setHeader('Content-Type', 'video/mp4');
+        res.setHeader('Content-Disposition', 'inline');
+        res.send(objectFile);
+      } else {
+        res.redirect(videoUrl);
+      }
+    } catch (error) {
+      console.error("Error serving video trailer:", error);
+      res.status(500).json({ message: "Failed to serve video trailer" });
     }
   });
 
@@ -659,10 +756,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // File upload with FormData for portfolios - uses cloud storage
-  app.post('/api/portfolios/:id/files', upload.single('file'), isAuthenticated, async (req, res) => {
+  app.post('/api/portfolios/:id/files', portfolioUpload.fields([
+    { name: 'file', maxCount: 1 },
+    { name: 'audioClip', maxCount: 1 },
+    { name: 'videoTrailer', maxCount: 1 }
+  ]), isAuthenticated, async (req, res) => {
     try {
       const { id } = req.params;
-      const uploadedFile = req.file;
+      const files = req.files as { [fieldname: string]: Express.Multer.File[] } | undefined;
+      const uploadedFile = files?.file?.[0];
+      const audioClipFile = files?.audioClip?.[0];
+      const videoTrailerFile = files?.videoTrailer?.[0];
       
       if (!uploadedFile || !uploadedFile.buffer) {
         return res.status(400).json({ error: "No file uploaded" });
@@ -759,6 +863,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
       );
       console.log('[Upload] Normalized cloud storage path:', cloudStoragePath);
       
+      // Upload companion audio clip if provided
+      let audioClipPath: string | undefined;
+      if (audioClipFile?.buffer) {
+        console.log('[Upload] Uploading companion audio clip...');
+        const audioSignedUrl = await objectStorageService.getObjectEntityUploadURL();
+        const audioUploadResponse = await fetch(audioSignedUrl, {
+          method: 'PUT',
+          body: audioClipFile.buffer,
+          headers: { 'Content-Type': audioClipFile.mimetype }
+        });
+        if (audioUploadResponse.ok) {
+          audioClipPath = await objectStorageService.trySetObjectEntityAclPolicy(audioSignedUrl, {
+            owner: userId,
+            visibility: isPublicBool ? 'public' : 'private'
+          });
+          console.log('[Upload] Audio clip uploaded:', audioClipPath);
+        }
+      }
+      
+      // Upload companion video trailer if provided
+      let videoTrailerPath: string | undefined;
+      if (videoTrailerFile?.buffer) {
+        console.log('[Upload] Uploading companion video trailer...');
+        const videoSignedUrl = await objectStorageService.getObjectEntityUploadURL();
+        const videoUploadResponse = await fetch(videoSignedUrl, {
+          method: 'PUT',
+          body: videoTrailerFile.buffer,
+          headers: { 'Content-Type': videoTrailerFile.mimetype }
+        });
+        if (videoUploadResponse.ok) {
+          videoTrailerPath = await objectStorageService.trySetObjectEntityAclPolicy(videoSignedUrl, {
+            owner: userId,
+            visibility: isPublicBool ? 'public' : 'private'
+          });
+          console.log('[Upload] Video trailer uploaded:', videoTrailerPath);
+        }
+      }
+      
       // Create file record in database with cloud storage path
       const file = await storage.addPortfolioFile({
         portfolioId: id,
@@ -769,7 +911,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         title: title || uploadedFile.originalname,
         description: description || '',
         category: category || 'digital_art',
-        isPublic: isPublicBool
+        isPublic: isPublicBool,
+        audioClipUrl: audioClipPath,
+        videoTrailerUrl: videoTrailerPath
       });
       
       // Return the file with secure URL for API consumers
@@ -1261,7 +1405,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         uploadedAt: file.uploadedAt?.toISOString() || new Date().toISOString(),
         isSold: file.isSold || false,
         views: file.views || 0,
-        likes: file.likes || 0
+        likes: file.likes || 0,
+        audioClipUrl: file.audioClipUrl ? `/api/files/media/${file.id}/audio` : null,
+        videoTrailerUrl: file.videoTrailerUrl ? `/api/files/media/${file.id}/video` : null
       }));
 
 
@@ -1296,7 +1442,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         artistId: file.artistId,
         uploadedAt: file.uploadedAt?.toISOString() || new Date().toISOString(),
         isSold: file.isSold || false,
-        isFeatured: true
+        isFeatured: true,
+        audioClipUrl: file.audioClipUrl ? `/api/files/media/${file.id}/audio` : null,
+        videoTrailerUrl: file.videoTrailerUrl ? `/api/files/media/${file.id}/video` : null
       }));
 
       res.json(transformedFiles);
