@@ -149,10 +149,17 @@ export async function sendPasswordResetEmail(
             
             <div style="text-align: center; margin: 32px 0;">
               <a href="${resetUrl}" 
-                 style="display: inline-block; background: linear-gradient(to right, #2563eb, #7c3aed); color: white; text-decoration: none; padding: 14px 32px; border-radius: 8px; font-weight: 600; font-size: 16px;">
+                 style="display: inline-block; background-color: #2563eb; color: white; text-decoration: none; padding: 14px 32px; border-radius: 8px; font-weight: 600; font-size: 16px;">
                 Reset Password
               </a>
             </div>
+            
+            <p style="color: #6b7280; font-size: 14px; margin-top: 24px;">
+              Or copy and paste this link into your browser:
+            </p>
+            <p style="color: #2563eb; font-size: 14px; word-break: break-all;">
+              <a href="${resetUrl}" style="color: #2563eb;">${resetUrl}</a>
+            </p>
             
             <p style="color: #9ca3af; font-size: 14px; margin-top: 24px;">
               This link expires in 1 hour. If you didn't request a password reset, you can safely ignore this email.
