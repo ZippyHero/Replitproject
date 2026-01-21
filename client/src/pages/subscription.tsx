@@ -163,8 +163,8 @@ export default function Subscription() {
 
                     <div className="text-center py-3 bg-white rounded-lg border-2 border-gray-200">
                       <p className="text-sm text-gray-600 font-medium">Featured Artwork</p>
-                      <p className="text-3xl font-bold text-gray-900">{config.featuredArtworkLimit === 0 ? 'Unlimited' : config.featuredArtworkLimit}</p>
-                      <p className="text-xs text-gray-500">{config.featuredArtworkLimit === 0 ? '' : `piece${config.featuredArtworkLimit > 1 ? 's' : ''}`}</p>
+                      <p className="text-3xl font-bold text-gray-900">{(config.featuredArtworkLimit || 0) === 0 ? '0' : config.featuredArtworkLimit}</p>
+                      <p className="text-xs text-gray-500">{(config.featuredArtworkLimit || 0) === 0 ? '' : `piece${config.featuredArtworkLimit > 1 ? 's' : ''}`}</p>
                     </div>
                   </div>
 
