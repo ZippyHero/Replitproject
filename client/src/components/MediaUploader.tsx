@@ -34,6 +34,10 @@ interface FileWithMetadata {
   category: string;
   isPublic: boolean;
   preview?: string;
+  audioClip?: File;
+  videoTrailer?: File;
+  audioClipPreview?: string;
+  videoTrailerPreview?: string;
 }
 
 export function MediaUploader({ portfolioId, onClose, onUploadComplete }: MediaUploaderProps) {
@@ -49,6 +53,14 @@ export function MediaUploader({ portfolioId, onClose, onUploadComplete }: MediaU
       formData.append('description', fileData.description);
       formData.append('category', fileData.category);
       formData.append('isPublic', fileData.isPublic.toString());
+      
+      // Add companion audio/video files if present
+      if (fileData.audioClip) {
+        formData.append('audioClip', fileData.audioClip);
+      }
+      if (fileData.videoTrailer) {
+        formData.append('videoTrailer', fileData.videoTrailer);
+      }
 
       const response = await fetch(`/api/portfolios/${portfolioId}/files`, {
         method: 'POST',
@@ -330,6 +342,121 @@ export function MediaUploader({ portfolioId, onClose, onUploadComplete }: MediaU
                               Make this file public in the gallery
                             </Label>
                           </div>
+                          
+                          {/* Companion Media Section - Only show for image files */}
+                          {fileData.file.type.startsWith('image/') && (
+                            <div className="md:col-span-2 border-t pt-4 mt-2">
+                              <h5 className="text-sm font-medium text-gray-700 mb-3 flex items-center gap-2">
+                                <Music className="w-4 h-4" />
+                                Add Companion Media (Optional)
+                              </h5>
+                              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                {/* Audio Clip */}
+                                <div className="space-y-2">
+                                  <Label htmlFor={`audio-${index}`} className="text-sm flex items-center gap-2">
+                                    <Music className="w-3 h-3 text-purple-600" />
+                                    Music Clip
+                                  </Label>
+                                  {fileData.audioClip ? (
+                                    <div className="flex items-center gap-2 p-2 bg-purple-50 rounded-lg">
+                                      <Music className="w-4 h-4 text-purple-600" />
+                                      <span className="text-sm text-purple-700 truncate flex-1">{fileData.audioClip.name}</span>
+                                      <Button 
+                                        size="sm" 
+                                        variant="ghost" 
+                                        className="h-6 w-6 p-0 text-red-500"
+                                        onClick={() => updateFileMetadata(index, 'audioClip', undefined)}
+                                      >
+                                        <X className="w-3 h-3" />
+                                      </Button>
+                                    </div>
+                                  ) : (
+                                    <>
+                                      <input
+                                        type="file"
+                                        id={`audio-${index}`}
+                                        accept="audio/*"
+                                        className="hidden"
+                                        onChange={(e) => {
+                                          const file = e.target.files?.[0];
+                                          if (file) {
+                                            if (file.size > 50 * 1024 * 1024) {
+                                              alert('Audio file must be under 50MB');
+                                              return;
+                                            }
+                                            updateFileMetadata(index, 'audioClip', file);
+                                          }
+                                        }}
+                                      />
+                                      <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        className="w-full text-purple-600 border-purple-200 hover:bg-purple-50"
+                                        onClick={() => document.getElementById(`audio-${index}`)?.click()}
+                                      >
+                                        <Music className="w-3 h-3 mr-2" />
+                                        Add Music Clip
+                                      </Button>
+                                    </>
+                                  )}
+                                  <p className="text-xs text-gray-500">MP3, WAV, OGG (max 50MB)</p>
+                                </div>
+                                
+                                {/* Video Trailer */}
+                                <div className="space-y-2">
+                                  <Label htmlFor={`video-${index}`} className="text-sm flex items-center gap-2">
+                                    <Video className="w-3 h-3 text-blue-600" />
+                                    Video Trailer
+                                  </Label>
+                                  {fileData.videoTrailer ? (
+                                    <div className="flex items-center gap-2 p-2 bg-blue-50 rounded-lg">
+                                      <Video className="w-4 h-4 text-blue-600" />
+                                      <span className="text-sm text-blue-700 truncate flex-1">{fileData.videoTrailer.name}</span>
+                                      <Button 
+                                        size="sm" 
+                                        variant="ghost" 
+                                        className="h-6 w-6 p-0 text-red-500"
+                                        onClick={() => updateFileMetadata(index, 'videoTrailer', undefined)}
+                                      >
+                                        <X className="w-3 h-3" />
+                                      </Button>
+                                    </div>
+                                  ) : (
+                                    <>
+                                      <input
+                                        type="file"
+                                        id={`video-${index}`}
+                                        accept="video/*"
+                                        className="hidden"
+                                        onChange={(e) => {
+                                          const file = e.target.files?.[0];
+                                          if (file) {
+                                            if (file.size > 100 * 1024 * 1024) {
+                                              alert('Video file must be under 100MB');
+                                              return;
+                                            }
+                                            updateFileMetadata(index, 'videoTrailer', file);
+                                          }
+                                        }}
+                                      />
+                                      <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        className="w-full text-blue-600 border-blue-200 hover:bg-blue-50"
+                                        onClick={() => document.getElementById(`video-${index}`)?.click()}
+                                      >
+                                        <Video className="w-3 h-3 mr-2" />
+                                        Add Video Trailer
+                                      </Button>
+                                    </>
+                                  )}
+                                  <p className="text-xs text-gray-500">MP4, WebM, MOV (max 100MB)</p>
+                                </div>
+                              </div>
+                            </div>
+                          )}
                         </div>
                       </div>
                     </div>

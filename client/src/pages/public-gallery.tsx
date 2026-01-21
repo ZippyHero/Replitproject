@@ -76,6 +76,8 @@ interface PublicMediaFile {
   isSold: boolean;
   views?: number;
   likes?: number;
+  audioClipUrl?: string;
+  videoTrailerUrl?: string;
 }
 
 // Helper functions
@@ -440,16 +442,45 @@ export default function PublicGallery() {
                           </div>
                         )}
 
-                        {/* Heart Favorite Button */}
-                        <div className="absolute top-2 right-2 z-20">
+                        {/* Heart Favorite Button and Media Controls */}
+                        <div className="absolute top-2 right-2 z-20 flex gap-1">
+                          {/* Audio Clip Button */}
+                          {item.audioClipUrl && (
+                            <button 
+                              className="p-1.5 rounded-full bg-purple-500/80 hover:bg-purple-600/90 transition-colors"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                const audio = new Audio(`/api/files/media/${item.id}/audio`);
+                                audio.play();
+                              }}
+                              title="Play music clip"
+                              data-testid={`button-play-audio-${item.id}`}
+                            >
+                              <Music className="w-3.5 h-3.5 text-white" />
+                            </button>
+                          )}
+                          {/* Video Trailer Button */}
+                          {item.videoTrailerUrl && (
+                            <button 
+                              className="p-1.5 rounded-full bg-blue-500/80 hover:bg-blue-600/90 transition-colors"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                window.open(`/api/files/media/${item.id}/video`, '_blank');
+                              }}
+                              title="Watch video trailer"
+                              data-testid={`button-play-video-${item.id}`}
+                            >
+                              <Video className="w-3.5 h-3.5 text-white" />
+                            </button>
+                          )}
                           <button 
-                            className="p-1 rounded-full bg-black/20 hover:bg-black/40 transition-colors"
+                            className="p-1.5 rounded-full bg-black/20 hover:bg-black/40 transition-colors"
                             onClick={(e) => {
                               e.stopPropagation();
                             }}
                             data-testid={`button-favorite-${item.id}`}
                           >
-                            <Heart className="w-4 h-4 text-white/90 hover:text-red-400 transition-colors" />
+                            <Heart className="w-3.5 h-3.5 text-white/90 hover:text-red-400 transition-colors" />
                           </button>
                         </div>
 
