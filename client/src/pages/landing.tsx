@@ -67,10 +67,10 @@ export default function Landing() {
     setRandomArtwork(shuffled.slice(0, 24));
   };
 
-  // Initial shuffle and auto-shuffle every 2 seconds
+  // Initial shuffle and auto-shuffle every 4 seconds
   useEffect(() => {
     shuffleArtwork();
-    const interval = setInterval(shuffleArtwork, 2000);
+    const interval = setInterval(shuffleArtwork, 4000);
     return () => clearInterval(interval);
   }, [galleryData]);
 
