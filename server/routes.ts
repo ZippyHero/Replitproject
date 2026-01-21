@@ -8,7 +8,7 @@ import { demoUsers } from "./simpleAuth";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import crypto from "crypto";
-import { sendVerificationEmail } from "./services/emailService";
+import { sendVerificationEmail, sendPasswordResetEmail } from "./services/emailService";
 
 // Admin middleware to check if user has admin or moderator role
 const isAdminOrModerator: RequestHandler = async (req: any, res, next) => {
@@ -1547,6 +1547,104 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       console.error('Login error:', error);
       res.status(500).json({ message: 'Login failed' });
+    }
+  });
+
+  // Forgot password - request password reset
+  const forgotPasswordSchema = z.object({
+    email: z.string().email('Invalid email address')
+  });
+
+  app.post('/api/forgot-password', async (req, res) => {
+    try {
+      const { email } = forgotPasswordSchema.parse(req.body);
+
+      // Find user by email
+      const user = await storage.getUserByEmail(email);
+      
+      // Always return success to prevent email enumeration
+      if (!user) {
+        return res.json({ message: 'If an account with that email exists, we have sent a password reset link.' });
+      }
+
+      // Generate reset token
+      const resetToken = crypto.randomBytes(32).toString('hex');
+      const resetTokenExpiry = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
+
+      // Save reset token to user
+      await storage.updateUser(user.id, {
+        passwordResetToken: resetToken,
+        passwordResetTokenExpiry: resetTokenExpiry
+      });
+
+      // Send password reset email
+      const emailResult = await sendPasswordResetEmail(
+        email,
+        user.firstName || 'User',
+        resetToken
+      );
+
+      if (!emailResult.success) {
+        console.error('Failed to send password reset email:', emailResult.error);
+        return res.status(500).json({ message: 'Failed to send password reset email. Please try again later.' });
+      }
+
+      res.json({ message: 'If an account with that email exists, we have sent a password reset link.' });
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ 
+          message: 'Validation error',
+          errors: error.errors.map(e => ({ field: e.path.join('.'), message: e.message }))
+        });
+      }
+      console.error('Forgot password error:', error);
+      res.status(500).json({ message: 'Failed to process password reset request' });
+    }
+  });
+
+  // Reset password - verify token and set new password
+  const resetPasswordSchema = z.object({
+    token: z.string().min(1, 'Reset token is required'),
+    password: z.string().min(8, 'Password must be at least 8 characters')
+  });
+
+  app.post('/api/reset-password', async (req, res) => {
+    try {
+      const { token, password } = resetPasswordSchema.parse(req.body);
+
+      // Find user by reset token
+      const user = await storage.getUserByPasswordResetToken(token);
+      
+      if (!user) {
+        return res.status(400).json({ message: 'Invalid or expired reset token' });
+      }
+
+      // Check if token has expired
+      if (!user.passwordResetTokenExpiry || new Date() > new Date(user.passwordResetTokenExpiry)) {
+        return res.status(400).json({ message: 'Reset token has expired. Please request a new password reset.' });
+      }
+
+      // Hash new password
+      const saltRounds = 10;
+      const hashedPassword = await bcrypt.hash(password, saltRounds);
+
+      // Update password and clear reset token
+      await storage.updateUser(user.id, {
+        password: hashedPassword,
+        passwordResetToken: null,
+        passwordResetTokenExpiry: null
+      });
+
+      res.json({ message: 'Password has been reset successfully. You can now sign in with your new password.' });
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ 
+          message: 'Validation error',
+          errors: error.errors.map(e => ({ field: e.path.join('.'), message: e.message }))
+        });
+      }
+      console.error('Reset password error:', error);
+      res.status(500).json({ message: 'Failed to reset password' });
     }
   });
 
