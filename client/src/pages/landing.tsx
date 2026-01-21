@@ -40,6 +40,11 @@ export default function Landing() {
   const isArtist = user?.userTypes?.includes('artist');
   const { addToCart, isInCart } = useCart();
 
+  // Fetch public gallery items for random grid
+  const { data: galleryData } = useQuery<GalleryFile[]>({
+    queryKey: ['/api/gallery/public'],
+  });
+
   // Fetch featured artwork (items marked as featured by paid artists)
   const { data: featuredData } = useQuery<GalleryFile[]>({
     queryKey: ['/api/gallery/featured'],
@@ -50,6 +55,15 @@ export default function Landing() {
     if (!featuredData?.length) return [];
     return featuredData.filter(file => file.fileType?.startsWith('image/'));
   }, [featuredData]);
+
+  // Get random selection of public artwork for grid display
+  const randomArtwork = useMemo(() => {
+    if (!galleryData?.length) return [];
+    const images = galleryData.filter(file => file.fileType?.startsWith('image/'));
+    // Shuffle and take up to 12 random items
+    const shuffled = [...images].sort(() => Math.random() - 0.5);
+    return shuffled.slice(0, 12);
+  }, [galleryData]);
 
   // Pick a random job on initial load
   useEffect(() => {
@@ -237,6 +251,47 @@ export default function Landing() {
                   Click anywhere to close
                 </p>
               </div>
+            </div>
+          </div>
+        )}
+
+        {/* Random Artwork Grid - Shows randomly selected public artwork */}
+        {randomArtwork.length > 0 && (
+          <div className="w-full max-w-7xl mb-12 px-4" data-testid="random-artwork-section">
+            <div className="flex items-center justify-center gap-3 mb-8">
+              <div className="h-px flex-1 bg-gradient-to-r from-transparent to-purple-500/50" />
+              <h2 className="text-3xl md:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-300 to-pink-500 text-center">
+                Discover Art
+              </h2>
+              <div className="h-px flex-1 bg-gradient-to-l from-transparent to-purple-500/50" />
+            </div>
+            
+            <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2">
+              {randomArtwork.map((artwork, index) => (
+                <div
+                  key={artwork.id}
+                  className="relative aspect-square rounded-lg overflow-hidden bg-white/5 border border-purple-500/30 shadow-lg group cursor-pointer hover:border-purple-400 transition-all duration-300 hover:scale-105"
+                  onClick={() => handleArtworkClick(artwork)}
+                  data-testid={`random-artwork-${index}`}
+                >
+                  <img
+                    src={artwork.fileUrl}
+                    alt={artwork.title || artwork.fileName}
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <div className="absolute bottom-0 left-0 right-0 p-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <p className="text-white font-semibold text-[10px] truncate">
+                      {artwork.title || 'Untitled'}
+                    </p>
+                    {artwork.artistName && (
+                      <p className="text-white/70 text-[9px] truncate">
+                        {artwork.artistName}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         )}
