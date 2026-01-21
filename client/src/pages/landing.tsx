@@ -1,10 +1,10 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import Navigation from "@/components/navigation";
 import AIAssistant from "@/components/ai-assistant";
 import { Helmet } from "react-helmet-async";
-import { ArrowRight, RefreshCw, Image, Search, User, ShoppingCart } from "lucide-react";
+import { ArrowRight, RefreshCw, Image, Search, User, ShoppingCart, Sparkles } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
@@ -98,14 +98,44 @@ export default function Landing() {
   // Create the URL-friendly job slug
   const jobSlug = encodeURIComponent(currentJob);
 
+  // Generate floating particles
+  const particles = useMemo(() => {
+    return Array.from({ length: 20 }, (_, i) => ({
+      id: i,
+      left: Math.random() * 100,
+      delay: Math.random() * 10,
+      duration: 8 + Math.random() * 12,
+      size: 2 + Math.random() * 4,
+    }));
+  }, []);
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900" data-testid="landing-page">
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 overflow-hidden" data-testid="landing-page">
       <Helmet>
         <title>ArtConnect - Discover Creative Careers</title>
         <meta name="description" content="Learn about creative careers and find opportunities in the art industry. Explore 100+ creative roles from illustration to game design." />
         <meta property="og:title" content="ArtConnect - Discover Creative Careers" />
         <meta property="og:description" content="Learn about creative careers and find opportunities in the art industry." />
       </Helmet>
+      
+      {/* Floating Particles Background */}
+      <div className="fixed inset-0 pointer-events-none z-0">
+        {particles.map((particle) => (
+          <div
+            key={particle.id}
+            className="absolute rounded-full bg-white animate-float animate-twinkle"
+            style={{
+              left: `${particle.left}%`,
+              bottom: '-10px',
+              width: `${particle.size}px`,
+              height: `${particle.size}px`,
+              animationDelay: `${particle.delay}s`,
+              animationDuration: `${particle.duration}s, 2s`,
+            }}
+          />
+        ))}
+      </div>
+      
       <AIAssistant />
       <Navigation />
 
@@ -131,19 +161,19 @@ export default function Landing() {
           )}
           
           {/* Career Discovery Box - on top */}
-          <Card className="max-w-2xl mx-auto w-full bg-white/10 backdrop-blur-lg border-white/20 shadow-2xl p-8 md:p-12 text-center relative z-10">
+          <Card className="max-w-2xl mx-auto w-full bg-white/10 backdrop-blur-lg border-white/20 shadow-2xl p-8 md:p-12 text-center relative z-10 animate-fade-in-up">
           <div className="space-y-8">
             {/* Main Question */}
-            <div className="space-y-4">
+            <div className="space-y-4 animate-fade-in-up-delay-1">
               <p className="text-white/70 text-lg md:text-xl font-medium">
                 What is a:
               </p>
               
-              {/* Animated Job Title Link */}
+              {/* Animated Job Title Link with Shifting Gradient */}
               <h1 className={`text-4xl md:text-6xl font-bold transition-all duration-300 ${isAnimating ? 'opacity-0 transform scale-95' : 'opacity-100 transform scale-100'}`}>
                 <Link 
                   href={`/jobs/${jobSlug}`}
-                  className="text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-pink-300 to-purple-300 hover:from-yellow-200 hover:via-pink-200 hover:to-purple-200 transition-all cursor-pointer underline decoration-2 underline-offset-8 decoration-white/30 hover:decoration-white/60"
+                  className="text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-pink-300 to-purple-300 via-yellow-300 animate-gradient-shift hover:from-yellow-200 hover:via-pink-200 hover:to-purple-200 transition-all cursor-pointer underline decoration-2 underline-offset-8 decoration-white/30 hover:decoration-white/60"
                   data-testid="job-title-link"
                 >
                   {currentJob}
@@ -151,14 +181,15 @@ export default function Landing() {
               </h1>
             </div>
 
-            {/* Learn More Link */}
-            <div>
+            {/* Learn More Link with Glow Effect */}
+            <div className="animate-fade-in-up-delay-2">
               <Link href={`/jobs/${jobSlug}`}>
                 <Button 
                   size="lg" 
-                  className="bg-white/20 hover:bg-white/30 text-white border border-white/30 text-lg px-8 py-6"
+                  className="bg-purple-600 hover:bg-purple-500 text-white border border-purple-400/50 text-lg px-8 py-6 animate-glow"
                   data-testid="learn-more-button"
                 >
+                  <Sparkles className="mr-2 h-5 w-5" />
                   Learn more here
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Button>
@@ -166,7 +197,7 @@ export default function Landing() {
             </div>
 
             {/* Shuffle Button */}
-            <div className="pt-4">
+            <div className="pt-4 animate-fade-in-up-delay-3">
               <Button
                 variant="ghost"
                 onClick={pickRandomJob}
