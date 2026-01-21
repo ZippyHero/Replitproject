@@ -99,14 +99,16 @@ export default function Landing() {
   // Create the URL-friendly job slug
   const jobSlug = encodeURIComponent(currentJob);
 
-  // Generate floating particles
+  // Generate floating particles - more visible and colorful
   const particles = useMemo(() => {
-    return Array.from({ length: 20 }, (_, i) => ({
+    const colors = ['#fff', '#a855f7', '#ec4899', '#facc15', '#22d3ee'];
+    return Array.from({ length: 40 }, (_, i) => ({
       id: i,
       left: Math.random() * 100,
-      delay: Math.random() * 10,
-      duration: 8 + Math.random() * 12,
-      size: 2 + Math.random() * 4,
+      delay: Math.random() * 8,
+      duration: 6 + Math.random() * 8,
+      size: 4 + Math.random() * 8,
+      color: colors[Math.floor(Math.random() * colors.length)],
     }));
   }, []);
 
@@ -120,18 +122,20 @@ export default function Landing() {
       </Helmet>
       
       {/* Floating Particles Background */}
-      <div className="fixed inset-0 pointer-events-none z-0">
+      <div className="fixed inset-0 pointer-events-none z-10 overflow-hidden">
         {particles.map((particle) => (
           <div
             key={particle.id}
-            className="absolute rounded-full bg-white animate-float animate-twinkle"
+            className="absolute rounded-full animate-float animate-twinkle"
             style={{
               left: `${particle.left}%`,
-              bottom: '-10px',
+              bottom: '-20px',
               width: `${particle.size}px`,
               height: `${particle.size}px`,
+              backgroundColor: particle.color,
               animationDelay: `${particle.delay}s`,
               animationDuration: `${particle.duration}s, 2s`,
+              boxShadow: `0 0 ${particle.size * 2}px ${particle.color}`,
             }}
           />
         ))}
