@@ -10,17 +10,6 @@ export default function BackgroundMusic() {
     const audio = audioRef.current;
     if (!audio) return;
 
-    const tryAutoplay = () => {
-      audio.play().then(() => {
-        setIsPlaying(true);
-      }).catch(() => {
-        setIsPlaying(false);
-      });
-    };
-
-    // Try to autoplay
-    tryAutoplay();
-
     // Sync state with actual audio events
     const handlePlay = () => setIsPlaying(true);
     const handlePause = () => setIsPlaying(false);
