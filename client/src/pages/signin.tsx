@@ -316,6 +316,12 @@ export default function SignIn() {
                   </div>
                 </div>
 
+                <div className="flex justify-end">
+                  <Link href="/forgot-password" className="text-sm text-blue-600 hover:text-blue-700 hover:underline">
+                    Forgot password?
+                  </Link>
+                </div>
+
                 <Button
                   type="submit"
                   disabled={isLoading}
