@@ -9,7 +9,6 @@ import { z } from "zod";
 import { Helmet } from "react-helmet-async";
 import Navigation from "@/components/navigation";
 import AIAssistant from "@/components/ai-assistant";
-import { UserDropdown } from "@/components/UserDropdown";
 import { Button } from "@/components/ui/button";
 import { useLocation } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -18,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Checkbox } from "@/components/ui/checkbox";
 import { 
   MapPin, 
   Clock, 
@@ -26,33 +26,30 @@ import {
   Briefcase,
   Building,
   Calendar,
-  Filter,
   Search,
   X,
-  GraduationCap,
-  BookOpen,
-  TrendingUp,
-  Award,
   Palette,
   Music,
   Video,
   Camera,
   Lightbulb,
-  Database,
-  ArrowRight,
-  ExternalLink,
+  Award,
   Plus,
-  Edit,
   Check,
-  X as CloseIcon,
   PenTool,
   MessageSquare,
   Heart,
   Share2,
-  Gamepad2
+  Gamepad2,
+  Zap,
+  Shield,
+  Filter,
+  ChevronDown,
+  ChevronUp,
+  BookmarkPlus,
+  ExternalLink
 } from "lucide-react";
 import { Link } from "wouter";
-import { getAllJobTitles } from "@shared/jobData";
 import type { Job, Commission } from "@shared/schema";
 
 interface DisplayJob {
@@ -89,18 +86,24 @@ export default function Jobs() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [searchQuery, setSearchQuery] = useState("");
+  const [locationFilter, setLocationFilter] = useState("");
   const [location, setLocation] = useLocation();
   const [applyDialogOpen, setApplyDialogOpen] = useState(false);
   const [selectedJob, setSelectedJob] = useState<DisplayJob | null>(null);
+  const [showFilters, setShowFilters] = useState(true);
+  
+  // Filter states
+  const [selectedJobTypes, setSelectedJobTypes] = useState<string[]>([]);
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [remoteOnly, setRemoteOnly] = useState(false);
   
   // Commission-related state
   const [commissionSearchTerm, setCommissionSearchTerm] = useState("");
   const [selectedCommissionCategory, setSelectedCommissionCategory] = useState<string>("all");
   const [selectedCommission, setSelectedCommission] = useState<Commission | null>(null);
   
-  // Determine page title based on route
   const isOpportunitiesRoute = location === "/opportunities";
-  const pageTitle = isOpportunitiesRoute ? "Opportunities" : "Career Hub";
+  const pageTitle = isOpportunitiesRoute ? "Opportunities" : "Jobs";
 
   const form = useForm<ApplicationFormData>({
     resolver: zodResolver(applicationFormSchema),
@@ -115,7 +118,7 @@ export default function Jobs() {
     queryFn: async () => {
       const res = await fetch("/api/jobs");
       if (!res.ok && res.status !== 401) throw new Error("Failed to fetch jobs");
-      if (res.status === 401) return []; // Return empty array if unauthorized
+      if (res.status === 401) return [];
       return res.json();
     },
     retry: false,
@@ -130,7 +133,6 @@ export default function Jobs() {
     },
   });
 
-  // Mock jobs for demonstration when no real jobs exist
   const mockJobs = [
     {
       id: "job-1",
@@ -202,8 +204,8 @@ export default function Jobs() {
     },
     onSuccess: () => {
       toast({
-        title: "Success",
-        description: "Application submitted successfully!",
+        title: "Application Submitted",
+        description: "Your application has been sent successfully!",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/jobs"] });
       setApplyDialogOpen(false);
@@ -257,7 +259,6 @@ export default function Jobs() {
     });
   });
 
-  // Commission categories
   const commissionCategories = [
     { value: "digital_art", label: "Digital Art & Illustration", icon: PenTool },
     { value: "traditional_art", label: "Traditional Art & Painting", icon: Palette },
@@ -284,41 +285,10 @@ export default function Jobs() {
     return <IconComponent className="w-4 h-4" />;
   };
 
-
-  // Filter jobs based on search query
-  const filteredJobs = useMemo(() => {
-    if (!searchQuery.trim()) {
-      return displayJobs;
-    }
-
-    const query = searchQuery.toLowerCase();
-    return displayJobs.filter((job: DisplayJob) => 
-      job.title?.toLowerCase().includes(query) ||
-      job.company?.toLowerCase().includes(query) ||
-      job.location?.toLowerCase().includes(query) ||
-      job.description?.toLowerCase().includes(query) ||
-      job.jobType?.toLowerCase().includes(query) ||
-      job.category?.toLowerCase().replace(/_/g, ' ').includes(query) ||
-      job.skills?.some((skill: string) => skill.toLowerCase().includes(query)) ||
-      (typeof job.requirements === 'string' && job.requirements.toLowerCase().includes(query)) ||
-      (Array.isArray(job.requirements) && job.requirements.some((req: string) => req.toLowerCase().includes(query)))
-    );
-  }, [displayJobs, searchQuery]);
-
-
-
-  // Get unique categories that have job postings
-  const availableCategories = useMemo(() => {
-    if (!displayJobs || displayJobs.length === 0) return [];
-    
-    const categories = displayJobs
-      .map((job: DisplayJob) => job.category)
-      .filter((category: string | undefined | null) => category) as string[];
-    
-    return Array.from(new Set(categories));
-  }, [displayJobs]);
-
-  // Category configuration for icons and colors
+  // Job type options
+  const jobTypeOptions = ["Full-time", "Part-time", "Contract", "Project"];
+  
+  // Category options
   const categoryConfig: Record<string, { icon: typeof Palette; color: string; label: string }> = {
     illustration: { icon: Palette, color: 'purple', label: 'Illustration' },
     logo_design: { icon: Palette, color: 'blue', label: 'Logo Design' },
@@ -333,6 +303,46 @@ export default function Jobs() {
     web_design: { icon: Lightbulb, color: 'emerald', label: 'Web Design' },
     other: { icon: Briefcase, color: 'gray', label: 'Other' },
   };
+
+  // Get available categories from jobs
+  const availableCategories = useMemo(() => {
+    if (!displayJobs || displayJobs.length === 0) return [];
+    const categories = displayJobs
+      .map((job: DisplayJob) => job.category)
+      .filter((category: string | undefined | null) => category) as string[];
+    return Array.from(new Set(categories));
+  }, [displayJobs]);
+
+  // Filter jobs
+  const filteredJobs = useMemo(() => {
+    return displayJobs.filter((job: DisplayJob) => {
+      // Text search
+      const query = searchQuery.toLowerCase();
+      const matchesSearch = !searchQuery || 
+        job.title?.toLowerCase().includes(query) ||
+        job.company?.toLowerCase().includes(query) ||
+        job.description?.toLowerCase().includes(query) ||
+        job.skills?.some((skill: string) => skill.toLowerCase().includes(query));
+      
+      // Location filter
+      const matchesLocation = !locationFilter ||
+        job.location?.toLowerCase().includes(locationFilter.toLowerCase());
+      
+      // Job type filter
+      const matchesJobType = selectedJobTypes.length === 0 || 
+        selectedJobTypes.includes(job.jobType);
+      
+      // Category filter
+      const matchesCategory = selectedCategories.length === 0 || 
+        (job.category && selectedCategories.includes(job.category));
+      
+      // Remote filter
+      const matchesRemote = !remoteOnly || 
+        job.location?.toLowerCase().includes('remote');
+
+      return matchesSearch && matchesLocation && matchesJobType && matchesCategory && matchesRemote;
+    });
+  }, [displayJobs, searchQuery, locationFilter, selectedJobTypes, selectedCategories, remoteOnly]);
 
   const formatSalary = (min: number, max: number, jobType: string) => {
     const formatter = new Intl.NumberFormat('en-US', {
@@ -353,315 +363,384 @@ export default function Jobs() {
 
   const formatBudget = (budget?: { min?: number; max?: number; currency?: string; type?: string }) => {
     if (!budget) return null;
-    
-    const { min, max, currency, type } = budget;
-    const symbol = currency === 'USD' ? '$' : currency;
-    
+    const { min, max, type } = budget;
     if (min && max) {
       if (type === 'hourly') {
-        return `${symbol}${min.toLocaleString()}-${symbol}${max.toLocaleString()}/hr`;
+        return `$${min.toLocaleString()}-$${max.toLocaleString()}/hr`;
       } else {
-        return `${symbol}${min.toLocaleString()}-${symbol}${max.toLocaleString()}`;
+        return `$${min.toLocaleString()}-$${max.toLocaleString()}`;
       }
     } else if (min) {
-      return type === 'hourly' ? `${symbol}${min.toLocaleString()}/hr+` : `${symbol}${min.toLocaleString()}+`;
+      return type === 'hourly' ? `$${min.toLocaleString()}/hr+` : `$${min.toLocaleString()}+`;
     } else if (max) {
-      return type === 'hourly' ? `Up to ${symbol}${max.toLocaleString()}/hr` : `Up to ${symbol}${max.toLocaleString()}`;
+      return type === 'hourly' ? `Up to $${max.toLocaleString()}/hr` : `Up to $${max.toLocaleString()}`;
     }
-    
     return null;
   };
 
-  const getJobTypeColor = (jobType: string) => {
+  const getJobTypeStyles = (jobType: string) => {
     switch (jobType) {
       case 'Full-time':
-        return 'bg-green-100 text-green-800 border-green-200';
+        return 'bg-emerald-50 text-emerald-700 border-emerald-200';
       case 'Part-time':
-        return 'bg-blue-100 text-blue-800 border-blue-200';
+        return 'bg-blue-50 text-blue-700 border-blue-200';
       case 'Contract':
-        return 'bg-yellow-100 text-yellow-800 border-yellow-200';
+        return 'bg-amber-50 text-amber-700 border-amber-200';
       case 'Project':
-        return 'bg-purple-100 text-purple-800 border-purple-200';
+        return 'bg-purple-50 text-purple-700 border-purple-200';
       default:
-        return 'bg-neutral-100 text-neutral-800 border-neutral-200';
+        return 'bg-gray-50 text-gray-700 border-gray-200';
     }
   };
 
+  const getTimeAgo = (date: Date | string | null | undefined) => {
+    if (!date) return 'Recently';
+    const now = new Date();
+    const posted = new Date(date);
+    const diffMs = now.getTime() - posted.getTime();
+    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+    
+    if (diffDays === 0) return 'Today';
+    if (diffDays === 1) return 'Yesterday';
+    if (diffDays < 7) return `${diffDays} days ago`;
+    if (diffDays < 30) return `${Math.floor(diffDays / 7)} weeks ago`;
+    return `${Math.floor(diffDays / 30)} months ago`;
+  };
+
+  const clearAllFilters = () => {
+    setSearchQuery("");
+    setLocationFilter("");
+    setSelectedJobTypes([]);
+    setSelectedCategories([]);
+    setRemoteOnly(false);
+  };
+
+  const hasActiveFilters = searchQuery || locationFilter || selectedJobTypes.length > 0 || selectedCategories.length > 0 || remoteOnly;
+
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-neutral-50 flex items-center justify-center" data-testid="loading-spinner">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary"></div>
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-neutral-50" data-testid="jobs-page">
+    <div className="min-h-screen bg-gray-50">
       <Helmet>
         <title>{isOpportunitiesRoute ? "Creative Opportunities - Jobs & Commissions | ArtConnect" : "Creative Jobs - Find Work in Art, Design & Media | ArtConnect"}</title>
         <meta name="description" content={isOpportunitiesRoute ? "Find all your creative work in one place - browse jobs, commissions, and freelance opportunities from verified employers and clients." : "Browse vetted creative job opportunities in illustration, design, photography, animation, and more. Explore career paths and apply to jobs from verified employers."} />
         <meta property="og:title" content={isOpportunitiesRoute ? "Creative Opportunities - Jobs & Commissions | ArtConnect" : "Creative Jobs - Find Work in Art, Design & Media | ArtConnect"} />
         <meta property="og:description" content={isOpportunitiesRoute ? "Discover all your creative opportunities in one place. Browse jobs, commissions, and freelance work from verified employers." : "Discover creative career opportunities and learn about different art fields. Browse jobs, explore salaries, and build your creative career."} />
         <meta name="twitter:title" content={isOpportunitiesRoute ? "Creative Opportunities - Jobs & Commissions | ArtConnect" : "Creative Jobs - Find Work in Art, Design & Media | ArtConnect"} />
+        <meta name="twitter:description" content={isOpportunitiesRoute ? "Find jobs, commissions, and freelance work from verified employers." : "Browse creative job opportunities in art, design, and media."} />
       </Helmet>
-      {/* AI Assistant Widget */}
-      <AIAssistant />
       
+      <AIAssistant />
       <Navigation />
       
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Header Section */}
-        <div className="mb-8" data-testid="jobs-header">
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-6">
-            <div>
-              <h1 className="text-3xl font-inter font-bold text-neutral-800 mb-2" data-testid="jobs-title">
-                {pageTitle}
-              </h1>
-              <p className="text-lg text-neutral-600" data-testid="jobs-subtitle">
-                {isOpportunitiesRoute 
-                  ? "Find jobs and commissions in one place - all your creative work opportunities"
-                  : "Explore opportunities and learn about creative career paths"}
-              </p>
+      {/* Hero Search Section - Indeed Style */}
+      <div className="bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-700 py-8 lg:py-12">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6">
+          <div className="text-center mb-6">
+            <h1 className="text-2xl lg:text-4xl font-bold text-white mb-2">
+              Find Your Next Creative Opportunity
+            </h1>
+            <p className="text-blue-100 text-sm lg:text-base">
+              {displayJobs.length} jobs available for creative professionals
+            </p>
+          </div>
+          
+          {/* Main Search Bar */}
+          <div className="bg-white rounded-lg shadow-xl p-2 lg:p-3">
+            <div className="flex flex-col lg:flex-row gap-2 lg:gap-3">
+              <div className="flex-1 relative">
+                <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+                <Input
+                  type="text"
+                  placeholder="Job title, keywords, or company"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-12 h-12 lg:h-14 text-base lg:text-lg border-0 focus-visible:ring-0 bg-gray-50"
+                />
+              </div>
+              <div className="flex-1 relative">
+                <MapPin className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+                <Input
+                  type="text"
+                  placeholder="City, state, or 'Remote'"
+                  value={locationFilter}
+                  onChange={(e) => setLocationFilter(e.target.value)}
+                  className="pl-12 h-12 lg:h-14 text-base lg:text-lg border-0 focus-visible:ring-0 bg-gray-50"
+                />
+              </div>
+              <Button 
+                size="lg" 
+                className="h-12 lg:h-14 px-8 lg:px-12 bg-blue-600 hover:bg-blue-700 text-base lg:text-lg font-semibold"
+              >
+                <Search className="w-5 h-5 mr-2" />
+                Find Jobs
+              </Button>
             </div>
           </div>
 
-          {/* Understanding Jobs vs Commissions */}
-          {isOpportunitiesRoute && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-              <Card className="border-2 border-blue-200 bg-blue-50" data-testid="jobs-explanation">
-                <CardHeader className="pb-3">
-                  <div className="flex items-center gap-2">
-                    <Briefcase className="w-5 h-5 text-blue-600" />
-                    <CardTitle className="text-lg">Jobs</CardTitle>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-sm text-neutral-700 mb-3">
-                    Long-term employment opportunities with companies and organizations. These are ongoing positions like full-time, part-time, or contract roles.
-                  </p>
-                  <div className="space-y-1 text-xs text-neutral-600">
-                    <div className="flex items-center gap-2">
-                      <Check className="w-3 h-3 text-green-600" />
-                      <span>Regular salary or hourly wage</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Check className="w-3 h-3 text-green-600" />
-                      <span>Ongoing work relationship</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Check className="w-3 h-3 text-green-600" />
-                      <span>Often includes benefits</span>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card className="border-2 border-purple-200 bg-purple-50" data-testid="commissions-explanation">
-                <CardHeader className="pb-3">
-                  <div className="flex items-center gap-2">
-                    <PenTool className="w-5 h-5 text-purple-600" />
-                    <CardTitle className="text-lg">Commissions</CardTitle>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-sm text-neutral-700 mb-3">
-                    One-time custom creative projects posted by clients. These are specific pieces of work like illustrations, logos, or custom artwork.
-                  </p>
-                  <div className="space-y-1 text-xs text-neutral-600">
-                    <div className="flex items-center gap-2">
-                      <Check className="w-3 h-3 text-green-600" />
-                      <span>Project-based payment</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Check className="w-3 h-3 text-green-600" />
-                      <span>Specific deliverable</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Check className="w-3 h-3 text-green-600" />
-                      <span>Flexible timeline</span>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
+          {/* Quick Stats */}
+          <div className="flex flex-wrap justify-center gap-4 lg:gap-8 mt-6 text-sm text-blue-100">
+            <div className="flex items-center gap-2">
+              <Shield className="w-4 h-4" />
+              <span>Verified Employers</span>
             </div>
-          )}
+            <div className="flex items-center gap-2">
+              <Zap className="w-4 h-4" />
+              <span>Easy Apply Available</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Users className="w-4 h-4" />
+              <span>Join 10,000+ Creatives</span>
+            </div>
+          </div>
+        </div>
+      </div>
 
-          {/* Tabs for Jobs and Commissions */}
-          <Tabs defaultValue="jobs" className="w-full" data-testid="career-tabs">
-            <TabsList className="grid w-full grid-cols-2 mb-6">
-              <TabsTrigger value="jobs" className="flex items-center space-x-2" data-testid="jobs-tab">
-                <Briefcase className="w-4 h-4" />
-                <span>Find Jobs</span>
-              </TabsTrigger>
-              <TabsTrigger value="commissions" className="flex items-center space-x-2" data-testid="commissions-tab">
-                <PenTool className="w-4 h-4" />
-                <span>Commissions</span>
-              </TabsTrigger>
-            </TabsList>
+      {/* Main Content */}
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6 lg:py-8">
+        <Tabs defaultValue="jobs" className="w-full">
+          <TabsList className="mb-6 bg-white border shadow-sm">
+            <TabsTrigger value="jobs" className="flex items-center gap-2 px-6">
+              <Briefcase className="w-4 h-4" />
+              Jobs
+            </TabsTrigger>
+            <TabsTrigger value="commissions" className="flex items-center gap-2 px-6">
+              <PenTool className="w-4 h-4" />
+              Commissions
+            </TabsTrigger>
+          </TabsList>
 
-            {/* Job Listings Tab */}
-            <TabsContent value="jobs" className="space-y-6" data-testid="job-listings">
-              {/* For Job Seekers - Quick Access with Post Job Button */}
-              {user?.userTypes?.includes('employer') && (
-                <Card className="bg-gradient-to-r from-green-50 to-blue-50 border-green-200">
-                  <CardContent className="p-6">
+          <TabsContent value="jobs">
+            {/* Recommended for You Section - LinkedIn Style */}
+            {isAuthenticated && displayJobs.length > 0 && (
+              <div className="mb-8">
+                <div className="flex items-center justify-between mb-4">
+                  <div>
+                    <h2 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
+                      <Zap className="w-5 h-5 text-amber-500" />
+                      Recommended for you
+                    </h2>
+                    <p className="text-sm text-gray-500">Based on your profile and activity</p>
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {displayJobs.slice(0, 3).map((job: DisplayJob) => (
+                    <Card key={`rec-${job.id}`} className="hover:shadow-md hover:border-blue-200 transition-all bg-gradient-to-br from-white to-blue-50/30">
+                      <CardContent className="p-4">
+                        <div className="flex gap-3">
+                          <div className="w-10 h-10 bg-gradient-to-br from-blue-100 to-indigo-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <Building className="w-5 h-5 text-blue-600" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <h3 className="font-semibold text-gray-900 truncate text-sm">{job.title}</h3>
+                            <p className="text-sm text-gray-600 truncate">{job.company}</p>
+                            <p className="text-xs text-gray-500 mt-1 flex items-center gap-1">
+                              <MapPin className="w-3 h-3" />
+                              {job.location || 'Remote'}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="mt-3 flex items-center justify-between">
+                          <Badge className="bg-emerald-50 text-emerald-700 border-emerald-200 text-xs">
+                            <Zap className="w-3 h-3 mr-1" />
+                            Easy Apply
+                          </Badge>
+                          <span className="text-xs text-gray-400">{getTimeAgo(job.createdAt || job.postedDate)}</span>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="flex flex-col lg:flex-row gap-6">
+              {/* Sidebar Filters - LinkedIn Style */}
+              <aside className={`lg:w-72 flex-shrink-0 ${showFilters ? 'block' : 'hidden lg:block'}`}>
+                <Card className="sticky top-4">
+                  <CardHeader className="pb-3">
                     <div className="flex items-center justify-between">
-                      <div>
-                        <h2 className="text-xl font-semibold text-neutral-800 mb-2">
-                          Looking for Creative Work?
-                        </h2>
-                        <p className="text-neutral-600">
-                          Find immediate opportunities that match your skills and experience level.
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-4">
-                        <Link href="/post-job">
-                          <Button className="flex items-center space-x-2" data-testid="post-job-button-find-jobs">
-                            <Plus className="w-4 h-4" />
-                            <span>Post a Job</span>
-                          </Button>
-                        </Link>
-                        <Briefcase className="w-12 h-12 text-green-600" />
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              )}
-
-              {/* Combined Search Bar and Quick Filters */}
-              <Card className="mb-6 border-2 border-blue-200 bg-blue-50" data-testid="filter-bar">
-                <CardContent className="p-4">
-                  <div className="space-y-4">
-                    {/* Search Bar */}
-                    <div className="flex items-center space-x-4">
-                      <div className="relative flex-1">
-                        <Search className="w-4 h-4 text-neutral-500 absolute left-3 top-1/2 transform -translate-y-1/2" />
-                        <Input
-                          type="text"
-                          placeholder="Search jobs, companies, skills..."
-                          value={searchQuery}
-                          onChange={(e) => setSearchQuery(e.target.value)}
-                          className="pl-10 pr-4 bg-white"
-                          data-testid="job-search-input"
-                        />
-                      </div>
-                      {searchQuery && (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => setSearchQuery("")}
-                          data-testid="clear-search-button"
-                        >
-                          <X className="w-4 h-4" />
+                      <CardTitle className="text-lg font-semibold flex items-center gap-2">
+                        <Filter className="w-4 h-4" />
+                        Filters
+                      </CardTitle>
+                      {hasActiveFilters && (
+                        <Button variant="ghost" size="sm" onClick={clearAllFilters} className="text-blue-600 hover:text-blue-700">
+                          Clear all
                         </Button>
                       )}
                     </div>
+                  </CardHeader>
+                  <CardContent className="space-y-6">
+                    {/* Remote Only */}
+                    <div className="flex items-center space-x-2">
+                      <Checkbox 
+                        id="remote"
+                        checked={remoteOnly}
+                        onCheckedChange={(checked) => setRemoteOnly(checked as boolean)}
+                      />
+                      <label htmlFor="remote" className="text-sm font-medium cursor-pointer">
+                        Remote only
+                      </label>
+                    </div>
 
-                    {/* Quick Filters for Creative Jobs */}
+                    {/* Job Type */}
+                    <div>
+                      <h4 className="font-medium text-sm text-gray-900 mb-3">Job Type</h4>
+                      <div className="space-y-2">
+                        {jobTypeOptions.map((type) => (
+                          <div key={type} className="flex items-center space-x-2">
+                            <Checkbox 
+                              id={type}
+                              checked={selectedJobTypes.includes(type)}
+                              onCheckedChange={(checked) => {
+                                if (checked) {
+                                  setSelectedJobTypes([...selectedJobTypes, type]);
+                                } else {
+                                  setSelectedJobTypes(selectedJobTypes.filter(t => t !== type));
+                                }
+                              }}
+                            />
+                            <label htmlFor={type} className="text-sm text-gray-700 cursor-pointer">
+                              {type}
+                            </label>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Category */}
                     {availableCategories.length > 0 && (
-                      <div className="flex flex-col gap-3">
-                        <span className="text-sm font-medium text-neutral-700">Quick Filters - Popular Creative Jobs:</span>
-                        <div className="flex flex-wrap gap-2">
+                      <div>
+                        <h4 className="font-medium text-sm text-gray-900 mb-3">Category</h4>
+                        <div className="space-y-2">
                           {availableCategories.map((category) => {
                             const config = categoryConfig[category];
                             if (!config) return null;
-                            
-                            const Icon = config.icon;
                             return (
-                              <Button
-                                key={category}
-                                variant="outline"
-                                size="sm"
-                                onClick={() => setSearchQuery(config.label)}
-                                className={`hover:bg-${config.color}-50 hover:border-${config.color}-300 bg-white`}
-                                data-testid={`filter-${category}`}
-                              >
-                                <Icon className="w-3 h-3 mr-1" />
-                                {config.label}
-                              </Button>
+                              <div key={category} className="flex items-center space-x-2">
+                                <Checkbox 
+                                  id={category}
+                                  checked={selectedCategories.includes(category)}
+                                  onCheckedChange={(checked) => {
+                                    if (checked) {
+                                      setSelectedCategories([...selectedCategories, category]);
+                                    } else {
+                                      setSelectedCategories(selectedCategories.filter(c => c !== category));
+                                    }
+                                  }}
+                                />
+                                <label htmlFor={category} className="text-sm text-gray-700 cursor-pointer">
+                                  {config.label}
+                                </label>
+                              </div>
                             );
                           })}
-                          {availableCategories.length > 0 && (
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => setSearchQuery("")}
-                              className="hover:bg-gray-50 hover:border-gray-300 bg-white"
-                              data-testid="filter-clear-all"
-                            >
-                              <X className="w-3 h-3 mr-1" />
-                              Clear All
-                            </Button>
-                          )}
                         </div>
                       </div>
                     )}
 
-                    {/* Search Results Info */}
-                    {searchQuery && (
-                      <div className="pt-3 border-t border-neutral-200">
-                        <span className="text-sm text-neutral-600" data-testid="search-results-info">
-                          {filteredJobs.length === 0 
-                            ? `No jobs found for "${searchQuery}"` 
-                            : `Found ${filteredJobs.length} job${filteredJobs.length !== 1 ? 's' : ''} for "${searchQuery}"`
-                          }
-                        </span>
+                    {/* Post a Job CTA for employers */}
+                    {user?.userTypes?.includes('employer') && (
+                      <div className="pt-4 border-t">
+                        <Link href="/post-job">
+                          <Button className="w-full" variant="outline">
+                            <Plus className="w-4 h-4 mr-2" />
+                            Post a Job
+                          </Button>
+                        </Link>
                       </div>
                     )}
-                  </div>
-                </CardContent>
-              </Card>
+                  </CardContent>
+                </Card>
+              </aside>
 
-              {/* Jobs Grid */}
-              <div className="space-y-6" data-testid="jobs-list">
-                {jobsLoading ? (
-                  <div className="space-y-4">
-                    {[...Array(6)].map((_, i) => (
-                      <Card key={i} className="animate-pulse" data-testid={`job-skeleton-${i}`}>
+              {/* Job Listings */}
+              <div className="flex-1 min-w-0">
+                {/* Results Header */}
+                <div className="flex items-center justify-between mb-4">
+                  <div>
+                    <h2 className="text-lg font-semibold text-gray-900">
+                      {filteredJobs.length} {filteredJobs.length === 1 ? 'job' : 'jobs'} found
+                    </h2>
+                    {hasActiveFilters && (
+                      <p className="text-sm text-gray-500">Filtered results</p>
+                    )}
+                  </div>
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    className="lg:hidden"
+                    onClick={() => setShowFilters(!showFilters)}
+                  >
+                    <Filter className="w-4 h-4 mr-2" />
+                    Filters
+                    {showFilters ? <ChevronUp className="w-4 h-4 ml-1" /> : <ChevronDown className="w-4 h-4 ml-1" />}
+                  </Button>
+                </div>
+
+                {/* Job Cards */}
+                <div className="space-y-4">
+                  {jobsLoading ? (
+                    [...Array(4)].map((_, i) => (
+                      <Card key={i} className="animate-pulse">
                         <CardContent className="p-6">
                           <div className="space-y-3">
-                            <div className="h-6 bg-neutral-200 rounded w-3/4"></div>
-                            <div className="h-4 bg-neutral-200 rounded w-1/2"></div>
-                            <div className="h-4 bg-neutral-200 rounded w-full"></div>
-                            <div className="flex space-x-2">
-                              <div className="h-6 bg-neutral-200 rounded w-16"></div>
-                              <div className="h-6 bg-neutral-200 rounded w-20"></div>
-                            </div>
+                            <div className="h-6 bg-gray-200 rounded w-3/4"></div>
+                            <div className="h-4 bg-gray-200 rounded w-1/2"></div>
+                            <div className="h-4 bg-gray-200 rounded w-full"></div>
                           </div>
                         </CardContent>
                       </Card>
-                    ))}
-                  </div>
-                ) : filteredJobs && filteredJobs.length > 0 ? (
-                  <div className="space-y-4">
-                    {filteredJobs.map((job: DisplayJob, index: number) => (
-                      <Card key={job.id} className="hover:shadow-lg transition-shadow duration-200 border border-neutral-200" data-testid={`job-card-${index}`}>
-                        <CardContent className="p-6">
-                          <div className="flex justify-between items-start mb-4">
-                            <div className="flex-1">
-                              <div className="flex items-start justify-between mb-2">
-                                <h3 className="text-xl font-semibold text-neutral-800 mb-1" data-testid={`job-title-${index}`}>
+                    ))
+                  ) : filteredJobs.length > 0 ? (
+                    filteredJobs.map((job: DisplayJob) => (
+                      <Card 
+                        key={job.id} 
+                        className="group hover:shadow-lg hover:border-blue-200 transition-all duration-200 bg-white border border-gray-200"
+                      >
+                        <CardContent className="p-5 lg:p-6">
+                          <div className="flex gap-4">
+                            {/* Company Logo Placeholder */}
+                            <div className="hidden sm:flex w-14 h-14 bg-gradient-to-br from-blue-100 to-indigo-100 rounded-lg items-center justify-center flex-shrink-0">
+                              <Building className="w-7 h-7 text-blue-600" />
+                            </div>
+                            
+                            <div className="flex-1 min-w-0">
+                              {/* Job Title & Badges */}
+                              <div className="flex flex-wrap items-start gap-2 mb-2">
+                                <h3 className="text-lg font-semibold text-gray-900 group-hover:text-blue-600 transition-colors">
                                   {job.title}
-                                  {job.urgent && (
-                                    <Badge className="ml-2 bg-red-100 text-red-800 text-xs">Urgent</Badge>
-                                  )}
                                 </h3>
+                                {job.urgent && (
+                                  <Badge className="bg-red-100 text-red-700 border-red-200 text-xs">
+                                    Urgent
+                                  </Badge>
+                                )}
+                                <Badge className="bg-emerald-50 text-emerald-700 border-emerald-200 text-xs">
+                                  <Zap className="w-3 h-3 mr-1" />
+                                  Easy Apply
+                                </Badge>
                               </div>
-                              
-                              <div className="flex items-center space-x-4 mb-3 text-sm text-neutral-600">
-                                <span className="flex items-center" data-testid={`job-company-${index}`}>
-                                  <Building className="w-4 h-4 mr-1" />
-                                  {job.company}
-                                </span>
+
+                              {/* Company & Location */}
+                              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-600 mb-3">
+                                <span className="font-medium text-gray-800">{job.company}</span>
                                 {job.location && (
-                                  <span className="flex items-center" data-testid={`job-location-${index}`}>
-                                    <MapPin className="w-4 h-4 mr-1" />
+                                  <span className="flex items-center">
+                                    <MapPin className="w-3.5 h-3.5 mr-1" />
                                     {job.location}
                                   </span>
                                 )}
                                 {(job.budget || (job.salaryMin && job.salaryMax)) && (
-                                  <span className="flex items-center" data-testid={`job-salary-${index}`}>
-                                    <DollarSign className="w-4 h-4 mr-1" />
+                                  <span className="flex items-center text-emerald-600 font-medium">
+                                    <DollarSign className="w-3.5 h-3.5 mr-0.5" />
                                     {job.budget 
                                       ? formatBudget(job.budget)
                                       : formatSalary(job.salaryMin ?? 0, job.salaryMax ?? 0, job.jobType)
@@ -670,286 +749,227 @@ export default function Jobs() {
                                 )}
                               </div>
 
-                              <p className="text-neutral-700 mb-4 line-clamp-2" data-testid={`job-description-${index}`}>
+                              {/* Description */}
+                              <p className="text-gray-600 text-sm mb-4 line-clamp-2">
                                 {job.description}
                               </p>
 
+                              {/* Tags */}
                               <div className="flex flex-wrap gap-2 mb-4">
+                                <Badge className={`${getJobTypeStyles(job.jobType)} border text-xs`}>
+                                  {job.jobType}
+                                </Badge>
                                 {job.category && (
-                                  <Badge 
-                                    className="bg-purple-100 text-purple-800 border-purple-200"
-                                    data-testid={`job-category-${index}`}
-                                  >
+                                  <Badge variant="secondary" className="text-xs">
                                     {job.category.split('_').map((word: string) => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}
                                   </Badge>
                                 )}
-                                <Badge 
-                                  className={`${getJobTypeColor(job.jobType)} border`}
-                                  data-testid={`job-type-${index}`}
-                                >
-                                  {job.jobType}
-                                </Badge>
-                                {job.skills?.slice(0, 3).map((skill: string, skillIndex: number) => (
-                                  <Badge key={skillIndex} variant="secondary" className="text-xs">
+                                {job.skills?.slice(0, 2).map((skill: string, i: number) => (
+                                  <Badge key={i} variant="outline" className="text-xs bg-gray-50">
                                     {skill}
                                   </Badge>
                                 ))}
-                                {job.skills && job.skills.length > 3 && (
-                                  <Badge variant="outline" className="text-xs">
-                                    +{job.skills.length - 3} more
+                                {job.skills && job.skills.length > 2 && (
+                                  <Badge variant="outline" className="text-xs bg-gray-50">
+                                    +{job.skills.length - 2}
                                   </Badge>
                                 )}
                               </div>
 
-                              <div className="flex items-center justify-between">
-                                <div className="flex items-center space-x-4 text-sm text-neutral-500">
-                                  <span className="flex items-center" data-testid={`job-applicants-${index}`}>
-                                    <Users className="w-4 h-4 mr-1" />
+                              {/* Footer */}
+                              <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-gray-100">
+                                <div className="flex items-center gap-4 text-xs text-gray-500">
+                                  <span className="flex items-center">
+                                    <Clock className="w-3.5 h-3.5 mr-1" />
+                                    {getTimeAgo(job.createdAt || job.postedDate)}
+                                  </span>
+                                  <span className="flex items-center">
+                                    <Users className="w-3.5 h-3.5 mr-1" />
                                     {job.applicationsCount || 0} applicants
                                   </span>
-                                  <span className="flex items-center" data-testid={`job-posted-${index}`}>
-                                    <Calendar className="w-4 h-4 mr-1" />
-                                    Posted {new Date(job.createdAt || job.postedDate || new Date()).toLocaleDateString()}
-                                  </span>
                                 </div>
-                                {user?.userTypes?.includes('artist') ? (
-                                  <Button 
-                                    size="sm" 
-                                    className="bg-primary hover:bg-primary/90"
-                                    onClick={() => handleApplyClick(job)}
-                                    data-testid={`apply-button-${index}`}
-                                  >
-                                    Apply Now
+                                
+                                <div className="flex items-center gap-2">
+                                  <Button variant="ghost" size="sm" className="text-gray-500 hover:text-blue-600">
+                                    <BookmarkPlus className="w-4 h-4" />
                                   </Button>
-                                ) : isAuthenticated ? (
-                                  <Button 
-                                    size="sm" 
-                                    variant="outline"
-                                    disabled
-                                    data-testid={`artist-only-${index}`}
-                                  >
-                                    Artists Only
-                                  </Button>
-                                ) : (
-                                  <Button 
-                                    size="sm" 
-                                    className="bg-primary hover:bg-primary/90"
-                                    onClick={() => setLocation("/signin")}
-                                    data-testid={`signin-to-apply-${index}`}
-                                  >
-                                    Sign In to Apply
-                                  </Button>
-                                )}
+                                  {user?.userTypes?.includes('artist') ? (
+                                    <Button 
+                                      size="sm" 
+                                      className="bg-blue-600 hover:bg-blue-700"
+                                      onClick={() => handleApplyClick(job)}
+                                    >
+                                      Apply Now
+                                    </Button>
+                                  ) : isAuthenticated ? (
+                                    <Button size="sm" variant="outline" disabled>
+                                      Artists Only
+                                    </Button>
+                                  ) : (
+                                    <Button 
+                                      size="sm" 
+                                      className="bg-blue-600 hover:bg-blue-700"
+                                      onClick={() => setLocation("/signin")}
+                                    >
+                                      Sign In to Apply
+                                    </Button>
+                                  )}
+                                </div>
                               </div>
                             </div>
                           </div>
                         </CardContent>
                       </Card>
-                    ))}
-                  </div>
-                ) : (
-                  <Card className="text-center py-12">
-                    <CardContent>
-                      <Briefcase className="w-16 h-16 text-neutral-400 mx-auto mb-4" />
-                      <h3 className="text-lg font-medium text-neutral-800 mb-2">No jobs found</h3>
-                      <p className="text-neutral-600 mb-6">
-                        {searchQuery 
-                          ? `No jobs found matching "${searchQuery}". Try adjusting your search terms or clear the search to see all jobs.`
-                          : "There are currently no job postings available. Check back soon for new opportunities!"
-                        }
-                      </p>
-                      <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                        {searchQuery && (
-                          <Button
-                            variant="outline"
-                            onClick={() => setSearchQuery("")}
-                            data-testid="clear-search-no-results"
-                          >
-                            Clear Search
-                          </Button>
-                        )}
-                        {isAuthenticated && (
-                          <Link href="/post-job">
-                            <Button>Post the First Job</Button>
-                          </Link>
-                        )}
-                      </div>
-                    </CardContent>
-                  </Card>
-                )}
-              </div>
-            </TabsContent>
-
-            {/* Commissions Tab */}
-            <TabsContent value="commissions" className="space-y-6" data-testid="commission-listings">
-              <Card className="bg-gradient-to-r from-purple-50 to-pink-50 border-purple-200">
-                <CardContent className="p-4">
-                  <p className="text-sm text-purple-900">
-                    <strong>Browse Commission Requests:</strong> Find custom creative work opportunities posted by clients. Filter by category, search for specific projects, and apply to commissions that match your skills.
-                  </p>
-                </CardContent>
-              </Card>
-
-              {/* Search and Filters */}
-              <div className="mb-6">
-                <div className="flex flex-col md:flex-row gap-4">
-                  <div className="flex-1">
-                    <div className="relative">
-                      <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-neutral-400" />
-                      <Input
-                        placeholder="Search commissions..."
-                        value={commissionSearchTerm}
-                        onChange={(e) => setCommissionSearchTerm(e.target.value)}
-                        className="pl-10"
-                        data-testid="search-commissions"
-                      />
-                    </div>
-                  </div>
-                  
-                  <div className="flex gap-2">
-                    <Button
-                      variant={selectedCommissionCategory === "all" ? "default" : "outline"}
-                      size="sm"
-                      onClick={() => setSelectedCommissionCategory("all")}
-                      data-testid="filter-all-commissions"
-                    >
-                      All
-                    </Button>
-                    {commissionCategories.map((category) => {
-                      const IconComponent = category.icon;
-                      return (
-                        <Button
-                          key={category.value}
-                          variant={selectedCommissionCategory === category.value ? "default" : "outline"}
-                          size="sm"
-                          onClick={() => setSelectedCommissionCategory(category.value)}
-                          className="hidden md:flex items-center gap-2"
-                          data-testid={`filter-${category.value}`}
-                        >
-                          <IconComponent className="w-4 h-4" />
-                          {category.label}
-                        </Button>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-
-              {/* Commission Cards */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                {commissionsLoading ? (
-                  <div className="col-span-2 text-center py-12">
-                    <p className="text-neutral-600">Loading commissions...</p>
-                  </div>
-                ) : filteredCommissions.length === 0 ? (
-                  <div className="col-span-2 text-center py-12">
-                    <Card>
-                      <CardContent className="p-8">
-                        <PenTool className="w-16 h-16 text-neutral-400 mx-auto mb-4" />
-                        <h3 className="text-lg font-medium text-neutral-800 mb-2">No commissions found</h3>
-                        <p className="text-neutral-600">
-                          {commissionSearchTerm 
-                            ? `No commissions matching "${commissionSearchTerm}". Try adjusting your search.`
-                            : "No commission requests available at the moment. Check back soon!"
+                    ))
+                  ) : (
+                    <Card className="text-center py-16">
+                      <CardContent>
+                        <Briefcase className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                        <h3 className="text-xl font-semibold text-gray-800 mb-2">No jobs found</h3>
+                        <p className="text-gray-500 mb-6 max-w-md mx-auto">
+                          {hasActiveFilters 
+                            ? "Try adjusting your filters or search terms to find more opportunities."
+                            : "There are currently no job postings available. Check back soon!"
                           }
                         </p>
+                        {hasActiveFilters && (
+                          <Button variant="outline" onClick={clearAllFilters}>
+                            Clear all filters
+                          </Button>
+                        )}
                       </CardContent>
                     </Card>
-                  </div>
-                ) : filteredCommissions.map((commission: Commission) => (
-                  <Card key={commission.id} className="hover:shadow-lg transition-shadow" data-testid={`commission-card-${commission.id}`}>
-                    <CardHeader>
-                      <div className="flex items-start justify-between">
-                        <div className="flex items-center gap-2 mb-2">
-                          {getCategoryIcon(commission.category)}
-                          <Badge variant="secondary">{getCategoryLabel(commission.category)}</Badge>
-                          <Badge 
-                            variant={commission.status === 'open' ? 'default' : 'outline'}
-                          >
-                            {commission.status.replace('_', ' ')}
-                          </Badge>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Button variant="ghost" size="sm" data-testid="save-commission">
-                            <Heart className="w-4 h-4" />
-                          </Button>
-                          <Button variant="ghost" size="sm" data-testid="share-commission">
-                            <Share2 className="w-4 h-4" />
-                          </Button>
-                        </div>
-                      </div>
-                      <CardTitle className="text-xl">{commission.title}</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <p className="text-neutral-600 mb-4 line-clamp-3">
-                        {commission.description}
-                      </p>
-                      
-                      {commission.style && (
-                        <div className="mb-4">
-                          <h4 className="font-medium text-sm text-neutral-700 mb-1">Style Preference:</h4>
-                          <p className="text-sm text-neutral-600">{commission.style}</p>
-                        </div>
-                      )}
+                  )}
+                </div>
+              </div>
+            </div>
+          </TabsContent>
 
-                      <div className="grid grid-cols-2 gap-4 mb-4 text-sm">
-                        <div className="flex items-center gap-2">
-                          <DollarSign className="w-4 h-4 text-green-500" />
-                          <span className="font-medium">{commission.budget}</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Clock className="w-4 h-4 text-blue-500" />
-                          <span>{commission.timeline}</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <MessageSquare className="w-4 h-4 text-purple-500" />
-                          <span>0 applications</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <MapPin className="w-4 h-4 text-orange-500" />
-                          <span>Remote</span>
-                        </div>
-                      </div>
+          {/* Commissions Tab */}
+          <TabsContent value="commissions" className="space-y-6">
+            {/* Search */}
+            <div className="flex flex-col md:flex-row gap-4">
+              <div className="flex-1 relative">
+                <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+                <Input
+                  placeholder="Search commissions..."
+                  value={commissionSearchTerm}
+                  onChange={(e) => setCommissionSearchTerm(e.target.value)}
+                  className="pl-12 h-12"
+                />
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  variant={selectedCommissionCategory === "all" ? "default" : "outline"}
+                  onClick={() => setSelectedCommissionCategory("all")}
+                >
+                  All
+                </Button>
+                {commissionCategories.slice(0, 3).map((category) => {
+                  const IconComponent = category.icon;
+                  return (
+                    <Button
+                      key={category.value}
+                      variant={selectedCommissionCategory === category.value ? "default" : "outline"}
+                      onClick={() => setSelectedCommissionCategory(category.value)}
+                      className="hidden sm:flex items-center gap-2"
+                    >
+                      <IconComponent className="w-4 h-4" />
+                      {category.label.split(' ')[0]}
+                    </Button>
+                  );
+                })}
+              </div>
+            </div>
 
-                      <div className="flex items-center justify-between pt-4 border-t">
-                        <div>
-                          <p className="text-sm text-neutral-500">Posted by {commission.clientName}</p>
-                          <p className="text-xs text-neutral-400">{new Date(commission.createdAt || new Date()).toLocaleDateString()}</p>
-                        </div>
-                        <Button 
-                          variant="outline" 
-                          size="sm" 
-                          onClick={() => setSelectedCommission(commission)}
-                          data-testid="view-commission-details"
-                        >
-                          View Details
+            {/* Commission Cards */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              {commissionsLoading ? (
+                <div className="col-span-2 text-center py-12">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+                </div>
+              ) : filteredCommissions.length === 0 ? (
+                <Card className="col-span-2 text-center py-16">
+                  <CardContent>
+                    <PenTool className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                    <h3 className="text-xl font-semibold text-gray-800 mb-2">No commissions found</h3>
+                    <p className="text-gray-500">
+                      {commissionSearchTerm 
+                        ? "Try adjusting your search terms."
+                        : "No commission requests available at the moment."
+                      }
+                    </p>
+                  </CardContent>
+                </Card>
+              ) : filteredCommissions.map((commission: Commission) => (
+                <Card key={commission.id} className="hover:shadow-lg hover:border-purple-200 transition-all">
+                  <CardHeader className="pb-3">
+                    <div className="flex items-start justify-between">
+                      <div className="flex items-center gap-2">
+                        {getCategoryIcon(commission.category)}
+                        <Badge variant="secondary">{getCategoryLabel(commission.category)}</Badge>
+                        <Badge variant={commission.status === 'open' ? 'default' : 'outline'}>
+                          {commission.status}
+                        </Badge>
+                      </div>
+                      <div className="flex gap-1">
+                        <Button variant="ghost" size="sm">
+                          <Heart className="w-4 h-4" />
+                        </Button>
+                        <Button variant="ghost" size="sm">
+                          <Share2 className="w-4 h-4" />
                         </Button>
                       </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            </TabsContent>
-          </Tabs>
-        </div>
+                    </div>
+                    <CardTitle className="text-lg mt-2">{commission.title}</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-gray-600 text-sm mb-4 line-clamp-2">
+                      {commission.description}
+                    </p>
+                    
+                    <div className="grid grid-cols-2 gap-3 text-sm mb-4">
+                      <div className="flex items-center gap-2">
+                        <DollarSign className="w-4 h-4 text-emerald-500" />
+                        <span className="font-medium">{commission.budget}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Clock className="w-4 h-4 text-blue-500" />
+                        <span>{commission.timeline}</span>
+                      </div>
+                    </div>
 
-        {/* Call to Action for Non-authenticated Users */}
+                    <div className="flex items-center justify-between pt-3 border-t">
+                      <div className="text-sm text-gray-500">
+                        Posted by {commission.clientName}
+                      </div>
+                      <Button variant="outline" size="sm" onClick={() => setSelectedCommission(commission)}>
+                        View Details
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </TabsContent>
+        </Tabs>
+
+        {/* CTA for non-authenticated */}
         {!isAuthenticated && (
-          <Card className="mt-8 bg-gradient-to-r from-primary/5 to-secondary/5 border-0" data-testid="cta-section">
+          <Card className="mt-8 bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-100">
             <CardContent className="p-8 text-center">
-              <h3 className="text-2xl font-inter font-bold text-neutral-800 mb-4">
+              <h3 className="text-2xl font-bold text-gray-900 mb-3">
                 Ready to Find Your Next Creative Opportunity?
               </h3>
-              <p className="text-lg text-neutral-600 mb-6 max-w-2xl mx-auto">
-                Join thousands of creative professionals who have found their perfect job through ArtConnect.
-                Create your profile and start applying today!
+              <p className="text-gray-600 mb-6 max-w-xl mx-auto">
+                Join thousands of creative professionals. Create your profile and start applying today!
               </p>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Button size="lg" onClick={() => window.location.href = "/api/login"}>
-                  Get Started Today
+              <div className="flex flex-wrap gap-4 justify-center">
+                <Button size="lg" className="bg-blue-600 hover:bg-blue-700" onClick={() => setLocation("/signup")}>
+                  Get Started Free
                 </Button>
-                <Button size="lg" variant="outline" onClick={() => setLocation("#featured")}>
-                  Learn More
+                <Button size="lg" variant="outline" onClick={() => setLocation("/signin")}>
+                  Sign In
                 </Button>
               </div>
             </CardContent>
@@ -961,7 +981,7 @@ export default function Jobs() {
       <Dialog open={applyDialogOpen} onOpenChange={setApplyDialogOpen}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Apply for {selectedJob?.title}</DialogTitle>
+            <DialogTitle className="text-xl">Apply for {selectedJob?.title}</DialogTitle>
           </DialogHeader>
 
           <Form {...form}>
@@ -1003,17 +1023,13 @@ export default function Jobs() {
                 )}
               />
 
-              <div className="bg-slate-50 dark:bg-slate-900 p-4 rounded-md">
+              <div className="bg-gray-50 p-4 rounded-lg">
                 <h4 className="font-semibold mb-2">Job Details</h4>
-                <p className="text-sm text-slate-600 dark:text-slate-400">
-                  <strong>Company:</strong> {selectedJob?.company}
-                </p>
-                <p className="text-sm text-slate-600 dark:text-slate-400">
-                  <strong>Location:</strong> {selectedJob?.location || "Not specified"}
-                </p>
-                <p className="text-sm text-slate-600 dark:text-slate-400">
-                  <strong>Type:</strong> {selectedJob?.jobType}
-                </p>
+                <div className="grid grid-cols-2 gap-2 text-sm text-gray-600">
+                  <div><strong>Company:</strong> {selectedJob?.company}</div>
+                  <div><strong>Location:</strong> {selectedJob?.location || "Not specified"}</div>
+                  <div><strong>Type:</strong> {selectedJob?.jobType}</div>
+                </div>
               </div>
 
               <DialogFooter>
@@ -1031,7 +1047,7 @@ export default function Jobs() {
                 <Button
                   type="submit"
                   disabled={applyMutation.isPending}
-                  className="bg-emerald-600 hover:bg-emerald-700"
+                  className="bg-blue-600 hover:bg-blue-700"
                 >
                   {applyMutation.isPending ? "Submitting..." : "Submit Application"}
                 </Button>
