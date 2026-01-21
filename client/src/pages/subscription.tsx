@@ -15,6 +15,7 @@ interface TierSettings {
   price: string;
   publicArtworkLimit: number;
   totalArtworkLimit: number;
+  featuredArtworkLimit: number;
   features: string[];
   sortOrder: number;
 }
@@ -154,14 +155,17 @@ export default function Subscription() {
                       <p className="text-xs text-gray-500">{config.publicArtworkLimit === 0 ? '' : `piece${config.publicArtworkLimit > 1 ? 's' : ''}`}</p>
                     </div>
 
-                    <ul className="space-y-3">
-                      {config.features.map((feature, index) => (
-                        <li key={index} className="flex items-start">
-                          <Check className="w-5 h-5 text-emerald-500 mr-2 flex-shrink-0 mt-0.5" />
-                          <span className="text-sm text-gray-700">{feature}</span>
-                        </li>
-                      ))}
-                    </ul>
+                    <div className="text-center py-3 bg-white rounded-lg border-2 border-gray-200">
+                      <p className="text-sm text-gray-600 font-medium">Total Artwork</p>
+                      <p className="text-3xl font-bold text-gray-900">{config.totalArtworkLimit === 0 ? 'Unlimited' : config.totalArtworkLimit}</p>
+                      <p className="text-xs text-gray-500">{config.totalArtworkLimit === 0 ? '' : `piece${config.totalArtworkLimit > 1 ? 's' : ''}`}</p>
+                    </div>
+
+                    <div className="text-center py-3 bg-white rounded-lg border-2 border-gray-200">
+                      <p className="text-sm text-gray-600 font-medium">Featured Artwork</p>
+                      <p className="text-3xl font-bold text-gray-900">{config.featuredArtworkLimit === 0 ? 'Unlimited' : config.featuredArtworkLimit}</p>
+                      <p className="text-xs text-gray-500">{config.featuredArtworkLimit === 0 ? '' : `piece${config.featuredArtworkLimit > 1 ? 's' : ''}`}</p>
+                    </div>
                   </div>
 
                   {user ? (
