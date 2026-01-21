@@ -661,25 +661,6 @@ export default function AdminDashboard() {
                               <span className="font-semibold">{tier.featuredArtworkLimit || 0}</span>
                             </div>
                           </div>
-                          <div className="pt-2">
-                            <p className="text-xs text-gray-500 mb-2">Features:</p>
-                            <div className="flex flex-wrap gap-1">
-                              {tier.features.map((feature, idx) => (
-                                <Badge key={idx} variant="secondary" className="text-xs">
-                                  {feature}
-                                </Badge>
-                              ))}
-                            </div>
-                          </div>
-                          <Button 
-                            variant="outline" 
-                            size="sm" 
-                            className="w-full mt-4"
-                            onClick={() => handleEditTier(tier)}
-                          >
-                            <Edit className="w-4 h-4 mr-2" />
-                            Edit Settings
-                          </Button>
                         </CardContent>
                       </Card>
                     ))}
