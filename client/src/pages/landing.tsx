@@ -99,18 +99,6 @@ export default function Landing() {
   // Create the URL-friendly job slug
   const jobSlug = encodeURIComponent(currentJob);
 
-  // Generate floating particles - more visible and colorful
-  const particles = useMemo(() => {
-    const colors = ['#fff', '#a855f7', '#ec4899', '#facc15', '#22d3ee'];
-    return Array.from({ length: 40 }, (_, i) => ({
-      id: i,
-      left: Math.random() * 100,
-      delay: Math.random() * 8,
-      duration: 6 + Math.random() * 8,
-      size: 4 + Math.random() * 8,
-      color: colors[Math.floor(Math.random() * colors.length)],
-    }));
-  }, []);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 overflow-hidden" data-testid="landing-page">
@@ -121,26 +109,6 @@ export default function Landing() {
         <meta property="og:description" content="Learn about creative careers and find opportunities in the art industry." />
       </Helmet>
       
-      {/* Floating Particles Background */}
-      <div className="fixed inset-0 pointer-events-none z-10 overflow-hidden">
-        {particles.map((particle) => (
-          <div
-            key={particle.id}
-            className="absolute rounded-full animate-bounce"
-            style={{
-              left: `${particle.left}%`,
-              top: `${20 + Math.random() * 60}%`,
-              width: `${particle.size}px`,
-              height: `${particle.size}px`,
-              backgroundColor: particle.color,
-              animationDelay: `${particle.delay}s`,
-              animationDuration: `${1 + Math.random() * 2}s`,
-              boxShadow: `0 0 ${particle.size * 3}px ${particle.color}, 0 0 ${particle.size * 6}px ${particle.color}`,
-              opacity: 0.9,
-            }}
-          />
-        ))}
-      </div>
       
       <AIAssistant />
       <BackgroundMusic />
@@ -168,10 +136,21 @@ export default function Landing() {
           )}
           
           {/* Career Discovery Box - on top */}
-          <Card className="max-w-2xl mx-auto w-full bg-white/10 backdrop-blur-lg border-white/20 shadow-2xl p-8 md:p-12 text-center relative z-10 animate-fade-in-up">
+          <Card 
+            className="max-w-2xl mx-auto w-full bg-white/10 backdrop-blur-lg border-white/20 shadow-2xl p-8 md:p-12 text-center relative z-10"
+            style={{
+              animation: 'fadeInUp 0.8s ease-out forwards',
+            }}
+          >
           <div className="space-y-8">
             {/* Main Question */}
-            <div className="space-y-4 animate-fade-in-up-delay-1">
+            <div 
+              className="space-y-4"
+              style={{
+                opacity: 0,
+                animation: 'fadeInUp 0.6s ease-out 0.2s forwards',
+              }}
+            >
               <p className="text-white/70 text-lg md:text-xl font-medium">
                 What is a:
               </p>
@@ -180,7 +159,11 @@ export default function Landing() {
               <h1 className={`text-4xl md:text-6xl font-bold transition-all duration-300 ${isAnimating ? 'opacity-0 transform scale-95' : 'opacity-100 transform scale-100'}`}>
                 <Link 
                   href={`/jobs/${jobSlug}`}
-                  className="text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-pink-300 to-purple-300 via-yellow-300 animate-gradient-shift hover:from-yellow-200 hover:via-pink-200 hover:to-purple-200 transition-all cursor-pointer underline decoration-2 underline-offset-8 decoration-white/30 hover:decoration-white/60"
+                  className="text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-pink-300 to-purple-300 hover:from-yellow-200 hover:via-pink-200 hover:to-purple-200 transition-all cursor-pointer underline decoration-2 underline-offset-8 decoration-white/30 hover:decoration-white/60"
+                  style={{
+                    backgroundSize: '200% 200%',
+                    animation: 'gradientShift 3s ease infinite',
+                  }}
                   data-testid="job-title-link"
                 >
                   {currentJob}
@@ -189,11 +172,19 @@ export default function Landing() {
             </div>
 
             {/* Learn More Link with Glow Effect */}
-            <div className="animate-fade-in-up-delay-2">
+            <div 
+              style={{
+                opacity: 0,
+                animation: 'fadeInUp 0.6s ease-out 0.4s forwards',
+              }}
+            >
               <Link href={`/jobs/${jobSlug}`}>
                 <Button 
                   size="lg" 
-                  className="bg-purple-600 hover:bg-purple-500 text-white border border-purple-400/50 text-lg px-8 py-6 animate-glow"
+                  className="bg-purple-600 hover:bg-purple-500 text-white border border-purple-400/50 text-lg px-8 py-6"
+                  style={{
+                    animation: 'glow 2s ease-in-out infinite',
+                  }}
                   data-testid="learn-more-button"
                 >
                   <Sparkles className="mr-2 h-5 w-5" />
@@ -204,7 +195,13 @@ export default function Landing() {
             </div>
 
             {/* Shuffle Button */}
-            <div className="pt-4 animate-fade-in-up-delay-3">
+            <div 
+              className="pt-4"
+              style={{
+                opacity: 0,
+                animation: 'fadeInUp 0.6s ease-out 0.6s forwards',
+              }}
+            >
               <Button
                 variant="ghost"
                 onClick={pickRandomJob}
