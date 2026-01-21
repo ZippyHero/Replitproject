@@ -102,8 +102,27 @@ export default function Landing() {
 
       {/* Main Content */}
       <main className="flex flex-col items-center justify-center px-4 py-12">
-        {/* Career Discovery Box */}
-        <Card className="max-w-2xl w-full bg-white/10 backdrop-blur-lg border-white/20 shadow-2xl p-8 md:p-12 text-center mb-12">
+        {/* Career Discovery Box with Artwork Grid Background */}
+        <div className="relative w-full max-w-7xl mb-12">
+          {/* Muted Artwork Grid Background */}
+          {randomArtwork.length > 0 && (
+            <div className="absolute inset-0 opacity-20 pointer-events-none overflow-hidden rounded-xl">
+              <div className="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-1">
+                {randomArtwork.map((artwork) => (
+                  <div key={artwork.id} className="aspect-square">
+                    <img
+                      src={artwork.fileUrl}
+                      alt=""
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+          
+          {/* Career Discovery Box - on top */}
+          <Card className="max-w-2xl mx-auto w-full bg-white/10 backdrop-blur-lg border-white/20 shadow-2xl p-8 md:p-12 text-center relative z-10">
           <div className="space-y-8">
             {/* Main Question */}
             <div className="space-y-4">
@@ -188,6 +207,7 @@ export default function Landing() {
             </div>
           </div>
         </Card>
+        </div>
 
         {/* Enlarged Image Overlay */}
         {selectedArtwork && (
@@ -251,49 +271,6 @@ export default function Landing() {
                   Click anywhere to close
                 </p>
               </div>
-            </div>
-          </div>
-        )}
-
-        {/* Random Artwork Grid - Shows randomly selected public artwork as background */}
-        {randomArtwork.length > 0 && (
-          <div className="w-full max-w-7xl mb-12 px-4 relative" data-testid="random-artwork-section">
-            {/* Grid displayed first as background */}
-            <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2 mb-6">
-              {randomArtwork.map((artwork, index) => (
-                <div
-                  key={artwork.id}
-                  className="relative aspect-square rounded-lg overflow-hidden bg-white/5 border border-purple-500/30 shadow-lg group cursor-pointer hover:border-purple-400 transition-all duration-300 hover:scale-105"
-                  onClick={() => handleArtworkClick(artwork)}
-                  data-testid={`random-artwork-${index}`}
-                >
-                  <img
-                    src={artwork.fileUrl}
-                    alt={artwork.title || artwork.fileName}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-                  <div className="absolute bottom-0 left-0 right-0 p-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <p className="text-white font-semibold text-[10px] truncate">
-                      {artwork.title || 'Untitled'}
-                    </p>
-                    {artwork.artistName && (
-                      <p className="text-white/70 text-[9px] truncate">
-                        {artwork.artistName}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-            
-            {/* Title below the grid */}
-            <div className="flex items-center justify-center gap-3">
-              <div className="h-px flex-1 bg-gradient-to-r from-transparent to-purple-500/50" />
-              <h2 className="text-3xl md:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-300 to-pink-500 text-center">
-                Discover Art
-              </h2>
-              <div className="h-px flex-1 bg-gradient-to-l from-transparent to-purple-500/50" />
             </div>
           </div>
         )}
