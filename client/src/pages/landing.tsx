@@ -59,13 +59,12 @@ export default function Landing() {
   // Get random selection of public artwork for grid display with auto-shuffle
   const [randomArtwork, setRandomArtwork] = useState<GalleryFile[]>([]);
   
-  // Shuffle artwork function - use more images to fill the full height
+  // Shuffle artwork function - 3 rows x 8 columns = 24 images
   const shuffleArtwork = () => {
     if (!galleryData?.length) return;
     const images = galleryData.filter(file => file.fileType?.startsWith('image/'));
     const shuffled = [...images].sort(() => Math.random() - 0.5);
-    // Take up to 32 images to fill the full grid height
-    setRandomArtwork(shuffled.slice(0, 32));
+    setRandomArtwork(shuffled.slice(0, 24));
   };
 
   // Initial shuffle and auto-shuffle every 2 seconds
@@ -114,10 +113,10 @@ export default function Landing() {
       <main className="flex flex-col items-center justify-center px-4 py-12">
         {/* Career Discovery Box with Artwork Grid Background */}
         <div className="relative w-full max-w-7xl mb-12">
-          {/* Muted Artwork Grid Background - fills entire height */}
+          {/* Muted Artwork Grid Background - 3 rows */}
           {randomArtwork.length > 0 && (
             <div className="absolute inset-0 opacity-40 pointer-events-none overflow-hidden rounded-xl">
-              <div className="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-1 h-full">
+              <div className="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-8 grid-rows-3 gap-1 h-full">
                 {randomArtwork.map((artwork) => (
                   <div key={artwork.id} className="aspect-square">
                     <img
