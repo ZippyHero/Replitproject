@@ -1,27 +1,19 @@
 import { useState, useRef, useEffect } from "react";
-import { Volume2, VolumeX } from "lucide-react";
+import { Volume2, VolumeX, Music } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-interface BackgroundMusicProps {
-  autoPlay?: boolean;
-}
-
-export default function BackgroundMusic({ autoPlay = false }: BackgroundMusicProps) {
+export default function BackgroundMusic() {
   const [isPlaying, setIsPlaying] = useState(false);
-  const [isLoaded, setIsLoaded] = useState(false);
+  const [hasError, setHasError] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
-    audioRef.current = new Audio("https://cdn.pixabay.com/audio/2024/11/29/audio_a5f1e5cae7.mp3");
+    audioRef.current = new Audio("https://files.freemusicarchive.org/storage-freemusicarchive-org/music/ccCommunity/Chad_Crouch/Arps/Chad_Crouch_-_Shipping_Lanes.mp3");
     audioRef.current.loop = true;
-    audioRef.current.volume = 0.3;
+    audioRef.current.volume = 0.25;
     
-    audioRef.current.addEventListener('canplaythrough', () => {
-      setIsLoaded(true);
-    });
-
     audioRef.current.addEventListener('error', () => {
-      setIsLoaded(false);
+      setHasError(true);
     });
 
     return () => {
@@ -33,7 +25,7 @@ export default function BackgroundMusic({ autoPlay = false }: BackgroundMusicPro
   }, []);
 
   const toggleMusic = () => {
-    if (!audioRef.current) return;
+    if (!audioRef.current || hasError) return;
 
     if (isPlaying) {
       audioRef.current.pause();
@@ -42,25 +34,25 @@ export default function BackgroundMusic({ autoPlay = false }: BackgroundMusicPro
       audioRef.current.play().then(() => {
         setIsPlaying(true);
       }).catch(() => {
-        setIsPlaying(false);
+        setHasError(true);
       });
     }
   };
-
-  if (!isLoaded) return null;
 
   return (
     <Button
       variant="ghost"
       size="icon"
       onClick={toggleMusic}
-      className="fixed bottom-20 right-6 z-50 w-12 h-12 rounded-full bg-white/10 backdrop-blur-lg border border-white/20 hover:bg-white/20 text-white shadow-lg transition-all duration-300 hover:scale-110"
-      title={isPlaying ? "Mute background music" : "Play background music"}
+      className="fixed bottom-24 right-6 z-50 w-14 h-14 rounded-full bg-purple-600/80 backdrop-blur-lg border-2 border-purple-400/50 hover:bg-purple-500 text-white shadow-xl transition-all duration-300 hover:scale-110"
+      title={isPlaying ? "Pause music" : "Play ambient music"}
     >
-      {isPlaying ? (
-        <Volume2 className="h-5 w-5 animate-pulse" />
+      {hasError ? (
+        <Music className="h-6 w-6 opacity-40" />
+      ) : isPlaying ? (
+        <Volume2 className="h-6 w-6 animate-pulse" />
       ) : (
-        <VolumeX className="h-5 w-5 opacity-60" />
+        <VolumeX className="h-6 w-6" />
       )}
     </Button>
   );
