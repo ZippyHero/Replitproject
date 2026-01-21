@@ -255,18 +255,11 @@ export default function Landing() {
           </div>
         )}
 
-        {/* Random Artwork Grid - Shows randomly selected public artwork */}
+        {/* Random Artwork Grid - Shows randomly selected public artwork as background */}
         {randomArtwork.length > 0 && (
-          <div className="w-full max-w-7xl mb-12 px-4" data-testid="random-artwork-section">
-            <div className="flex items-center justify-center gap-3 mb-8">
-              <div className="h-px flex-1 bg-gradient-to-r from-transparent to-purple-500/50" />
-              <h2 className="text-3xl md:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-300 to-pink-500 text-center">
-                Discover Art
-              </h2>
-              <div className="h-px flex-1 bg-gradient-to-l from-transparent to-purple-500/50" />
-            </div>
-            
-            <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2">
+          <div className="w-full max-w-7xl mb-12 px-4 relative" data-testid="random-artwork-section">
+            {/* Grid displayed first as background */}
+            <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2 mb-6">
               {randomArtwork.map((artwork, index) => (
                 <div
                   key={artwork.id}
@@ -292,6 +285,15 @@ export default function Landing() {
                   </div>
                 </div>
               ))}
+            </div>
+            
+            {/* Title below the grid */}
+            <div className="flex items-center justify-center gap-3">
+              <div className="h-px flex-1 bg-gradient-to-r from-transparent to-purple-500/50" />
+              <h2 className="text-3xl md:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-300 to-pink-500 text-center">
+                Discover Art
+              </h2>
+              <div className="h-px flex-1 bg-gradient-to-l from-transparent to-purple-500/50" />
             </div>
           </div>
         )}
