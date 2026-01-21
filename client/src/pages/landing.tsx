@@ -106,7 +106,7 @@ export default function Landing() {
         <div className="relative w-full max-w-7xl mb-12">
           {/* Muted Artwork Grid Background */}
           {randomArtwork.length > 0 && (
-            <div className="absolute inset-0 opacity-20 pointer-events-none overflow-hidden rounded-xl">
+            <div className="absolute inset-0 opacity-40 pointer-events-none overflow-hidden rounded-xl">
               <div className="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-1">
                 {randomArtwork.map((artwork) => (
                   <div key={artwork.id} className="aspect-square">
