@@ -56,13 +56,22 @@ export default function Landing() {
     return featuredData.filter(file => file.fileType?.startsWith('image/'));
   }, [featuredData]);
 
-  // Get random selection of public artwork for grid display
-  const randomArtwork = useMemo(() => {
-    if (!galleryData?.length) return [];
+  // Get random selection of public artwork for grid display with auto-shuffle
+  const [randomArtwork, setRandomArtwork] = useState<GalleryFile[]>([]);
+  
+  // Shuffle artwork function
+  const shuffleArtwork = () => {
+    if (!galleryData?.length) return;
     const images = galleryData.filter(file => file.fileType?.startsWith('image/'));
-    // Shuffle and take up to 12 random items
     const shuffled = [...images].sort(() => Math.random() - 0.5);
-    return shuffled.slice(0, 12);
+    setRandomArtwork(shuffled.slice(0, 12));
+  };
+
+  // Initial shuffle and auto-shuffle every 2 seconds
+  useEffect(() => {
+    shuffleArtwork();
+    const interval = setInterval(shuffleArtwork, 2000);
+    return () => clearInterval(interval);
   }, [galleryData]);
 
   // Pick a random job on initial load
