@@ -26,7 +26,11 @@ import {
   Crown,
   Settings,
   DollarSign,
-  Save
+  Save,
+  Music,
+  Upload,
+  Volume2,
+  VolumeX
 } from "lucide-react";
 import Navigation from "@/components/navigation";
 import AIAssistant from "@/components/ai-assistant";
@@ -71,6 +75,16 @@ interface TierSettings {
   featuredArtworkLimit: number;
   features: string[];
   sortOrder: number;
+  updatedAt: string;
+}
+
+interface MusicSettings {
+  id: string;
+  settingKey: string;
+  fileUrl: string | null;
+  fileName: string | null;
+  mimeType: string | null;
+  isEnabled: boolean;
   updatedAt: string;
 }
 
@@ -193,6 +207,88 @@ export default function AdminDashboard() {
     setTierFeaturedLimit((tier.featuredArtworkLimit || 0).toString());
   };
 
+  // Music settings state and queries
+  const [musicFile, setMusicFile] = useState<File | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
+
+  const { data: musicSettings, isLoading: musicLoading, refetch: refetchMusic } = useQuery<MusicSettings | null>({
+    queryKey: ['/api/admin/music'],
+    enabled: isAuthenticated && isAdmin
+  });
+
+  const uploadMusicMutation = useMutation({
+    mutationFn: async (file: File) => {
+      const formData = new FormData();
+      formData.append('file', file);
+      const response = await fetch('/api/admin/music/upload', {
+        method: 'POST',
+        body: formData,
+        credentials: 'include'
+      });
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.message || 'Upload failed');
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({ title: "Music uploaded successfully" });
+      setMusicFile(null);
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/music'] });
+    },
+    onError: (error: Error) => {
+      toast({ 
+        title: "Failed to upload music", 
+        description: error.message,
+        variant: "destructive" 
+      });
+    }
+  });
+
+  const toggleMusicMutation = useMutation({
+    mutationFn: async (isEnabled: boolean) => {
+      return await apiRequest('PATCH', '/api/admin/music/toggle', { isEnabled });
+    },
+    onSuccess: () => {
+      toast({ title: "Music settings updated" });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/music'] });
+    },
+    onError: (error: Error) => {
+      toast({ 
+        title: "Failed to update music settings", 
+        description: error.message,
+        variant: "destructive" 
+      });
+    }
+  });
+
+  const deleteMusicMutation = useMutation({
+    mutationFn: async () => {
+      return await apiRequest('DELETE', '/api/admin/music', {});
+    },
+    onSuccess: () => {
+      toast({ title: "Music deleted successfully" });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/music'] });
+    },
+    onError: (error: Error) => {
+      toast({ 
+        title: "Failed to delete music", 
+        description: error.message,
+        variant: "destructive" 
+      });
+    }
+  });
+
+  const handleMusicUpload = async () => {
+    if (!musicFile) return;
+    setIsUploading(true);
+    try {
+      await uploadMusicMutation.mutateAsync(musicFile);
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
   const handleSaveTier = () => {
     if (!editingTier) return;
     updateTierMutation.mutate({
@@ -289,7 +385,7 @@ export default function AdminDashboard() {
         </div>
 
         <Tabs defaultValue="overview" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="overview" className="flex items-center gap-2" data-testid="tab-overview">
               <BarChart3 className="h-4 w-4" />
               Overview
@@ -301,6 +397,10 @@ export default function AdminDashboard() {
             <TabsTrigger value="tiers" className="flex items-center gap-2" data-testid="tab-tiers">
               <Settings className="h-4 w-4" />
               Tier Settings
+            </TabsTrigger>
+            <TabsTrigger value="music" className="flex items-center gap-2" data-testid="tab-music">
+              <Music className="h-4 w-4" />
+              Music
             </TabsTrigger>
             <TabsTrigger value="database" className="flex items-center gap-2" data-testid="tab-database">
               <Database className="h-4 w-4" />
@@ -584,6 +684,123 @@ export default function AdminDashboard() {
                       </Card>
                     ))}
                   </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Music Settings Tab */}
+          <TabsContent value="music" className="space-y-4">
+            <Card>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <CardTitle>Background Music</CardTitle>
+                    <CardDescription>Upload and manage background music for the website</CardDescription>
+                  </div>
+                  <Button onClick={() => refetchMusic()} variant="outline" size="sm">
+                    <RefreshCw className="w-4 h-4 mr-2" />
+                    Refresh
+                  </Button>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                {musicLoading ? (
+                  <div className="text-center py-8">Loading music settings...</div>
+                ) : (
+                  <>
+                    {/* Current Music Status */}
+                    {musicSettings?.fileUrl ? (
+                      <div className="bg-gray-50 rounded-lg p-4 space-y-4">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-3">
+                            <Music className="w-8 h-8 text-purple-600" />
+                            <div>
+                              <p className="font-medium">{musicSettings.fileName}</p>
+                              <p className="text-sm text-gray-500">
+                                Status: {musicSettings.isEnabled ? (
+                                  <span className="text-green-600">Enabled</span>
+                                ) : (
+                                  <span className="text-red-600">Disabled</span>
+                                )}
+                              </p>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => toggleMusicMutation.mutate(!musicSettings.isEnabled)}
+                              disabled={toggleMusicMutation.isPending}
+                            >
+                              {musicSettings.isEnabled ? (
+                                <>
+                                  <VolumeX className="w-4 h-4 mr-2" />
+                                  Disable
+                                </>
+                              ) : (
+                                <>
+                                  <Volume2 className="w-4 h-4 mr-2" />
+                                  Enable
+                                </>
+                              )}
+                            </Button>
+                            <Button
+                              variant="destructive"
+                              size="sm"
+                              onClick={() => deleteMusicMutation.mutate()}
+                              disabled={deleteMusicMutation.isPending}
+                            >
+                              <Trash2 className="w-4 h-4 mr-2" />
+                              Delete
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="text-center py-8 text-gray-500">
+                        <Music className="w-12 h-12 mx-auto mb-3 text-gray-300" />
+                        <p>No background music uploaded</p>
+                      </div>
+                    )}
+
+                    {/* Upload New Music */}
+                    <div className="border-t pt-6">
+                      <h4 className="font-medium mb-4">Upload New Music</h4>
+                      <div className="space-y-4">
+                        <div className="flex items-center gap-4">
+                          <input
+                            type="file"
+                            accept="audio/*"
+                            onChange={(e) => setMusicFile(e.target.files?.[0] || null)}
+                            className="flex-1 text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-purple-50 file:text-purple-700 hover:file:bg-purple-100"
+                          />
+                        </div>
+                        {musicFile && (
+                          <div className="flex items-center justify-between bg-purple-50 rounded-lg p-3">
+                            <div className="flex items-center gap-2">
+                              <Music className="w-5 h-5 text-purple-600" />
+                              <span className="text-sm font-medium">{musicFile.name}</span>
+                              <span className="text-xs text-gray-500">
+                                ({(musicFile.size / 1024 / 1024).toFixed(2)} MB)
+                              </span>
+                            </div>
+                            <Button
+                              onClick={handleMusicUpload}
+                              disabled={isUploading}
+                              className="bg-purple-600 hover:bg-purple-700"
+                            >
+                              <Upload className="w-4 h-4 mr-2" />
+                              {isUploading ? 'Uploading...' : 'Upload'}
+                            </Button>
+                          </div>
+                        )}
+                        <p className="text-xs text-gray-500">
+                          Supported formats: MP3, WAV, OGG, AAC. Max file size: 50MB
+                        </p>
+                      </div>
+                    </div>
+                  </>
                 )}
               </CardContent>
             </Card>
