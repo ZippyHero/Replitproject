@@ -3253,6 +3253,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const lowerMessage = message.toLowerCase();
 
+      // Check if this is a guidance/how-to question (should NOT trigger platform search)
+      const guidanceKeywords = ['how do i', 'how to', 'how can i', 'what is', 'what are', 'why', 'should i', 'tips', 'advice', 'help me understand', 'explain', 'guide'];
+      const isGuidanceQuestion = guidanceKeywords.some(keyword => lowerMessage.includes(keyword));
+
       // Check if this is a search query for platform content
       const searchKeywords = ['find', 'search', 'show me', 'looking for', 'where can i find', 'browse', 'list', 'discover', 'explore', 'view'];
       const contentKeywords = ['artist', 'job', 'portfolio', 'commission', 'designer', 'photographer', 'illustrator', 'musician', 'video', 'freelance', 'remote', 'work', 'project', 'opportunity', 'custom', 'logo', 'brand', 'graphic', 'ui', 'ux', 'web', 'digital'];
@@ -3260,7 +3264,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const hasSearchKeyword = searchKeywords.some(keyword => lowerMessage.includes(keyword));
       const hasContentKeyword = contentKeywords.some(keyword => lowerMessage.includes(keyword));
       
-      const isSearchQuery = hasSearchKeyword || hasContentKeyword;
+      // Only treat as search query if it has search keywords AND is not a guidance question
+      const isSearchQuery = (hasSearchKeyword || hasContentKeyword) && !isGuidanceQuestion;
       
       if (isSearchQuery) {
         try {
