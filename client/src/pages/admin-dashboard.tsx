@@ -78,6 +78,25 @@ interface TierSettings {
   updatedAt: string;
 }
 
+interface ModerationItem {
+  id: string;
+  contentType: string;
+  contentId: string;
+  reportedBy: string | null;
+  status: string;
+  violationType: string | null;
+  aiConfidence: string | null;
+  moderatorNotes: string | null;
+  createdAt: string;
+  resolvedAt: string | null;
+  contentDetails?: {
+    title: string;
+    fileUrl: string;
+    fileType: string;
+    portfolioId: string;
+  } | null;
+}
+
 interface MusicSettings {
   id: string;
   settingKey: string;
@@ -279,6 +298,36 @@ export default function AdminDashboard() {
     }
   });
 
+  // Moderation Queue
+  const { data: moderationQueue = [], isLoading: moderationLoading, refetch: refetchModeration } = useQuery<ModerationItem[]>({
+    queryKey: ['/api/admin/moderation-queue'],
+    enabled: isAuthenticated && isAdmin
+  });
+
+  const { data: moderationCount } = useQuery<{ count: number }>({
+    queryKey: ['/api/admin/moderation-queue/count'],
+    enabled: isAuthenticated && isAdmin,
+    refetchInterval: 30000 // Refresh every 30 seconds
+  });
+
+  const moderationActionMutation = useMutation({
+    mutationFn: async ({ itemId, action, notes }: { itemId: string; action: string; notes?: string }) => {
+      return await apiRequest('PATCH', `/api/admin/moderation/${itemId}`, { action, notes });
+    },
+    onSuccess: (_, variables) => {
+      toast({ title: `Content ${variables.action}d successfully` });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/moderation-queue'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/moderation-queue/count'] });
+    },
+    onError: (error: Error) => {
+      toast({ 
+        title: "Failed to update moderation status", 
+        description: error.message,
+        variant: "destructive" 
+      });
+    }
+  });
+
   const handleMusicUpload = async () => {
     if (!musicFile) return;
     setIsUploading(true);
@@ -385,10 +434,19 @@ export default function AdminDashboard() {
         </div>
 
         <Tabs defaultValue="overview" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-5">
+          <TabsList className="grid w-full grid-cols-6">
             <TabsTrigger value="overview" className="flex items-center gap-2" data-testid="tab-overview">
               <BarChart3 className="h-4 w-4" />
               Overview
+            </TabsTrigger>
+            <TabsTrigger value="moderation" className="flex items-center gap-2 relative" data-testid="tab-moderation">
+              <Shield className="h-4 w-4" />
+              Moderation
+              {(moderationCount?.count ?? 0) > 0 && (
+                <Badge variant="destructive" className="ml-1 h-5 min-w-5 flex items-center justify-center text-xs">
+                  {moderationCount?.count}
+                </Badge>
+              )}
             </TabsTrigger>
             <TabsTrigger value="users" className="flex items-center gap-2" data-testid="tab-users">
               <Users className="h-4 w-4" />
@@ -396,7 +454,7 @@ export default function AdminDashboard() {
             </TabsTrigger>
             <TabsTrigger value="tiers" className="flex items-center gap-2" data-testid="tab-tiers">
               <Settings className="h-4 w-4" />
-              Tier Settings
+              Tiers
             </TabsTrigger>
             <TabsTrigger value="music" className="flex items-center gap-2" data-testid="tab-music">
               <Music className="h-4 w-4" />
@@ -496,6 +554,124 @@ export default function AdminDashboard() {
                 </CardContent>
               </Card>
             </div>
+          </TabsContent>
+
+          {/* Moderation Queue Tab */}
+          <TabsContent value="moderation" className="space-y-4">
+            <Card>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <CardTitle className="flex items-center gap-2">
+                      <Shield className="h-5 w-5" />
+                      Content Moderation Queue
+                    </CardTitle>
+                    <CardDescription>Review flagged content before it becomes public</CardDescription>
+                  </div>
+                  <Button onClick={() => refetchModeration()} variant="outline" size="sm">
+                    <RefreshCw className="w-4 h-4 mr-2" />
+                    Refresh
+                  </Button>
+                </div>
+              </CardHeader>
+              <CardContent>
+                {moderationLoading ? (
+                  <div className="text-center py-8">Loading moderation queue...</div>
+                ) : moderationQueue.filter(item => item.status === 'pending').length === 0 ? (
+                  <div className="text-center py-8 text-gray-500">
+                    <CheckCircle className="w-12 h-12 mx-auto mb-4 text-green-500" />
+                    <p className="text-lg font-medium">All Clear!</p>
+                    <p className="text-sm">No content pending review</p>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {moderationQueue.filter(item => item.status === 'pending').map((item) => (
+                      <Card key={item.id} className="border-2 border-yellow-200 bg-yellow-50/50">
+                        <CardContent className="p-4">
+                          <div className="flex items-start gap-4">
+                            {/* Content Preview */}
+                            <div className="flex-shrink-0">
+                              {item.contentDetails?.fileType?.startsWith('image/') && item.contentDetails.fileUrl ? (
+                                <img 
+                                  src={`/api/files/portfolio/${item.contentId}`}
+                                  alt="Flagged content"
+                                  className="w-24 h-24 object-cover rounded-lg border"
+                                />
+                              ) : (
+                                <div className="w-24 h-24 bg-gray-200 rounded-lg flex items-center justify-center">
+                                  <Image className="w-8 h-8 text-gray-400" />
+                                </div>
+                              )}
+                            </div>
+                            
+                            {/* Content Info */}
+                            <div className="flex-1">
+                              <div className="flex items-center gap-2 mb-2">
+                                <h4 className="font-semibold">{item.contentDetails?.title || 'Unknown Content'}</h4>
+                                <Badge variant="outline" className="text-xs">
+                                  {item.contentType.replace('_', ' ')}
+                                </Badge>
+                              </div>
+                              
+                              <div className="space-y-1 text-sm text-gray-600">
+                                <p><span className="font-medium">Violation Type:</span> {item.violationType || 'Not specified'}</p>
+                                <p><span className="font-medium">AI Confidence:</span> {item.aiConfidence ? `${(parseFloat(item.aiConfidence) * 100).toFixed(0)}%` : 'N/A'}</p>
+                                <p><span className="font-medium">Submitted:</span> {new Date(item.createdAt).toLocaleString()}</p>
+                              </div>
+                            </div>
+                            
+                            {/* Actions */}
+                            <div className="flex flex-col gap-2">
+                              <Button
+                                size="sm"
+                                variant="default"
+                                className="bg-green-600 hover:bg-green-700"
+                                onClick={() => moderationActionMutation.mutate({ itemId: item.id, action: 'approve' })}
+                                disabled={moderationActionMutation.isPending}
+                              >
+                                <CheckCircle className="w-4 h-4 mr-1" />
+                                Approve
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="destructive"
+                                onClick={() => moderationActionMutation.mutate({ itemId: item.id, action: 'reject' })}
+                                disabled={moderationActionMutation.isPending}
+                              >
+                                <XCircle className="w-4 h-4 mr-1" />
+                                Reject & Delete
+                              </Button>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                )}
+                
+                {/* Resolved Items Section */}
+                {moderationQueue.filter(item => item.status !== 'pending').length > 0 && (
+                  <div className="mt-8">
+                    <h4 className="font-medium text-gray-700 mb-3">Recently Resolved</h4>
+                    <div className="space-y-2">
+                      {moderationQueue.filter(item => item.status !== 'pending').slice(0, 5).map((item) => (
+                        <div key={item.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                          <div className="flex items-center gap-3">
+                            <Badge variant={item.status === 'approved' ? 'default' : 'destructive'}>
+                              {item.status}
+                            </Badge>
+                            <span className="text-sm">{item.contentDetails?.title || item.contentId}</span>
+                          </div>
+                          <span className="text-xs text-gray-500">
+                            {item.resolvedAt ? new Date(item.resolvedAt).toLocaleString() : 'N/A'}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
           </TabsContent>
 
           {/* User Management Tab */}

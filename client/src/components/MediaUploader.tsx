@@ -45,6 +45,7 @@ export function MediaUploader({ portfolioId, onClose, onUploadComplete }: MediaU
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<{ [key: string]: number }>({});
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [moderationWarning, setModerationWarning] = useState<string | null>(null);
 
   const uploadMutation = useMutation({
     mutationFn: async (fileData: FileWithMetadata) => {
@@ -150,18 +151,30 @@ export function MediaUploader({ portfolioId, onClose, onUploadComplete }: MediaU
 
     setIsUploading(true);
     setUploadError(null);
+    setModerationWarning(null);
+    
+    let hasModerationWarning = false;
     
     try {
       for (let i = 0; i < files.length; i++) {
         const fileData = files[i];
         setUploadProgress(prev => ({ ...prev, [i]: 0 }));
         
-        await uploadMutation.mutateAsync(fileData);
+        const result = await uploadMutation.mutateAsync(fileData);
+        
+        // Check if file was flagged for moderation
+        if (result.pendingModeration || result.moderationStatus === 'pending') {
+          hasModerationWarning = true;
+          setModerationWarning(result.warning || "Some uploads have been flagged for review and will remain private until approved.");
+        }
         
         setUploadProgress(prev => ({ ...prev, [i]: 100 }));
       }
       
-      onUploadComplete();
+      // Show moderation warning but still complete upload
+      if (!hasModerationWarning) {
+        onUploadComplete();
+      }
     } catch (error: any) {
       const errorMessage = error?.message || "Upload failed. Please try again.";
       setUploadError(errorMessage);
@@ -214,6 +227,29 @@ export function MediaUploader({ portfolioId, onClose, onUploadComplete }: MediaU
                 onClick={() => setUploadError(null)}
               >
                 <X className="w-4 h-4" />
+              </Button>
+            </div>
+          )}
+
+          {/* Moderation Warning */}
+          {moderationWarning && (
+            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 flex items-start space-x-3">
+              <AlertCircle className="w-5 h-5 text-yellow-600 flex-shrink-0 mt-0.5" />
+              <div className="flex-1">
+                <h4 className="font-semibold text-yellow-800">Content Under Review</h4>
+                <p className="text-yellow-700 text-sm">{moderationWarning}</p>
+                <p className="text-yellow-600 text-xs mt-1">Your file has been saved but will remain private until reviewed by a moderator.</p>
+              </div>
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="text-yellow-600 hover:text-yellow-800"
+                onClick={() => {
+                  setModerationWarning(null);
+                  onUploadComplete();
+                }}
+              >
+                OK
               </Button>
             </div>
           )}
