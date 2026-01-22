@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -29,7 +29,8 @@ import {
   Check,
   PenTool,
   Layers,
-  X
+  X,
+  Pause
 } from "lucide-react";
 
 interface ArtistProfile {
@@ -131,6 +132,33 @@ export default function PublicGallery() {
   const [artistSearch, setArtistSearch] = useState("");
   const [selectedArtistSpecialty, setSelectedArtistSpecialty] = useState("all");
   const [artistSortBy, setArtistSortBy] = useState("recent");
+
+  // Audio playback state
+  const [playingAudioId, setPlayingAudioId] = useState<string | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  const toggleAudio = (itemId: string) => {
+    if (playingAudioId === itemId && audioRef.current) {
+      // Stop playing
+      audioRef.current.pause();
+      audioRef.current = null;
+      setPlayingAudioId(null);
+    } else {
+      // Stop any currently playing audio
+      if (audioRef.current) {
+        audioRef.current.pause();
+      }
+      // Play new audio
+      const audio = new Audio(`/api/files/media/${itemId}/audio`);
+      audio.onended = () => {
+        setPlayingAudioId(null);
+        audioRef.current = null;
+      };
+      audio.play();
+      audioRef.current = audio;
+      setPlayingAudioId(itemId);
+    }
+  };
 
   // Fetch public media files for Gallery tab
   const { data: publicFiles = [], isLoading: galleryLoading } = useQuery<PublicMediaFile[]>({
@@ -447,16 +475,23 @@ export default function PublicGallery() {
                           {/* Audio Clip Button */}
                           {item.audioClipUrl && (
                             <button 
-                              className="p-1.5 rounded-full bg-purple-500/80 hover:bg-purple-600/90 transition-colors"
+                              className={`p-1.5 rounded-full transition-colors ${
+                                playingAudioId === item.id 
+                                  ? 'bg-red-500/90 hover:bg-red-600' 
+                                  : 'bg-purple-500/80 hover:bg-purple-600/90'
+                              }`}
                               onClick={(e) => {
                                 e.stopPropagation();
-                                const audio = new Audio(`/api/files/media/${item.id}/audio`);
-                                audio.play();
+                                toggleAudio(item.id);
                               }}
-                              title="Play music clip"
+                              title={playingAudioId === item.id ? "Stop music" : "Play music clip"}
                               data-testid={`button-play-audio-${item.id}`}
                             >
-                              <Music className="w-3.5 h-3.5 text-white" />
+                              {playingAudioId === item.id ? (
+                                <Pause className="w-3.5 h-3.5 text-white" />
+                              ) : (
+                                <Music className="w-3.5 h-3.5 text-white" />
+                              )}
                             </button>
                           )}
                           {/* Video Trailer Button */}
