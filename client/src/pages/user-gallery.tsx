@@ -781,14 +781,12 @@ function EditMetadataModal({ file, onSuccess }: { file: MediaFile; onSuccess: ()
                 )}
               />
 
-              {renderCategorySpecificFields()}
-
-              {/* Companion Media Section - only for image files */}
+              {/* Companion Media Section - only for image files - shown BEFORE category fields */}
               {isImageFile && (
-                <div className="border-t pt-4 mt-4">
-                  <h4 className="font-medium mb-3 flex items-center gap-2">
-                    <Music className="w-4 h-4" />
-                    Companion Media
+                <div className="border rounded-lg p-4 bg-gradient-to-r from-emerald-50 to-purple-50 dark:from-emerald-950/30 dark:to-purple-950/30">
+                  <h4 className="font-semibold text-lg mb-2 flex items-center gap-2">
+                    <Music className="w-5 h-5 text-emerald-600" />
+                    Add Audio/Video to Artwork
                   </h4>
                   <p className="text-sm text-muted-foreground mb-3">
                     Add audio clips or video trailers to enhance your artwork presentation
@@ -895,6 +893,8 @@ function EditMetadataModal({ file, onSuccess }: { file: MediaFile; onSuccess: ()
                   </div>
                 </div>
               )}
+
+              {renderCategorySpecificFields()}
 
               <div className="flex justify-end gap-2">
                 <Button 
