@@ -291,9 +291,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const audioUrl = portfolioFile.audioClipUrl;
       
       if (audioUrl.startsWith('/objects/')) {
+        // Extract the object name from the path (remove /objects/ prefix)
+        const objectName = audioUrl.replace('/objects/', '');
         const storageService = new ObjectStorageService();
-        const objectFile = await storageService.getObjectEntityFile(audioUrl);
-        // Use downloadObject to properly stream the file
+        const privateDir = storageService.getPrivateObjectDir();
+        const { bucketName } = parseObjectPath(privateDir);
+        const bucket = objectStorageClient.bucket(bucketName);
+        const objectFile = bucket.file(objectName);
+        
+        // Check if file exists
+        const [exists] = await objectFile.exists();
+        if (!exists) {
+          return res.status(404).json({ message: "Audio file not found in storage" });
+        }
+        
+        // Stream the file
         await storageService.downloadObject(objectFile, res);
       } else {
         res.redirect(audioUrl);
@@ -335,9 +347,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const videoUrl = portfolioFile.videoTrailerUrl;
       
       if (videoUrl.startsWith('/objects/')) {
+        // Extract the object name from the path (remove /objects/ prefix)
+        const objectName = videoUrl.replace('/objects/', '');
         const storageService = new ObjectStorageService();
-        const objectFile = await storageService.getObjectEntityFile(videoUrl);
-        // Use downloadObject to properly stream the file
+        const privateDir = storageService.getPrivateObjectDir();
+        const { bucketName } = parseObjectPath(privateDir);
+        const bucket = objectStorageClient.bucket(bucketName);
+        const objectFile = bucket.file(objectName);
+        
+        // Check if file exists
+        const [exists] = await objectFile.exists();
+        if (!exists) {
+          return res.status(404).json({ message: "Video file not found in storage" });
+        }
+        
+        // Stream the file
         await storageService.downloadObject(objectFile, res);
       } else {
         res.redirect(videoUrl);
