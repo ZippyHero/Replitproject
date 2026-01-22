@@ -75,6 +75,11 @@ import {
   type TierSettings,
   type InsertTierSettings,
 } from "@shared/schema";
+import {
+  moderationQueue,
+  type ModerationQueueItem,
+  type InsertModerationQueueItem,
+} from "@shared/adminSchema";
 import { db } from "./db";
 import { eq, desc, and, or, ilike, sql } from "drizzle-orm";
 
@@ -1730,6 +1735,48 @@ export class DatabaseStorage implements IStorage {
   async createTierSetting(setting: InsertTierSettings): Promise<TierSettings> {
     const [created] = await db.insert(tierSettings).values(setting).returning();
     return created;
+  }
+
+  // Moderation Queue operations
+  async getModerationQueue(status?: string): Promise<ModerationQueueItem[]> {
+    if (status) {
+      return db.select().from(moderationQueue)
+        .where(eq(moderationQueue.status, status))
+        .orderBy(desc(moderationQueue.createdAt));
+    }
+    return db.select().from(moderationQueue).orderBy(desc(moderationQueue.createdAt));
+  }
+
+  async getModerationQueueItem(id: string): Promise<ModerationQueueItem | undefined> {
+    const [item] = await db.select().from(moderationQueue).where(eq(moderationQueue.id, id));
+    return item;
+  }
+
+  async addToModerationQueue(item: InsertModerationQueueItem): Promise<ModerationQueueItem> {
+    const [created] = await db.insert(moderationQueue).values(item).returning();
+    return created;
+  }
+
+  async updateModerationQueueItem(id: string, updates: Partial<ModerationQueueItem>): Promise<ModerationQueueItem | undefined> {
+    const [updated] = await db.update(moderationQueue)
+      .set(updates)
+      .where(eq(moderationQueue.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deleteModerationQueueItem(id: string): Promise<ModerationQueueItem | undefined> {
+    const [deleted] = await db.delete(moderationQueue)
+      .where(eq(moderationQueue.id, id))
+      .returning();
+    return deleted;
+  }
+
+  async getModerationQueueCount(status?: string): Promise<number> {
+    const result = status 
+      ? await db.select({ count: sql<number>`count(*)` }).from(moderationQueue).where(eq(moderationQueue.status, status))
+      : await db.select({ count: sql<number>`count(*)` }).from(moderationQueue);
+    return Number(result[0]?.count || 0);
   }
 }
 

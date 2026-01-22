@@ -799,7 +799,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Get file metadata from form data
       const { title, description, category, isPublic } = req.body;
-      const isPublicBool = isPublic === 'true' || isPublic === true;
+      let isPublicBool = isPublic === 'true' || isPublic === true;
       
       // Check if user has artist role
       const sessionUser = (req.session as any)?.user;
@@ -853,22 +853,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
       
-      // Content moderation check for images
+      // Content moderation check for images - flag for review instead of blocking
+      let isFlaggedForModeration = false;
+      let moderationDetails: { violationType: string | null; confidence: number; reason: string } | null = null;
+      
       if (uploadedFile.mimetype.startsWith('image/') && contentModerationService.isAvailable()) {
         try {
           const base64Image = uploadedFile.buffer.toString('base64');
           const moderationResult = await contentModerationService.scanImageContent(base64Image, uploadedFile.originalname);
           
           if (moderationResult.isViolation) {
-            console.log('[Upload] Content moderation flagged image:', moderationResult.reason);
-            return res.status(400).json({
-              error: "Content policy violation",
-              message: moderationResult.reason || "This image contains content that violates our community guidelines.",
+            console.log('[Upload] Content moderation flagged image for review:', moderationResult.reason);
+            isFlaggedForModeration = true;
+            moderationDetails = {
               violationType: moderationResult.violationType,
-              action: moderationResult.action
-            });
+              confidence: moderationResult.confidence,
+              reason: moderationResult.reason
+            };
+            // Force file to be private when flagged
+            isPublicBool = false;
+          } else {
+            console.log('[Upload] Content moderation passed');
           }
-          console.log('[Upload] Content moderation passed');
         } catch (moderationError) {
           console.error('[Upload] Content moderation error:', moderationError);
           // Continue with upload if moderation fails - don't block uploads due to API errors
@@ -963,13 +969,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
         videoTrailerUrl: videoTrailerPath
       });
       
+      // Add to moderation queue if flagged
+      if (isFlaggedForModeration && moderationDetails) {
+        console.log('[Upload] Adding file to moderation queue');
+        await storage.addToModerationQueue({
+          contentType: 'portfolio_file',
+          contentId: file.id,
+          reportedBy: null, // AI detection
+          status: 'pending',
+          violationType: moderationDetails.violationType,
+          aiConfidence: String(moderationDetails.confidence)
+        });
+      }
+      
       // Return the file with secure URL for API consumers
       const fileWithSecureUrl = {
         ...file,
-        fileUrl: `/api/files/portfolio/${file.id}`
+        fileUrl: `/api/files/portfolio/${file.id}`,
+        pendingModeration: isFlaggedForModeration
       };
       
-      res.json(fileWithSecureUrl);
+      // Include moderation warning in response if flagged
+      if (isFlaggedForModeration) {
+        res.json({
+          ...fileWithSecureUrl,
+          warning: "Your upload has been flagged for review. It will remain private until approved by a moderator.",
+          moderationStatus: "pending"
+        });
+      } else {
+        res.json(fileWithSecureUrl);
+      }
     } catch (error) {
       console.error("Error uploading portfolio file:", error);
       res.status(500).json({ message: "Failed to upload portfolio file" });
@@ -4041,22 +4070,42 @@ Could you ask me something more specific about any of these creative career area
   // Admin routes - protected by authentication and admin role check
   app.get('/api/admin/moderation-queue', isAuthenticated, isAdminOrModerator, async (req, res) => {
     try {
-      const sampleQueue = [
-        {
-          id: '1',
-          contentType: 'job_posting',
-          contentId: 'job_123',
-          reportedBy: null,
-          status: 'pending',
-          violationType: 'inappropriate_content',
-          aiConfidence: '0.85',
-          createdAt: new Date().toISOString()
+      const status = req.query.status as string | undefined;
+      const queue = await storage.getModerationQueue(status);
+      
+      // Enrich queue items with content details
+      const enrichedQueue = await Promise.all(queue.map(async (item) => {
+        let contentDetails = null;
+        
+        if (item.contentType === 'portfolio_file') {
+          const file = await storage.getPortfolioFile(item.contentId);
+          if (file) {
+            contentDetails = {
+              title: file.title,
+              fileUrl: file.fileUrl,
+              fileType: file.fileType,
+              portfolioId: file.portfolioId
+            };
+          }
         }
-      ];
-      res.json(sampleQueue);
+        
+        return { ...item, contentDetails };
+      }));
+      
+      res.json(enrichedQueue);
     } catch (error) {
       console.error('Error fetching moderation queue:', error);
       res.status(500).json({ error: 'Failed to fetch moderation queue' });
+    }
+  });
+
+  app.get('/api/admin/moderation-queue/count', isAuthenticated, isAdminOrModerator, async (req, res) => {
+    try {
+      const pendingCount = await storage.getModerationQueueCount('pending');
+      res.json({ count: pendingCount });
+    } catch (error) {
+      console.error('Error fetching moderation count:', error);
+      res.status(500).json({ error: 'Failed to fetch moderation count' });
     }
   });
 
@@ -4112,8 +4161,41 @@ Could you ask me something more specific about any of these creative career area
   app.patch('/api/admin/moderation/:itemId', isAuthenticated, isAdminOrModerator, async (req, res) => {
     try {
       const { itemId } = req.params;
-      const { action, notes } = req.body;
+      const { action, notes } = req.body; // action: 'approve' | 'reject' | 'remove'
+      const user = (req.user as any) || (req.session as any)?.user;
       
+      const queueItem = await storage.getModerationQueueItem(itemId);
+      if (!queueItem) {
+        return res.status(404).json({ error: 'Moderation item not found' });
+      }
+
+      let newStatus = 'pending';
+      if (action === 'approve') {
+        newStatus = 'approved';
+        // If it's a portfolio file, make it visible again
+        if (queueItem.contentType === 'portfolio_file') {
+          const file = await storage.getPortfolioFile(queueItem.contentId);
+          if (file) {
+            await storage.updatePortfolioFile(queueItem.contentId, file.portfolioId, { isPublic: true });
+          }
+        }
+      } else if (action === 'reject' || action === 'remove') {
+        newStatus = 'rejected';
+        // If it's a portfolio file, delete it
+        if (queueItem.contentType === 'portfolio_file') {
+          const file = await storage.getPortfolioFile(queueItem.contentId);
+          if (file) {
+            await storage.deletePortfolioFile(queueItem.contentId, file.portfolioId);
+          }
+        }
+      }
+
+      await storage.updateModerationQueueItem(itemId, {
+        status: newStatus,
+        moderatorId: user.id,
+        moderatorNotes: notes,
+        resolvedAt: new Date()
+      });
 
       res.json({ success: true, message: `Content ${action}d successfully` });
     } catch (error) {
