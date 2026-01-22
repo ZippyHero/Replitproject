@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
+import { useLocation } from "wouter";
 
 interface Message {
   id: string;
@@ -38,6 +39,66 @@ export default function AiAssistant({ context, initialMessage }: AiAssistantProp
   const [inputMessage, setInputMessage] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const [location] = useLocation();
+
+  const pageContext = useMemo(() => {
+    if (location.startsWith('/portfolio') || location.startsWith('/gallery')) {
+      return {
+        title: "Gallery Assistant",
+        greeting: "Hi! I'm your Gallery Assistant",
+        description: "I can help you discover artwork, learn about artists, and find the perfect piece for your collection.",
+        questions: [
+          "What art styles are trending right now?",
+          "How do I commission a custom piece?",
+          "What should I look for when buying art?"
+        ]
+      };
+    } else if (location.startsWith('/opportunities') || location.startsWith('/career-hub')) {
+      return {
+        title: "Jobs Assistant",
+        greeting: "Hi! I'm your Jobs Assistant",
+        description: "I can help you find creative job opportunities, post positions, or guide you through the application process.",
+        questions: [
+          "What creative jobs are in demand?",
+          "How do I post a job listing?",
+          "Tips for applying to creative roles?"
+        ]
+      };
+    } else if (location.startsWith('/learn')) {
+      return {
+        title: "Learning Assistant",
+        greeting: "Hi! I'm your Learning Assistant",
+        description: "I can help you explore creative careers, understand industry paths, and develop your skills.",
+        questions: [
+          "What skills do I need to become an illustrator?",
+          "How much do graphic designers earn?",
+          "What's the best path into game art?"
+        ]
+      };
+    } else if (location.startsWith('/forum')) {
+      return {
+        title: "Community Assistant",
+        greeting: "Hi! I'm your Community Assistant",
+        description: "I can help you navigate the forum, find discussions, and connect with other creatives.",
+        questions: [
+          "How do I start a new discussion?",
+          "What topics are popular right now?",
+          "How can I share my work?"
+        ]
+      };
+    } else {
+      return {
+        title: "ArtConnect Assistant",
+        greeting: "Hi! I'm your ArtConnect Assistant",
+        description: "I can help you explore creative careers, discover artwork, find jobs, or navigate the platform.",
+        questions: [
+          "What can I do on ArtConnect?",
+          "How do I find creative jobs?",
+          "How do I buy or sell artwork?"
+        ]
+      };
+    }
+  }, [location]);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -127,7 +188,7 @@ export default function AiAssistant({ context, initialMessage }: AiAssistantProp
         data-testid="ai-assistant-trigger"
       >
         <MessageCircle className="w-6 h-6" aria-hidden="true" />
-        <span className="sr-only">Open AI Career Assistant</span>
+        <span className="sr-only">Open {pageContext.title}</span>
       </Button>
     );
   }
@@ -143,7 +204,7 @@ export default function AiAssistant({ context, initialMessage }: AiAssistantProp
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-2">
             <Bot className="w-5 h-5" aria-hidden="true" />
-            <CardTitle className="text-lg">Career Assistant</CardTitle>
+            <CardTitle className="text-lg">{pageContext.title}</CardTitle>
           </div>
           <div className="flex items-center space-x-2">
             <Button
@@ -175,13 +236,13 @@ export default function AiAssistant({ context, initialMessage }: AiAssistantProp
             {messages.length === 0 && (
               <div className="text-center py-8">
                 <Bot className="w-12 h-12 text-purple-500 mx-auto mb-4" />
-                <h3 className="font-semibold text-lg mb-2">Hi! I'm your Career Assistant</h3>
+                <h3 className="font-semibold text-lg mb-2">{pageContext.greeting}</h3>
                 <p className="text-neutral-600 text-sm mb-4">
-                  I can help you explore creative careers, get real-time job market data, and guide your artistic journey.
+                  {pageContext.description}
                 </p>
                 <div className="space-y-2">
                   <p className="text-xs text-neutral-500 mb-2">Try asking:</p>
-                  {suggestedQuestions.slice(0, 3).map((question, index) => (
+                  {pageContext.questions.map((question, index) => (
                     <Button
                       key={index}
                       variant="outline"
