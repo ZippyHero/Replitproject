@@ -17,7 +17,38 @@ import {
 } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
-import { useLocation } from "wouter";
+import { useLocation, Link } from "wouter";
+
+function parseMarkdownLinks(text: string): (string | JSX.Element)[] {
+  const parts: (string | JSX.Element)[] = [];
+  const linkRegex = /\[([^\]]+)\]\(([^)]+)\)/g;
+  let lastIndex = 0;
+  let match;
+  let keyIndex = 0;
+
+  while ((match = linkRegex.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      parts.push(text.slice(lastIndex, match.index));
+    }
+    const [, linkText, url] = match;
+    parts.push(
+      <Link 
+        key={keyIndex++} 
+        href={url} 
+        className="text-purple-600 hover:text-purple-800 underline font-medium"
+      >
+        {linkText}
+      </Link>
+    );
+    lastIndex = match.index + match[0].length;
+  }
+
+  if (lastIndex < text.length) {
+    parts.push(text.slice(lastIndex));
+  }
+
+  return parts.length > 0 ? parts : [text];
+}
 
 interface Message {
   id: string;
@@ -292,7 +323,7 @@ export default function AiAssistant({ context, initialMessage }: AiAssistantProp
                       <User className="w-4 h-4 mt-0.5 flex-shrink-0" />
                     )}
                     <div className="flex-1">
-                      <p className="text-sm whitespace-pre-wrap">{message.content}</p>
+                      <p className="text-sm whitespace-pre-wrap">{parseMarkdownLinks(message.content)}</p>
                       {message.citations && message.citations.length > 0 && (
                         <div className="mt-2 pt-2 border-t border-neutral-200">
                           <p className="text-xs text-neutral-600 mb-1">Sources:</p>
