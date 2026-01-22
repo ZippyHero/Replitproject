@@ -37,6 +37,7 @@ import Subscription from "@/pages/subscription";
 import Checkout from "@/pages/checkout";
 import NotFound from "@/pages/not-found";
 import MyApplications from "@/pages/my-applications";
+import UserGuide from "@/pages/user-guide";
 import PortfolioAnalytics from "@/pages/portfolio-analytics";
 import SavedItems from "@/pages/saved-items";
 
@@ -98,6 +99,7 @@ function Router() {
       <Route path="/learn" component={Learn} />
       <Route path="/sources" component={Sources} />
       <Route path="/rules" component={Rules} />
+      <Route path="/guide" component={UserGuide} />
       <Route path="/subscription" component={Subscription} />
       <Route path="/checkout" component={Checkout} />
       <Route path="/moderation-demo" component={ModerationDemo} />

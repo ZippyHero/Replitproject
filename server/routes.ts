@@ -3672,7 +3672,27 @@ Always provide concrete, helpful information tailored to the creative industry a
       return "I'd be happy to help! Could you please ask a more specific question about art, creative careers, or buying artwork?";
     }
 
-    // Check for art buying/collecting questions FIRST
+    // Check for help/guide questions
+    if (lowerMessage.includes('guide') || lowerMessage.includes('help') || lowerMessage.includes('how to use') || lowerMessage.includes('tutorial') || lowerMessage.includes('getting started')) {
+      return `I'd be happy to help you navigate ArtConnect! 
+
+**Quick Links:**
+• [User Guide](/guide) - Complete guide to using ArtConnect
+• [Learn](/learn) - Explore creative career paths
+• [Gallery](/portfolio) - Browse and buy artwork
+• [Opportunities](/opportunities) - Find jobs and commissions
+
+**Common Questions:**
+• **For Artists**: Upload your portfolio, apply for jobs, respond to commissions
+• **For Clients**: Browse the gallery, purchase artwork, post commission requests
+• **For Employers**: Post job listings, review artist applications
+
+Visit our **[User Guide](/guide)** for detailed instructions on every feature!
+
+What specific area would you like help with?`;
+    }
+
+    // Check for art buying/collecting questions
     if (lowerMessage.includes('buy') || lowerMessage.includes('purchase') || lowerMessage.includes('collect') || context === 'gallery') {
       return `Great question about buying art! Here's how to get started on ArtConnect:
 
