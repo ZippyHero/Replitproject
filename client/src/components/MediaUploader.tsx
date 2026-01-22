@@ -38,6 +38,8 @@ interface FileWithMetadata {
   videoTrailer?: File;
   audioClipPreview?: string;
   videoTrailerPreview?: string;
+  uploaded?: boolean;
+  pendingModeration?: boolean;
 }
 
 export function MediaUploader({ portfolioId, onClose, onUploadComplete }: MediaUploaderProps) {
@@ -166,6 +168,15 @@ export function MediaUploader({ portfolioId, onClose, onUploadComplete }: MediaU
         if (result.pendingModeration || result.moderationStatus === 'pending') {
           hasModerationWarning = true;
           setModerationWarning(result.warning || "Some uploads have been flagged for review and will remain private until approved.");
+          // Update the file status to show it's pending moderation
+          setFiles(prev => prev.map((f, idx) => 
+            idx === i ? { ...f, uploaded: true, pendingModeration: true, isPublic: false } : f
+          ));
+        } else {
+          // Mark as successfully uploaded
+          setFiles(prev => prev.map((f, idx) => 
+            idx === i ? { ...f, uploaded: true } : f
+          ));
         }
         
         setUploadProgress(prev => ({ ...prev, [i]: 100 }));
@@ -391,15 +402,29 @@ export function MediaUploader({ portfolioId, onClose, onUploadComplete }: MediaU
                           </div>
                           
                           <div className="md:col-span-2 flex items-center space-x-2">
-                            <Checkbox
-                              id={`public-${index}`}
-                              checked={fileData.isPublic}
-                              onCheckedChange={(checked) => updateFileMetadata(index, 'isPublic', checked)}
-                              data-testid={`checkbox-file-public-${index}`}
-                            />
-                            <Label htmlFor={`public-${index}`} className="text-sm">
-                              Make this file public in the gallery
-                            </Label>
+                            {fileData.pendingModeration ? (
+                              <div className="flex items-center space-x-2">
+                                <Badge variant="outline" className="bg-yellow-50 text-yellow-700 border-yellow-300">
+                                  Pending Review
+                                </Badge>
+                                <span className="text-xs text-yellow-600">
+                                  This file is under moderation review and will remain private until approved
+                                </span>
+                              </div>
+                            ) : (
+                              <>
+                                <Checkbox
+                                  id={`public-${index}`}
+                                  checked={fileData.isPublic}
+                                  onCheckedChange={(checked) => updateFileMetadata(index, 'isPublic', checked)}
+                                  disabled={fileData.uploaded}
+                                  data-testid={`checkbox-file-public-${index}`}
+                                />
+                                <Label htmlFor={`public-${index}`} className="text-sm">
+                                  Make this file public in the gallery
+                                </Label>
+                              </>
+                            )}
                           </div>
                           
                           {/* Companion Media Section - Only show for image files */}
