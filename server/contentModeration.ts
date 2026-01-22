@@ -5,13 +5,25 @@ import Anthropic from "@anthropic-ai/sdk";
 export class ContentModerationService {
   private openai: OpenAI | null = null;
   private anthropic: Anthropic | null = null;
+  private usingReplitIntegration: boolean = false;
 
   constructor() {
-    if (process.env.OPENAI_API_KEY) {
+    // Priority 1: Use Replit AI Integration (managed, no user API key needed)
+    if (process.env.AI_INTEGRATIONS_OPENAI_API_KEY && process.env.AI_INTEGRATIONS_OPENAI_BASE_URL) {
+      this.openai = new OpenAI({
+        apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
+        baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
+      });
+      this.usingReplitIntegration = true;
+      console.log('[ContentModeration] Using Replit AI Integration for content moderation');
+    }
+    // Priority 2: Fall back to user's own OpenAI key
+    else if (process.env.OPENAI_API_KEY) {
       this.openai = new OpenAI({
         apiKey: process.env.OPENAI_API_KEY,
       });
     }
+    // Priority 3: Anthropic as backup
     if (process.env.ANTHROPIC_API_KEY) {
       this.anthropic = new Anthropic({
         apiKey: process.env.ANTHROPIC_API_KEY,
@@ -47,29 +59,33 @@ export class ContentModerationService {
     // Try OpenAI first, then fall back to Anthropic
     if (this.openai) {
       try {
-        // Use OpenAI's built-in moderation endpoint first
-        const moderationResponse = await this.openai.moderations.create({
-          input: content,
-        });
+        // Skip moderation endpoint if using Replit Integration (not supported)
+        // Use custom chat-based scan instead
+        if (!this.usingReplitIntegration) {
+          // Use OpenAI's built-in moderation endpoint first (only for direct API keys)
+          const moderationResponse = await this.openai.moderations.create({
+            input: content,
+          });
 
-        const moderation = moderationResponse.results[0];
-        
-        // Check OpenAI's built-in categories
-        if (moderation.flagged) {
-          const flaggedCategories = Object.entries(moderation.categories)
-            .filter(([_, flagged]) => flagged)
-            .map(([category]) => category);
+          const moderation = moderationResponse.results[0];
+          
+          // Check OpenAI's built-in categories
+          if (moderation.flagged) {
+            const flaggedCategories = Object.entries(moderation.categories)
+              .filter(([_, flagged]) => flagged)
+              .map(([category]) => category);
 
-          return {
-            isViolation: true,
-            confidence: 0.95,
-            violationType: this.mapOpenAICategory(flaggedCategories[0]),
-            reason: `OpenAI flagged for: ${flaggedCategories.join(', ')}`,
-            action: this.determineAction(flaggedCategories[0])
-          };
+            return {
+              isViolation: true,
+              confidence: 0.95,
+              violationType: this.mapOpenAICategory(flaggedCategories[0]),
+              reason: `OpenAI flagged for: ${flaggedCategories.join(', ')}`,
+              action: this.determineAction(flaggedCategories[0])
+            };
+          }
         }
 
-        // Additional custom scanning with OpenAI
+        // Custom scanning with OpenAI chat completions (works with Replit Integration)
         return await this.performOpenAICustomScan(content, contentType);
 
       } catch (error) {
