@@ -122,7 +122,8 @@ export default function AiAssistant({ context, initialMessage }: AiAssistantProp
 
   const sendMessageMutation = useMutation({
     mutationFn: async ({ message, context }: { message: string; context?: string }) => {
-      return await apiRequest("POST", "/api/ai-assistant", { message, context });
+      const response = await apiRequest("POST", "/api/ai-assistant", { message, context });
+      return await response.json();
     },
     onSuccess: (data: any) => {
       const assistantMessage: Message = {
