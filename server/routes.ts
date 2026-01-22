@@ -148,6 +148,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     ObjectNotFoundError,
     parseObjectPath,
     signObjectURL,
+    objectStorageClient,
   } = await import("./objectStorage");
 
   // The endpoint for serving private objects with ACL check
@@ -292,16 +293,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (audioUrl.startsWith('/objects/')) {
         const storageService = new ObjectStorageService();
         const objectFile = await storageService.getObjectEntityFile(audioUrl);
-        
-        res.setHeader('Content-Type', 'audio/mpeg');
-        res.setHeader('Content-Disposition', 'inline');
-        res.send(objectFile);
+        // Use downloadObject to properly stream the file
+        await storageService.downloadObject(objectFile, res);
       } else {
         res.redirect(audioUrl);
       }
     } catch (error) {
       console.error("Error serving audio clip:", error);
-      res.status(500).json({ message: "Failed to serve audio clip" });
+      if (!res.headersSent) {
+        res.status(500).json({ message: "Failed to serve audio clip" });
+      }
     }
   });
 
@@ -336,16 +337,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (videoUrl.startsWith('/objects/')) {
         const storageService = new ObjectStorageService();
         const objectFile = await storageService.getObjectEntityFile(videoUrl);
-        
-        res.setHeader('Content-Type', 'video/mp4');
-        res.setHeader('Content-Disposition', 'inline');
-        res.send(objectFile);
+        // Use downloadObject to properly stream the file
+        await storageService.downloadObject(objectFile, res);
       } else {
         res.redirect(videoUrl);
       }
     } catch (error) {
       console.error("Error serving video trailer:", error);
-      res.status(500).json({ message: "Failed to serve video trailer" });
+      if (!res.headersSent) {
+        res.status(500).json({ message: "Failed to serve video trailer" });
+      }
     }
   });
 
@@ -1300,6 +1301,168 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error deleting portfolio file:", error);
       res.status(500).json({ message: "Failed to delete portfolio file" });
+    }
+  });
+
+  // Upload companion media (audio/video) to existing portfolio file
+  const companionMediaUpload = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: 100 * 1024 * 1024 }, // 100MB limit
+    fileFilter: (req, file, cb) => {
+      if (file.fieldname === 'audioClip') {
+        if (file.mimetype.startsWith('audio/')) {
+          cb(null, true);
+        } else {
+          cb(new Error('Audio clip must be an audio file'));
+        }
+      } else if (file.fieldname === 'videoTrailer') {
+        if (file.mimetype.startsWith('video/')) {
+          cb(null, true);
+        } else {
+          cb(new Error('Video trailer must be a video file'));
+        }
+      } else {
+        cb(new Error('Invalid field name'));
+      }
+    }
+  });
+
+  app.post('/api/portfolio-files/:fileId/companion-media', isAuthenticated, companionMediaUpload.fields([
+    { name: 'audioClip', maxCount: 1 },
+    { name: 'videoTrailer', maxCount: 1 }
+  ]), async (req, res) => {
+    try {
+      const { fileId } = req.params;
+      const files = req.files as { [fieldname: string]: Express.Multer.File[] } | undefined;
+
+      // Get current user ID
+      const sessionUser = (req.session as any)?.user;
+      let currentUserId: string | null = null;
+      
+      if (sessionUser) {
+        currentUserId = sessionUser.id;
+      } else if (req.isAuthenticated && req.isAuthenticated() && req.user) {
+        currentUserId = (req.user as any).claims?.sub;
+      }
+
+      if (!currentUserId) {
+        return res.status(401).json({ message: "Authentication required" });
+      }
+
+      // Get the current file to check ownership
+      const currentFile = await storage.getPortfolioFile(fileId);
+      if (!currentFile) {
+        return res.status(404).json({ message: "File not found" });
+      }
+
+      // Verify ownership by checking the portfolio ownership
+      const portfolio = await storage.getPortfolio(currentFile.portfolioId);
+      if (!portfolio || portfolio.userId !== currentUserId) {
+        return res.status(403).json({ message: "You don't have permission to modify this file" });
+      }
+
+      // Only allow companion media for image files
+      if (!currentFile.fileType?.startsWith('image/')) {
+        return res.status(400).json({ message: "Companion media can only be added to image files" });
+      }
+
+      const updateData: any = {};
+      const storageService = new ObjectStorageService();
+      const privateDir = storageService.getPrivateObjectDir();
+      const { bucketName } = parseObjectPath(privateDir);
+      const bucket = objectStorageClient.bucket(bucketName);
+
+      // Handle audio clip upload
+      if (files?.audioClip && files.audioClip[0]) {
+        const audioFile = files.audioClip[0];
+        const audioObjectName = `companion-audio/${fileId}-${Date.now()}.${audioFile.originalname.split('.').pop()}`;
+        const audioGcsFile = bucket.file(audioObjectName);
+        await audioGcsFile.save(audioFile.buffer, {
+          contentType: audioFile.mimetype,
+          resumable: false
+        });
+        updateData.audioClipUrl = `/objects/${audioObjectName}`;
+      }
+
+      // Handle video trailer upload
+      if (files?.videoTrailer && files.videoTrailer[0]) {
+        const videoFile = files.videoTrailer[0];
+        const videoObjectName = `companion-video/${fileId}-${Date.now()}.${videoFile.originalname.split('.').pop()}`;
+        const videoGcsFile = bucket.file(videoObjectName);
+        await videoGcsFile.save(videoFile.buffer, {
+          contentType: videoFile.mimetype,
+          resumable: false
+        });
+        updateData.videoTrailerUrl = `/objects/${videoObjectName}`;
+      }
+
+      if (Object.keys(updateData).length === 0) {
+        return res.status(400).json({ message: "No files uploaded" });
+      }
+
+      // Update the file with companion media URLs
+      const updatedFile = await storage.updatePortfolioFile(fileId, currentFile.portfolioId, updateData);
+      
+      res.json({
+        success: true,
+        audioClipUrl: updateData.audioClipUrl ? `/api/files/media/${fileId}/audio` : null,
+        videoTrailerUrl: updateData.videoTrailerUrl ? `/api/files/media/${fileId}/video` : null,
+        file: updatedFile
+      });
+    } catch (error) {
+      console.error("Error uploading companion media:", error);
+      res.status(500).json({ message: "Failed to upload companion media" });
+    }
+  });
+
+  // Delete companion media from portfolio file
+  app.delete('/api/portfolio-files/:fileId/companion-media/:type', isAuthenticated, async (req, res) => {
+    try {
+      const { fileId, type } = req.params;
+
+      if (type !== 'audio' && type !== 'video') {
+        return res.status(400).json({ message: "Invalid media type. Use 'audio' or 'video'" });
+      }
+
+      // Get current user ID
+      const sessionUser = (req.session as any)?.user;
+      let currentUserId: string | null = null;
+      
+      if (sessionUser) {
+        currentUserId = sessionUser.id;
+      } else if (req.isAuthenticated && req.isAuthenticated() && req.user) {
+        currentUserId = (req.user as any).claims?.sub;
+      }
+
+      if (!currentUserId) {
+        return res.status(401).json({ message: "Authentication required" });
+      }
+
+      // Get the current file to check ownership
+      const currentFile = await storage.getPortfolioFile(fileId);
+      if (!currentFile) {
+        return res.status(404).json({ message: "File not found" });
+      }
+
+      // Verify ownership
+      const portfolio = await storage.getPortfolio(currentFile.portfolioId);
+      if (!portfolio || portfolio.userId !== currentUserId) {
+        return res.status(403).json({ message: "You don't have permission to modify this file" });
+      }
+
+      const updateData: any = {};
+      if (type === 'audio') {
+        updateData.audioClipUrl = null;
+      } else {
+        updateData.videoTrailerUrl = null;
+      }
+
+      const updatedFile = await storage.updatePortfolioFile(fileId, currentFile.portfolioId, updateData);
+      
+      res.json({ success: true, file: updatedFile });
+    } catch (error) {
+      console.error("Error deleting companion media:", error);
+      res.status(500).json({ message: "Failed to delete companion media" });
     }
   });
 
