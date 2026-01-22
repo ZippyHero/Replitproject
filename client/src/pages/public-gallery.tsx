@@ -515,8 +515,8 @@ export default function PublicGallery() {
 
             {/* Gallery Grid */}
             {galleryLoading ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                {[...Array(8)].map((_, i) => (
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                {[...Array(12)].map((_, i) => (
                   <Card key={i} className="animate-pulse">
                     <div className="aspect-square bg-gray-200 rounded-t-lg"></div>
                     <CardContent className="p-4">
@@ -527,7 +527,7 @@ export default function PublicGallery() {
                 ))}
               </div>
             ) : filteredGalleryItems.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4" data-testid="gallery-grid">
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4" data-testid="gallery-grid">
                 {filteredGalleryItems.map((item, index) => {
                   const IconComponent = getCategoryIcon(item.category);
                   const gradient = getCategoryGradient(item.category);
