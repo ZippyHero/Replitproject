@@ -703,6 +703,8 @@ export class DatabaseStorage implements IStorage {
         reservedBy: portfolioFiles.reservedBy,
         reservedAt: portfolioFiles.reservedAt,
         uploadedAt: portfolioFiles.uploadedAt,
+        audioClipUrl: portfolioFiles.audioClipUrl,
+        videoTrailerUrl: portfolioFiles.videoTrailerUrl,
         artistName: sql<string>`CONCAT(${users.firstName}, ' ', ${users.lastName})`,
         artistId: users.id,
       })
@@ -736,6 +738,8 @@ export class DatabaseStorage implements IStorage {
         metadata: portfolioFiles.metadata,
         thumbnailUrl: portfolioFiles.thumbnailUrl,
         cartStatus: portfolioFiles.cartStatus,
+        audioClipUrl: portfolioFiles.audioClipUrl,
+        videoTrailerUrl: portfolioFiles.videoTrailerUrl,
         reservedBy: portfolioFiles.reservedBy,
         reservedAt: portfolioFiles.reservedAt,
         uploadedAt: portfolioFiles.uploadedAt,
