@@ -108,6 +108,9 @@ function Router() {
       <Route path="/home">
         {() => <ProtectedRoute component={Home} path="/home" />}
       </Route>
+      <Route path="/profile">
+        {() => <ProtectedRoute component={Home} path="/profile" />}
+      </Route>
       <Route path="/browse-jobs">
         {() => <ProtectedRoute component={BrowseJobs} path="/browse-jobs" />}
       </Route>
