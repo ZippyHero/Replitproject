@@ -853,6 +853,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
       
+      // Content moderation check for images
+      if (uploadedFile.mimetype.startsWith('image/') && contentModerationService.isAvailable()) {
+        try {
+          const base64Image = uploadedFile.buffer.toString('base64');
+          const moderationResult = await contentModerationService.scanImageContent(base64Image, uploadedFile.originalname);
+          
+          if (moderationResult.isViolation) {
+            console.log('[Upload] Content moderation flagged image:', moderationResult.reason);
+            return res.status(400).json({
+              error: "Content policy violation",
+              message: moderationResult.reason || "This image contains content that violates our community guidelines.",
+              violationType: moderationResult.violationType,
+              action: moderationResult.action
+            });
+          }
+          console.log('[Upload] Content moderation passed');
+        } catch (moderationError) {
+          console.error('[Upload] Content moderation error:', moderationError);
+          // Continue with upload if moderation fails - don't block uploads due to API errors
+        }
+      }
+      
       // Upload to cloud storage
       const objectStorageService = new ObjectStorageService();
       console.log('[Upload] Getting signed URL for upload...');
