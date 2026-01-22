@@ -1,11 +1,11 @@
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import Navigation from "@/components/navigation";
 import AIAssistant from "@/components/ai-assistant";
 import BackgroundMusic from "@/components/background-music";
 import { Helmet } from "react-helmet-async";
-import { ArrowRight, RefreshCw, Image, Search, User, ShoppingCart, Sparkles } from "lucide-react";
+import { ArrowRight, RefreshCw, Image, Search, User, ShoppingCart, Sparkles, Music, Pause, Video } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
@@ -30,6 +30,8 @@ interface GalleryFile {
   price?: string;
   isSold?: boolean;
   isFeatured?: boolean;
+  audioClipUrl?: string;
+  videoTrailerUrl?: string;
 }
 
 export default function Landing() {
@@ -40,6 +42,30 @@ export default function Landing() {
   const { user } = useAuth();
   const isArtist = user?.userTypes?.includes('artist');
   const { addToCart, isInCart } = useCart();
+
+  // Audio playback state
+  const [playingAudioId, setPlayingAudioId] = useState<string | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  const toggleAudio = (itemId: string) => {
+    if (playingAudioId === itemId && audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current = null;
+      setPlayingAudioId(null);
+    } else {
+      if (audioRef.current) {
+        audioRef.current.pause();
+      }
+      const audio = new Audio(`/api/files/media/${itemId}/audio`);
+      audio.onended = () => {
+        setPlayingAudioId(null);
+        audioRef.current = null;
+      };
+      audio.play();
+      audioRef.current = audio;
+      setPlayingAudioId(itemId);
+    }
+  };
 
   // Fetch public gallery items for random grid
   const { data: galleryData } = useQuery<GalleryFile[]>({
@@ -354,6 +380,43 @@ export default function Landing() {
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                  {/* Media Buttons */}
+                  {(artwork.audioClipUrl || artwork.videoTrailerUrl) && (
+                    <div className="absolute top-1 left-1 z-20 flex gap-1">
+                      {artwork.audioClipUrl && (
+                        <button 
+                          className={`p-1 rounded-full transition-colors ${
+                            playingAudioId === artwork.id 
+                              ? 'bg-red-500/90 hover:bg-red-600' 
+                              : 'bg-purple-500/80 hover:bg-purple-600/90'
+                          }`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            toggleAudio(artwork.id);
+                          }}
+                          title={playingAudioId === artwork.id ? "Stop music" : "Play music"}
+                        >
+                          {playingAudioId === artwork.id ? (
+                            <Pause className="w-3 h-3 text-white" />
+                          ) : (
+                            <Music className="w-3 h-3 text-white" />
+                          )}
+                        </button>
+                      )}
+                      {artwork.videoTrailerUrl && (
+                        <button 
+                          className="p-1 rounded-full bg-blue-500/80 hover:bg-blue-600/90 transition-colors"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            window.open(`/api/files/media/${artwork.id}/video`, '_blank');
+                          }}
+                          title="Watch video"
+                        >
+                          <Video className="w-3 h-3 text-white" />
+                        </button>
+                      )}
+                    </div>
+                  )}
                   {artwork.price && !artwork.isSold && (
                     <div className="absolute top-1 right-1 px-1 py-0.5 rounded bg-emerald-500/90 text-white text-[10px] font-semibold">
                       ${parseFloat(artwork.price).toFixed(0)}
