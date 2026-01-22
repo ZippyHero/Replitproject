@@ -89,6 +89,7 @@ export default function PostJob() {
       description: "",
       company: "",
       location: "",
+      workLocation: "",
       jobType: "project_based",
       category: "",
       experienceLevel: "",
@@ -204,6 +205,12 @@ export default function PostJob() {
     "contract",
     "project_based",
     "freelance"
+  ];
+
+  const workLocations = [
+    "remote",
+    "on_site",
+    "hybrid"
   ];
 
   const experienceLevels = [
@@ -441,9 +448,25 @@ export default function PostJob() {
                     <Input
                       id="jobLocation"
                       {...registerJob("location")}
-                      placeholder="e.g. Remote, New York, Hybrid"
+                      placeholder="e.g. New York, Los Angeles, London"
                       data-testid="job-location-input"
                     />
+                  </div>
+
+                  <div data-testid="work-location-field">
+                    <Label htmlFor="workLocation">Work Type</Label>
+                    <Select onValueChange={(value) => setJobValue("workLocation", value)} value={watchJob("workLocation") || ""}>
+                      <SelectTrigger data-testid="work-location-select">
+                        <SelectValue placeholder="Select work type" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {workLocations.map((type) => (
+                          <SelectItem key={type} value={type} data-testid={`work-location-option-${type}`}>
+                            {formatLabel(type)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
                 </div>
 

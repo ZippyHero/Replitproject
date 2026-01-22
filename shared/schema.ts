@@ -96,6 +96,7 @@ export const jobs = pgTable("jobs", {
   description: text("description").notNull(),
   company: varchar("company").notNull(),
   location: varchar("location"),
+  workLocation: varchar("work_location"), // 'remote', 'on_site', 'hybrid'
   jobType: varchar("job_type").notNull(), // 'full_time', 'part_time', 'contract', 'project_based'
   category: varchar("category").notNull(), // 'illustration', 'logo_design', 'character_design', 'concept_art', '3d_modeling', 'animation', 'photography', 'music', 'video_editing', 'web_design', 'motion_graphics', 'other'
   experienceLevel: varchar("experience_level"), // 'entry', 'mid', 'senior'
