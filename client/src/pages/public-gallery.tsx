@@ -137,6 +137,9 @@ export default function PublicGallery() {
   const [playingAudioId, setPlayingAudioId] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
+  // Enlarged image state
+  const [selectedArtwork, setSelectedArtwork] = useState<PublicMediaFile | null>(null);
+
   const toggleAudio = (itemId: string) => {
     if (playingAudioId === itemId && audioRef.current) {
       // Stop playing
@@ -320,6 +323,105 @@ export default function PublicGallery() {
 
       <Navigation />
       <AIAssistant />
+
+      {/* Enlarged Image Overlay */}
+      {selectedArtwork && (
+        <div 
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center cursor-pointer"
+          onClick={() => setSelectedArtwork(null)}
+        >
+          <div className="relative w-[95vw] h-[95vh] flex items-center justify-center">
+            <img
+              src={selectedArtwork.fileUrl}
+              alt={selectedArtwork.title || selectedArtwork.fileName}
+              className="w-full h-full object-contain max-w-none max-h-none rounded-xl shadow-2xl"
+            />
+            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-center bg-black/70 px-6 py-4 rounded-lg">
+              <p className="text-white font-semibold text-xl">
+                {selectedArtwork.title || 'Untitled'}
+              </p>
+              {selectedArtwork.artistName && (
+                <p className="text-white/80 text-sm mt-1">
+                  by {selectedArtwork.artistName}
+                </p>
+              )}
+              {/* Media Playback Buttons */}
+              {(selectedArtwork.audioClipUrl || selectedArtwork.videoTrailerUrl) && (
+                <div className="flex items-center justify-center gap-3 mt-3">
+                  {selectedArtwork.audioClipUrl && (
+                    <Button
+                      size="sm"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleAudio(selectedArtwork.id);
+                      }}
+                      className={playingAudioId === selectedArtwork.id 
+                        ? "bg-red-500 hover:bg-red-600 text-white" 
+                        : "bg-purple-500 hover:bg-purple-600 text-white"
+                      }
+                    >
+                      {playingAudioId === selectedArtwork.id ? (
+                        <><Pause className="w-4 h-4 mr-1" /> Stop Music</>
+                      ) : (
+                        <><Music className="w-4 h-4 mr-1" /> Play Music</>
+                      )}
+                    </Button>
+                  )}
+                  {selectedArtwork.videoTrailerUrl && (
+                    <Button
+                      size="sm"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        window.open(`/api/files/media/${selectedArtwork.id}/video`, '_blank');
+                      }}
+                      className="bg-blue-500 hover:bg-blue-600 text-white"
+                    >
+                      <Video className="w-4 h-4 mr-1" /> Watch Video
+                    </Button>
+                  )}
+                </div>
+              )}
+              {selectedArtwork.price && !selectedArtwork.isSold && (
+                <div className="mt-3 flex items-center justify-center gap-3">
+                  <span className="text-emerald-400 font-bold text-lg">
+                    ${parseFloat(selectedArtwork.price).toFixed(2)}
+                  </span>
+                  <Button
+                    size="sm"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      addToCart({
+                        id: selectedArtwork.id,
+                        fileId: selectedArtwork.id,
+                        title: selectedArtwork.title || 'Untitled',
+                        artistName: selectedArtwork.artistName || 'Unknown Artist',
+                        price: parseFloat(selectedArtwork.price!),
+                        fileUrl: selectedArtwork.fileUrl,
+                        fileType: selectedArtwork.fileType,
+                        category: selectedArtwork.category || 'uncategorized'
+                      });
+                    }}
+                    disabled={isInCart(selectedArtwork.id)}
+                    className={isInCart(selectedArtwork.id) 
+                      ? "bg-gray-500 text-white" 
+                      : "bg-emerald-500 hover:bg-emerald-600 text-white"
+                    }
+                  >
+                    <ShoppingCart className="w-4 h-4 mr-1" />
+                    {isInCart(selectedArtwork.id) ? 'In Cart' : 'Buy Now'}
+                  </Button>
+                </div>
+              )}
+              {selectedArtwork.isSold && (
+                <p className="text-red-400 font-semibold mt-2">SOLD</p>
+              )}
+              <p className="text-white/50 text-xs mt-2">
+                Click anywhere to close
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
       
       <div className="max-w-7xl mx-auto px-4 py-8">
         {/* Hero Section */}
@@ -436,6 +538,7 @@ export default function PublicGallery() {
                       key={item.id}
                       className="aspect-square rounded-lg overflow-hidden cursor-pointer hover:scale-105 transition-transform duration-300 group relative"
                       data-testid={`gallery-item-${index}`}
+                      onClick={() => setSelectedArtwork(item)}
                     >
                       {/* Image Preview or Gradient Fallback */}
                       {isImage ? (
