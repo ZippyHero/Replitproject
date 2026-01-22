@@ -179,9 +179,23 @@ Respond with JSON format:
           action: result.action || "none"
         };
 
-      } catch (error) {
+      } catch (error: any) {
         console.error("OpenAI image moderation error:", error);
-        // Fall back to Anthropic for images
+        
+        // Check if this is a content_filter error from Azure OpenAI
+        // This means the image WAS flagged as inappropriate by Azure's content policy
+        if (error?.code === 'content_filter' || error?.error?.code === 'content_filter') {
+          console.log("[ContentModeration] Azure content filter triggered - image is inappropriate");
+          return {
+            isViolation: true,
+            confidence: 0.99,
+            violationType: 'adult_content',
+            reason: "Image flagged by Azure content filter - inappropriate content detected",
+            action: "remove"
+          };
+        }
+        
+        // Fall back to Anthropic for other errors
         if (this.anthropic) {
           return await this.performAnthropicImageScan(imageBase64, filename);
         }
@@ -193,12 +207,13 @@ Respond with JSON format:
       return await this.performAnthropicImageScan(imageBase64, filename);
     }
 
+    // If all moderation services fail, block by default for safety
     return {
-      isViolation: false,
+      isViolation: true,
       confidence: 0,
       violationType: null,
-      reason: "Image moderation failed - no available services",
-      action: "none"
+      reason: "Image moderation failed - upload blocked for safety",
+      action: "flag"
     };
   }
 
