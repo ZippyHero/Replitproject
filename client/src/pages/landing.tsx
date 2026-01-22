@@ -303,6 +303,42 @@ export default function Landing() {
                     by {selectedArtwork.artistName}
                   </p>
                 )}
+                {/* Media Playback Buttons */}
+                {(selectedArtwork.audioClipUrl || selectedArtwork.videoTrailerUrl) && (
+                  <div className="flex items-center justify-center gap-3 mt-3">
+                    {selectedArtwork.audioClipUrl && (
+                      <Button
+                        size="sm"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleAudio(selectedArtwork.id);
+                        }}
+                        className={playingAudioId === selectedArtwork.id 
+                          ? "bg-red-500 hover:bg-red-600 text-white" 
+                          : "bg-purple-500 hover:bg-purple-600 text-white"
+                        }
+                      >
+                        {playingAudioId === selectedArtwork.id ? (
+                          <><Pause className="w-4 h-4 mr-1" /> Stop Music</>
+                        ) : (
+                          <><Music className="w-4 h-4 mr-1" /> Play Music</>
+                        )}
+                      </Button>
+                    )}
+                    {selectedArtwork.videoTrailerUrl && (
+                      <Button
+                        size="sm"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          window.open(`/api/files/media/${selectedArtwork.id}/video`, '_blank');
+                        }}
+                        className="bg-blue-500 hover:bg-blue-600 text-white"
+                      >
+                        <Video className="w-4 h-4 mr-1" /> Watch Video
+                      </Button>
+                    )}
+                  </div>
+                )}
                 {selectedArtwork.price && !selectedArtwork.isSold && (
                   <div className="mt-3 flex items-center justify-center gap-3">
                     <span className="text-emerald-400 font-bold text-lg">
