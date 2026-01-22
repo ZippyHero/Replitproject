@@ -346,7 +346,7 @@ export default function AiAssistant({ context, initialMessage }: AiAssistantProp
                 value={inputMessage}
                 onChange={(e) => setInputMessage(e.target.value)}
                 onKeyPress={handleKeyPress}
-                placeholder="Ask about careers, salaries, job growth..."
+                placeholder="Ask about art, careers, buying artwork..."
                 className="flex-1"
                 disabled={sendMessageMutation.isPending}
                 data-testid="chat-input"
