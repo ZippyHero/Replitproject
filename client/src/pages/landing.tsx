@@ -525,7 +525,7 @@ export default function Landing() {
       {/* Footer */}
       <footer className="py-8 text-center">
         <p className="text-white/30 text-sm">
-          ArtConnect - Helping artists find jobs & teaching the world about creative careers
+          ArtConnect - Where creativity meets opportunity
         </p>
       </footer>
     </div>
