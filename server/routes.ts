@@ -3669,19 +3669,54 @@ Always provide concrete, helpful information tailored to the creative industry a
     
     // Handle unclear or unrelated questions
     if (lowerMessage.length < 3) {
-      return "I'd be happy to help! Could you please ask a more specific question about creative careers, job opportunities, or skill development?";
+      return "I'd be happy to help! Could you please ask a more specific question about art, creative careers, or buying artwork?";
+    }
+
+    // Check for art buying/collecting questions FIRST
+    if (lowerMessage.includes('buy') || lowerMessage.includes('purchase') || lowerMessage.includes('collect') || context === 'gallery') {
+      return `Great question about buying art! Here's how to get started on ArtConnect:
+
+**Finding Artwork:**
+• Browse our Gallery to discover pieces from verified artists
+• Use filters to narrow by style, medium, or price range
+• Click on any artwork to see details and the artist's profile
+
+**Evaluating Art:**
+• Consider the artist's background and style consistency
+• Look at the quality of their portfolio
+• Read their bio to understand their artistic journey
+• Check if the piece fits your space and aesthetic
+
+**Making a Purchase:**
+• Click "Buy Now" on any available artwork
+• Add items to your cart and checkout securely
+• Contact artists directly for custom sizes or commissions
+
+**Commissioning Custom Work:**
+• Visit the Opportunities page to post a commission request
+• Describe what you're looking for and your budget
+• Artists will reach out with proposals
+
+**Tips for Collectors:**
+• Start with pieces that genuinely move you
+• Consider the artist's growth potential
+• Keep records of your purchases for provenance
+• Support emerging artists for unique finds at accessible prices
+
+Would you like help finding a specific type of artwork?`;
     }
     
-    // Check if question is completely unrelated to careers
-    const careerKeywords = ['job', 'career', 'salary', 'skill', 'design', 'art', 'photo', 'video', 'music', 'creative', 'work', 'freelance', 'portfolio', 'artist', 'graphic', 'ux', 'ui', 'digital', 'animation', 'film', 'game', 'marketing', 'advertising', 'media', 'web', 'app', 'developer', 'programmer', 'business', 'industry', 'market', 'trend', 'growth', 'education', 'learn', 'course', 'training', 'certification', 'experience', 'internship', 'entry-level', 'senior', 'manager', 'director', 'startup', 'agency', 'studio', 'company', 'client', 'project', 'commission', 'freelancer', 'remote', 'location', 'travel', 'income', 'budget', 'price', 'rate', 'hourly', 'contract', 'full-time', 'part-time'];
+    // Check if question is completely unrelated to platform topics
+    const relevantKeywords = ['job', 'career', 'salary', 'skill', 'design', 'art', 'photo', 'video', 'music', 'creative', 'work', 'freelance', 'portfolio', 'artist', 'graphic', 'ux', 'ui', 'digital', 'animation', 'film', 'game', 'marketing', 'advertising', 'media', 'web', 'app', 'developer', 'programmer', 'business', 'industry', 'market', 'trend', 'growth', 'education', 'learn', 'course', 'training', 'certification', 'experience', 'internship', 'entry-level', 'senior', 'manager', 'director', 'startup', 'agency', 'studio', 'company', 'client', 'project', 'commission', 'freelancer', 'remote', 'location', 'travel', 'income', 'budget', 'price', 'rate', 'hourly', 'contract', 'full-time', 'part-time'];
     
-    const hasCareerKeyword = careerKeywords.some(keyword => lowerMessage.includes(keyword));
+    const hasRelevantKeyword = relevantKeywords.some(keyword => lowerMessage.includes(keyword));
     
-    if (!hasCareerKeyword) {
-      return `I'm specialized in helping with creative career questions! I can provide guidance on:
+    if (!hasRelevantKeyword) {
+      return `I'm here to help with your creative journey! I can provide guidance on:
 
+• **Buying artwork** - discover and purchase art from talented artists
 • **Career paths** in art, design, photography, video, music, and digital media
-• **Job market trends** and salary expectations
+• **Job opportunities** and hiring creative talent
 • **Skill development** and learning resources
 • **Portfolio building** and professional growth
 • **Freelancing** vs full-time opportunities
