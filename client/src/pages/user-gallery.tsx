@@ -53,6 +53,8 @@ interface MediaFile {
   isPublic: boolean;
   isSold: boolean;
   uploadedAt: string;
+  audioClipUrl?: string | null;
+  videoTrailerUrl?: string | null;
 }
 
 interface Portfolio {
@@ -128,7 +130,13 @@ type EditFileFormData = z.infer<typeof editFileFormSchema>;
 // Edit Metadata Modal Component
 function EditMetadataModal({ file, onSuccess }: { file: MediaFile; onSuccess: () => void }) {
   const [open, setOpen] = useState(false);
+  const [audioFile, setAudioFile] = useState<File | null>(null);
+  const [videoFile, setVideoFile] = useState<File | null>(null);
+  const [isUploadingMedia, setIsUploadingMedia] = useState(false);
   const { toast } = useToast();
+  
+  // Only show companion media section for image files
+  const isImageFile = file.fileType?.startsWith('image/');
   
   const form = useForm<EditFileFormData>({
     resolver: zodResolver(editFileFormSchema),
@@ -172,6 +180,69 @@ function EditMetadataModal({ file, onSuccess }: { file: MediaFile; onSuccess: ()
       });
     }
   });
+
+  const uploadCompanionMedia = async () => {
+    if (!audioFile && !videoFile) return;
+    
+    setIsUploadingMedia(true);
+    try {
+      const formData = new FormData();
+      if (audioFile) formData.append('audioClip', audioFile);
+      if (videoFile) formData.append('videoTrailer', videoFile);
+      
+      const response = await fetch(`/api/portfolio-files/${file.id}/companion-media`, {
+        method: 'POST',
+        body: formData
+      });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Failed to upload companion media');
+      }
+      
+      toast({
+        title: "Success",
+        description: "Companion media uploaded successfully"
+      });
+      
+      setAudioFile(null);
+      setVideoFile(null);
+      onSuccess();
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to upload companion media",
+        variant: "destructive"
+      });
+    } finally {
+      setIsUploadingMedia(false);
+    }
+  };
+
+  const deleteCompanionMedia = async (type: 'audio' | 'video') => {
+    try {
+      const response = await fetch(`/api/portfolio-files/${file.id}/companion-media/${type}`, {
+        method: 'DELETE'
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to delete companion media');
+      }
+      
+      toast({
+        title: "Success",
+        description: `${type === 'audio' ? 'Audio clip' : 'Video trailer'} removed`
+      });
+      
+      onSuccess();
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to remove companion media",
+        variant: "destructive"
+      });
+    }
+  };
 
   const onSubmit = (data: EditFileFormData) => {
     // Clean up metadata to match schema requirements
@@ -711,6 +782,119 @@ function EditMetadataModal({ file, onSuccess }: { file: MediaFile; onSuccess: ()
               />
 
               {renderCategorySpecificFields()}
+
+              {/* Companion Media Section - only for image files */}
+              {isImageFile && (
+                <div className="border-t pt-4 mt-4">
+                  <h4 className="font-medium mb-3 flex items-center gap-2">
+                    <Music className="w-4 h-4" />
+                    Companion Media
+                  </h4>
+                  <p className="text-sm text-muted-foreground mb-3">
+                    Add audio clips or video trailers to enhance your artwork presentation
+                  </p>
+                  
+                  {/* Current companion media */}
+                  {(file.audioClipUrl || file.videoTrailerUrl) && (
+                    <div className="mb-4 space-y-2">
+                      {file.audioClipUrl && (
+                        <div className="flex items-center justify-between p-2 bg-muted rounded">
+                          <div className="flex items-center gap-2">
+                            <Music className="w-4 h-4 text-emerald-600" />
+                            <span className="text-sm">Audio clip attached</span>
+                          </div>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="ghost"
+                            className="text-destructive hover:text-destructive"
+                            onClick={() => deleteCompanionMedia('audio')}
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      )}
+                      {file.videoTrailerUrl && (
+                        <div className="flex items-center justify-between p-2 bg-muted rounded">
+                          <div className="flex items-center gap-2">
+                            <Video className="w-4 h-4 text-purple-600" />
+                            <span className="text-sm">Video trailer attached</span>
+                          </div>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="ghost"
+                            className="text-destructive hover:text-destructive"
+                            onClick={() => deleteCompanionMedia('video')}
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                  
+                  {/* Upload new companion media */}
+                  <div className="space-y-3">
+                    {!file.audioClipUrl && (
+                      <div>
+                        <label className="text-sm font-medium mb-1 block">
+                          Add Audio Clip (max 50MB)
+                        </label>
+                        <Input
+                          type="file"
+                          accept="audio/*"
+                          onChange={(e) => setAudioFile(e.target.files?.[0] || null)}
+                          className="cursor-pointer"
+                        />
+                        {audioFile && (
+                          <p className="text-xs text-muted-foreground mt-1">
+                            Selected: {audioFile.name}
+                          </p>
+                        )}
+                      </div>
+                    )}
+                    
+                    {!file.videoTrailerUrl && (
+                      <div>
+                        <label className="text-sm font-medium mb-1 block">
+                          Add Video Trailer (max 100MB)
+                        </label>
+                        <Input
+                          type="file"
+                          accept="video/*"
+                          onChange={(e) => setVideoFile(e.target.files?.[0] || null)}
+                          className="cursor-pointer"
+                        />
+                        {videoFile && (
+                          <p className="text-xs text-muted-foreground mt-1">
+                            Selected: {videoFile.name}
+                          </p>
+                        )}
+                      </div>
+                    )}
+                    
+                    {(audioFile || videoFile) && (
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        onClick={uploadCompanionMedia}
+                        disabled={isUploadingMedia}
+                        className="w-full"
+                      >
+                        {isUploadingMedia ? (
+                          <>Uploading...</>
+                        ) : (
+                          <>
+                            <Upload className="w-4 h-4 mr-2" />
+                            Upload Companion Media
+                          </>
+                        )}
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              )}
 
               <div className="flex justify-end gap-2">
                 <Button 
