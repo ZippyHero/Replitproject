@@ -44,6 +44,7 @@ export function MediaUploader({ portfolioId, onClose, onUploadComplete }: MediaU
   const [files, setFiles] = useState<FileWithMetadata[]>([]);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<{ [key: string]: number }>({});
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   const uploadMutation = useMutation({
     mutationFn: async (fileData: FileWithMetadata) => {
@@ -68,7 +69,8 @@ export function MediaUploader({ portfolioId, onClose, onUploadComplete }: MediaU
       });
       
       if (!response.ok) {
-        throw new Error(`Upload failed: ${response.statusText}`);
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.message || `Upload failed: ${response.statusText}`);
       }
       
       return await response.json();
@@ -147,6 +149,7 @@ export function MediaUploader({ portfolioId, onClose, onUploadComplete }: MediaU
     }
 
     setIsUploading(true);
+    setUploadError(null);
     
     try {
       for (let i = 0; i < files.length; i++) {
@@ -159,8 +162,9 @@ export function MediaUploader({ portfolioId, onClose, onUploadComplete }: MediaU
       }
       
       onUploadComplete();
-    } catch (error) {
-      // Upload failed - handle error silently
+    } catch (error: any) {
+      const errorMessage = error?.message || "Upload failed. Please try again.";
+      setUploadError(errorMessage);
     } finally {
       setIsUploading(false);
     }
@@ -195,6 +199,25 @@ export function MediaUploader({ portfolioId, onClose, onUploadComplete }: MediaU
         </CardHeader>
         
         <CardContent className="space-y-6">
+          {/* Error Message */}
+          {uploadError && (
+            <div className="bg-red-50 border border-red-200 rounded-lg p-4 flex items-start space-x-3">
+              <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
+              <div>
+                <h4 className="font-semibold text-red-800">Upload Failed</h4>
+                <p className="text-red-700 text-sm">{uploadError}</p>
+              </div>
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="ml-auto text-red-600 hover:text-red-800"
+                onClick={() => setUploadError(null)}
+              >
+                <X className="w-4 h-4" />
+              </Button>
+            </div>
+          )}
+
           {/* File Selection */}
           <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
             <Upload className="w-12 h-12 text-gray-400 mx-auto mb-4" />
