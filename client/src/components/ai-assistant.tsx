@@ -160,7 +160,19 @@ export default function AiAssistant({ context, initialMessage }: AiAssistantProp
     setMessages(prev => [...prev, userMessage]);
     setInputMessage("");
 
-    sendMessageMutation.mutate({ message, context });
+    // Determine context string based on current page
+    let pageContextString = 'general';
+    if (location.startsWith('/portfolio') || location.startsWith('/gallery')) {
+      pageContextString = 'gallery';
+    } else if (location.startsWith('/opportunities') || location.startsWith('/career-hub')) {
+      pageContextString = 'jobs';
+    } else if (location.startsWith('/learn')) {
+      pageContextString = 'learn';
+    } else if (location.startsWith('/forum')) {
+      pageContextString = 'forum';
+    }
+    
+    sendMessageMutation.mutate({ message, context: context || pageContextString });
   };
 
   const handleKeyPress = (e: React.KeyboardEvent) => {

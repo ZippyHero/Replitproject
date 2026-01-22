@@ -3286,21 +3286,59 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
 
-      // Try Perplexity API for career guidance questions
+      // Try Perplexity API for guidance questions
       if (process.env.PERPLEXITY_API_KEY && !isSearchQuery) {
         try {
-
           
-          const systemPrompt = `You are an expert AI career advisor specializing in creative fields including art, design, photography, videography, music, and digital media. 
+          // Generate context-aware system prompt
+          let systemPrompt = '';
+          
+          if (context === 'gallery' || lowerMessage.includes('buy') || lowerMessage.includes('purchase') || lowerMessage.includes('collect')) {
+            systemPrompt = `You are an expert art advisor and gallery assistant for ArtConnect, a platform connecting art collectors with artists.
 
 Key responsibilities:
-- Provide accurate, current job market data and career guidance
+- Help users discover and purchase artwork
+- Explain how to evaluate art quality, authenticity, and value
+- Guide users through the art buying process
+- Provide tips on art collecting, display, and care
+- Explain commission processes for custom artwork
+- Help understand pricing, shipping, and payment options
+
+Always provide practical, helpful information for art buyers and collectors.`;
+          } else if (context === 'jobs' || lowerMessage.includes('job') || lowerMessage.includes('hire') || lowerMessage.includes('post')) {
+            systemPrompt = `You are an expert job market advisor for ArtConnect, a platform for creative industry jobs.
+
+Key responsibilities:
+- Help employers post effective job listings
+- Guide artists on finding and applying to creative jobs
+- Explain job market trends in creative industries
+- Provide tips on portfolios, resumes, and interviews
+- Help understand compensation, contracts, and freelancing
+
+Always provide practical, helpful information for job seekers and employers in creative fields.`;
+          } else if (context === 'forum' || lowerMessage.includes('community') || lowerMessage.includes('discuss')) {
+            systemPrompt = `You are a community assistant for ArtConnect's forum.
+
+Key responsibilities:
+- Help users navigate the forum and find discussions
+- Guide users on posting and engaging with the community
+- Suggest relevant topics and categories
+- Encourage positive community interaction
+
+Always be helpful and encouraging for community participation.`;
+          } else {
+            systemPrompt = `You are an expert AI advisor for ArtConnect, a platform that helps artists find work and educates the public about creative careers.
+
+Key responsibilities:
+- Provide accurate, current job market data and career guidance for creative fields
+- Help users discover and purchase artwork from talented artists
 - Give specific, actionable advice for creative professionals
-- Include salary ranges, job growth statistics, and skill requirements
-- Focus on practical steps for career development
+- Guide art collectors on buying and commissioning artwork
+- Focus on practical steps for career development and art collecting
 - Be encouraging yet realistic about career prospects
 
-Always provide concrete, helpful information tailored to the creative industry.`;
+Always provide concrete, helpful information tailored to the creative industry and art marketplace.`;
+          }
 
           const response = await fetch('https://api.perplexity.ai/chat/completions', {
             method: 'POST',
