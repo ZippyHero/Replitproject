@@ -50,6 +50,7 @@ ArtConnect is a platform designed to empower artists by connecting them with vet
 - Production Code Quality: All production console statements removed from codebase to ensure clean, professional code and improve performance.
 - Background Music System: Admin portal includes a Music tab where admins can upload MP3 files for website background music. Uploaded files are stored in object storage and tracked in the site_settings database table. Music can be enabled/disabled from the admin dashboard. When enabled, a floating music button appears on the landing page allowing visitors to play/pause the background music.
 - Email Notification System: Customizable email notifications powered by Resend API (3,000 emails/month free tier). Users can manage preferences at `/settings/notifications` with granular controls for: job alerts, message notifications, application updates, commission updates, forum replies, platform news, and marketing emails. Secure unsubscribe links use HMAC-signed tokens with 7-day expiry. Email triggers integrated into application status updates and forum comment creation. Database table `notification_preferences` stores user settings.
+- Bulk Upload Feature: Enhanced MediaUploader component with drag-and-drop support, batch operations toolbar (apply category/visibility to all files), overall progress tracking, retry failed uploads functionality, and individual file status indicators. Artists can upload multiple files at once with visual feedback and batch metadata editing.
 
 ## System Architecture
 
