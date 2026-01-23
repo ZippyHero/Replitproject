@@ -3394,6 +3394,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const lowerMessage = message.toLowerCase();
 
+      // Check if user is asking for the user guide
+      if (lowerMessage.includes('user guide') || lowerMessage.includes('how to use artconnect') || lowerMessage.includes('getting started')) {
+        const userGuide = `# Welcome to ArtConnect! 🎨
+
+Here's your complete guide to using the platform:
+
+## For Artists
+- **Create Your Profile**: Sign up and set up your artist profile with your bio, skills, and contact info
+- **Upload Portfolio**: Go to your Gallery to upload artwork (images, audio, video supported). Free tier allows 1 public artwork, upgrade for more!
+- **Find Opportunities**: Browse the Opportunities page for jobs and commissions matching your skills
+- **Apply to Jobs**: Click on any job listing and submit your application with a cover message
+- **Join the Community**: Participate in Forum discussions to network and share your work
+
+## For Clients
+- **Browse Artists**: Explore the Gallery to discover talented artists and their portfolios
+- **Post Commissions**: Create commission requests for custom artwork - describe what you need and set your budget
+- **Message Artists**: Connect directly with artists you're interested in working with
+
+## For Employers
+- **Post Job Listings**: Create detailed job postings with budget, location, and requirements
+- **Review Applications**: Manage and respond to artist applications from your dashboard
+- **Rate Artists**: After completing work, leave ratings to help the community
+
+## Key Features
+- **Learn Section**: Free educational content about creative careers and industry insights
+- **Subscription Tiers**: Free (1 public artwork), Intermediate (5 artworks), Pro (20 artworks)
+- **Email Notifications**: Customize alerts for jobs, messages, and updates in Settings
+- **Bulk Upload**: Drag and drop multiple files at once with batch editing
+
+Need more help? Just ask me any specific question!`;
+
+        return res.json({
+          message: userGuide,
+          citations: [],
+          searchResults: [],
+          fallbackMode: false
+        });
+      }
+
       // Check if this is a guidance/how-to question (should NOT trigger platform search)
       const guidanceKeywords = ['how do i', 'how to', 'how can i', 'what is', 'what are', 'why', 'should i', 'tips', 'advice', 'help me understand', 'explain', 'guide'];
       const isGuidanceQuestion = guidanceKeywords.some(keyword => lowerMessage.includes(keyword));
