@@ -1,23 +1,17 @@
 # ArtConnect - Creative Industry Jobs & Learning Hub
 
 ## Overview
-ArtConnect is a focused platform that helps artists find meaningful work opportunities and educates the public about creative careers. With the tagline "Find Jobs. Learn Skills. Build Your Creative Career," the platform serves three core audiences: **Artists** seeking vetted creative job opportunities and career development resources, **Employers** looking to hire skilled creative professionals, and the **General Public** wanting to understand and explore creative industry careers.
-
-**Core Mission**: Simplify creative career development through two main pillars:
-1. **Find Work** - Job board connecting artists with legitimate creative opportunities
-2. **Learn** - Free educational content hub with career guides, industry insights, and professional development resources
-
-The platform emphasizes human verification, quality over quantity, and combines practical job placement with educational content to help creatives build sustainable careers.
+ArtConnect is a platform designed to empower artists by connecting them with vetted job opportunities and providing comprehensive educational resources for career development. It serves artists seeking work, employers hiring creative professionals, and the general public interested in creative careers. The platform's core mission is to simplify creative career development through a "Find Work" job board and a "Learn" educational content hub, emphasizing human verification, quality content, and community building to help creatives build sustainable careers. The platform aims to be "Where Art Meets Purpose" by connecting verified human artists with social impact projects, distinguishing itself from competitors through its focus on education, social impact, and a curated community.
 
 ## User Preferences
 - Preferred communication style: Simple, everyday language.
 - **Code Word "Perform audit"**: When user types "Perform audit", run comprehensive site audit including: code quality checks, error/bug detection, navigation testing, user state verification, feature testing, performance review, security checks, and accessibility baseline. Provide detailed report with all findings and recommendations.
-- **Simplified Navigation (November 2025)**: Top navigation streamlined to 5 core links: Learn, Opportunities, Gallery, Forum, About. Removed clutter from 10+ links to focus on core value propositions.
+- **Simplified Navigation**: Top navigation streamlined to 5 core links: Learn, Opportunities, Gallery, Forum, About.
 - **Route Structure**: 
-  - `/learn` - Career exploration hub with 100+ creative roles across 10 fields, salary ranges, and industry insights
-  - `/opportunities` - Unified page for jobs and commissions (all work opportunities in one place)
-  - `/portfolio` - Gallery page for exploring artist portfolios, galleries, and discovering creative talent
-  - `/forum` - Community forum for discussions (replaces /promotion)
+  - `/learn` - Career exploration hub
+  - `/opportunities` - Unified page for jobs and commissions
+  - `/portfolio` - Gallery page for exploring artist portfolios
+  - `/forum` - Community forum for discussions
   - `/about` - About page
 - Landing page: Simplified hero page with clear CTAs for "Find Opportunities" and "Start Learning"
 - Profile page: The demo user page showing "Welcome back, Client" is called the client profile page or profile page
@@ -30,8 +24,6 @@ The platform emphasizes human verification, quality over quantity, and combines 
 - Code quality assurance: Run comprehensive error checks including LSP diagnostics, TypeScript compilation, and critical file validation before each restart
 - Error handling: Proactively identify and resolve database connection issues, import errors, and compilation problems
 - Profile page layout: Featured Artists section replaced with "Want to promote yourself?" section containing promotional tips and profile enhancement guidance
-- Platform differentiation: Focus on human-verified artists, educational content, social impact projects, and community learning to distinguish from VGen and similar platforms
-- Unique positioning: "Where Art Meets Purpose" - connecting verified human artists with social impact projects
 - Color scheme: Emerald for learning, purple for teaching, rose for social impact, with gradient backgrounds for visual appeal
 - Career development focus: Enhanced main page with career-building emphasis, skill development sections, and portfolio showcase features
 - Interactive elements: All buttons, cards, and sections now have proper click handlers and navigation functionality
@@ -39,7 +31,7 @@ The platform emphasizes human verification, quality over quantity, and combines 
 - Admin Profile System: Comprehensive admin dashboard with role-based access control, content moderation queue, user management, and site content editing capabilities
 - Role-based navigation: Safety Demo and Admin links only visible to admin users, hidden from regular demo profiles
 - Enhanced authentication: Separate Demo Login and Admin Login buttons for easy role switching during development
-- Dedicated Sign-In Page: Professional sign-in page with role-based authentication options (Artist, Client, Employer, Admin) and ArtConnect branding
+- Dedicated Sign-In Page: Professional sign-In page with role-based authentication options (Artist, Client, Employer, Admin) and ArtConnect branding
 - Gallery Integration: User gallery functionality integrated into profile pages for seamless media management
 - Three-tier Gallery System: Hub page for navigation, public gallery for community browsing, profile-integrated personal galleries
 - Subscription System: 3-tiered artist subscription model (Free: 1 artwork, Intermediate: 5 artworks, Pro: 20 artworks) with real-time usage tracking on dashboard
@@ -57,23 +49,24 @@ The platform emphasizes human verification, quality over quantity, and combines 
 - SEO Implementation: Dynamic SEO meta tags managed via react-helmet-async library. Each major page (Landing, Learn, Jobs, About) has unique title tags, meta descriptions, Open Graph tags, and Twitter Card tags optimized for search engines and social media sharing. Base meta tags in index.html emphasize the platform's "Jobs + Education" focus for better discoverability.
 - Production Code Quality: All production console statements removed from codebase to ensure clean, professional code and improve performance.
 - Background Music System: Admin portal includes a Music tab where admins can upload MP3 files for website background music. Uploaded files are stored in object storage and tracked in the site_settings database table. Music can be enabled/disabled from the admin dashboard. When enabled, a floating music button appears on the landing page allowing visitors to play/pause the background music.
+- Email Notification System: Customizable email notifications powered by Resend API (3,000 emails/month free tier). Users can manage preferences at `/settings/notifications` with granular controls for: job alerts, message notifications, application updates, commission updates, forum replies, platform news, and marketing emails. Secure unsubscribe links use HMAC-signed tokens with 7-day expiry. Email triggers integrated into application status updates and forum comment creation. Database table `notification_preferences` stores user settings.
 
 ## System Architecture
 
 ### Frontend Architecture
-The frontend is built with **React 18** and **TypeScript**, using **Vite** for bundling and **Wouter** for routing. **shadcn/ui** provides a consistent design based on Radix UI primitives, styled with **Tailwind CSS**. **TanStack Query** manages server state and caching, while **React Hook Form** with **Zod** handles form validation.
+The frontend uses **React 18** and **TypeScript**, with **Vite** for bundling and **Wouter** for routing. **shadcn/ui** provides a consistent design based on Radix UI and styled with **Tailwind CSS**. **TanStack Query** manages server state, and **React Hook Form** with **Zod** handles form validation.
 
 ### Backend Architecture
-The backend is an **Express.js** server with **TypeScript**, implementing a **RESTful API**. It integrates **Replit Auth** (OpenID Connect) for authentication and uses **Express sessions** with PostgreSQL storage. **Multer** handles file uploads, and a custom storage layer abstracts database operations.
+The backend is an **Express.js** server written in **TypeScript**, implementing a **RESTful API**. It uses **Replit Auth** (OpenID Connect) for authentication and **Express sessions** with PostgreSQL storage. **Multer** handles file uploads.
 
 ### Database Design
-**PostgreSQL** with the Neon serverless driver is used, managed by **Drizzle ORM** for type-safe operations and migrations. The relational data model supports user management (with roles like artist, employer, client, admin), artist profiles, job postings, commission requests, messaging, and admin functionalities.
+**PostgreSQL** with the Neon serverless driver is used, managed by **Drizzle ORM** for type-safe operations and migrations. The data model supports user management (with roles like artist, employer, client, admin), artist profiles, job postings, commission requests, messaging, and admin functionalities.
 
 ### Authentication & Authorization
-Secure authentication is via **Replit OIDC** and **session-based** authentication using HTTP-only cookies. **Role-based access control** is implemented for user types, with **Passport.js** for OIDC and memoized configuration for performance.
+Secure authentication uses **Replit OIDC** and **session-based** authentication with HTTP-only cookies. **Role-based access control** is implemented for user types, leveraging **Passport.js** for OIDC.
 
 ### File Management & Object Storage
-**Google Cloud Storage** via Replit Object Storage handles file storage. A comprehensive **ObjectUploader component** supports over 20 file types for portfolios, with secure access control and configurable upload limits (100MB per file, 10 files per upload).
+**Google Cloud Storage** via Replit Object Storage handles file storage. An **ObjectUploader component** supports over 20 file types for portfolios, with secure access control and configurable upload limits.
 
 ## External Dependencies
 
@@ -86,12 +79,10 @@ Secure authentication is via **Replit OIDC** and **session-based** authenticatio
 ### Authentication & Session Management
 - `openid-client`, `passport`: OpenID Connect with Replit
 - `express-session`, `connect-pg-simple`: PostgreSQL-backed session storage
-- `memoizee`: Function memoization
 
 ### UI Component Libraries
 - `@radix-ui/` components: Accessible UI primitives
 - `tailwindcss`: Utility-first CSS framework
-- `class-variance-authority`: Type-safe variant styling
 - `lucide-react`: Icon library
 
 ### Form Handling & Validation
@@ -102,32 +93,16 @@ Secure authentication is via **Replit OIDC** and **session-based** authenticatio
 ### Development & Build Tools
 - `vite`: Fast build tool
 - `tsx`: TypeScript execution
-- `esbuild`: JavaScript bundler
 - `@replit/vite-plugin` suite: Replit-specific enhancements
 
 ### Utility Libraries
 - `date-fns`: Date manipulation
-- `clsx`, `tailwind-merge`: Conditional CSS class management
 - `multer`: File upload middleware
-- `ws`: WebSocket support
 
 ### SEO & Meta Management
-- `react-helmet-async`: Dynamic meta tag management for SEO optimization across all pages
+- `react-helmet-async`: Dynamic meta tag management
 
-## Secrets & Environment Variables (Audited December 2025)
-
-### Required Secrets (All Configured)
-- `DATABASE_URL` - PostgreSQL connection string
-- `PGDATABASE`, `PGHOST`, `PGPORT`, `PGUSER`, `PGPASSWORD` - Database credentials
-- `SESSION_SECRET` - Session cookie security
-- `STRIPE_SECRET_KEY` - Backend payment processing
-- `VITE_STRIPE_PUBLIC_KEY` - Frontend Stripe integration
-- `OPENAI_API_KEY` - AI content moderation
-- `ANTHROPIC_API_KEY` - AI content moderation (backup)
-- `PRIVATE_OBJECT_DIR` - Private file storage path
-- `PUBLIC_OBJECT_SEARCH_PATHS` - Public file storage paths
-- `DEFAULT_OBJECT_STORAGE_BUCKET_ID` - Object storage bucket
-- `REPLIT_DOMAINS`, `REPLIT_DEV_DOMAIN`, `REPL_ID` - Replit authentication
-
-### Reserved for Future Use
-- `PERPLEXITY_API_KEY` - Available for future AI search/research features (not currently used in codebase)
+### Third-party Services
+- `Resend API`: For email notifications.
+- `Stripe`: For payment processing.
+- `OpenAI`, `Anthropic`: For AI content moderation.
