@@ -2526,9 +2526,9 @@ Today, we're proud to serve thousands of verified artists and clients worldwide,
     }
     
     try {
-      const pdfParseLib = await import("pdf-parse");
-      const pdfParseFn = pdfParseLib.default || pdfParseLib;
-      const pdfData = await pdfParseFn(file.buffer);
+      const pdfParseModule = await import("pdf-parse");
+      const pdfParse = pdfParseModule.default?.default || pdfParseModule.default || pdfParseModule;
+      const pdfData = await pdfParse(file.buffer);
       const extractedText = pdfData.text.trim();
       
       if (!extractedText) {
