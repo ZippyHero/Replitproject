@@ -2583,10 +2583,11 @@ Today, we're proud to serve thousands of verified artists and clients worldwide,
     
     try {
       // Upload to object storage
+      const objectStorageService = new ObjectStorageService();
       const fileName = `slideshow_${Date.now()}.pdf`;
       const objectPath = `.private/slideshow/${fileName}`;
       
-      await objectStorage.uploadObject(objectPath, file.buffer, {
+      await objectStorageService.uploadObject(objectPath, file.buffer, {
         contentType: 'application/pdf'
       });
       
@@ -2653,7 +2654,8 @@ Today, we're proud to serve thousands of verified artists and clients worldwide,
         return res.status(404).json({ message: 'No slideshow available' });
       }
       
-      const fileBuffer = await objectStorage.downloadObject(setting.fileUrl);
+      const objectStorageService = new ObjectStorageService();
+      const fileBuffer = await objectStorageService.downloadObject(setting.fileUrl);
       
       res.setHeader('Content-Type', 'application/pdf');
       res.setHeader('Content-Disposition', `inline; filename="${setting.fileName || 'slideshow.pdf'}"`);
@@ -2680,7 +2682,8 @@ Today, we're proud to serve thousands of verified artists and clients worldwide,
       
       if (setting?.fileUrl) {
         try {
-          await objectStorage.deleteObject(setting.fileUrl);
+          const objectStorageService = new ObjectStorageService();
+          await objectStorageService.deleteObject(setting.fileUrl);
         } catch (e) {
           console.error('Error deleting file from storage:', e);
         }
