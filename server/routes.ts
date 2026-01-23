@@ -2852,10 +2852,80 @@ export async function registerRoutes(app: Express): Promise<Server> {
         );
       }
       
-      res.json(jobs);
+      // Get employer ratings for all jobs
+      const employerIds = Array.from(new Set(jobs.map(j => j.employerId)));
+      const ratingsMap = await storage.getEmployerRatings(employerIds);
+      
+      // Add ratings to jobs
+      const jobsWithRatings = jobs.map(job => ({
+        ...job,
+        employerRating: ratingsMap.get(job.employerId) || null,
+      }));
+      
+      res.json(jobsWithRatings);
     } catch (error) {
       console.error('Error fetching jobs:', error);
       res.status(500).json({ message: 'Failed to fetch jobs' });
+    }
+  });
+
+  // Employer reviews endpoints
+  app.get('/api/employer-ratings/:employerId', async (req, res) => {
+    try {
+      const { employerId } = req.params;
+      const rating = await storage.getEmployerAverageRating(employerId);
+      res.json(rating || { averageRating: 0, reviewCount: 0 });
+    } catch (error) {
+      console.error('Error fetching employer rating:', error);
+      res.status(500).json({ message: 'Failed to fetch employer rating' });
+    }
+  });
+
+  app.get('/api/employer-reviews/:employerId', async (req, res) => {
+    try {
+      const { employerId } = req.params;
+      const reviews = await storage.getEmployerReviews(employerId);
+      res.json(reviews);
+    } catch (error) {
+      console.error('Error fetching employer reviews:', error);
+      res.status(500).json({ message: 'Failed to fetch employer reviews' });
+    }
+  });
+
+  app.post('/api/employer-reviews', async (req, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+
+      // Only artists can review employers
+      if (!sessionUser.userTypes?.includes('artist')) {
+        return res.status(403).json({ message: 'Only artists can review employers' });
+      }
+
+      const { employerId, communicationRating, paymentRating, professionalismRating, clarityRating, recommendRating, reviewText, isAnonymous } = req.body;
+      
+      // Calculate overall rating (average of 5 sub-ratings)
+      const overallRating = ((communicationRating + paymentRating + professionalismRating + clarityRating + recommendRating) / 5).toFixed(1);
+
+      const review = await storage.createEmployerReview({
+        employerId,
+        reviewerId: sessionUser.id,
+        communicationRating,
+        paymentRating,
+        professionalismRating,
+        clarityRating,
+        recommendRating,
+        overallRating,
+        reviewText,
+        isAnonymous: isAnonymous || false,
+      });
+      
+      res.json(review);
+    } catch (error) {
+      console.error('Error creating employer review:', error);
+      res.status(500).json({ message: 'Failed to create employer review' });
     }
   });
 

@@ -47,7 +47,8 @@ import {
   ChevronDown,
   ChevronUp,
   BookmarkPlus,
-  ExternalLink
+  ExternalLink,
+  Star
 } from "lucide-react";
 import { Link } from "wouter";
 import type { Job, Commission } from "@shared/schema";
@@ -535,7 +536,17 @@ export default function Jobs() {
                           </div>
                           <div className="flex-1 min-w-0">
                             <h3 className="font-semibold text-gray-900 truncate text-sm">{job.title}</h3>
-                            <p className="text-sm text-gray-600 truncate">{job.company}</p>
+                            <div className="flex items-center gap-2">
+                              <p className="text-sm text-gray-600 truncate">{job.company}</p>
+                              {(job as any).employerRating && (
+                                <span className="flex items-center text-amber-500">
+                                  <Star className="w-3 h-3 fill-current" />
+                                  <span className="ml-0.5 text-gray-600 text-xs">
+                                    {Number((job as any).employerRating.averageRating).toFixed(1)}
+                                  </span>
+                                </span>
+                              )}
+                            </div>
                             <p className="text-xs text-gray-500 mt-1 flex items-center gap-1">
                               <MapPin className="w-3 h-3" />
                               {job.location || 'Remote'}
@@ -720,6 +731,17 @@ export default function Jobs() {
                               {/* Company & Location */}
                               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-600 mb-3">
                                 <span className="font-medium text-gray-800">{job.company}</span>
+                                {(job as any).employerRating && (
+                                  <span className="flex items-center text-amber-500">
+                                    <Star className="w-3.5 h-3.5 fill-current" />
+                                    <span className="ml-0.5 text-gray-700 font-medium">
+                                      {Number((job as any).employerRating.averageRating).toFixed(1)}
+                                    </span>
+                                    <span className="ml-1 text-gray-400 text-xs">
+                                      ({(job as any).employerRating.reviewCount})
+                                    </span>
+                                  </span>
+                                )}
                                 {job.location && (
                                   <span className="flex items-center">
                                     <MapPin className="w-3.5 h-3.5 mr-1" />
