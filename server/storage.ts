@@ -84,7 +84,7 @@ import {
   type InsertModerationQueueItem,
 } from "@shared/adminSchema";
 import { db } from "./db";
-import { eq, desc, and, or, ilike, sql } from "drizzle-orm";
+import { eq, desc, and, or, ilike, sql, inArray } from "drizzle-orm";
 
 export interface IStorage {
   // User operations - mandatory for Replit Auth
@@ -1825,7 +1825,7 @@ export class DatabaseStorage implements IStorage {
       averageRating: sql<number>`AVG(${employerReviews.overallRating})`,
       reviewCount: sql<number>`COUNT(*)`,
     }).from(employerReviews)
-      .where(sql`${employerReviews.employerId} = ANY(${employerIds})`)
+      .where(inArray(employerReviews.employerId, employerIds))
       .groupBy(employerReviews.employerId);
     
     const ratingsMap = new Map<string, { averageRating: number; reviewCount: number }>();
