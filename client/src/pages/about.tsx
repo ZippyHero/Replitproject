@@ -122,10 +122,10 @@ export default function About() {
             <h2 className="text-3xl lg:text-4xl font-inter font-bold text-neutral-800 mb-6" data-testid="story-title">
               Our Story
             </h2>
-            <div className="space-y-4 text-lg text-neutral-600" data-testid="story-content">
-              {ourStoryData?.content?.split('\n\n').map((paragraph, index) => (
-                <p key={index}>{paragraph}</p>
-              )) || (
+            <div className="prose prose-lg max-w-none text-neutral-600" data-testid="story-content">
+              {ourStoryData?.content ? (
+                <div dangerouslySetInnerHTML={{ __html: ourStoryData.content }} />
+              ) : (
                 <>
                   <p>
                     Founded in 2025, ArtConnect emerged from a shared frustration: talented artists struggling to find legitimate opportunities, while businesses couldn't easily connect with skilled creatives.

@@ -2528,7 +2528,7 @@ Today, we're proud to serve thousands of verified artists and clients worldwide,
     
     try {
       const mammoth = await import("mammoth");
-      const result = await mammoth.extractRawText({ buffer: file.buffer });
+      const result = await mammoth.convertToHtml({ buffer: file.buffer });
       const extractedText = result.value.trim();
       
       if (!extractedText) {
