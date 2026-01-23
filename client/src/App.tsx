@@ -40,6 +40,7 @@ import MyApplications from "@/pages/my-applications";
 import UserGuide from "@/pages/user-guide";
 import PortfolioAnalytics from "@/pages/portfolio-analytics";
 import SavedItems from "@/pages/saved-items";
+import NotificationSettings from "@/pages/notification-settings";
 
 // Protected Route Component - redirects to signin if not authenticated
 function ProtectedRoute({ component: Component, path }: { component: any; path: string }) {
@@ -136,6 +137,9 @@ function Router() {
       </Route>
       <Route path="/saved">
         {() => <ProtectedRoute component={SavedItems} path="/saved" />}
+      </Route>
+      <Route path="/settings/notifications">
+        {() => <ProtectedRoute component={NotificationSettings} path="/settings/notifications" />}
       </Route>
       
       {/* Main landing page route - always shows for everyone */}
