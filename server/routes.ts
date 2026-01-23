@@ -2482,6 +2482,68 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get Our Story content (public endpoint)
+  app.get('/api/content/our-story', async (req, res) => {
+    try {
+      const [setting] = await db.select().from(siteSettings).where(eq(siteSettings.settingKey, 'our_story'));
+      
+      if (!setting || !setting.settingValue) {
+        // Return default content if not set
+        return res.json({ 
+          content: `Founded in 2025, ArtConnect emerged from a shared frustration: talented artists struggling to find legitimate opportunities, while businesses couldn't easily connect with skilled creatives.
+
+Our founders, coming from both creative and tech backgrounds, envisioned a platform that would solve both sides of this problem. We built ArtConnect as more than just a marketplace—it's a community where creativity thrives.
+
+Today, we're proud to serve thousands of verified artists and clients worldwide, facilitating millions of dollars in creative work while maintaining the highest standards of quality and trust.`
+        });
+      }
+      
+      res.json({ content: setting.settingValue });
+    } catch (error) {
+      console.error('Error fetching Our Story:', error);
+      res.status(500).json({ message: 'Failed to fetch content' });
+    }
+  });
+
+  // Update Our Story content (admin only)
+  app.put('/api/content/our-story', async (req, res) => {
+    if (!req.isAuthenticated() && !req.session?.user) {
+      return res.status(401).json({ message: 'Unauthorized' });
+    }
+    
+    const user = req.user || req.session?.user;
+    if (user?.role !== 'admin') {
+      return res.status(403).json({ message: 'Admin access required' });
+    }
+    
+    const { content } = req.body;
+    if (!content || typeof content !== 'string') {
+      return res.status(400).json({ message: 'Content is required' });
+    }
+    
+    try {
+      const [existing] = await db.select().from(siteSettings).where(eq(siteSettings.settingKey, 'our_story'));
+      
+      if (existing) {
+        await db.update(siteSettings)
+          .set({ settingValue: content, updatedAt: new Date(), updatedBy: user.id })
+          .where(eq(siteSettings.settingKey, 'our_story'));
+      } else {
+        await db.insert(siteSettings).values({
+          settingKey: 'our_story',
+          settingValue: content,
+          isEnabled: true,
+          updatedBy: user.id
+        });
+      }
+      
+      res.json({ message: 'Our Story content updated successfully' });
+    } catch (error) {
+      console.error('Error updating Our Story:', error);
+      res.status(500).json({ message: 'Failed to update content' });
+    }
+  });
+
   // Simple demo login that always works - DEVELOPMENT ONLY
   app.post('/api/demo-login', async (req, res) => {
     // Block in production for security

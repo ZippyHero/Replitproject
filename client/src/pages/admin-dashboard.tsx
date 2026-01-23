@@ -109,6 +109,109 @@ interface MusicSettings {
   updatedAt: string;
 }
 
+function ContentManagementSection() {
+  const { toast } = useToast();
+  const [ourStoryContent, setOurStoryContent] = useState("");
+  const [isEditing, setIsEditing] = useState(false);
+
+  const { data: ourStoryData, isLoading, refetch } = useQuery<{ content: string }>({
+    queryKey: ['/api/content/our-story'],
+  });
+
+  useState(() => {
+    if (ourStoryData?.content) {
+      setOurStoryContent(ourStoryData.content);
+    }
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: async (content: string) => {
+      return await apiRequest('PUT', '/api/content/our-story', { content });
+    },
+    onSuccess: () => {
+      toast({ title: "Content Updated", description: "Our Story has been saved and is now live on the About page." });
+      setIsEditing(false);
+      refetch();
+    },
+    onError: (error: Error) => {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    }
+  });
+
+  const handleSave = () => {
+    updateMutation.mutate(ourStoryContent);
+  };
+
+  const handleDownload = () => {
+    const blob = new Blob([ourStoryContent || ourStoryData?.content || ''], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'our-story.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    toast({ title: "Download Started", description: "Our Story content has been downloaded." });
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <div className="flex items-center justify-between">
+          <div>
+            <CardTitle>Our Story</CardTitle>
+            <CardDescription>Edit the "Our Story" section displayed on the About page</CardDescription>
+          </div>
+          <div className="flex gap-2">
+            <Button onClick={handleDownload} variant="outline" size="sm">
+              <Download className="w-4 h-4 mr-2" />
+              Download
+            </Button>
+            <Button onClick={() => refetch()} variant="outline" size="sm">
+              <RefreshCw className="w-4 h-4 mr-2" />
+              Refresh
+            </Button>
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {isLoading ? (
+          <div className="h-48 flex items-center justify-center text-neutral-500">Loading...</div>
+        ) : (
+          <>
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Content (displayed on About page)</label>
+              <textarea
+                className="w-full h-64 p-3 border rounded-lg resize-none font-mono text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+                value={ourStoryContent || ourStoryData?.content || ''}
+                onChange={(e) => {
+                  setOurStoryContent(e.target.value);
+                  setIsEditing(true);
+                }}
+                placeholder="Enter your story content here..."
+              />
+            </div>
+            <div className="flex justify-between items-center">
+              <p className="text-sm text-neutral-500">
+                {isEditing && <span className="text-amber-500 font-medium">Unsaved changes</span>}
+              </p>
+              <Button 
+                onClick={handleSave} 
+                disabled={!isEditing || updateMutation.isPending}
+                className="flex items-center gap-2"
+              >
+                <Save className="w-4 h-4" />
+                {updateMutation.isPending ? 'Saving...' : 'Save Changes'}
+              </Button>
+            </div>
+          </>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
 export default function AdminDashboard() {
   const { user, isAuthenticated } = useAuth();
   const { toast } = useToast();
@@ -854,51 +957,7 @@ export default function AdminDashboard() {
 
           {/* Content Management Tab */}
           <TabsContent value="content" className="space-y-4">
-            <Card>
-              <CardHeader>
-                <CardTitle>Site Content Management</CardTitle>
-                <CardDescription>Download and manage website content</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <div className="border rounded-lg p-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h3 className="font-semibold text-lg">Our Story</h3>
-                      <p className="text-sm text-neutral-500">Download the "Our Story" section content from the About page</p>
-                    </div>
-                    <Button 
-                      onClick={() => {
-                        const ourStoryContent = `# Our Story
-
-Founded in 2025, ArtConnect emerged from a shared frustration: talented artists struggling to find legitimate opportunities, while businesses couldn't easily connect with skilled creatives.
-
-Our founders, coming from both creative and tech backgrounds, envisioned a platform that would solve both sides of this problem. We built ArtConnect as more than just a marketplace—it's a community where creativity thrives.
-
-Today, we're proud to serve thousands of verified artists and clients worldwide, facilitating millions of dollars in creative work while maintaining the highest standards of quality and trust.`;
-                        
-                        const blob = new Blob([ourStoryContent], { type: 'text/plain' });
-                        const url = URL.createObjectURL(blob);
-                        const a = document.createElement('a');
-                        a.href = url;
-                        a.download = 'our-story.txt';
-                        document.body.appendChild(a);
-                        a.click();
-                        document.body.removeChild(a);
-                        URL.revokeObjectURL(url);
-                        toast({
-                          title: "Download Started",
-                          description: "Our Story content has been downloaded."
-                        });
-                      }}
-                      className="flex items-center gap-2"
-                    >
-                      <Download className="w-4 h-4" />
-                      Download
-                    </Button>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+            <ContentManagementSection />
           </TabsContent>
 
           {/* Music Settings Tab */}
