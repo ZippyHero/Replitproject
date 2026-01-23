@@ -30,7 +30,9 @@ import {
   Music,
   Upload,
   Volume2,
-  VolumeX
+  VolumeX,
+  Download,
+  FileDown
 } from "lucide-react";
 import Navigation from "@/components/navigation";
 import AIAssistant from "@/components/ai-assistant";
@@ -434,7 +436,7 @@ export default function AdminDashboard() {
         </div>
 
         <Tabs defaultValue="overview" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-6">
+          <TabsList className="grid w-full grid-cols-7">
             <TabsTrigger value="overview" className="flex items-center gap-2" data-testid="tab-overview">
               <BarChart3 className="h-4 w-4" />
               Overview
@@ -455,6 +457,10 @@ export default function AdminDashboard() {
             <TabsTrigger value="tiers" className="flex items-center gap-2" data-testid="tab-tiers">
               <Settings className="h-4 w-4" />
               Tiers
+            </TabsTrigger>
+            <TabsTrigger value="content" className="flex items-center gap-2" data-testid="tab-content">
+              <FileText className="h-4 w-4" />
+              Content
             </TabsTrigger>
             <TabsTrigger value="music" className="flex items-center gap-2" data-testid="tab-music">
               <Music className="h-4 w-4" />
@@ -842,6 +848,55 @@ export default function AdminDashboard() {
                     ))}
                   </div>
                 )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Content Management Tab */}
+          <TabsContent value="content" className="space-y-4">
+            <Card>
+              <CardHeader>
+                <CardTitle>Site Content Management</CardTitle>
+                <CardDescription>Download and manage website content</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div className="border rounded-lg p-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="font-semibold text-lg">Our Story</h3>
+                      <p className="text-sm text-neutral-500">Download the "Our Story" section content from the About page</p>
+                    </div>
+                    <Button 
+                      onClick={() => {
+                        const ourStoryContent = `# Our Story
+
+Founded in 2025, ArtConnect emerged from a shared frustration: talented artists struggling to find legitimate opportunities, while businesses couldn't easily connect with skilled creatives.
+
+Our founders, coming from both creative and tech backgrounds, envisioned a platform that would solve both sides of this problem. We built ArtConnect as more than just a marketplace—it's a community where creativity thrives.
+
+Today, we're proud to serve thousands of verified artists and clients worldwide, facilitating millions of dollars in creative work while maintaining the highest standards of quality and trust.`;
+                        
+                        const blob = new Blob([ourStoryContent], { type: 'text/plain' });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = 'our-story.txt';
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                        URL.revokeObjectURL(url);
+                        toast({
+                          title: "Download Started",
+                          description: "Our Story content has been downloaded."
+                        });
+                      }}
+                      className="flex items-center gap-2"
+                    >
+                      <Download className="w-4 h-4" />
+                      Download
+                    </Button>
+                  </div>
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
