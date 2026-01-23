@@ -2582,14 +2582,32 @@ Today, we're proud to serve thousands of verified artists and clients worldwide,
     }
     
     try {
-      // Upload to object storage
+      // Upload to object storage using signed URL
       const objectStorageService = new ObjectStorageService();
+      const privateDir = objectStorageService.getPrivateObjectDir();
       const fileName = `slideshow_${Date.now()}.pdf`;
-      const objectPath = `.private/slideshow/${fileName}`;
+      const objectPath = `${privateDir}/slideshow/${fileName}`;
       
-      await objectStorageService.uploadObject(objectPath, file.buffer, {
-        contentType: 'application/pdf'
+      const { bucketName, objectName } = parseObjectPath(objectPath);
+      
+      const uploadUrl = await signObjectURL({
+        bucketName,
+        objectName,
+        method: 'PUT',
+        ttlSec: 900
       });
+      
+      const uploadResponse = await fetch(uploadUrl, {
+        method: 'PUT',
+        body: file.buffer,
+        headers: {
+          'Content-Type': 'application/pdf'
+        }
+      });
+      
+      if (!uploadResponse.ok) {
+        throw new Error('Failed to upload to object storage');
+      }
       
       // Store the file info in site_settings
       const [existing] = await db.select().from(siteSettings).where(eq(siteSettings.settingKey, 'slideshow_pdf'));
@@ -2654,12 +2672,17 @@ Today, we're proud to serve thousands of verified artists and clients worldwide,
         return res.status(404).json({ message: 'No slideshow available' });
       }
       
-      const objectStorageService = new ObjectStorageService();
-      const fileBuffer = await objectStorageService.downloadObject(setting.fileUrl);
+      // Get signed URL for viewing
+      const { bucketName, objectName } = parseObjectPath(setting.fileUrl);
+      const viewUrl = await signObjectURL({
+        bucketName,
+        objectName,
+        method: 'GET',
+        ttlSec: 3600
+      });
       
-      res.setHeader('Content-Type', 'application/pdf');
-      res.setHeader('Content-Disposition', `inline; filename="${setting.fileName || 'slideshow.pdf'}"`);
-      res.send(fileBuffer);
+      // Redirect to the signed URL
+      res.redirect(viewUrl);
     } catch (error) {
       console.error('Error serving slideshow PDF:', error);
       res.status(500).json({ message: 'Failed to serve slideshow' });
@@ -2682,8 +2705,10 @@ Today, we're proud to serve thousands of verified artists and clients worldwide,
       
       if (setting?.fileUrl) {
         try {
-          const objectStorageService = new ObjectStorageService();
-          await objectStorageService.deleteObject(setting.fileUrl);
+          const { bucketName, objectName } = parseObjectPath(setting.fileUrl);
+          const bucket = objectStorageClient.bucket(bucketName);
+          const file = bucket.file(objectName);
+          await file.delete();
         } catch (e) {
           console.error('Error deleting file from storage:', e);
         }
