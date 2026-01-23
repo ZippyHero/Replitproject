@@ -214,6 +214,7 @@ export default function AiAssistant({ context, initialMessage }: AiAssistantProp
   };
 
   const suggestedQuestions = [
+    "Show me the user guide",
     "Find graphic designers for logo work",
     "Show me photography jobs",
     "Search for UI/UX designers",
