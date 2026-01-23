@@ -894,3 +894,39 @@ export const insertSiteSettingsSchema = createInsertSchema(siteSettings).omit({
 
 export type SiteSettings = typeof siteSettings.$inferSelect;
 export type InsertSiteSettings = z.infer<typeof insertSiteSettingsSchema>;
+
+// Email notification preferences - customizable settings for each user
+export const notificationPreferences = pgTable("notification_preferences", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }).unique(),
+  // Job-related notifications (for artists)
+  jobAlerts: boolean("job_alerts").default(true).notNull(),
+  jobAlertCategories: varchar("job_alert_categories").array().default(sql`ARRAY[]::varchar[]`), // Filter by category
+  jobAlertFrequency: varchar("job_alert_frequency").default("instant").notNull(), // 'instant', 'daily', 'weekly'
+  // Message notifications
+  newMessages: boolean("new_messages").default(true).notNull(),
+  messageDigest: boolean("message_digest").default(false).notNull(), // Daily digest instead of instant
+  // Application updates (for artists)
+  applicationUpdates: boolean("application_updates").default(true).notNull(),
+  // Commission notifications
+  commissionUpdates: boolean("commission_updates").default(true).notNull(),
+  // Platform updates
+  platformNews: boolean("platform_news").default(true).notNull(),
+  weeklyDigest: boolean("weekly_digest").default(false).notNull(),
+  marketingEmails: boolean("marketing_emails").default(false).notNull(),
+  // Forum notifications
+  forumReplies: boolean("forum_replies").default(true).notNull(),
+  // Global email toggle
+  emailsEnabled: boolean("emails_enabled").default(true).notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertNotificationPreferencesSchema = createInsertSchema(notificationPreferences).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type NotificationPreferences = typeof notificationPreferences.$inferSelect;
+export type InsertNotificationPreferences = z.infer<typeof insertNotificationPreferencesSchema>;
