@@ -2521,18 +2521,18 @@ Today, we're proud to serve thousands of verified artists and clients worldwide,
       return res.status(400).json({ message: 'No file uploaded' });
     }
     
-    if (file.mimetype !== 'application/pdf') {
-      return res.status(400).json({ message: 'Only PDF files are accepted' });
+    const docxMimeType = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+    if (file.mimetype !== docxMimeType) {
+      return res.status(400).json({ message: 'Only Word documents (.docx) are accepted' });
     }
     
     try {
-      const pdfParseModule = await import("pdf-parse");
-      const pdfParse = pdfParseModule.default?.default || pdfParseModule.default || pdfParseModule;
-      const pdfData = await pdfParse(file.buffer);
-      const extractedText = pdfData.text.trim();
+      const mammoth = await import("mammoth");
+      const result = await mammoth.extractRawText({ buffer: file.buffer });
+      const extractedText = result.value.trim();
       
       if (!extractedText) {
-        return res.status(400).json({ message: 'Could not extract text from PDF' });
+        return res.status(400).json({ message: 'Could not extract text from document' });
       }
       
       // Save the extracted content
@@ -2552,13 +2552,12 @@ Today, we're proud to serve thousands of verified artists and clients worldwide,
       }
       
       res.json({ 
-        message: 'PDF uploaded and text extracted successfully',
-        content: extractedText,
-        pageCount: pdfData.numpages
+        message: 'Document uploaded and text extracted successfully',
+        content: extractedText
       });
     } catch (error) {
-      console.error('Error processing PDF:', error);
-      res.status(500).json({ message: 'Failed to process PDF file' });
+      console.error('Error processing document:', error);
+      res.status(500).json({ message: 'Failed to process document file' });
     }
   });
 
