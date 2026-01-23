@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -6,6 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Progress } from "@/components/ui/progress";
 import { 
   Upload, 
   X, 
@@ -16,7 +17,12 @@ import {
   FileText,
   AlertCircle,
   CheckCircle,
-  Loader2
+  Loader2,
+  RotateCcw,
+  Settings2,
+  Trash2,
+  Eye,
+  EyeOff
 } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
@@ -40,6 +46,8 @@ interface FileWithMetadata {
   videoTrailerPreview?: string;
   uploaded?: boolean;
   pendingModeration?: boolean;
+  uploadFailed?: boolean;
+  errorMessage?: string;
 }
 
 export function MediaUploader({ portfolioId, onClose, onUploadComplete }: MediaUploaderProps) {
@@ -48,6 +56,12 @@ export function MediaUploader({ portfolioId, onClose, onUploadComplete }: MediaU
   const [uploadProgress, setUploadProgress] = useState<{ [key: string]: number }>({});
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [moderationWarning, setModerationWarning] = useState<string | null>(null);
+  const [isDragOver, setIsDragOver] = useState(false);
+  const [showBatchPanel, setShowBatchPanel] = useState(false);
+  const [batchCategory, setBatchCategory] = useState('digital_art');
+  const [batchVisibility, setBatchVisibility] = useState<boolean | null>(null);
+  const [currentUploadIndex, setCurrentUploadIndex] = useState(0);
+  const [totalToUpload, setTotalToUpload] = useState(0);
 
   const uploadMutation = useMutation({
     mutationFn: async (fileData: FileWithMetadata) => {
@@ -80,27 +94,113 @@ export function MediaUploader({ portfolioId, onClose, onUploadComplete }: MediaU
     }
   });
 
-  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const selectedFiles = Array.from(event.target.files || []);
+  const processFiles = useCallback((selectedFiles: File[]) => {
+    const newFiles: FileWithMetadata[] = [];
     
     selectedFiles.forEach((file) => {
-      // Check file type and size
-      if (file.size > 100 * 1024 * 1024) { // 100MB limit
+      if (file.size > 100 * 1024 * 1024) {
         alert(`File ${file.name} is too large. Maximum size is 100MB.`);
         return;
       }
 
-      const fileWithMetadata: FileWithMetadata = {
+      newFiles.push({
         file,
-        title: file.name.split('.')[0], // Remove extension
+        title: file.name.split('.')[0],
         description: '',
         category: getFileCategory(file.type),
         isPublic: false,
         preview: file.type.startsWith('image/') ? URL.createObjectURL(file) : undefined
-      };
-
-      setFiles(prev => [...prev, fileWithMetadata]);
+      });
     });
+
+    setFiles(prev => [...prev, ...newFiles]);
+  }, []);
+
+  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const selectedFiles = Array.from(event.target.files || []);
+    processFiles(selectedFiles);
+  };
+
+  const handleDragOver = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragOver(true);
+  }, []);
+
+  const handleDragLeave = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragOver(false);
+  }, []);
+
+  const handleDrop = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragOver(false);
+    
+    const droppedFiles = Array.from(e.dataTransfer.files);
+    processFiles(droppedFiles);
+  }, [processFiles]);
+
+  const applyBatchSettings = () => {
+    setFiles(prev => prev.map(f => f.uploaded ? f : {
+      ...f,
+      category: batchCategory,
+      isPublic: batchVisibility !== null ? batchVisibility : f.isPublic
+    }));
+    setShowBatchPanel(false);
+  };
+
+  const clearAllFiles = () => {
+    files.forEach(f => {
+      if (f.preview) URL.revokeObjectURL(f.preview);
+    });
+    setFiles([]);
+  };
+
+  const setAllPublic = (isPublic: boolean) => {
+    setFiles(prev => prev.map(f => f.uploaded ? f : { ...f, isPublic }));
+  };
+
+  const retryFailedUploads = async () => {
+    const failedIndices = files.map((f, i) => f.uploadFailed ? i : -1).filter(i => i >= 0);
+    if (failedIndices.length === 0) return;
+    
+    setIsUploading(true);
+    setUploadError(null);
+    setTotalToUpload(failedIndices.length);
+    
+    let retrySuccessCount = 0;
+    let retryFailCount = 0;
+    
+    for (let retryIndex = 0; retryIndex < failedIndices.length; retryIndex++) {
+      const fileIndex = failedIndices[retryIndex];
+      setCurrentUploadIndex(retryIndex);
+      setUploadProgress(prev => ({ ...prev, [fileIndex]: 0 }));
+      
+      try {
+        await uploadMutation.mutateAsync(files[fileIndex]);
+        
+        setFiles(prev => prev.map((f, idx) => 
+          idx === fileIndex ? { ...f, uploaded: true, uploadFailed: false, errorMessage: undefined } : f
+        ));
+        setUploadProgress(prev => ({ ...prev, [fileIndex]: 100 }));
+        retrySuccessCount++;
+      } catch (error: any) {
+        setFiles(prev => prev.map((f, idx) => 
+          idx === fileIndex ? { ...f, uploadFailed: true, errorMessage: error?.message } : f
+        ));
+        retryFailCount++;
+      }
+    }
+    
+    setIsUploading(false);
+    
+    if (retryFailCount > 0) {
+      setUploadError(`${retryFailCount} file(s) still failed. You can retry again.`);
+    } else {
+      onUploadComplete();
+    }
   };
 
   const getFileCategory = (mimeType: string): string => {
@@ -146,51 +246,60 @@ export function MediaUploader({ portfolioId, onClose, onUploadComplete }: MediaU
       return;
     }
     
-    if (files.length === 0) {
-      // No files selected for upload
+    const filesToUpload = files.filter(f => !f.uploaded);
+    if (filesToUpload.length === 0) {
       return;
     }
 
     setIsUploading(true);
     setUploadError(null);
     setModerationWarning(null);
+    setTotalToUpload(filesToUpload.length);
+    setCurrentUploadIndex(0);
     
     let hasModerationWarning = false;
+    let successCount = 0;
+    let failCount = 0;
     
-    try {
-      for (let i = 0; i < files.length; i++) {
-        const fileData = files[i];
-        setUploadProgress(prev => ({ ...prev, [i]: 0 }));
-        
+    for (let i = 0; i < files.length; i++) {
+      const fileData = files[i];
+      if (fileData.uploaded) continue;
+      
+      setCurrentUploadIndex(successCount + failCount);
+      setUploadProgress(prev => ({ ...prev, [i]: 0 }));
+      
+      try {
         const result = await uploadMutation.mutateAsync(fileData);
         
-        // Check if file was flagged for moderation
         if (result.pendingModeration || result.moderationStatus === 'pending') {
           hasModerationWarning = true;
           setModerationWarning(result.warning || "Some uploads have been flagged for review and will remain private until approved.");
-          // Update the file status to show it's pending moderation
           setFiles(prev => prev.map((f, idx) => 
-            idx === i ? { ...f, uploaded: true, pendingModeration: true, isPublic: false } : f
+            idx === i ? { ...f, uploaded: true, pendingModeration: true, isPublic: false, uploadFailed: false } : f
           ));
         } else {
-          // Mark as successfully uploaded
           setFiles(prev => prev.map((f, idx) => 
-            idx === i ? { ...f, uploaded: true } : f
+            idx === i ? { ...f, uploaded: true, uploadFailed: false } : f
           ));
         }
         
+        successCount++;
         setUploadProgress(prev => ({ ...prev, [i]: 100 }));
+      } catch (error: any) {
+        failCount++;
+        setFiles(prev => prev.map((f, idx) => 
+          idx === i ? { ...f, uploadFailed: true, errorMessage: error?.message || 'Upload failed' } : f
+        ));
+        setUploadProgress(prev => ({ ...prev, [i]: 0 }));
       }
-      
-      // Show moderation warning but still complete upload
-      if (!hasModerationWarning) {
-        onUploadComplete();
-      }
-    } catch (error: any) {
-      const errorMessage = error?.message || "Upload failed. Please try again.";
-      setUploadError(errorMessage);
-    } finally {
-      setIsUploading(false);
+    }
+    
+    setIsUploading(false);
+    
+    if (failCount > 0) {
+      setUploadError(`${failCount} file(s) failed to upload. You can retry failed uploads.`);
+    } else if (!hasModerationWarning) {
+      onUploadComplete();
     }
   };
 
@@ -265,11 +374,20 @@ export function MediaUploader({ portfolioId, onClose, onUploadComplete }: MediaU
             </div>
           )}
 
-          {/* File Selection */}
-          <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
-            <Upload className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+          {/* File Selection with Drag & Drop */}
+          <div 
+            className={`border-2 border-dashed rounded-lg p-8 text-center transition-all duration-200 ${
+              isDragOver 
+                ? 'border-purple-500 bg-purple-50 scale-[1.02]' 
+                : 'border-gray-300 hover:border-purple-400 hover:bg-gray-50'
+            }`}
+            onDragOver={handleDragOver}
+            onDragLeave={handleDragLeave}
+            onDrop={handleDrop}
+          >
+            <Upload className={`w-12 h-12 mx-auto mb-4 transition-colors ${isDragOver ? 'text-purple-500' : 'text-gray-400'}`} />
             <h3 className="text-lg font-semibold text-gray-900 mb-2">
-              Choose files to upload
+              {isDragOver ? 'Drop files here!' : 'Drag & drop files or click to browse'}
             </h3>
             <p className="text-gray-600 mb-4">
               Supports images, videos, audio files, and documents up to 100MB each
@@ -291,8 +409,6 @@ export function MediaUploader({ portfolioId, onClose, onUploadComplete }: MediaU
                 const fileInput = document.getElementById('file-upload') as HTMLInputElement;
                 if (fileInput) {
                   fileInput.click();
-                } else {
-                  // File input not found - handled gracefully
                 }
               }}
             >
@@ -301,22 +417,158 @@ export function MediaUploader({ portfolioId, onClose, onUploadComplete }: MediaU
             </Button>
           </div>
 
+          {/* Overall Upload Progress */}
+          {isUploading && totalToUpload > 0 && (
+            <div className="bg-purple-50 rounded-lg p-4">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-sm font-medium text-purple-700">
+                  Uploading {currentUploadIndex + 1} of {totalToUpload} files...
+                </span>
+                <span className="text-sm text-purple-600">
+                  {Math.round(((currentUploadIndex + 1) / totalToUpload) * 100)}%
+                </span>
+              </div>
+              <Progress value={((currentUploadIndex + 1) / totalToUpload) * 100} className="h-2" />
+            </div>
+          )}
+
           {/* File List */}
           {files.length > 0 && (
             <div className="space-y-4">
-              <h4 className="font-semibold text-gray-900">
-                Files to Upload ({files.length})
-              </h4>
+              {/* Bulk Actions Toolbar */}
+              <div className="flex flex-wrap items-center justify-between gap-2 p-3 bg-gray-50 rounded-lg">
+                <h4 className="font-semibold text-gray-900">
+                  Files to Upload ({files.length})
+                  {files.some(f => f.uploaded) && (
+                    <span className="ml-2 text-sm font-normal text-green-600">
+                      ({files.filter(f => f.uploaded).length} uploaded)
+                    </span>
+                  )}
+                  {files.some(f => f.uploadFailed) && (
+                    <span className="ml-2 text-sm font-normal text-red-600">
+                      ({files.filter(f => f.uploadFailed).length} failed)
+                    </span>
+                  )}
+                </h4>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setShowBatchPanel(!showBatchPanel)}
+                    className="text-purple-600 border-purple-200 hover:bg-purple-50"
+                  >
+                    <Settings2 className="w-3 h-3 mr-1" />
+                    Batch Settings
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setAllPublic(true)}
+                    disabled={isUploading}
+                  >
+                    <Eye className="w-3 h-3 mr-1" />
+                    All Public
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setAllPublic(false)}
+                    disabled={isUploading}
+                  >
+                    <EyeOff className="w-3 h-3 mr-1" />
+                    All Private
+                  </Button>
+                  {files.some(f => f.uploadFailed) && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={retryFailedUploads}
+                      disabled={isUploading}
+                      className="text-orange-600 border-orange-200 hover:bg-orange-50"
+                    >
+                      <RotateCcw className="w-3 h-3 mr-1" />
+                      Retry Failed
+                    </Button>
+                  )}
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={clearAllFiles}
+                    disabled={isUploading}
+                    className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                  >
+                    <Trash2 className="w-3 h-3 mr-1" />
+                    Clear All
+                  </Button>
+                </div>
+              </div>
+
+              {/* Batch Settings Panel */}
+              {showBatchPanel && (
+                <div className="p-4 bg-purple-50 rounded-lg border border-purple-200 space-y-4">
+                  <h5 className="font-medium text-purple-800">Apply to All Files</h5>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <Label className="text-purple-700">Category</Label>
+                      <select
+                        value={batchCategory}
+                        onChange={(e) => setBatchCategory(e.target.value)}
+                        className="w-full px-3 py-2 border border-purple-200 rounded-md bg-white"
+                      >
+                        {categories.map((cat) => (
+                          <option key={cat.value} value={cat.value}>
+                            {cat.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <Label className="text-purple-700">Visibility</Label>
+                      <select
+                        value={batchVisibility === null ? 'keep' : batchVisibility ? 'public' : 'private'}
+                        onChange={(e) => {
+                          if (e.target.value === 'keep') setBatchVisibility(null);
+                          else setBatchVisibility(e.target.value === 'public');
+                        }}
+                        className="w-full px-3 py-2 border border-purple-200 rounded-md bg-white"
+                      >
+                        <option value="keep">Keep Current</option>
+                        <option value="public">Make All Public</option>
+                        <option value="private">Make All Private</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button
+                      size="sm"
+                      onClick={applyBatchSettings}
+                      className="bg-purple-600 hover:bg-purple-700"
+                    >
+                      Apply to All
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setShowBatchPanel(false)}
+                    >
+                      Cancel
+                    </Button>
+                  </div>
+                </div>
+              )}
               
               {files.map((fileData, index) => {
                 const FileIcon = getFileIcon(fileData.file.type);
                 const progress = uploadProgress[index] || 0;
                 
                 return (
-                  <Card key={index} className="p-4">
+                  <Card key={index} className={`p-4 ${
+                    fileData.uploaded ? 'border-green-200 bg-green-50/30' : 
+                    fileData.uploadFailed ? 'border-red-200 bg-red-50/30' : ''
+                  }`}>
                     <div className="flex items-start space-x-4">
-                      {/* File Preview/Icon */}
-                      <div className="flex-shrink-0">
+                      {/* File Preview/Icon with Status Overlay */}
+                      <div className="flex-shrink-0 relative">
                         {fileData.preview ? (
                           <img 
                             src={fileData.preview} 
@@ -328,22 +580,45 @@ export function MediaUploader({ portfolioId, onClose, onUploadComplete }: MediaU
                             <FileIcon className="w-8 h-8 text-gray-400" />
                           </div>
                         )}
+                        {/* Status indicator overlay */}
+                        {fileData.uploaded && (
+                          <div className="absolute -top-1 -right-1 bg-green-500 rounded-full p-0.5">
+                            <CheckCircle className="w-4 h-4 text-white" />
+                          </div>
+                        )}
+                        {fileData.uploadFailed && (
+                          <div className="absolute -top-1 -right-1 bg-red-500 rounded-full p-0.5">
+                            <AlertCircle className="w-4 h-4 text-white" />
+                          </div>
+                        )}
                       </div>
                       
                       {/* File Info and Metadata */}
                       <div className="flex-1 space-y-3">
                         <div className="flex items-center justify-between">
                           <div>
-                            <p className="font-medium text-gray-900">{fileData.file.name}</p>
+                            <div className="flex items-center gap-2">
+                              <p className="font-medium text-gray-900">{fileData.file.name}</p>
+                              {fileData.uploaded && (
+                                <Badge className="bg-green-100 text-green-700 text-xs">Uploaded</Badge>
+                              )}
+                              {fileData.uploadFailed && (
+                                <Badge className="bg-red-100 text-red-700 text-xs">Failed</Badge>
+                              )}
+                            </div>
                             <p className="text-sm text-gray-600">
                               {formatFileSize(fileData.file.size)} • {fileData.file.type}
                             </p>
+                            {fileData.errorMessage && (
+                              <p className="text-xs text-red-600 mt-1">{fileData.errorMessage}</p>
+                            )}
                           </div>
                           <Button
                             size="sm"
                             variant="ghost"
                             onClick={() => removeFile(index)}
                             className="text-red-600 hover:text-red-700"
+                            disabled={isUploading}
                           >
                             <X className="w-4 h-4" />
                           </Button>
