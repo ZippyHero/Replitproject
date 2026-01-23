@@ -123,6 +123,7 @@ export default function AiAssistant({ context, initialMessage }: AiAssistantProp
         greeting: "Hi! I'm your ArtConnect Assistant",
         description: "I can help you explore creative careers, discover artwork, find jobs, or navigate the platform.",
         questions: [
+          "Show me the user guide",
           "What can I do on ArtConnect?",
           "How do I find creative jobs?",
           "How do I buy or sell artwork?"
