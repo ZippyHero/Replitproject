@@ -9,7 +9,7 @@ import { Helmet } from "react-helmet-async";
 import Navigation from "@/components/navigation";
 import AIAssistant from "@/components/ai-assistant";
 import { EditableContent, useCanEditPage } from "@/components/EditableContent";
-import { Shield, Users, Heart, Target, Zap, Globe, Search, Play, Pencil } from "lucide-react";
+import { Shield, Users, Heart, Target, Zap, Globe, Search, Play, Pencil, ExternalLink } from "lucide-react";
 import { Link, useLocation } from "wouter";
 
 export default function About() {
@@ -19,6 +19,10 @@ export default function About() {
   
   const { data: ourStoryData } = useQuery<{ content: string }>({
     queryKey: ['/api/content/our-story'],
+  });
+
+  const { data: slideshowData } = useQuery<{ fileName: string; hasSlideshow: boolean }>({
+    queryKey: ['/api/content/slideshow'],
   });
   
   const handleGetStarted = async () => {
@@ -139,6 +143,20 @@ export default function About() {
                 </>
               )}
             </div>
+            
+            {slideshowData?.hasSlideshow && (
+              <div className="mt-8">
+                <a
+                  href="/api/content/slideshow/view"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 text-primary hover:text-primary/80 font-medium transition-colors"
+                >
+                  <ExternalLink className="w-5 h-5" />
+                  More information
+                </a>
+              </div>
+            )}
           </div>
         </div>
       </section>

@@ -2561,6 +2561,140 @@ Today, we're proud to serve thousands of verified artists and clients worldwide,
     }
   });
 
+  // Upload slideshow PDF (admin only)
+  app.post('/api/content/slideshow/upload', upload.single('file'), async (req, res) => {
+    if (!req.isAuthenticated() && !req.session?.user) {
+      return res.status(401).json({ message: 'Unauthorized' });
+    }
+    
+    const user = req.user || req.session?.user;
+    if (user?.role !== 'admin') {
+      return res.status(403).json({ message: 'Admin access required' });
+    }
+    
+    const file = req.file;
+    if (!file) {
+      return res.status(400).json({ message: 'No file uploaded' });
+    }
+    
+    if (file.mimetype !== 'application/pdf') {
+      return res.status(400).json({ message: 'Only PDF files are accepted' });
+    }
+    
+    try {
+      // Upload to object storage
+      const fileName = `slideshow_${Date.now()}.pdf`;
+      const objectPath = `.private/slideshow/${fileName}`;
+      
+      await objectStorage.uploadObject(objectPath, file.buffer, {
+        contentType: 'application/pdf'
+      });
+      
+      // Store the file info in site_settings
+      const [existing] = await db.select().from(siteSettings).where(eq(siteSettings.settingKey, 'slideshow_pdf'));
+      
+      if (existing) {
+        await db.update(siteSettings)
+          .set({ 
+            fileUrl: objectPath,
+            fileName: file.originalname,
+            mimeType: 'application/pdf',
+            updatedAt: new Date(), 
+            updatedBy: user.id 
+          })
+          .where(eq(siteSettings.settingKey, 'slideshow_pdf'));
+      } else {
+        await db.insert(siteSettings).values({
+          settingKey: 'slideshow_pdf',
+          settingValue: '',
+          fileUrl: objectPath,
+          fileName: file.originalname,
+          mimeType: 'application/pdf',
+          isEnabled: true,
+          updatedBy: user.id
+        });
+      }
+      
+      res.json({ 
+        message: 'Slideshow PDF uploaded successfully',
+        fileName: file.originalname
+      });
+    } catch (error) {
+      console.error('Error uploading slideshow PDF:', error);
+      res.status(500).json({ message: 'Failed to upload slideshow PDF' });
+    }
+  });
+
+  // Get slideshow PDF info
+  app.get('/api/content/slideshow', async (req, res) => {
+    try {
+      const [setting] = await db.select().from(siteSettings).where(eq(siteSettings.settingKey, 'slideshow_pdf'));
+      
+      if (!setting || !setting.fileUrl) {
+        return res.json({ hasSlideshow: false });
+      }
+      
+      res.json({
+        fileName: setting.fileName,
+        hasSlideshow: true
+      });
+    } catch (error) {
+      console.error('Error getting slideshow info:', error);
+      res.status(500).json({ message: 'Failed to get slideshow info' });
+    }
+  });
+
+  // Serve slideshow PDF
+  app.get('/api/content/slideshow/view', async (req, res) => {
+    try {
+      const [setting] = await db.select().from(siteSettings).where(eq(siteSettings.settingKey, 'slideshow_pdf'));
+      
+      if (!setting || !setting.fileUrl) {
+        return res.status(404).json({ message: 'No slideshow available' });
+      }
+      
+      const fileBuffer = await objectStorage.downloadObject(setting.fileUrl);
+      
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', `inline; filename="${setting.fileName || 'slideshow.pdf'}"`);
+      res.send(fileBuffer);
+    } catch (error) {
+      console.error('Error serving slideshow PDF:', error);
+      res.status(500).json({ message: 'Failed to serve slideshow' });
+    }
+  });
+
+  // Delete slideshow PDF (admin only)
+  app.delete('/api/content/slideshow', async (req, res) => {
+    if (!req.isAuthenticated() && !req.session?.user) {
+      return res.status(401).json({ message: 'Unauthorized' });
+    }
+    
+    const user = req.user || req.session?.user;
+    if (user?.role !== 'admin') {
+      return res.status(403).json({ message: 'Admin access required' });
+    }
+    
+    try {
+      const [setting] = await db.select().from(siteSettings).where(eq(siteSettings.settingKey, 'slideshow_pdf'));
+      
+      if (setting?.fileUrl) {
+        try {
+          await objectStorage.deleteObject(setting.fileUrl);
+        } catch (e) {
+          console.error('Error deleting file from storage:', e);
+        }
+      }
+      
+      await db.delete(siteSettings).where(eq(siteSettings.settingKey, 'slideshow_pdf'));
+      
+      res.json({ message: 'Slideshow deleted successfully' });
+    } catch (error) {
+      console.error('Error deleting slideshow:', error);
+      res.status(500).json({ message: 'Failed to delete slideshow' });
+    }
+  });
+
   // Update Our Story content (admin only)
   app.put('/api/content/our-story', async (req, res) => {
     if (!req.isAuthenticated() && !req.session?.user) {

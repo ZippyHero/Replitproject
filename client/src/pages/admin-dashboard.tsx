@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -28,6 +28,7 @@ import {
   DollarSign,
   Save,
   Music,
+  Eye,
   Upload,
   Volume2,
   VolumeX,
@@ -119,11 +120,11 @@ function ContentManagementSection() {
     queryKey: ['/api/content/our-story'],
   });
 
-  useState(() => {
+  React.useEffect(() => {
     if (ourStoryData?.content) {
       setOurStoryContent(ourStoryData.content);
     }
-  });
+  }, [ourStoryData?.content]);
 
   const updateMutation = useMutation({
     mutationFn: async (content: string) => {
@@ -280,6 +281,145 @@ function ContentManagementSection() {
                 {updateMutation.isPending ? 'Saving...' : 'Save Changes'}
               </Button>
             </div>
+          </>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+function SlideshowManagementSection() {
+  const { toast } = useToast();
+  const [isUploading, setIsUploading] = useState(false);
+
+  const { data: slideshowData, isLoading, refetch } = useQuery<{ fileName: string; hasSlideshow: boolean }>({
+    queryKey: ['/api/content/slideshow'],
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async () => {
+      return await apiRequest('DELETE', '/api/content/slideshow');
+    },
+    onSuccess: () => {
+      toast({ title: "Slideshow Deleted", description: "The slideshow PDF has been removed." });
+      refetch();
+    },
+    onError: (error: Error) => {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    }
+  });
+
+  const handlePdfUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    
+    if (file.type !== 'application/pdf') {
+      toast({ title: "Invalid File", description: "Please upload a PDF file.", variant: "destructive" });
+      return;
+    }
+    
+    setIsUploading(true);
+    const formData = new FormData();
+    formData.append('file', file);
+    
+    try {
+      const response = await fetch('/api/content/slideshow/upload', {
+        method: 'POST',
+        body: formData,
+        credentials: 'include'
+      });
+      
+      const data = await response.json();
+      
+      if (!response.ok) {
+        throw new Error(data.message || 'Upload failed');
+      }
+      
+      toast({ 
+        title: "Slideshow Uploaded", 
+        description: `${data.fileName} has been uploaded successfully.` 
+      });
+      refetch();
+    } catch (error: any) {
+      toast({ title: "Upload Failed", description: error.message, variant: "destructive" });
+    } finally {
+      setIsUploading(false);
+      e.target.value = '';
+    }
+  };
+
+  return (
+    <Card className="mt-6">
+      <CardHeader>
+        <div className="flex items-center justify-between">
+          <div>
+            <CardTitle>More Information Slideshow</CardTitle>
+            <CardDescription>Upload a PDF slideshow that visitors can view from the About page</CardDescription>
+          </div>
+          <Button onClick={() => refetch()} variant="outline" size="sm">
+            <RefreshCw className="w-4 h-4 mr-2" />
+            Refresh
+          </Button>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {isLoading ? (
+          <div className="h-24 flex items-center justify-center text-neutral-500">Loading...</div>
+        ) : (
+          <>
+            <div className="border-2 border-dashed rounded-lg p-4 text-center">
+              <input
+                type="file"
+                accept=".pdf"
+                onChange={handlePdfUpload}
+                className="hidden"
+                id="slideshow-upload"
+                disabled={isUploading}
+              />
+              <label 
+                htmlFor="slideshow-upload" 
+                className="cursor-pointer flex flex-col items-center gap-2"
+              >
+                <Upload className="w-8 h-8 text-neutral-400" />
+                <span className="text-sm font-medium">
+                  {isUploading ? 'Uploading...' : 'Upload PDF slideshow'}
+                </span>
+                <span className="text-xs text-neutral-500">
+                  This PDF will be viewable via "More information" link on the About page
+                </span>
+              </label>
+            </div>
+            
+            {slideshowData?.hasSlideshow && (
+              <div className="flex items-center justify-between p-3 bg-green-50 rounded-lg border border-green-200">
+                <div className="flex items-center gap-2">
+                  <FileText className="w-5 h-5 text-green-600" />
+                  <div>
+                    <p className="font-medium text-green-800">{slideshowData.fileName}</p>
+                    <p className="text-xs text-green-600">Currently active slideshow</p>
+                  </div>
+                </div>
+                <div className="flex gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => window.open('/api/content/slideshow/view', '_blank')}
+                  >
+                    <Eye className="w-4 h-4 mr-1" />
+                    View
+                  </Button>
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    onClick={() => deleteMutation.mutate()}
+                    disabled={deleteMutation.isPending}
+                  >
+                    <Trash2 className="w-4 h-4 mr-1" />
+                    Delete
+                  </Button>
+                </div>
+              </div>
+            )}
           </>
         )}
       </CardContent>
@@ -1033,6 +1173,7 @@ export default function AdminDashboard() {
           {/* Content Management Tab */}
           <TabsContent value="content" className="space-y-4">
             <ContentManagementSection />
+            <SlideshowManagementSection />
           </TabsContent>
 
           {/* Music Settings Tab */}
