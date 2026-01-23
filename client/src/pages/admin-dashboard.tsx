@@ -113,6 +113,7 @@ function ContentManagementSection() {
   const { toast } = useToast();
   const [ourStoryContent, setOurStoryContent] = useState("");
   const [isEditing, setIsEditing] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
 
   const { data: ourStoryData, isLoading, refetch } = useQuery<{ content: string }>({
     queryKey: ['/api/content/our-story'],
@@ -155,6 +156,47 @@ function ContentManagementSection() {
     toast({ title: "Download Started", description: "Our Story content has been downloaded." });
   };
 
+  const handlePdfUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    
+    if (file.type !== 'application/pdf') {
+      toast({ title: "Invalid File", description: "Please upload a PDF file.", variant: "destructive" });
+      return;
+    }
+    
+    setIsUploading(true);
+    const formData = new FormData();
+    formData.append('file', file);
+    
+    try {
+      const response = await fetch('/api/content/our-story/upload-pdf', {
+        method: 'POST',
+        body: formData,
+        credentials: 'include'
+      });
+      
+      const data = await response.json();
+      
+      if (!response.ok) {
+        throw new Error(data.message || 'Upload failed');
+      }
+      
+      setOurStoryContent(data.content);
+      setIsEditing(false);
+      toast({ 
+        title: "PDF Uploaded", 
+        description: `Text extracted from ${data.pageCount} page(s) and saved.` 
+      });
+      refetch();
+    } catch (error: any) {
+      toast({ title: "Upload Failed", description: error.message, variant: "destructive" });
+    } finally {
+      setIsUploading(false);
+      e.target.value = '';
+    }
+  };
+
   return (
     <Card>
       <CardHeader>
@@ -180,6 +222,38 @@ function ContentManagementSection() {
           <div className="h-48 flex items-center justify-center text-neutral-500">Loading...</div>
         ) : (
           <>
+            <div className="border-2 border-dashed rounded-lg p-4 text-center">
+              <input
+                type="file"
+                accept=".pdf"
+                onChange={handlePdfUpload}
+                className="hidden"
+                id="pdf-upload"
+                disabled={isUploading}
+              />
+              <label 
+                htmlFor="pdf-upload" 
+                className="cursor-pointer flex flex-col items-center gap-2"
+              >
+                <Upload className="w-8 h-8 text-neutral-400" />
+                <span className="text-sm font-medium">
+                  {isUploading ? 'Uploading...' : 'Upload PDF to import content'}
+                </span>
+                <span className="text-xs text-neutral-500">
+                  Text will be extracted from the PDF and saved
+                </span>
+              </label>
+            </div>
+            
+            <div className="relative">
+              <div className="absolute inset-0 flex items-center">
+                <span className="w-full border-t" />
+              </div>
+              <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-white px-2 text-neutral-500">Or edit directly</span>
+              </div>
+            </div>
+            
             <div className="space-y-2">
               <label className="text-sm font-medium">Content (displayed on About page)</label>
               <textarea

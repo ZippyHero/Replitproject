@@ -2505,6 +2505,62 @@ Today, we're proud to serve thousands of verified artists and clients worldwide,
     }
   });
 
+  // Upload PDF for Our Story content (admin only)
+  app.post('/api/content/our-story/upload-pdf', upload.single('file'), async (req, res) => {
+    if (!req.isAuthenticated() && !req.session?.user) {
+      return res.status(401).json({ message: 'Unauthorized' });
+    }
+    
+    const user = req.user || req.session?.user;
+    if (user?.role !== 'admin') {
+      return res.status(403).json({ message: 'Admin access required' });
+    }
+    
+    const file = req.file;
+    if (!file) {
+      return res.status(400).json({ message: 'No file uploaded' });
+    }
+    
+    if (file.mimetype !== 'application/pdf') {
+      return res.status(400).json({ message: 'Only PDF files are accepted' });
+    }
+    
+    try {
+      const pdfParse = require('pdf-parse');
+      const pdfData = await pdfParse(file.buffer);
+      const extractedText = pdfData.text.trim();
+      
+      if (!extractedText) {
+        return res.status(400).json({ message: 'Could not extract text from PDF' });
+      }
+      
+      // Save the extracted content
+      const [existing] = await db.select().from(siteSettings).where(eq(siteSettings.settingKey, 'our_story'));
+      
+      if (existing) {
+        await db.update(siteSettings)
+          .set({ settingValue: extractedText, updatedAt: new Date(), updatedBy: user.id })
+          .where(eq(siteSettings.settingKey, 'our_story'));
+      } else {
+        await db.insert(siteSettings).values({
+          settingKey: 'our_story',
+          settingValue: extractedText,
+          isEnabled: true,
+          updatedBy: user.id
+        });
+      }
+      
+      res.json({ 
+        message: 'PDF uploaded and text extracted successfully',
+        content: extractedText,
+        pageCount: pdfData.numpages
+      });
+    } catch (error) {
+      console.error('Error processing PDF:', error);
+      res.status(500).json({ message: 'Failed to process PDF file' });
+    }
+  });
+
   // Update Our Story content (admin only)
   app.put('/api/content/our-story', async (req, res) => {
     if (!req.isAuthenticated() && !req.session?.user) {
