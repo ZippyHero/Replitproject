@@ -8,7 +8,13 @@ import { demoUsers } from "./simpleAuth";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import crypto from "crypto";
-import { sendVerificationEmail, sendPasswordResetEmail } from "./services/emailService";
+import { 
+  sendVerificationEmail, 
+  sendPasswordResetEmail,
+  sendApplicationUpdateNotification,
+  sendForumReplyNotification,
+  validateUnsubscribeToken,
+} from "./services/emailService";
 
 // Admin middleware to check if user has admin or moderator role
 const isAdminOrModerator: RequestHandler = async (req: any, res, next) => {
@@ -3324,6 +3330,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         content: validation.data.content,
         authorName: `${sessionUser.firstName} ${sessionUser.lastName}`,
       });
+      
+      // Send email notification to the post author if it's not their own comment
+      if (post.userId !== sessionUser.id) {
+        const postAuthor = await storage.getUser(post.userId);
+        if (postAuthor) {
+          sendForumReplyNotification(
+            postAuthor,
+            post.title,
+            `${sessionUser.firstName} ${sessionUser.lastName}`,
+            validation.data.content
+          ).catch(err => console.error('Forum email notification error:', err));
+        }
+      }
+      
       res.json(comment);
     } catch (error) {
       console.error('Error creating forum comment:', error);
@@ -4730,6 +4750,145 @@ Could you ask me something more specific about any of these creative career area
     }
   });
 
+  // Notification preferences routes
+  app.get('/api/notification-preferences', async (req, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+      let prefs = await storage.getNotificationPreferences(sessionUser.id);
+      if (!prefs) {
+        prefs = await storage.upsertNotificationPreferences({
+          userId: sessionUser.id,
+        });
+      }
+      res.json(prefs);
+    } catch (error) {
+      console.error('Error fetching notification preferences:', error);
+      res.status(500).json({ message: 'Failed to fetch notification preferences' });
+    }
+  });
+
+  app.put('/api/notification-preferences', async (req, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+      
+      const notificationPrefsSchema = z.object({
+        emailsEnabled: z.boolean().optional(),
+        jobAlerts: z.boolean().optional(),
+        messageNotifications: z.boolean().optional(),
+        applicationUpdates: z.boolean().optional(),
+        commissionUpdates: z.boolean().optional(),
+        forumReplies: z.boolean().optional(),
+        platformNews: z.boolean().optional(),
+        marketingEmails: z.boolean().optional(),
+      }).strict();
+      
+      const validation = notificationPrefsSchema.safeParse(req.body);
+      if (!validation.success) {
+        return res.status(400).json({ message: 'Invalid notification preferences', errors: validation.error.errors });
+      }
+      
+      const updates = validation.data;
+      
+      let prefs = await storage.getNotificationPreferences(sessionUser.id);
+      if (!prefs) {
+        prefs = await storage.upsertNotificationPreferences({
+          userId: sessionUser.id,
+          ...updates,
+        });
+      } else {
+        prefs = await storage.updateNotificationPreferences(sessionUser.id, updates);
+      }
+      
+      res.json(prefs);
+    } catch (error) {
+      console.error('Error updating notification preferences:', error);
+      res.status(500).json({ message: 'Failed to update notification preferences' });
+    }
+  });
+
+  // Unsubscribe endpoint (for email link) - uses secure token validation
+  app.get('/api/unsubscribe', async (req, res) => {
+    try {
+      const token = req.query.token as string;
+      if (!token) {
+        return res.status(400).send(`
+          <html>
+            <head><title>Invalid Link - ArtConnect</title>
+            <style>
+              body { font-family: -apple-system, system-ui, sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; background: #f1f5f9; }
+              .card { background: white; padding: 40px; border-radius: 12px; text-align: center; max-width: 400px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+              h1 { color: #ef4444; margin-bottom: 16px; }
+              p { color: #64748b; margin-bottom: 20px; }
+              a { color: #10B981; text-decoration: none; }
+            </style></head>
+            <body><div class="card">
+              <h1>Invalid Link</h1>
+              <p>This unsubscribe link is invalid or missing. Please use the link from your email.</p>
+              <p><a href="/">Return to ArtConnect</a></p>
+            </div></body>
+          </html>
+        `);
+      }
+      
+      const validation = validateUnsubscribeToken(token);
+      if (!validation.valid || !validation.userId) {
+        return res.status(400).send(`
+          <html>
+            <head><title>Link Expired - ArtConnect</title>
+            <style>
+              body { font-family: -apple-system, system-ui, sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; background: #f1f5f9; }
+              .card { background: white; padding: 40px; border-radius: 12px; text-align: center; max-width: 400px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+              h1 { color: #ef4444; margin-bottom: 16px; }
+              p { color: #64748b; margin-bottom: 20px; }
+              a { color: #10B981; text-decoration: none; }
+            </style></head>
+            <body><div class="card">
+              <h1>Link Expired</h1>
+              <p>This unsubscribe link has expired or is invalid. Please log in to manage your notification preferences.</p>
+              <p><a href="/settings/notifications">Manage Preferences</a> | <a href="/">Return to ArtConnect</a></p>
+            </div></body>
+          </html>
+        `);
+      }
+      
+      await storage.upsertNotificationPreferences({
+        userId: validation.userId,
+        emailsEnabled: false,
+      });
+      
+      res.send(`
+        <html>
+          <head>
+            <title>Unsubscribed - ArtConnect</title>
+            <style>
+              body { font-family: -apple-system, system-ui, sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; background: #f1f5f9; }
+              .card { background: white; padding: 40px; border-radius: 12px; text-align: center; max-width: 400px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+              h1 { color: #10B981; margin-bottom: 16px; }
+              p { color: #64748b; margin-bottom: 20px; }
+              a { color: #10B981; text-decoration: none; }
+            </style>
+          </head>
+          <body>
+            <div class="card">
+              <h1>Unsubscribed</h1>
+              <p>You have been successfully unsubscribed from ArtConnect email notifications.</p>
+              <p><a href="/">Return to ArtConnect</a></p>
+            </div>
+          </body>
+        </html>
+      `);
+    } catch (error) {
+      console.error('Error unsubscribing:', error);
+      res.status(500).send('Failed to unsubscribe');
+    }
+  });
+
   // Application tracking routes
   app.get('/api/my-applications', async (req, res) => {
     try {
@@ -4784,6 +4943,21 @@ Could you ask me something more specific about any of these creative career area
         message: `Your application status has been updated to: ${status}`,
         payload: { applicationId: req.params.id, status },
       });
+      
+      // Send email notification for application update
+      const artistUser = await storage.getUser(application.artistId);
+      const job = await storage.getJob(application.jobId);
+      if (artistUser && job) {
+        const employer = await storage.getUser(job.employerId);
+        sendApplicationUpdateNotification(
+          artistUser,
+          job.title,
+          employer?.firstName ? `${employer.firstName} ${employer.lastName || ''}`.trim() : job.company || 'Unknown Company',
+          status,
+          req.params.id
+        ).catch(err => console.error('Email notification error:', err));
+      }
+      
       res.json(application);
     } catch (error) {
       console.error('Error updating application status:', error);

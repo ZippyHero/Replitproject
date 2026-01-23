@@ -809,6 +809,16 @@ export default function ProfilePage() {
                   <LayoutGrid className="w-4 h-4 mr-2" />
                   Browse Gallery
                 </Button>
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  className="w-full justify-start"
+                  onClick={() => setLocation('/settings/notifications')}
+                  data-testid="notification-settings"
+                >
+                  <Settings className="w-4 h-4 mr-2" />
+                  Notification Settings
+                </Button>
               </CardContent>
             </Card>
           </div>

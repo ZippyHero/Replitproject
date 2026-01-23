@@ -24,6 +24,7 @@ import {
   contractTemplates,
   contracts,
   employerReviews,
+  notificationPreferences,
   type User,
   type UpsertUser,
   type ArtistProfile,
@@ -77,6 +78,8 @@ import {
   type InsertTierSettings,
   type EmployerReview,
   type InsertEmployerReview,
+  type NotificationPreferences,
+  type InsertNotificationPreferences,
 } from "@shared/schema";
 import {
   moderationQueue,
@@ -265,6 +268,11 @@ export interface IStorage {
   getEmployerReviews(employerId: string): Promise<EmployerReview[]>;
   getEmployerAverageRating(employerId: string): Promise<{ averageRating: number; reviewCount: number } | null>;
   getEmployerRatings(employerIds: string[]): Promise<Map<string, { averageRating: number; reviewCount: number }>>;
+
+  // Notification preferences operations
+  getNotificationPreferences(userId: string): Promise<NotificationPreferences | undefined>;
+  upsertNotificationPreferences(prefs: InsertNotificationPreferences): Promise<NotificationPreferences>;
+  updateNotificationPreferences(userId: string, updates: Partial<InsertNotificationPreferences>): Promise<NotificationPreferences | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1836,6 +1844,37 @@ export class DatabaseStorage implements IStorage {
       });
     }
     return ratingsMap;
+  }
+
+  // Notification preferences operations
+  async getNotificationPreferences(userId: string): Promise<NotificationPreferences | undefined> {
+    const [prefs] = await db.select().from(notificationPreferences).where(eq(notificationPreferences.userId, userId));
+    return prefs;
+  }
+
+  async upsertNotificationPreferences(prefs: InsertNotificationPreferences): Promise<NotificationPreferences> {
+    const existing = await this.getNotificationPreferences(prefs.userId);
+    
+    if (existing) {
+      const [updated] = await db
+        .update(notificationPreferences)
+        .set({ ...prefs, updatedAt: new Date() })
+        .where(eq(notificationPreferences.userId, prefs.userId))
+        .returning();
+      return updated;
+    }
+    
+    const [created] = await db.insert(notificationPreferences).values(prefs).returning();
+    return created;
+  }
+
+  async updateNotificationPreferences(userId: string, updates: Partial<InsertNotificationPreferences>): Promise<NotificationPreferences | undefined> {
+    const [updated] = await db
+      .update(notificationPreferences)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(notificationPreferences.userId, userId))
+      .returning();
+    return updated;
   }
 }
 
