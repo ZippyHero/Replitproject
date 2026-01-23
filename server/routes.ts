@@ -8,9 +8,6 @@ import { demoUsers } from "./simpleAuth";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import crypto from "crypto";
-import { createRequire } from "module";
-const require = createRequire(import.meta.url);
-const pdfParse = require("pdf-parse");
 import { 
   sendVerificationEmail, 
   sendPasswordResetEmail,
@@ -2529,7 +2526,9 @@ Today, we're proud to serve thousands of verified artists and clients worldwide,
     }
     
     try {
-      const pdfData = await pdfParse(file.buffer);
+      const pdfParseLib = await import("pdf-parse");
+      const pdfParseFn = pdfParseLib.default || pdfParseLib;
+      const pdfData = await pdfParseFn(file.buffer);
       const extractedText = pdfData.text.trim();
       
       if (!extractedText) {
