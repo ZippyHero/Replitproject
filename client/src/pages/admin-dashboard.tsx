@@ -156,12 +156,13 @@ function ContentManagementSection() {
     toast({ title: "Download Started", description: "Our Story content has been downloaded." });
   };
 
-  const handlePdfUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleDocUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     
-    if (file.type !== 'application/pdf') {
-      toast({ title: "Invalid File", description: "Please upload a PDF file.", variant: "destructive" });
+    const docxMimeType = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+    if (file.type !== docxMimeType) {
+      toast({ title: "Invalid File", description: "Please upload a Word document (.docx).", variant: "destructive" });
       return;
     }
     
@@ -185,8 +186,8 @@ function ContentManagementSection() {
       setOurStoryContent(data.content);
       setIsEditing(false);
       toast({ 
-        title: "PDF Uploaded", 
-        description: `Text extracted from ${data.pageCount} page(s) and saved.` 
+        title: "Document Uploaded", 
+        description: "Text extracted and saved successfully." 
       });
       refetch();
     } catch (error: any) {
@@ -225,22 +226,22 @@ function ContentManagementSection() {
             <div className="border-2 border-dashed rounded-lg p-4 text-center">
               <input
                 type="file"
-                accept=".pdf"
-                onChange={handlePdfUpload}
+                accept=".docx"
+                onChange={handleDocUpload}
                 className="hidden"
-                id="pdf-upload"
+                id="doc-upload"
                 disabled={isUploading}
               />
               <label 
-                htmlFor="pdf-upload" 
+                htmlFor="doc-upload" 
                 className="cursor-pointer flex flex-col items-center gap-2"
               >
                 <Upload className="w-8 h-8 text-neutral-400" />
                 <span className="text-sm font-medium">
-                  {isUploading ? 'Uploading...' : 'Upload PDF to import content'}
+                  {isUploading ? 'Uploading...' : 'Upload Word document to import content'}
                 </span>
                 <span className="text-xs text-neutral-500">
-                  Text will be extracted from the PDF and saved
+                  Text will be extracted from the .docx file and saved
                 </span>
               </label>
             </div>
