@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { UserDropdown } from "@/components/UserDropdown";
 import { useAuth } from "@/hooks/useAuth";
+import { useQuery } from "@tanstack/react-query";
 import { Helmet } from "react-helmet-async";
 import Navigation from "@/components/navigation";
 import AIAssistant from "@/components/ai-assistant";
@@ -15,6 +16,10 @@ export default function About() {
   const { isAuthenticated, user } = useAuth();
   const [, setLocation] = useLocation();
   const canEdit = useCanEditPage("about", user?.role);
+  
+  const { data: ourStoryData } = useQuery<{ content: string }>({
+    queryKey: ['/api/content/our-story'],
+  });
   
   const handleGetStarted = async () => {
     setLocation("/");
@@ -118,15 +123,21 @@ export default function About() {
               Our Story
             </h2>
             <div className="space-y-4 text-lg text-neutral-600" data-testid="story-content">
-              <p>
-                Founded in 2025, ArtConnect emerged from a shared frustration: talented artists struggling to find legitimate opportunities, while businesses couldn't easily connect with skilled creatives.
-              </p>
-              <p>
-                Our founders, coming from both creative and tech backgrounds, envisioned a platform that would solve both sides of this problem. We built ArtConnect as more than just a marketplace—it's a community where creativity thrives.
-              </p>
-              <p>
-                Today, we're proud to serve thousands of verified artists and clients worldwide, facilitating millions of dollars in creative work while maintaining the highest standards of quality and trust.
-              </p>
+              {ourStoryData?.content?.split('\n\n').map((paragraph, index) => (
+                <p key={index}>{paragraph}</p>
+              )) || (
+                <>
+                  <p>
+                    Founded in 2025, ArtConnect emerged from a shared frustration: talented artists struggling to find legitimate opportunities, while businesses couldn't easily connect with skilled creatives.
+                  </p>
+                  <p>
+                    Our founders, coming from both creative and tech backgrounds, envisioned a platform that would solve both sides of this problem. We built ArtConnect as more than just a marketplace—it's a community where creativity thrives.
+                  </p>
+                  <p>
+                    Today, we're proud to serve thousands of verified artists and clients worldwide, facilitating millions of dollars in creative work while maintaining the highest standards of quality and trust.
+                  </p>
+                </>
+              )}
             </div>
           </div>
         </div>
