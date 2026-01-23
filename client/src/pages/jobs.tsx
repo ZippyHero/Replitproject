@@ -491,10 +491,6 @@ export default function Jobs() {
               <span>Verified Employers</span>
             </div>
             <div className="flex items-center gap-2">
-              <Zap className="w-4 h-4" />
-              <span>Easy Apply Available</span>
-            </div>
-            <div className="flex items-center gap-2">
               <Users className="w-4 h-4" />
               <span>Join 10,000+ Creatives</span>
             </div>
@@ -546,11 +542,7 @@ export default function Jobs() {
                             </p>
                           </div>
                         </div>
-                        <div className="mt-3 flex items-center justify-between">
-                          <Badge className="bg-emerald-50 text-emerald-700 border-emerald-200 text-xs">
-                            <Zap className="w-3 h-3 mr-1" />
-                            Easy Apply
-                          </Badge>
+                        <div className="mt-3 flex items-center justify-end">
                           <span className="text-xs text-gray-400">{getTimeAgo(job.createdAt || job.postedDate)}</span>
                         </div>
                       </CardContent>
@@ -723,10 +715,6 @@ export default function Jobs() {
                                     Urgent
                                   </Badge>
                                 )}
-                                <Badge className="bg-emerald-50 text-emerald-700 border-emerald-200 text-xs">
-                                  <Zap className="w-3 h-3 mr-1" />
-                                  Easy Apply
-                                </Badge>
                               </div>
 
                               {/* Company & Location */}
