@@ -23,6 +23,7 @@ import {
   invoices,
   contractTemplates,
   contracts,
+  employerReviews,
   type User,
   type UpsertUser,
   type ArtistProfile,
@@ -74,6 +75,8 @@ import {
   tierSettings,
   type TierSettings,
   type InsertTierSettings,
+  type EmployerReview,
+  type InsertEmployerReview,
 } from "@shared/schema";
 import {
   moderationQueue,
@@ -256,6 +259,12 @@ export interface IStorage {
   getTierSetting(tierKey: string): Promise<TierSettings | undefined>;
   updateTierSetting(tierKey: string, updates: Partial<InsertTierSettings>): Promise<TierSettings | undefined>;
   createTierSetting(setting: InsertTierSettings): Promise<TierSettings>;
+  
+  // Employer review operations
+  createEmployerReview(review: InsertEmployerReview): Promise<EmployerReview>;
+  getEmployerReviews(employerId: string): Promise<EmployerReview[]>;
+  getEmployerAverageRating(employerId: string): Promise<{ averageRating: number; reviewCount: number } | null>;
+  getEmployerRatings(employerIds: string[]): Promise<Map<string, { averageRating: number; reviewCount: number }>>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1777,6 +1786,56 @@ export class DatabaseStorage implements IStorage {
       ? await db.select({ count: sql<number>`count(*)` }).from(moderationQueue).where(eq(moderationQueue.status, status))
       : await db.select({ count: sql<number>`count(*)` }).from(moderationQueue);
     return Number(result[0]?.count || 0);
+  }
+
+  // Employer review operations
+  async createEmployerReview(review: InsertEmployerReview): Promise<EmployerReview> {
+    const [created] = await db.insert(employerReviews).values(review).returning();
+    return created;
+  }
+
+  async getEmployerReviews(employerId: string): Promise<EmployerReview[]> {
+    return db.select().from(employerReviews)
+      .where(eq(employerReviews.employerId, employerId))
+      .orderBy(desc(employerReviews.createdAt));
+  }
+
+  async getEmployerAverageRating(employerId: string): Promise<{ averageRating: number; reviewCount: number } | null> {
+    const result = await db.select({
+      averageRating: sql<number>`COALESCE(AVG(${employerReviews.overallRating}), 0)`,
+      reviewCount: sql<number>`COUNT(*)`,
+    }).from(employerReviews)
+      .where(eq(employerReviews.employerId, employerId));
+    
+    if (!result[0] || Number(result[0].reviewCount) === 0) {
+      return null;
+    }
+    
+    return {
+      averageRating: Number(result[0].averageRating),
+      reviewCount: Number(result[0].reviewCount),
+    };
+  }
+
+  async getEmployerRatings(employerIds: string[]): Promise<Map<string, { averageRating: number; reviewCount: number }>> {
+    if (employerIds.length === 0) return new Map();
+    
+    const result = await db.select({
+      employerId: employerReviews.employerId,
+      averageRating: sql<number>`AVG(${employerReviews.overallRating})`,
+      reviewCount: sql<number>`COUNT(*)`,
+    }).from(employerReviews)
+      .where(sql`${employerReviews.employerId} = ANY(${employerIds})`)
+      .groupBy(employerReviews.employerId);
+    
+    const ratingsMap = new Map<string, { averageRating: number; reviewCount: number }>();
+    for (const row of result) {
+      ratingsMap.set(row.employerId, {
+        averageRating: Number(row.averageRating),
+        reviewCount: Number(row.reviewCount),
+      });
+    }
+    return ratingsMap;
   }
 }
 

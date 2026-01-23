@@ -121,6 +121,24 @@ export const applications = pgTable("applications", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Employer reviews - rating system based on Glassdoor/Indeed model
+export const employerReviews = pgTable("employer_reviews", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  employerId: varchar("employer_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  reviewerId: varchar("reviewer_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  // 5 sub-category ratings (1-5 scale) based on industry standards
+  communicationRating: integer("communication_rating").notNull(), // How well employer communicates
+  paymentRating: integer("payment_rating").notNull(), // Payment timeliness and fairness
+  professionalismRating: integer("professionalism_rating").notNull(), // Professional conduct
+  clarityRating: integer("clarity_rating").notNull(), // Project clarity and expectations
+  recommendRating: integer("recommend_rating").notNull(), // Would recommend to other artists
+  // Overall calculated rating (average of 5 sub-ratings)
+  overallRating: decimal("overall_rating", { precision: 2, scale: 1 }).notNull(),
+  reviewText: text("review_text"),
+  isAnonymous: boolean("is_anonymous").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Forum categories (user-created and default)
 export const forumCategories = pgTable("forum_categories", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -402,7 +420,20 @@ export const insertMessageSchema = createInsertSchema(messages).omit({
   createdAt: true,
 });
 
+export const insertEmployerReviewSchema = createInsertSchema(employerReviews).omit({
+  id: true,
+  createdAt: true,
+}).extend({
+  communicationRating: z.number().min(1).max(5),
+  paymentRating: z.number().min(1).max(5),
+  professionalismRating: z.number().min(1).max(5),
+  clarityRating: z.number().min(1).max(5),
+  recommendRating: z.number().min(1).max(5),
+});
+
 // Types
+export type InsertEmployerReview = z.infer<typeof insertEmployerReviewSchema>;
+export type EmployerReview = typeof employerReviews.$inferSelect;
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
 
