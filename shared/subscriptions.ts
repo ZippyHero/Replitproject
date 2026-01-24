@@ -48,6 +48,26 @@ export const SUBSCRIPTION_TIERS = {
       'Social media integration',
     ],
   },
+  ultimate: {
+    name: 'Ultimate',
+    price: 199,
+    artworkLimit: 100,
+    totalArtworkLimit: 200,
+    featuredLimit: 50,
+    features: [
+      '100 public artwork pieces',
+      '200 total artworks',
+      '50 featured artworks',
+      'Ultimate profile badge',
+      'Top featured artist placement',
+      'Priority job alerts',
+      'Client messaging',
+      'Advanced analytics',
+      'Social media integration',
+      'Dedicated support',
+      'Custom portfolio domain',
+    ],
+  },
 } as const;
 
 export type SubscriptionTier = keyof typeof SUBSCRIPTION_TIERS;
