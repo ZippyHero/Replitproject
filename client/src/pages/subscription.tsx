@@ -8,7 +8,7 @@ import { Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import { Ticket } from "lucide-react";
 import {
@@ -39,6 +39,28 @@ export default function Subscription() {
   const [upgradeDialogOpen, setUpgradeDialogOpen] = useState(false);
   const [selectedTier, setSelectedTier] = useState<string | null>(null);
   const [dialogCouponCode, setDialogCouponCode] = useState("");
+
+  // Handle Stripe redirect messages
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('success') === 'true') {
+      toast({
+        title: "Payment Successful!",
+        description: "Your subscription has been upgraded. Enjoy your new features!",
+      });
+      refetch();
+      // Clean up URL
+      window.history.replaceState({}, '', '/subscription');
+    } else if (urlParams.get('canceled') === 'true') {
+      toast({
+        title: "Payment Canceled",
+        description: "Your subscription was not changed. You can try again anytime.",
+        variant: "destructive",
+      });
+      // Clean up URL
+      window.history.replaceState({}, '', '/subscription');
+    }
+  }, [toast, refetch]);
 
   const { data: tierSettings = [], isLoading: tierSettingsLoading } = useQuery<TierSettings[]>({
     queryKey: ['/api/tier-settings']
