@@ -1253,7 +1253,7 @@ export default function UserGallery() {
                       </p>
                       
                       {/* Price Display */}
-                      {file.price && (
+                      {file.price && parseFloat(file.price) > 0 && (
                         <div className="mb-2">
                           <Badge variant="secondary" className="text-lg font-semibold bg-emerald-100 text-emerald-700">
                             ${parseFloat(file.price).toFixed(2)}

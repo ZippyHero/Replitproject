@@ -781,7 +781,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log('[Portfolio Files] Returning files:', files.map(f => ({ 
         id: f.id.substring(0, 8), 
         title: f.title || f.fileName, 
-        isPublic: f.isPublic 
+        isPublic: f.isPublic,
+        price: f.price
       })));
       
       // Transform file URLs to use secure endpoints
