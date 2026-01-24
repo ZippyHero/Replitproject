@@ -683,7 +683,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const portfolio = await storage.getOrCreateUserPortfolio(userId);
-      res.json(portfolio);
+      
+      // Include user data with subscription tier
+      const user = await storage.getUser(userId);
+      const portfolioWithUser = {
+        ...portfolio,
+        user: user ? {
+          id: user.id,
+          firstName: user.firstName,
+          lastName: user.lastName,
+          profileImageUrl: user.profileImageUrl,
+          subscriptionTier: user.subscriptionTier,
+          isVerified: user.isVerified,
+          badgeSlots: user.badgeSlots
+        } : null
+      };
+      
+      res.json(portfolioWithUser);
     } catch (error) {
       console.error("Error getting or creating portfolio:", error);
       res.status(500).json({ message: "Failed to get or create portfolio" });
