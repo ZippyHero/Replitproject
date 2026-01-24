@@ -946,7 +946,13 @@ export default function UserGallery() {
   const { data: mediaFiles = [], isLoading: filesLoading } = useQuery<MediaFile[]>({
     queryKey: ['portfolio-files', user?.id, defaultPortfolioId],  // Unique per user
     queryFn: async () => {
-      const response = await fetch(`/api/portfolios/${defaultPortfolioId}/files`);
+      // Add cache-busting timestamp
+      const response = await fetch(`/api/portfolios/${defaultPortfolioId}/files?_t=${Date.now()}`, {
+        headers: {
+          'Cache-Control': 'no-cache',
+          'Pragma': 'no-cache'
+        }
+      });
       if (!response.ok) throw new Error('Failed to fetch files');
       const data = await response.json();
       console.log('[UserGallery] Files received:', data.map((f: any) => ({ id: f.id?.substring(0, 8), title: f.title, price: f.price })));
