@@ -1632,6 +1632,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Public Gallery Route
   app.get('/api/gallery/public', async (req, res) => {
     try {
+      // Prevent caching to ensure fresh data
+      res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+      res.set('Pragma', 'no-cache');
+      res.set('Expires', '0');
+      
       const { category, search, sortBy, limit, artistId } = req.query;
       const limitNumber = limit ? parseInt(limit as string) : 50;
       
@@ -1681,6 +1686,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Featured Gallery Route - returns only featured public artwork
   app.get('/api/gallery/featured', async (req, res) => {
     try {
+      // Prevent caching to ensure fresh data
+      res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+      res.set('Pragma', 'no-cache');
+      res.set('Expires', '0');
+      
       const limit = req.query.limit ? parseInt(req.query.limit as string) : 20;
       
       const featuredFiles = await storage.getFeaturedPortfolioFiles(limit);
