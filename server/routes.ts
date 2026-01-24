@@ -1721,6 +1721,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Check if user already exists
       const existingUser = await storage.getUserByEmail(email);
       if (existingUser) {
+        // If user exists but is not verified, provide helpful message
+        if (!existingUser.isVerified) {
+          return res.status(400).json({ 
+            message: 'An account with this email already exists but is not verified. Please check your email for the verification link or use "Resend Verification" on the sign-in page.',
+            requiresVerification: true
+          });
+        }
         return res.status(400).json({ message: 'User with this email already exists' });
       }
 
@@ -1846,9 +1853,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const verificationToken = crypto.randomBytes(32).toString('hex');
       const verificationTokenExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
 
-      await storage.upsertUser({
-        id: user.id,
-        email: user.email,
+      await storage.updateUser(user.id, {
         verificationToken,
         verificationTokenExpiry
       });
