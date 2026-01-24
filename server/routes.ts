@@ -4764,18 +4764,29 @@ Could you ask me something more specific about any of these creative career area
   // Subscription upgrade endpoint
   app.post('/api/subscriptions/upgrade', isAuthenticated, async (req, res) => {
     try {
-      const { tier, bypassPayment } = req.body;
+      const { tier, bypassPayment, couponCode } = req.body;
       const userId = (req.user as any)?.claims?.sub || (req.session as any)?.user?.id;
 
-      if (!tier || !['free', 'intermediate', 'pro'].includes(tier)) {
+      if (!tier || !['free', 'intermediate', 'pro', 'ultimate'].includes(tier)) {
         return res.status(400).json({ message: 'Invalid subscription tier' });
+      }
+
+      // Check for valid coupon code
+      let couponValid = false;
+      if (couponCode && tier !== 'free') {
+        const tierSettings = await storage.getTierSettings();
+        const targetTier = tierSettings.find(t => t.tierKey === tier);
+        if (targetTier?.couponCode && targetTier.couponCode === couponCode) {
+          couponValid = true;
+        }
       }
 
       // For development/demo: update directly without payment
       // bypassPayment allows upgrading without Stripe (temporary demo feature)
+      // couponValid allows free upgrade with valid coupon code
       const isDevelopment = process.env.NODE_ENV === 'development';
       
-      if (isDevelopment || tier === 'free' || bypassPayment) {
+      if (isDevelopment || tier === 'free' || bypassPayment || couponValid) {
         await storage.updateUser(userId, { 
           subscriptionTier: tier,
           subscriptionEndDate: tier === 'free' ? null : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
@@ -4789,7 +4800,7 @@ Could you ask me something more specific about any of these creative career area
         
         return res.json({ 
           success: true, 
-          message: `Subscription updated to ${tier} tier` 
+          message: couponValid ? `Coupon applied! Subscription upgraded to ${tier} tier` : `Subscription updated to ${tier} tier` 
         });
       }
 
