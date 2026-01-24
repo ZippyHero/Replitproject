@@ -1798,14 +1798,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/verify-email', async (req, res) => {
     try {
       const { token } = req.query;
+      console.log('[Email Verification] Attempting verification with token:', token ? `${String(token).substring(0, 10)}...` : 'none');
       
       if (!token || typeof token !== 'string') {
+        console.log('[Email Verification] Invalid token format');
         return res.status(400).json({ message: 'Invalid verification token' });
       }
 
       const user = await storage.getUserByVerificationToken(token);
+      console.log('[Email Verification] User found:', user ? `${user.email} (verified: ${user.isVerified})` : 'none');
       
       if (!user) {
+        console.log('[Email Verification] No user found with this token');
         return res.status(400).json({ message: 'Invalid or expired verification token' });
       }
 
@@ -1833,12 +1837,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/resend-verification', async (req, res) => {
     try {
       const { email } = req.body;
+      console.log('[Resend Verification] Request for email:', email);
       
       if (!email) {
         return res.status(400).json({ message: 'Email is required' });
       }
 
       const user = await storage.getUserByEmail(email);
+      console.log('[Resend Verification] User found:', user ? `ID: ${user.id}, verified: ${user.isVerified}` : 'none');
       
       if (!user) {
         // Don't reveal if user exists or not for security
@@ -1846,20 +1852,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       if (user.isVerified) {
+        console.log('[Resend Verification] User already verified');
         return res.status(400).json({ message: 'This email is already verified. You can sign in.' });
       }
 
       // Generate new verification token
       const verificationToken = crypto.randomBytes(32).toString('hex');
       const verificationTokenExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
+      console.log('[Resend Verification] Generated new token:', verificationToken.substring(0, 10) + '...');
 
       await storage.updateUser(user.id, {
         verificationToken,
         verificationTokenExpiry
       });
+      console.log('[Resend Verification] Token saved to database');
 
       // Send verification email
       const emailResult = await sendVerificationEmail(email, user.firstName || 'User', verificationToken);
+      console.log('[Resend Verification] Email send result:', emailResult.success ? 'success' : `failed: ${emailResult.error}`);
       
       if (!emailResult.success) {
         console.error('Failed to resend verification email:', emailResult.error);

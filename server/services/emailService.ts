@@ -89,6 +89,9 @@ export async function sendVerificationEmail(
 
   const baseUrl = getBaseUrl();
   const verificationUrl = `${baseUrl}/verify-email?token=${verificationToken}`;
+  console.log('[Email Service] Sending verification email to:', to);
+  console.log('[Email Service] Base URL:', baseUrl);
+  console.log('[Email Service] Verification URL:', verificationUrl);
 
   try {
     const { data, error } = await resend.emails.send({
