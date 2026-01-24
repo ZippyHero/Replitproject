@@ -948,9 +948,13 @@ export default function UserGallery() {
     queryFn: async () => {
       const response = await fetch(`/api/portfolios/${defaultPortfolioId}/files`);
       if (!response.ok) throw new Error('Failed to fetch files');
-      return response.json();
+      const data = await response.json();
+      console.log('[UserGallery] Files received:', data.map((f: any) => ({ id: f.id?.substring(0, 8), title: f.title, price: f.price })));
+      return data;
     },
-    enabled: !!defaultPortfolioId && !!user?.id
+    enabled: !!defaultPortfolioId && !!user?.id,
+    staleTime: 0, // Always refetch
+    refetchOnMount: 'always'
   });
 
   const deleteFileMutation = useMutation({
@@ -1254,10 +1258,11 @@ export default function UserGallery() {
                       
                       {/* Price Display */}
                       {file.price && parseFloat(file.price) > 0 && (
-                        <div className="mb-2">
-                          <Badge variant="secondary" className="text-lg font-semibold bg-emerald-100 text-emerald-700">
+                        <div className="mb-3 p-2 bg-emerald-50 border border-emerald-200 rounded-lg">
+                          <span className="text-emerald-700 font-bold text-xl">
                             ${parseFloat(file.price).toFixed(2)}
-                          </Badge>
+                          </span>
+                          <span className="ml-2 text-emerald-600 text-sm">For Sale</span>
                         </div>
                       )}
                       
