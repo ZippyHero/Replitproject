@@ -8,6 +8,9 @@ import { Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
+import { useState } from "react";
+import { Input } from "@/components/ui/input";
+import { Ticket } from "lucide-react";
 
 interface TierSettings {
   tierKey: string;
@@ -24,14 +27,15 @@ export default function Subscription() {
   const { user, refetch } = useAuth();
   const currentTier = user?.subscriptionTier?.toLowerCase() || 'free';
   const { toast } = useToast();
+  const [couponCode, setCouponCode] = useState("");
 
   const { data: tierSettings = [], isLoading: tierSettingsLoading } = useQuery<TierSettings[]>({
     queryKey: ['/api/tier-settings']
   });
 
   const upgradeMutation = useMutation({
-    mutationFn: async ({ tier, bypassPayment }: { tier: string; bypassPayment?: boolean }) => {
-      const res = await apiRequest("POST", "/api/subscriptions/upgrade", { tier, bypassPayment });
+    mutationFn: async ({ tier, bypassPayment, couponCode }: { tier: string; bypassPayment?: boolean; couponCode?: string }) => {
+      const res = await apiRequest("POST", "/api/subscriptions/upgrade", { tier, bypassPayment, couponCode });
       return res.json();
     },
     onSuccess: async (data: { checkoutUrl?: string; success?: boolean; message?: string }) => {
@@ -55,7 +59,7 @@ export default function Subscription() {
   });
 
   const handleUpgrade = (tier: string, bypassPayment: boolean = false) => {
-    upgradeMutation.mutate({ tier, bypassPayment });
+    upgradeMutation.mutate({ tier, bypassPayment, couponCode: couponCode || undefined });
   };
 
   const tierIcons = {
@@ -99,6 +103,25 @@ export default function Subscription() {
               </Badge>
             </div>
           )}
+          
+          {/* Coupon Code Input */}
+          <div className="mt-6 max-w-md mx-auto">
+            <div className="flex items-center gap-2 p-3 bg-white border border-gray-200 rounded-lg shadow-sm">
+              <Ticket className="w-5 h-5 text-purple-500" />
+              <Input
+                type="text"
+                placeholder="Have a coupon code? Enter it here"
+                value={couponCode}
+                onChange={(e) => setCouponCode(e.target.value)}
+                className="border-0 focus-visible:ring-0 focus-visible:ring-offset-0"
+              />
+              {couponCode && (
+                <Badge className="bg-purple-100 text-purple-700 whitespace-nowrap">
+                  Coupon Applied
+                </Badge>
+              )}
+            </div>
+          </div>
         </div>
 
         {/* Pricing Cards */}

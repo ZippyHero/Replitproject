@@ -77,6 +77,7 @@ interface TierSettings {
   totalArtworkLimit: number;
   featuredArtworkLimit: number;
   features: string[];
+  couponCode: string | null;
   sortOrder: number;
   updatedAt: string;
 }
@@ -497,6 +498,7 @@ export default function AdminDashboard() {
   const [tierPublicLimit, setTierPublicLimit] = useState("");
   const [tierTotalLimit, setTierTotalLimit] = useState("");
   const [tierFeaturedLimit, setTierFeaturedLimit] = useState("");
+  const [tierCouponCode, setTierCouponCode] = useState("");
 
   const { data: tierSettings = [], isLoading: tierSettingsLoading, refetch: refetchTierSettings } = useQuery<TierSettings[]>({
     queryKey: ['/api/admin/tier-settings'],
@@ -544,6 +546,7 @@ export default function AdminDashboard() {
     setTierPublicLimit(tier.publicArtworkLimit.toString());
     setTierTotalLimit(tier.totalArtworkLimit.toString());
     setTierFeaturedLimit((tier.featuredArtworkLimit || 0).toString());
+    setTierCouponCode(tier.couponCode || "");
   };
 
   // Music settings state and queries
@@ -666,7 +669,8 @@ export default function AdminDashboard() {
         price: tierPrice,
         publicArtworkLimit: parseInt(tierPublicLimit) || 0,
         totalArtworkLimit: parseInt(tierTotalLimit) || 0,
-        featuredArtworkLimit: parseInt(tierFeaturedLimit) || 0
+        featuredArtworkLimit: parseInt(tierFeaturedLimit) || 0,
+        couponCode: tierCouponCode || null
       }
     });
   };
@@ -1458,6 +1462,16 @@ export default function AdminDashboard() {
                   placeholder="0"
                 />
                 <p className="text-xs text-gray-500">Number of artworks that can be featured on landing page</p>
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Coupon Code (Optional)</label>
+                <Input 
+                  type="text"
+                  value={tierCouponCode}
+                  onChange={(e) => setTierCouponCode(e.target.value)}
+                  placeholder="Enter coupon code for free upgrade"
+                />
+                <p className="text-xs text-gray-500">Users with this code can upgrade to this tier for free</p>
               </div>
             </div>
             <DialogFooter>
