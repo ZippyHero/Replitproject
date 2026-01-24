@@ -2327,6 +2327,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const created = [];
       
       for (const [key, tier] of Object.entries(SUBSCRIPTION_TIERS)) {
+        const sortOrders: Record<string, number> = { free: 0, intermediate: 1, pro: 2, ultimate: 3 };
         const setting = await storage.createTierSetting({
           tierKey: key,
           name: tier.name,
@@ -2335,7 +2336,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           totalArtworkLimit: tier.totalArtworkLimit,
           featuredArtworkLimit: tier.featuredLimit,
           features: [...tier.features],
-          sortOrder: key === 'free' ? 0 : key === 'intermediate' ? 1 : 2
+          sortOrder: sortOrders[key] ?? 99
         });
         created.push(setting);
       }

@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import Navigation from "@/components/navigation";
-import { Check, Sparkles, Crown, Zap, Loader2 } from "lucide-react";
+import { Check, Sparkles, Crown, Zap, Loader2, Diamond } from "lucide-react";
 import { Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -62,18 +62,21 @@ export default function Subscription() {
     free: Zap,
     intermediate: Sparkles,
     pro: Crown,
+    ultimate: Diamond,
   };
 
   const tierColors = {
     free: "text-gray-600",
     intermediate: "text-purple-600",
     pro: "text-yellow-600",
+    ultimate: "text-rose-600",
   };
 
   const tierBgColors = {
     free: "bg-gray-50 border-gray-200",
     intermediate: "bg-purple-50 border-purple-200",
     pro: "bg-yellow-50 border-yellow-200",
+    ultimate: "bg-rose-50 border-rose-200",
   };
 
   return (
@@ -104,7 +107,7 @@ export default function Subscription() {
             <Loader2 className="w-8 h-8 animate-spin text-gray-400" />
           </div>
         ) : (
-        <div className="grid md:grid-cols-3 gap-8 mb-12">
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
           {tierSettings.map((config) => {
             const tier = config.tierKey;
             const Icon = tierIcons[tier as keyof typeof tierIcons] || Zap;
