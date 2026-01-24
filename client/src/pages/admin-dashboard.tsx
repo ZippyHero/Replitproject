@@ -1136,7 +1136,7 @@ export default function AdminDashboard() {
                     </Button>
                   </div>
                 ) : (
-                  <div className="grid gap-6 md:grid-cols-3">
+                  <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
                     {tierSettings.map((tier) => (
                       <Card key={tier.tierKey} className="border-2">
                         <CardHeader className="pb-2">
@@ -1164,7 +1164,21 @@ export default function AdminDashboard() {
                               <span className="text-gray-600">Featured Artworks:</span>
                               <span className="font-semibold">{tier.featuredArtworkLimit || 0}</span>
                             </div>
+                            {tier.couponCode && (
+                              <div className="flex justify-between text-sm">
+                                <span className="text-gray-600">Coupon Code:</span>
+                                <span className="font-semibold text-purple-600">{tier.couponCode}</span>
+                              </div>
+                            )}
                           </div>
+                          <Button 
+                            onClick={() => handleEditTier(tier)}
+                            variant="outline"
+                            className="w-full mt-2"
+                          >
+                            <Edit className="w-4 h-4 mr-2" />
+                            Edit Settings
+                          </Button>
                         </CardContent>
                       </Card>
                     ))}
