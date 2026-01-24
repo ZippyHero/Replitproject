@@ -4797,12 +4797,9 @@ Could you ask me something more specific about any of these creative career area
         }
       }
 
-      // For development/demo: update directly without payment
-      // bypassPayment allows upgrading without Stripe (temporary demo feature)
-      // couponValid allows free upgrade with valid coupon code
-      const isDevelopment = process.env.NODE_ENV === 'development';
-      
-      if (isDevelopment || tier === 'free' || bypassPayment || couponValid) {
+      // Free upgrades: free tier or valid coupon code
+      // bypassPayment is removed - users must pay or use coupon
+      if (tier === 'free' || couponValid) {
         await storage.updateUser(userId, { 
           subscriptionTier: tier,
           subscriptionEndDate: tier === 'free' ? null : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
