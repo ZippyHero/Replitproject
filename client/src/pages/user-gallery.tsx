@@ -1238,9 +1238,9 @@ export default function UserGallery() {
                       )}
                       
                       
-                      {/* Price Badge on Image - Always show if price exists */}
+                      {/* Price Badge on Image - Top Right Corner */}
                       {file.price ? (
-                        <div className="absolute top-2 left-2 z-20">
+                        <div className="absolute top-2 right-2 z-30">
                           <div className="px-3 py-1.5 rounded-md bg-emerald-500 text-white text-sm font-bold shadow-lg border-2 border-white">
                             ${parseFloat(file.price).toFixed(2)}
                           </div>
