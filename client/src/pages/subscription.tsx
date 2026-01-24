@@ -100,6 +100,18 @@ export default function Subscription() {
     ultimate: Diamond,
   };
 
+  // Tier order for comparison (lower = less premium)
+  const tierOrder: Record<string, number> = {
+    free: 0,
+    intermediate: 1,
+    pro: 2,
+    ultimate: 3,
+  };
+
+  const isDowngrade = (targetTier: string) => {
+    return tierOrder[targetTier] < tierOrder[currentTier];
+  };
+
   const tierColors = {
     free: "text-gray-600",
     intermediate: "text-purple-600",
@@ -237,12 +249,12 @@ export default function Subscription() {
                     ) : (
                       <div className="space-y-2">
                         <Button 
-                          className="w-full bg-emerald-600 hover:bg-emerald-700"
+                          className={`w-full ${isDowngrade(tier) ? 'bg-gray-500 hover:bg-gray-600' : 'bg-emerald-600 hover:bg-emerald-700'}`}
                           data-testid={`button-upgrade-${tier}`}
-                          onClick={() => tier === 'free' ? handleUpgrade(tier) : openUpgradeDialog(tier)}
+                          onClick={() => isDowngrade(tier) ? handleUpgrade(tier) : openUpgradeDialog(tier)}
                           disabled={upgradeMutation.isPending}
                         >
-                          {upgradeMutation.isPending ? 'Processing...' : tier === 'free' ? 'Downgrade' : 'Upgrade Now'}
+                          {upgradeMutation.isPending ? 'Processing...' : isDowngrade(tier) ? 'Downgrade' : 'Upgrade Now'}
                         </Button>
                       </div>
                     )
