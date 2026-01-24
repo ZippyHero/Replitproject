@@ -21,6 +21,7 @@ export default function SignIn() {
   const [needsVerification, setNeedsVerification] = useState(false);
   const [resendingVerification, setResendingVerification] = useState(false);
   const [showAdminLogin, setShowAdminLogin] = useState(false);
+  const [adminEmail, setAdminEmail] = useState("");
   const [adminPassword, setAdminPassword] = useState("");
 
   // Redirect if already authenticated - use useEffect to avoid state update during render
@@ -169,7 +170,7 @@ export default function SignIn() {
       const response = await fetch("/api/create-admin", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ adminPassword }),
+        body: JSON.stringify({ adminEmail, adminPassword }),
       });
       
       if (response.ok) {
@@ -178,6 +179,7 @@ export default function SignIn() {
           description: "Welcome to ArtConnect Admin Dashboard",
         });
         setShowAdminLogin(false);
+        setAdminEmail("");
         setAdminPassword("");
         navigate("/");
       } else {
@@ -397,6 +399,14 @@ export default function SignIn() {
                       Admin Login
                     </div>
                     <Input
+                      type="email"
+                      placeholder="Enter admin email"
+                      value={adminEmail}
+                      onChange={(e) => setAdminEmail(e.target.value)}
+                      className="border-red-200"
+                      data-testid="admin-email-input"
+                    />
+                    <Input
                       type="password"
                       placeholder="Enter admin password"
                       value={adminPassword}
@@ -408,7 +418,7 @@ export default function SignIn() {
                     <div className="flex gap-2">
                       <Button
                         onClick={handleAdminLogin}
-                        disabled={isLoading || !adminPassword}
+                        disabled={isLoading || !adminEmail || !adminPassword}
                         className="flex-1 bg-red-600 hover:bg-red-700"
                         data-testid="admin-submit-button"
                       >
@@ -417,6 +427,7 @@ export default function SignIn() {
                       <Button
                         onClick={() => {
                           setShowAdminLogin(false);
+                          setAdminEmail("");
                           setAdminPassword("");
                         }}
                         variant="outline"

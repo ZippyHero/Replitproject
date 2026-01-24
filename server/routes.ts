@@ -2834,22 +2834,28 @@ Today, we're proud to serve thousands of verified artists and clients worldwide,
 
   // Secure admin login - works in both development and production
   app.post('/api/create-admin', async (req, res) => {
-    const { adminPassword } = req.body;
-    const expectedPassword = process.env.ADMIN_SECRET_PASSWORD;
+    const { adminEmail, adminPassword } = req.body;
+    const expectedPassword = process.env.ADMIN_PASSWORD;
+    const expectedEmail = process.env.ADMIN_EMAIL;
     
-    // In production, require the secret password
+    // In production, require the secret password and email
     if (process.env.NODE_ENV === 'production') {
-      if (!expectedPassword) {
-        return res.status(503).json({ message: 'Admin login not configured' });
+      if (!expectedPassword || !expectedEmail) {
+        return res.status(503).json({ message: 'Admin login not configured. Please set ADMIN_EMAIL and ADMIN_PASSWORD secrets.' });
       }
-      if (!adminPassword || adminPassword !== expectedPassword) {
-        return res.status(401).json({ message: 'Invalid admin password' });
+      if (!adminEmail || !adminPassword) {
+        return res.status(400).json({ message: 'Email and password are required' });
+      }
+      if (adminEmail !== expectedEmail || adminPassword !== expectedPassword) {
+        return res.status(401).json({ message: 'Invalid admin credentials' });
       }
     }
     
+    const adminEmailToUse = expectedEmail || 'admin@artconnect.com';
+    
     try {
       // Check if admin user already exists in database
-      let existingUser = await storage.getUserByEmail('admin@artconnect.com');
+      let existingUser = await storage.getUserByEmail(adminEmailToUse);
       
       if (existingUser) {
         // Update existing user to have admin role
@@ -2862,7 +2868,7 @@ Today, we're proud to serve thousands of verified artists and clients worldwide,
         // Create new admin user
         existingUser = await storage.upsertUser({
           id: crypto.randomUUID(),
-          email: 'admin@artconnect.com',
+          email: adminEmailToUse,
           firstName: 'Admin',
           lastName: 'User',
           userTypes: ['admin'],
