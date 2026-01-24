@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import Navigation from "@/components/navigation";
-import { Check, Sparkles, Crown, Zap, Loader2, Diamond } from "lucide-react";
+import { Check, Sparkles, Crown, Zap, Loader2, Diamond, CreditCard } from "lucide-react";
 import { Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -11,6 +11,14 @@ import { apiRequest } from "@/lib/queryClient";
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Ticket } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 interface TierSettings {
   tierKey: string;
@@ -28,6 +36,9 @@ export default function Subscription() {
   const currentTier = user?.subscriptionTier?.toLowerCase() || 'free';
   const { toast } = useToast();
   const [couponCode, setCouponCode] = useState("");
+  const [upgradeDialogOpen, setUpgradeDialogOpen] = useState(false);
+  const [selectedTier, setSelectedTier] = useState<string | null>(null);
+  const [dialogCouponCode, setDialogCouponCode] = useState("");
 
   const { data: tierSettings = [], isLoading: tierSettingsLoading } = useQuery<TierSettings[]>({
     queryKey: ['/api/tier-settings']
@@ -58,8 +69,28 @@ export default function Subscription() {
     },
   });
 
+  const openUpgradeDialog = (tier: string) => {
+    setSelectedTier(tier);
+    setDialogCouponCode(couponCode); // Copy any existing coupon code
+    setUpgradeDialogOpen(true);
+  };
+
   const handleUpgrade = (tier: string, bypassPayment: boolean = false) => {
     upgradeMutation.mutate({ tier, bypassPayment, couponCode: couponCode || undefined });
+  };
+
+  const confirmUpgrade = () => {
+    if (!selectedTier) return;
+    const tierConfig = tierSettings.find(t => t.tierKey === selectedTier);
+    const price = tierConfig ? parseFloat(tierConfig.price) : 0;
+    
+    // If free tier or has coupon, proceed directly
+    upgradeMutation.mutate({ 
+      tier: selectedTier, 
+      bypassPayment: false, 
+      couponCode: dialogCouponCode || undefined 
+    });
+    setUpgradeDialogOpen(false);
   };
 
   const tierIcons = {
@@ -208,7 +239,7 @@ export default function Subscription() {
                         <Button 
                           className="w-full bg-emerald-600 hover:bg-emerald-700"
                           data-testid={`button-upgrade-${tier}`}
-                          onClick={() => handleUpgrade(tier)}
+                          onClick={() => tier === 'free' ? handleUpgrade(tier) : openUpgradeDialog(tier)}
                           disabled={upgradeMutation.isPending}
                         >
                           {upgradeMutation.isPending ? 'Processing...' : tier === 'free' ? 'Downgrade' : 'Upgrade Now'}
@@ -272,6 +303,71 @@ export default function Subscription() {
           </div>
         </div>
       </div>
+
+      {/* Upgrade Confirmation Dialog */}
+      <Dialog open={upgradeDialogOpen} onOpenChange={setUpgradeDialogOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <CreditCard className="w-5 h-5 text-emerald-600" />
+              Upgrade to {tierSettings.find(t => t.tierKey === selectedTier)?.name || selectedTier}
+            </DialogTitle>
+            <DialogDescription>
+              {(() => {
+                const tierConfig = tierSettings.find(t => t.tierKey === selectedTier);
+                const price = tierConfig ? parseFloat(tierConfig.price) : 0;
+                return price > 0 
+                  ? `This plan costs $${tierConfig?.price}/month. Enter a coupon code for a free upgrade, or proceed to payment.`
+                  : "Complete your upgrade below.";
+              })()}
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-gray-700">Coupon Code (Optional)</label>
+              <div className="flex items-center gap-2 p-2 border rounded-lg">
+                <Ticket className="w-5 h-5 text-purple-500" />
+                <Input
+                  type="text"
+                  placeholder="Enter coupon code for free upgrade"
+                  value={dialogCouponCode}
+                  onChange={(e) => setDialogCouponCode(e.target.value)}
+                  className="border-0 focus-visible:ring-0 focus-visible:ring-offset-0"
+                />
+              </div>
+              <p className="text-xs text-gray-500">
+                If you have a valid coupon, your upgrade will be free. Otherwise, you'll be redirected to our secure payment page.
+              </p>
+            </div>
+          </div>
+
+          <DialogFooter className="flex gap-2">
+            <Button variant="outline" onClick={() => setUpgradeDialogOpen(false)}>
+              Cancel
+            </Button>
+            <Button 
+              onClick={confirmUpgrade}
+              disabled={upgradeMutation.isPending}
+              className="bg-emerald-600 hover:bg-emerald-700"
+            >
+              {upgradeMutation.isPending ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  Processing...
+                </>
+              ) : dialogCouponCode ? (
+                "Apply Coupon & Upgrade"
+              ) : (
+                <>
+                  <CreditCard className="w-4 h-4 mr-2" />
+                  Proceed to Payment
+                </>
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
