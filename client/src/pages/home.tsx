@@ -238,6 +238,11 @@ function GalleryItem({ file, onDelete, onToggleVisibility, onToggleFeatured, onE
               <><Lock className="w-3 h-3 mr-1" /> Private</>
             )}
           </Badge>
+          {file.price && file.price > 0 && (
+            <Badge className="bg-emerald-500 text-white font-bold">
+              ${file.price.toFixed(2)}
+            </Badge>
+          )}
           {file.isFeatured && file.isPublic && (
             <Badge className="bg-amber-500">
               <Star className="w-3 h-3 mr-1 fill-current" /> Featured

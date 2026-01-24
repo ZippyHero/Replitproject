@@ -1214,11 +1214,6 @@ export default function UserGallery() {
               ))}
             </div>
           ) : filteredFiles.length > 0 ? (
-            <>
-            {/* Debug: Show first file price */}
-            <div className="mb-4 p-3 bg-yellow-100 border border-yellow-500 rounded text-sm">
-              Debug: First file = {filteredFiles[0]?.title}, Price = {filteredFiles[0]?.price || 'null'}
-            </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {filteredFiles.map((file: MediaFile) => {
                 const FileIcon = getFileIcon(file.fileType);
@@ -1363,7 +1358,6 @@ export default function UserGallery() {
                 );
               })}
             </div>
-            </>
           ) : (
             <Card className="text-center py-12">
               <CardContent>
