@@ -500,6 +500,7 @@ export default function AdminDashboard() {
       toast({ title: "Tier settings updated successfully" });
       setEditingTier(null);
       queryClient.invalidateQueries({ queryKey: ['/api/admin/tier-settings'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/tier-settings'] });
     },
     onError: (error: Error) => {
       toast({ 
