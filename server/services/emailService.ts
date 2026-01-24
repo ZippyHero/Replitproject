@@ -119,10 +119,13 @@ export async function sendVerificationEmail(
             </p>
             
             <div style="text-align: center; margin: 32px 0;">
-              <a href="${verificationUrl}" 
-                 style="display: inline-block; background: linear-gradient(to right, #2563eb, #7c3aed); color: white; text-decoration: none; padding: 14px 32px; border-radius: 8px; font-weight: 600; font-size: 16px;">
-                Verify Email Address
-              </a>
+              <table border="0" cellpadding="0" cellspacing="0" style="margin: 0 auto;">
+                <tr>
+                  <td align="center" bgcolor="#2563eb" style="border-radius: 8px;">
+                    <a href="${verificationUrl}" target="_blank" style="display: inline-block; padding: 14px 32px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 16px; color: #ffffff; text-decoration: none; font-weight: 600; border-radius: 8px;">Verify Email Address</a>
+                  </td>
+                </tr>
+              </table>
             </div>
             
             <p style="color: #6b7280; font-size: 14px; line-height: 1.6;">
