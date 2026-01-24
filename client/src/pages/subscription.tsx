@@ -244,15 +244,6 @@ export default function Subscription() {
                         >
                           {upgradeMutation.isPending ? 'Processing...' : tier === 'free' ? 'Downgrade' : 'Upgrade Now'}
                         </Button>
-                        {tier !== 'free' && (
-                          <button
-                            className="w-full text-xs text-gray-400 hover:text-gray-600 underline"
-                            onClick={() => handleUpgrade(tier, true)}
-                            disabled={upgradeMutation.isPending}
-                          >
-                            Demo: Upgrade without payment
-                          </button>
-                        )}
                       </div>
                     )
                   ) : (
