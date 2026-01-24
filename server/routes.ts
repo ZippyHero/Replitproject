@@ -4834,6 +4834,20 @@ Could you ask me something more specific about any of these creative career area
         return res.status(400).json({ message: 'Invalid tier configuration' });
       }
 
+      // Determine base URL for redirects
+      const replitDomains = process.env.REPLIT_DOMAINS || process.env.REPLIT_DEV_DOMAIN;
+      const replitDeploymentUrl = process.env.REPLIT_DEPLOYMENT_URL;
+      let baseUrl: string;
+      
+      if (replitDeploymentUrl) {
+        baseUrl = replitDeploymentUrl;
+      } else if (replitDomains) {
+        const primaryDomain = replitDomains.split(',')[0];
+        baseUrl = `https://${primaryDomain}`;
+      } else {
+        baseUrl = `${req.protocol}://${req.get('host')}`;
+      }
+
       // Create checkout session for subscription
       const session = await stripe.checkout.sessions.create({
         mode: 'subscription',
@@ -4854,8 +4868,8 @@ Could you ask me something more specific about any of these creative career area
             quantity: 1,
           },
         ],
-        success_url: `${req.protocol}://${req.get('host')}/subscription?success=true`,
-        cancel_url: `${req.protocol}://${req.get('host')}/subscription?canceled=true`,
+        success_url: `${baseUrl}/subscription?success=true`,
+        cancel_url: `${baseUrl}/subscription?canceled=true`,
         metadata: {
           userId,
           tier,
