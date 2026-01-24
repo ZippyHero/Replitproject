@@ -1238,14 +1238,14 @@ export default function UserGallery() {
                       )}
                       
                       
-                      {/* Price Badge on Image */}
-                      {file.price && parseFloat(file.price) > 0 && (
+                      {/* Price Badge on Image - Always show if price exists */}
+                      {file.price ? (
                         <div className="absolute top-2 left-2 z-20">
-                          <div className="px-2 py-1 rounded-md bg-emerald-500/90 text-white text-sm font-bold shadow-lg">
+                          <div className="px-3 py-1.5 rounded-md bg-emerald-500 text-white text-sm font-bold shadow-lg border-2 border-white">
                             ${parseFloat(file.price).toFixed(2)}
                           </div>
                         </div>
-                      )}
+                      ) : null}
                       
                       {/* Duration for media files */}
                       {file.duration && (
