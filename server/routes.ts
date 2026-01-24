@@ -2312,6 +2312,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Public endpoint to get tier settings (for subscription page, pricing display)
   app.get('/api/tier-settings', async (req, res) => {
     try {
+      // Prevent caching to ensure fresh data
+      res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+      res.set('Pragma', 'no-cache');
+      res.set('Expires', '0');
+      
       const settings = await storage.getTierSettings();
       res.json(settings);
     } catch (error) {
