@@ -77,23 +77,21 @@ export default function Navigation() {
             
             {isAuthenticated && user ? (
               <>
-                {/* Cart Button - Only show for clients, employers, and non-artists */}
-                {!user.userTypes?.includes('artist') && (
-                  <Button 
-                    variant="ghost" 
-                    size="sm" 
-                    onClick={() => setIsCartOpen(true)}
-                    className="relative hover:bg-neutral-100"
-                    data-testid="nav-cart-button"
-                  >
-                    <ShoppingCart className="h-5 w-5 text-neutral-600" />
-                    {totalItems > 0 && (
-                      <Badge className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center p-0 bg-purple-600 text-white text-xs font-bold rounded-full">
-                        {totalItems}
-                      </Badge>
-                    )}
-                  </Button>
-                )}
+                {/* Cart Button - Show for all authenticated users */}
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  onClick={() => setIsCartOpen(true)}
+                  className="relative hover:bg-neutral-100"
+                  data-testid="nav-cart-button"
+                >
+                  <ShoppingCart className="h-5 w-5 text-neutral-600" />
+                  {totalItems > 0 && (
+                    <Badge className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center p-0 bg-purple-600 text-white text-xs font-bold rounded-full">
+                      {totalItems}
+                    </Badge>
+                  )}
+                </Button>
                 
                 {/* Messages Icon Only - No Text */}
                 <Link href="/messages">
@@ -197,25 +195,23 @@ export default function Navigation() {
                       <Users className="mr-3 h-4 w-4" />
                       Dashboard
                     </Link>
-                    {/* Cart - Only show for clients, employers, and non-artists */}
-                    {!user.userTypes?.includes('artist') && (
-                      <button
-                        onClick={() => {
-                          setIsCartOpen(true);
-                          setMobileMenuOpen(false);
-                        }}
-                        className="w-full flex items-center px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors"
-                        data-testid="mobile-nav-cart"
-                      >
-                        <ShoppingCart className="mr-3 h-4 w-4" />
-                        Cart
-                        {totalItems > 0 && (
-                          <Badge className="ml-2 h-5 w-5 flex items-center justify-center p-0 bg-purple-600 text-white text-xs font-bold rounded-full">
-                            {totalItems}
-                          </Badge>
-                        )}
-                      </button>
-                    )}
+                    {/* Cart - Show for all authenticated users */}
+                    <button
+                      onClick={() => {
+                        setIsCartOpen(true);
+                        setMobileMenuOpen(false);
+                      }}
+                      className="w-full flex items-center px-3 py-2 text-base font-medium text-neutral-600 hover:text-primary hover:bg-neutral-100 rounded-md transition-colors"
+                      data-testid="mobile-nav-cart"
+                    >
+                      <ShoppingCart className="mr-3 h-4 w-4" />
+                      Cart
+                      {totalItems > 0 && (
+                        <Badge className="ml-2 h-5 w-5 flex items-center justify-center p-0 bg-purple-600 text-white text-xs font-bold rounded-full">
+                          {totalItems}
+                        </Badge>
+                      )}
+                    </button>
                     <Link
                       href="/messages"
                       className={`flex items-center ${getNavLinkClass("/messages", true)}`}
