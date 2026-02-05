@@ -36,6 +36,8 @@ import NotFound from "@/pages/not-found";
 import MyApplications from "@/pages/my-applications";
 import PortfolioAnalytics from "@/pages/portfolio-analytics";
 import SavedItems from "@/pages/saved-items";
+import DMCAPage from "@/pages/dmca";
+import TermsPage from "@/pages/terms";
 
 // Protected Route Component - redirects to signin if not authenticated
 function ProtectedRoute({ component: Component, path }: { component: any; path: string }) {
@@ -92,6 +94,8 @@ function Router() {
       <Route path="/learn" component={Learn} />
       <Route path="/sources" component={Sources} />
       <Route path="/rules" component={Rules} />
+      <Route path="/dmca" component={DMCAPage} />
+      <Route path="/terms" component={TermsPage} />
       <Route path="/subscription" component={Subscription} />
       <Route path="/checkout" component={Checkout} />
       <Route path="/moderation-demo" component={ModerationDemo} />
