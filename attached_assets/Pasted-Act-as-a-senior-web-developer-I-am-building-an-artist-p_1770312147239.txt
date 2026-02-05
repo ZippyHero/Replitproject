@@ -1,0 +1,90 @@
+Act as a senior web developer.
+
+I am building an artist portfolio website.
+
+Add a robots.txt file and meta tags that:
+- Block AI training crawlers
+- Disallow scraping for machine learning
+- Explicitly opt out of AI datasets
+
+Include examples for:
+- robots.txt
+- HTML <meta> tags
+- A visible legal disclaimer page
+
+Explain where each file goes in my project.
+
+You are building a backend feature for an artist website.
+
+Create a system where:
+- When an artist uploads an image
+- The server automatically embeds metadata including:
+  - Artist name
+  - Copyright notice
+  - “No AI training permitted”
+  - Website URL
+
+Use JavaScript or Python (whichever fits Replit best).
+Explain how the metadata is added and preserved.
+
+Act as a full-stack developer.
+
+Build an image upload system where:
+- Artists upload high-resolution originals
+- The site automatically creates:
+  - A lower-resolution public version
+  - A private original stored securely
+- Only the low-res version is shown publicly
+
+Include:
+- Image resizing
+- File storage structure
+- Explanation for beginners
+
+You are building an artist-friendly feature.
+
+Create an optional watermark system where:
+- Artists can toggle watermark ON or OFF
+- Watermarks can be:
+  - Text (artist name or URL)
+  - Positioned subtly or visibly
+- Watermarks are applied automatically on upload
+
+Explain how artists control this in their dashboard.
+
+Act as a research-oriented developer.
+
+Explore how to integrate AI image protection tools (such as pixel perturbation or glazing) into an artist website.
+
+I want:
+- An optional “Protect from AI training” toggle
+- A processing step that alters images in a way humans can’t see
+- Clear explanation of risks and limitations
+
+If full automation is not possible, propose a realistic workaround.
+
+You are a legal-aware web developer.
+
+Create a DMCA support page for artists that includes:
+- Copyright ownership explanation
+- How artists can report stolen work
+- A downloadable DMCA takedown template
+- Clear, beginner-friendly language
+
+Format it for a modern website.
+
+Act as a startup web developer creating artist-first Terms of Service.
+
+Write Terms of Service where:
+- Artists retain full ownership
+- Uploaded content is NOT used for AI training
+- The platform explicitly forbids data scraping
+- The platform does not sell data access
+
+Use clear, human-readable language (not legal jargon).
+
+Explain this to me like I’m new to web development.
+Show me where each file goes.
+What can go wrong with this setup?
+
+
