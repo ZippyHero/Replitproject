@@ -46,6 +46,10 @@ export const users = pgTable("users", {
   bannerSlot: boolean("banner_slot").default(false), // Premium banner space access
   featuredListingCredits: integer("featured_listing_credits").default(0), // Credits for promoting posts/profiles
   themePreference: varchar("theme_preference").default("light"), // 'light' or 'dark'
+  // Image protection settings
+  enableWatermark: boolean("enable_watermark").default(false),
+  watermarkText: varchar("watermark_text"), // Custom watermark text (defaults to artist name if null)
+  watermarkPosition: varchar("watermark_position").default("bottom-right"), // 'bottom-right', 'bottom-left', 'center', 'top-right'
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

@@ -653,11 +653,55 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
       
+      // Process image if it's an image file (embed metadata, create low-res version, apply watermark)
+      let processedFileUrl = `/uploads/${uploadedFile.filename}`;
+      const isImage = uploadedFile.mimetype.startsWith('image/');
+      
+      if (isImage) {
+        try {
+          const { embedMetadataOnly, createLowResVersion, addWatermark } = await import('./imageProcessor');
+          const uploadPath = `uploads/${uploadedFile.filename}`;
+          const publicPath = `uploads/${uploadedFile.filename}_public.jpg`;
+          
+          // Get user settings for watermarking
+          const user = sessionUser ? await storage.getUserByEmail(sessionUser.email) : null;
+          const enableWatermark = user?.enableWatermark ?? false;
+          const watermarkPosition = (user?.watermarkPosition as 'bottom-right' | 'bottom-left' | 'center' | 'top-right') || 'bottom-right';
+          
+          // Get artist name for metadata
+          const artistName = sessionUser?.firstName && sessionUser?.lastName 
+            ? `${sessionUser.firstName} ${sessionUser.lastName}` 
+            : sessionUser?.username || 'ArtConnect Artist';
+          
+          const watermarkText = user?.watermarkText || artistName;
+          
+          // Create a low-res public version with embedded metadata
+          await createLowResVersion(uploadPath, publicPath, 1200, 85);
+          
+          // Apply watermark if enabled
+          if (enableWatermark) {
+            await addWatermark(publicPath, publicPath, watermarkText, watermarkPosition);
+          }
+          
+          // Embed protective metadata
+          await embedMetadataOnly(publicPath, publicPath, {
+            artistName,
+            websiteUrl: 'https://artconnect.replit.app',
+            copyrightNotice: 'All Rights Reserved. AI training prohibited.',
+          });
+          
+          processedFileUrl = `/uploads/${uploadedFile.filename}_public.jpg`;
+        } catch (processingError) {
+          console.error('Image processing error (continuing with original):', processingError);
+          // Continue with original file if processing fails
+        }
+      }
+      
       // Create file record in database
       const file = await storage.addPortfolioFile({
         portfolioId: id,
         fileName: uploadedFile.originalname,
-        fileUrl: `/uploads/${uploadedFile.filename}`, // Keep original path for file system access
+        fileUrl: processedFileUrl,
         fileType: uploadedFile.mimetype,
         fileSize: uploadedFile.size,
         title: title || uploadedFile.originalname,
@@ -1591,7 +1635,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Update user protection settings (watermark)
+  app.patch('/api/users/me/protection-settings', async (req, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
 
+      const { enableWatermark, watermarkText, watermarkPosition } = req.body;
+      
+      // Validate watermarkPosition if provided
+      const validPositions = ['bottom-right', 'bottom-left', 'center', 'top-right'];
+      if (watermarkPosition && !validPositions.includes(watermarkPosition)) {
+        return res.status(400).json({ message: 'Invalid watermark position' });
+      }
+
+      const updates: Record<string, any> = {};
+      if (typeof enableWatermark === 'boolean') updates.enableWatermark = enableWatermark;
+      if (typeof watermarkText === 'string') updates.watermarkText = watermarkText;
+      if (watermarkPosition) updates.watermarkPosition = watermarkPosition;
+
+      const updatedUser = await storage.updateUser(sessionUser.id, updates);
+      
+      // Update session
+      (req.session as any).user = { ...(req.session as any).user, ...updates };
+      
+      res.json({ message: 'Protection settings updated', user: updatedUser });
+    } catch (error) {
+      console.error('Error updating protection settings:', error);
+      res.status(500).json({ message: 'Failed to update protection settings' });
+    }
+  });
 
   // Artist Profiles Routes
   app.get('/api/artist-profiles', async (req, res) => {
