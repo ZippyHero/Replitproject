@@ -413,11 +413,14 @@ export class DatabaseStorage implements IStorage {
       .offset(offset)
       .orderBy(desc(artistProfiles.createdAt));
     
-    // Transform the result to match expected structure
-    return profiles.map(profile => ({
-      ...profile.artist_profiles,
-      user: profile.users
-    })) as any;
+    // Transform the result to match expected structure, stripping sensitive fields
+    return profiles.map(profile => {
+      const { password, verificationToken, verificationTokenExpiry, ...safeUser } = profile.users || {};
+      return {
+        ...profile.artist_profiles,
+        user: safeUser
+      };
+    }) as any;
   }
 
   async searchArtistProfiles(query: string, specialty?: string): Promise<ArtistProfile[]> {
@@ -450,11 +453,14 @@ export class DatabaseStorage implements IStorage {
       .where(whereClause)
       .orderBy(desc(artistProfiles.createdAt));
     
-    // Transform the result to match expected structure
-    return profiles.map(profile => ({
-      ...profile.artist_profiles,
-      user: profile.users
-    })) as any;
+    // Transform the result to match expected structure, stripping sensitive fields
+    return profiles.map(profile => {
+      const { password, verificationToken, verificationTokenExpiry, ...safeUser } = profile.users || {};
+      return {
+        ...profile.artist_profiles,
+        user: safeUser
+      };
+    }) as any;
   }
 
   // Portfolio operations
