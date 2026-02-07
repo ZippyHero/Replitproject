@@ -23,6 +23,16 @@ import {
   invoices,
   contractTemplates,
   contracts,
+  passwordResetTokens,
+  consentRecords,
+  auditLogs,
+  reports,
+  bans,
+  appeals,
+  paymentTransactions,
+  refunds,
+  rateLimitEvents,
+  analyticsDailyStats,
   type User,
   type UpsertUser,
   type ArtistProfile,
@@ -71,6 +81,22 @@ import {
   type InsertContractTemplate,
   type Contract,
   type InsertContract,
+  type PasswordResetToken,
+  type InsertPasswordResetToken,
+  type ConsentRecord,
+  type InsertConsentRecord,
+  type AuditLog,
+  type InsertAuditLog,
+  type Report,
+  type InsertReport,
+  type Ban,
+  type InsertBan,
+  type Appeal,
+  type InsertAppeal,
+  type PaymentTransaction,
+  type InsertPaymentTransaction,
+  type Refund,
+  type InsertRefund,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, or, ilike, sql } from "drizzle-orm";
@@ -240,6 +266,59 @@ export interface IStorage {
   getUserContracts(userId: string): Promise<Contract[]>;
   getContract(id: string): Promise<Contract | undefined>;
   signContract(id: string, userId: string): Promise<Contract>;
+  
+  // Password reset operations
+  createPasswordResetToken(data: InsertPasswordResetToken): Promise<PasswordResetToken>;
+  getPasswordResetToken(token: string): Promise<PasswordResetToken | undefined>;
+  markPasswordResetTokenUsed(id: string): Promise<void>;
+  
+  // Consent tracking operations
+  recordConsent(data: InsertConsentRecord): Promise<ConsentRecord>;
+  getUserConsents(userId: string): Promise<ConsentRecord[]>;
+  
+  // Audit log operations
+  createAuditLog(data: InsertAuditLog): Promise<AuditLog>;
+  getAuditLogs(filters?: { actorId?: string; action?: string; targetType?: string; limit?: number; offset?: number }): Promise<AuditLog[]>;
+  
+  // Report operations
+  createReport(data: InsertReport): Promise<Report>;
+  getReports(status?: string, limit?: number, offset?: number): Promise<Report[]>;
+  getReport(id: string): Promise<Report | undefined>;
+  resolveReport(id: string, resolvedBy: string, status: string, note?: string): Promise<Report>;
+  
+  // Ban operations
+  createBan(data: InsertBan): Promise<Ban>;
+  getUserBans(userId: string): Promise<Ban[]>;
+  getActiveBan(userId: string): Promise<Ban | undefined>;
+  deactivateBan(id: string): Promise<Ban>;
+  
+  // Appeal operations
+  createAppeal(data: InsertAppeal): Promise<Appeal>;
+  getAppeals(status?: string): Promise<Appeal[]>;
+  reviewAppeal(id: string, reviewedBy: string, status: string, note?: string): Promise<Appeal>;
+  
+  // Payment transaction operations
+  createPaymentTransaction(data: InsertPaymentTransaction): Promise<PaymentTransaction>;
+  getPaymentTransaction(id: string): Promise<PaymentTransaction | undefined>;
+  getPaymentTransactionByStripeId(stripePaymentIntentId: string): Promise<PaymentTransaction | undefined>;
+  getPaymentTransactionByIdempotencyKey(key: string): Promise<PaymentTransaction | undefined>;
+  updatePaymentTransaction(id: string, updates: Partial<PaymentTransaction>): Promise<PaymentTransaction>;
+  getUserPaymentTransactions(userId: string): Promise<PaymentTransaction[]>;
+  
+  // Refund operations
+  createRefund(data: InsertRefund): Promise<Refund>;
+  getRefund(id: string): Promise<Refund | undefined>;
+  getPaymentRefunds(paymentTransactionId: string): Promise<Refund[]>;
+  updateRefundStatus(id: string, status: string, stripeRefundId?: string): Promise<Refund>;
+  
+  // Soft delete portfolio file operations
+  softDeletePortfolioFile(id: string, userId: string): Promise<PortfolioFile | undefined>;
+  restorePortfolioFile(id: string, userId: string): Promise<PortfolioFile | undefined>;
+
+  // Admin list-all operations
+  getAllBans(): Promise<Ban[]>;
+  getAllPaymentTransactions(limit?: number, offset?: number): Promise<PaymentTransaction[]>;
+  getAllRefunds(limit?: number, offset?: number): Promise<Refund[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -691,6 +770,9 @@ export class DatabaseStorage implements IStorage {
         cartStatus: portfolioFiles.cartStatus,
         reservedBy: portfolioFiles.reservedBy,
         reservedAt: portfolioFiles.reservedAt,
+        isDeleted: portfolioFiles.isDeleted,
+        deletedAt: portfolioFiles.deletedAt,
+        deletedBy: portfolioFiles.deletedBy,
         uploadedAt: portfolioFiles.uploadedAt,
         artistName: sql<string>`CONCAT(${users.firstName}, ' ', ${users.lastName})`,
         artistId: users.id,
@@ -706,10 +788,10 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getUserPublicPortfolioFiles(userId: string): Promise<PortfolioFile[]> {
-    // Get public portfolio files for a specific user
     const whereConditions = [
       eq(portfolioFiles.isPublic, true),
-      eq(portfolios.userId, userId)
+      eq(portfolios.userId, userId),
+      eq(portfolioFiles.isDeleted, false)
     ];
 
     const query = db
@@ -732,6 +814,9 @@ export class DatabaseStorage implements IStorage {
         cartStatus: portfolioFiles.cartStatus,
         reservedBy: portfolioFiles.reservedBy,
         reservedAt: portfolioFiles.reservedAt,
+        isDeleted: portfolioFiles.isDeleted,
+        deletedAt: portfolioFiles.deletedAt,
+        deletedBy: portfolioFiles.deletedBy,
         uploadedAt: portfolioFiles.uploadedAt,
         artistName: sql<string>`CONCAT(${users.firstName}, ' ', ${users.lastName})`,
         artistId: users.id,
@@ -746,7 +831,6 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getUserAllPortfolioFiles(userId: string): Promise<PortfolioFile[]> {
-    // Get ALL portfolio files (public + private) for a specific user
     const whereConditions = [
       eq(portfolios.userId, userId)
     ];
@@ -771,6 +855,9 @@ export class DatabaseStorage implements IStorage {
         cartStatus: portfolioFiles.cartStatus,
         reservedBy: portfolioFiles.reservedBy,
         reservedAt: portfolioFiles.reservedAt,
+        isDeleted: portfolioFiles.isDeleted,
+        deletedAt: portfolioFiles.deletedAt,
+        deletedBy: portfolioFiles.deletedBy,
         uploadedAt: portfolioFiles.uploadedAt,
         artistName: sql<string>`CONCAT(${users.firstName}, ' ', ${users.lastName})`,
         artistId: users.id,
@@ -1651,6 +1738,264 @@ export class DatabaseStorage implements IStorage {
       .where(eq(contracts.id, id))
       .returning();
     return updated;
+  }
+
+  // Password reset operations
+  async createPasswordResetToken(data: InsertPasswordResetToken): Promise<PasswordResetToken> {
+    const [token] = await db.insert(passwordResetTokens).values(data).returning();
+    return token;
+  }
+
+  async getPasswordResetToken(token: string): Promise<PasswordResetToken | undefined> {
+    const [result] = await db.select().from(passwordResetTokens)
+      .where(and(eq(passwordResetTokens.token, token), sql`${passwordResetTokens.usedAt} IS NULL`));
+    return result;
+  }
+
+  async markPasswordResetTokenUsed(id: string): Promise<void> {
+    await db.update(passwordResetTokens)
+      .set({ usedAt: new Date() })
+      .where(eq(passwordResetTokens.id, id));
+  }
+
+  // Consent tracking operations
+  async recordConsent(data: InsertConsentRecord): Promise<ConsentRecord> {
+    const [record] = await db.insert(consentRecords).values(data).returning();
+    return record;
+  }
+
+  async getUserConsents(userId: string): Promise<ConsentRecord[]> {
+    return await db.select().from(consentRecords)
+      .where(eq(consentRecords.userId, userId))
+      .orderBy(desc(consentRecords.acceptedAt));
+  }
+
+  // Audit log operations
+  async createAuditLog(data: InsertAuditLog): Promise<AuditLog> {
+    const [log] = await db.insert(auditLogs).values(data).returning();
+    return log;
+  }
+
+  async getAuditLogs(filters?: { actorId?: string; action?: string; targetType?: string; limit?: number; offset?: number }): Promise<AuditLog[]> {
+    const conditions = [];
+    if (filters?.actorId) conditions.push(eq(auditLogs.actorId, filters.actorId));
+    if (filters?.action) conditions.push(eq(auditLogs.action, filters.action));
+    if (filters?.targetType) conditions.push(eq(auditLogs.targetType, filters.targetType));
+
+    const query = db.select().from(auditLogs);
+    if (conditions.length > 0) {
+      return await query.where(and(...conditions))
+        .orderBy(desc(auditLogs.createdAt))
+        .limit(filters?.limit || 100)
+        .offset(filters?.offset || 0);
+    }
+    return await query
+      .orderBy(desc(auditLogs.createdAt))
+      .limit(filters?.limit || 100)
+      .offset(filters?.offset || 0);
+  }
+
+  // Report operations
+  async createReport(data: InsertReport): Promise<Report> {
+    const [report] = await db.insert(reports).values(data).returning();
+    return report;
+  }
+
+  async getReports(status?: string, limit = 50, offset = 0): Promise<Report[]> {
+    if (status) {
+      return await db.select().from(reports)
+        .where(eq(reports.status, status))
+        .orderBy(desc(reports.createdAt))
+        .limit(limit).offset(offset);
+    }
+    return await db.select().from(reports)
+      .orderBy(desc(reports.createdAt))
+      .limit(limit).offset(offset);
+  }
+
+  async getReport(id: string): Promise<Report | undefined> {
+    const [report] = await db.select().from(reports).where(eq(reports.id, id));
+    return report;
+  }
+
+  async resolveReport(id: string, resolvedBy: string, status: string, note?: string): Promise<Report> {
+    const [updated] = await db.update(reports)
+      .set({ resolvedBy, status, resolutionNote: note || null, resolvedAt: new Date() })
+      .where(eq(reports.id, id))
+      .returning();
+    return updated;
+  }
+
+  // Ban operations
+  async createBan(data: InsertBan): Promise<Ban> {
+    const [ban] = await db.insert(bans).values(data).returning();
+    await db.update(users).set({ isActive: false }).where(eq(users.id, data.userId));
+    return ban;
+  }
+
+  async getUserBans(userId: string): Promise<Ban[]> {
+    return await db.select().from(bans)
+      .where(eq(bans.userId, userId))
+      .orderBy(desc(bans.createdAt));
+  }
+
+  async getActiveBan(userId: string): Promise<Ban | undefined> {
+    const [ban] = await db.select().from(bans)
+      .where(and(eq(bans.userId, userId), eq(bans.isActive, true)));
+    return ban;
+  }
+
+  async deactivateBan(id: string): Promise<Ban> {
+    const [ban] = await db.update(bans)
+      .set({ isActive: false })
+      .where(eq(bans.id, id))
+      .returning();
+    if (ban) {
+      await db.update(users).set({ isActive: true }).where(eq(users.id, ban.userId));
+    }
+    return ban;
+  }
+
+  // Appeal operations
+  async createAppeal(data: InsertAppeal): Promise<Appeal> {
+    const [appeal] = await db.insert(appeals).values(data).returning();
+    return appeal;
+  }
+
+  async getAppeals(status?: string): Promise<Appeal[]> {
+    if (status) {
+      return await db.select().from(appeals)
+        .where(eq(appeals.status, status))
+        .orderBy(desc(appeals.createdAt));
+    }
+    return await db.select().from(appeals).orderBy(desc(appeals.createdAt));
+  }
+
+  async reviewAppeal(id: string, reviewedBy: string, status: string, note?: string): Promise<Appeal> {
+    const [updated] = await db.update(appeals)
+      .set({ reviewedBy, status, reviewNote: note || null, reviewedAt: new Date() })
+      .where(eq(appeals.id, id))
+      .returning();
+    if (status === 'approved') {
+      const appeal = await this.getAppeals();
+      const found = appeal.find(a => a.id === id);
+      if (found) {
+        await this.deactivateBan(found.banId);
+      }
+    }
+    return updated;
+  }
+
+  // Payment transaction operations
+  async createPaymentTransaction(data: InsertPaymentTransaction): Promise<PaymentTransaction> {
+    const [transaction] = await db.insert(paymentTransactions).values(data).returning();
+    return transaction;
+  }
+
+  async getPaymentTransaction(id: string): Promise<PaymentTransaction | undefined> {
+    const [transaction] = await db.select().from(paymentTransactions)
+      .where(eq(paymentTransactions.id, id));
+    return transaction;
+  }
+
+  async getPaymentTransactionByStripeId(stripePaymentIntentId: string): Promise<PaymentTransaction | undefined> {
+    const [transaction] = await db.select().from(paymentTransactions)
+      .where(eq(paymentTransactions.stripePaymentIntentId, stripePaymentIntentId));
+    return transaction;
+  }
+
+  async getPaymentTransactionByIdempotencyKey(key: string): Promise<PaymentTransaction | undefined> {
+    const [transaction] = await db.select().from(paymentTransactions)
+      .where(eq(paymentTransactions.idempotencyKey, key));
+    return transaction;
+  }
+
+  async updatePaymentTransaction(id: string, updates: Partial<PaymentTransaction>): Promise<PaymentTransaction> {
+    const [updated] = await db.update(paymentTransactions)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(paymentTransactions.id, id))
+      .returning();
+    return updated;
+  }
+
+  async getUserPaymentTransactions(userId: string): Promise<PaymentTransaction[]> {
+    return await db.select().from(paymentTransactions)
+      .where(eq(paymentTransactions.userId, userId))
+      .orderBy(desc(paymentTransactions.createdAt));
+  }
+
+  // Refund operations
+  async createRefund(data: InsertRefund): Promise<Refund> {
+    const [refund] = await db.insert(refunds).values(data).returning();
+    return refund;
+  }
+
+  async getRefund(id: string): Promise<Refund | undefined> {
+    const [refund] = await db.select().from(refunds).where(eq(refunds.id, id));
+    return refund;
+  }
+
+  async getPaymentRefunds(paymentTransactionId: string): Promise<Refund[]> {
+    return await db.select().from(refunds)
+      .where(eq(refunds.paymentTransactionId, paymentTransactionId))
+      .orderBy(desc(refunds.createdAt));
+  }
+
+  async updateRefundStatus(id: string, status: string, stripeRefundId?: string): Promise<Refund> {
+    const updates: any = { status };
+    if (stripeRefundId) updates.stripeRefundId = stripeRefundId;
+    const [updated] = await db.update(refunds)
+      .set(updates)
+      .where(eq(refunds.id, id))
+      .returning();
+    return updated;
+  }
+
+  // Soft delete portfolio file operations
+  async softDeletePortfolioFile(id: string, userId: string): Promise<PortfolioFile | undefined> {
+    const [file] = await db.select().from(portfolioFiles).where(eq(portfolioFiles.id, id));
+    if (!file) return undefined;
+    
+    const portfolio = await this.getPortfolio(file.portfolioId);
+    if (!portfolio || portfolio.userId !== userId) return undefined;
+    
+    const [updated] = await db.update(portfolioFiles)
+      .set({ isDeleted: true, deletedAt: new Date(), deletedBy: userId })
+      .where(eq(portfolioFiles.id, id))
+      .returning();
+    return updated;
+  }
+
+  async restorePortfolioFile(id: string, userId: string): Promise<PortfolioFile | undefined> {
+    const [file] = await db.select().from(portfolioFiles).where(eq(portfolioFiles.id, id));
+    if (!file) return undefined;
+    
+    const portfolio = await this.getPortfolio(file.portfolioId);
+    if (!portfolio || portfolio.userId !== userId) return undefined;
+    
+    const [updated] = await db.update(portfolioFiles)
+      .set({ isDeleted: false, deletedAt: null, deletedBy: null })
+      .where(eq(portfolioFiles.id, id))
+      .returning();
+    return updated;
+  }
+
+  async getAllBans(): Promise<Ban[]> {
+    return await db.select().from(bans).orderBy(desc(bans.createdAt));
+  }
+
+  async getAllPaymentTransactions(limit = 100, offset = 0): Promise<PaymentTransaction[]> {
+    return await db.select().from(paymentTransactions)
+      .orderBy(desc(paymentTransactions.createdAt))
+      .limit(limit)
+      .offset(offset);
+  }
+
+  async getAllRefunds(limit = 100, offset = 0): Promise<Refund[]> {
+    return await db.select().from(refunds)
+      .orderBy(desc(refunds.createdAt))
+      .limit(limit)
+      .offset(offset);
   }
 }
 

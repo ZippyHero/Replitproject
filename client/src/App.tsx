@@ -30,6 +30,7 @@ import SignIn from "@/pages/signin";
 import SignUp from "@/pages/signup";
 import ModerationDemo from "@/pages/moderation-demo";
 import AdminDashboard from "@/pages/admin-dashboard";
+import AdminPlatform from "@/pages/admin-platform";
 import Subscription from "@/pages/subscription";
 import Checkout from "@/pages/checkout";
 import NotFound from "@/pages/not-found";
@@ -38,6 +39,8 @@ import PortfolioAnalytics from "@/pages/portfolio-analytics";
 import SavedItems from "@/pages/saved-items";
 import DMCAPage from "@/pages/dmca";
 import TermsPage from "@/pages/terms";
+import AccountSettings from "@/pages/account-settings";
+import ResetPassword from "@/pages/reset-password";
 
 // Protected Route Component - redirects to signin if not authenticated
 function ProtectedRoute({ component: Component, path }: { component: any; path: string }) {
@@ -73,6 +76,7 @@ function Router() {
       {/* Public routes available to everyone */}
       <Route path="/signin" component={SignIn} />
       <Route path="/signup" component={SignUp} />
+      <Route path="/reset-password" component={ResetPassword} />
       
       {/* Simplified navigation routes */}
       <Route path="/opportunities" component={Jobs} />
@@ -100,6 +104,7 @@ function Router() {
       <Route path="/checkout" component={Checkout} />
       <Route path="/moderation-demo" component={ModerationDemo} />
       <Route path="/admin" component={AdminDashboard} />
+      <Route path="/admin/platform" component={AdminPlatform} />
       <Route path="/artist/:userId" component={ArtistProfile} />
       
       {/* Protected routes - redirect to signin if not authenticated */}
@@ -129,6 +134,9 @@ function Router() {
       </Route>
       <Route path="/saved">
         {() => <ProtectedRoute component={SavedItems} path="/saved" />}
+      </Route>
+      <Route path="/account/settings">
+        {() => <ProtectedRoute component={AccountSettings} path="/account/settings" />}
       </Route>
       
       {/* Main landing page route - always shows for everyone */}

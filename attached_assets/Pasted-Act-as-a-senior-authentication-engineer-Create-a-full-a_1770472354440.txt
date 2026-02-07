@@ -1,0 +1,109 @@
+Act as a senior authentication engineer.
+
+Create a full authentication system that supports:
+- Email + password signup
+- Email verification with expiring links
+- Phone number verification via SMS
+- Password reset flow
+- Permanent account deletion (GDPR-style)
+
+Include:
+- Database schema
+- Security best practices
+- Edge cases (expired links, reused numbers, etc.)
+
+Then write automated tests to verify each flow works correctly.
+
+Explain how I can tell, from logs and the database, that:
+- A real person completed verification
+- An account was truly deleted
+- No orphaned data remains
+
+Act as a full-stack developer.
+
+Build an artwork management system where users can:
+- Upload artwork
+- Edit metadata (title, description, tags)
+- Replace the image file
+- Delete artwork with confirmation
+
+Include:
+- Access control (users can only edit their own work)
+- Soft delete vs hard delete explanation
+- Tests to ensure deleted works are inaccessible
+
+Act as a payments engineer.
+
+Design a payment system using a third-party processor (like Stripe-style logic) that supports:
+- One-time purchases
+- Refunds (full and partial)
+- Purchase receipts
+- Webhooks to confirm payment success or failure
+
+Include:
+- How to prevent double charges
+- How refunds are tracked
+- How to audit disputes or chargebacks
+
+Explain how I can prove:
+- A payment happened
+- A refund was issued
+- A user is lying about a charge
+
+Act as a security engineer.
+
+Design a multi-layer bot detection system including:
+- CAPTCHA
+- Email + phone verification
+- Rate limiting
+- Basic behavior analysis (login frequency, upload patterns)
+
+Explain:
+- How bots are detected
+- False positives
+- How to flag suspicious accounts for review
+
+Act as a data engineer.
+
+Create a user analytics system that tracks:
+- Signups and active users
+- Upload frequency
+- Purchases and refunds
+- Engagement metrics
+
+Include:
+- Admin dashboard stats
+- User-facing dashboard stats
+- Privacy considerations
+- Data retention rules
+Design an immutable audit log system that records:
+- Who did what
+- When
+- From where (IP/device)
+
+Explain how this protects the platform legally.
+
+Create a moderation system that supports:
+- User reports
+- Admin review queue
+- Temporary and permanent bans
+- Appeal process
+
+Include safeguards against abuse of the report system.
+
+Design a backup and recovery system for:
+- User accounts
+- Artwork
+- Payments
+
+Explain:
+- Backup frequency
+- Recovery process
+- Worst-case scenarios
+
+Create a consent tracking system that records:
+- Acceptance of Terms of Service
+- Privacy policy consent
+- Timestamp and version accepted
+
+Explain how this protects the company.

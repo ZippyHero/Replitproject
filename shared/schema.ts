@@ -48,8 +48,14 @@ export const users = pgTable("users", {
   themePreference: varchar("theme_preference").default("light"), // 'light' or 'dark'
   // Image protection settings
   enableWatermark: boolean("enable_watermark").default(false),
-  watermarkText: varchar("watermark_text"), // Custom watermark text (defaults to artist name if null)
-  watermarkPosition: varchar("watermark_position").default("bottom-right"), // 'bottom-right', 'bottom-left', 'center', 'top-right'
+  watermarkText: varchar("watermark_text"),
+  watermarkPosition: varchar("watermark_position").default("bottom-right"),
+  phoneNumber: varchar("phone_number"),
+  phoneVerified: boolean("phone_verified").default(false),
+  deletedAt: timestamp("deleted_at"),
+  deleteReason: text("delete_reason"),
+  lastLoginAt: timestamp("last_login_at"),
+  loginCount: integer("login_count").default(0),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -433,8 +439,11 @@ export const portfolioFiles = pgTable("portfolio_files", {
   metadata: jsonb("metadata").default({}), // Category-specific metadata
   thumbnailUrl: varchar("thumbnail_url"),
   cartStatus: varchar("cart_status").default('available'), // 'available', 'pending', 'sold'
-  reservedBy: varchar("reserved_by").references(() => users.id, { onDelete: 'set null' }), // User who has it in cart
-  reservedAt: timestamp("reserved_at"), // When it was added to cart
+  reservedBy: varchar("reserved_by").references(() => users.id, { onDelete: 'set null' }),
+  reservedAt: timestamp("reserved_at"),
+  isDeleted: boolean("is_deleted").default(false),
+  deletedAt: timestamp("deleted_at"),
+  deletedBy: varchar("deleted_by").references(() => users.id, { onDelete: 'set null' }),
   uploadedAt: timestamp("uploaded_at").defaultNow(),
 });
 
@@ -815,3 +824,220 @@ export type ContractTemplate = typeof contractTemplates.$inferSelect;
 export type InsertContractTemplate = z.infer<typeof insertContractTemplateSchema>;
 export type Contract = typeof contracts.$inferSelect;
 export type InsertContract = z.infer<typeof insertContractSchema>;
+
+// ============================================
+// PLATFORM INFRASTRUCTURE - Auth, Security, Compliance
+// ============================================
+
+// Password reset tokens
+export const passwordResetTokens = pgTable("password_reset_tokens", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  token: varchar("token").notNull().unique(),
+  expiresAt: timestamp("expires_at").notNull(),
+  usedAt: timestamp("used_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Consent tracking (ToS, Privacy Policy)
+export const consentRecords = pgTable("consent_records", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  policyType: varchar("policy_type").notNull(), // 'terms_of_service', 'privacy_policy', 'cookie_policy'
+  policyVersion: varchar("policy_version").notNull(), // e.g., '1.0', '2.0'
+  acceptedAt: timestamp("accepted_at").defaultNow(),
+  ipAddress: varchar("ip_address"),
+  userAgent: text("user_agent"),
+});
+
+// Audit logs (immutable)
+export const auditLogs = pgTable("audit_logs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  actorId: varchar("actor_id").references(() => users.id, { onDelete: 'set null' }),
+  actorEmail: varchar("actor_email"),
+  action: varchar("action").notNull(), // 'user.login', 'user.signup', 'user.delete', 'admin.ban', 'payment.refund', etc.
+  targetType: varchar("target_type"), // 'user', 'job', 'portfolio_file', 'commission', 'payment', etc.
+  targetId: varchar("target_id"),
+  metadata: jsonb("metadata"), // Additional context
+  ipAddress: varchar("ip_address"),
+  userAgent: text("user_agent"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// User reports
+export const reports = pgTable("reports", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  reporterId: varchar("reporter_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  targetType: varchar("target_type").notNull(), // 'user', 'portfolio_file', 'forum_post', 'forum_comment', 'commission', 'job'
+  targetId: varchar("target_id").notNull(),
+  reason: varchar("reason").notNull(), // 'spam', 'harassment', 'inappropriate', 'copyright', 'fraud', 'other'
+  description: text("description"),
+  status: varchar("status").notNull().default('pending'), // 'pending', 'reviewing', 'resolved', 'dismissed'
+  resolvedBy: varchar("resolved_by").references(() => users.id, { onDelete: 'set null' }),
+  resolutionNote: text("resolution_note"),
+  resolvedAt: timestamp("resolved_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// User bans
+export const bans = pgTable("bans", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  bannedBy: varchar("banned_by").notNull().references(() => users.id, { onDelete: 'set null' }),
+  reason: text("reason").notNull(),
+  banType: varchar("ban_type").notNull().default('temporary'), // 'temporary', 'permanent'
+  expiresAt: timestamp("expires_at"),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Ban appeals
+export const appeals = pgTable("appeals", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  banId: varchar("ban_id").notNull().references(() => bans.id, { onDelete: 'cascade' }),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  statement: text("statement").notNull(),
+  status: varchar("status").notNull().default('pending'), // 'pending', 'approved', 'denied'
+  reviewedBy: varchar("reviewed_by").references(() => users.id, { onDelete: 'set null' }),
+  reviewNote: text("review_note"),
+  reviewedAt: timestamp("reviewed_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Payment transactions
+export const paymentTransactions = pgTable("payment_transactions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  stripePaymentIntentId: varchar("stripe_payment_intent_id").unique(),
+  idempotencyKey: varchar("idempotency_key").unique(),
+  amount: integer("amount").notNull(), // in cents
+  currency: varchar("currency").notNull().default('usd'),
+  status: varchar("status").notNull().default('pending'), // 'pending', 'succeeded', 'failed', 'refunded', 'partially_refunded', 'disputed'
+  description: varchar("description"),
+  relatedType: varchar("related_type"), // 'subscription', 'artwork_purchase', 'commission_payment'
+  relatedId: varchar("related_id"),
+  receiptUrl: varchar("receipt_url"),
+  metadata: jsonb("metadata"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Refunds
+export const refunds = pgTable("refunds", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  paymentTransactionId: varchar("payment_transaction_id").notNull().references(() => paymentTransactions.id, { onDelete: 'cascade' }),
+  stripeRefundId: varchar("stripe_refund_id").unique(),
+  amount: integer("amount").notNull(), // in cents
+  reason: varchar("reason").notNull(), // 'requested_by_customer', 'duplicate', 'fraudulent', 'other'
+  status: varchar("status").notNull().default('pending'), // 'pending', 'succeeded', 'failed'
+  issuedBy: varchar("issued_by").references(() => users.id, { onDelete: 'set null' }),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Rate limit events (for bot detection)
+export const rateLimitEvents = pgTable("rate_limit_events", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  ipAddress: varchar("ip_address").notNull(),
+  userId: varchar("user_id").references(() => users.id, { onDelete: 'set null' }),
+  endpoint: varchar("endpoint").notNull(),
+  blocked: boolean("blocked").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Analytics daily aggregates
+export const analyticsDailyStats = pgTable("analytics_daily_stats", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  date: timestamp("date").notNull(),
+  signups: integer("signups").default(0),
+  activeUsers: integer("active_users").default(0),
+  uploads: integer("uploads").default(0),
+  jobsPosted: integer("jobs_posted").default(0),
+  applicationsSubmitted: integer("applications_submitted").default(0),
+  commissionsCreated: integer("commissions_created").default(0),
+  forumPosts: integer("forum_posts").default(0),
+  totalRevenue: integer("total_revenue").default(0), // in cents
+  refundsIssued: integer("refunds_issued").default(0), // in cents
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Insert schemas for new tables
+export const insertPasswordResetTokenSchema = createInsertSchema(passwordResetTokens).omit({
+  id: true,
+  createdAt: true,
+  usedAt: true,
+});
+
+export const insertConsentRecordSchema = createInsertSchema(consentRecords).omit({
+  id: true,
+  acceptedAt: true,
+});
+
+export const insertAuditLogSchema = createInsertSchema(auditLogs).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertReportSchema = createInsertSchema(reports).omit({
+  id: true,
+  createdAt: true,
+  resolvedAt: true,
+  resolvedBy: true,
+  resolutionNote: true,
+});
+
+export const insertBanSchema = createInsertSchema(bans).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertAppealSchema = createInsertSchema(appeals).omit({
+  id: true,
+  createdAt: true,
+  reviewedAt: true,
+  reviewedBy: true,
+  reviewNote: true,
+});
+
+export const insertPaymentTransactionSchema = createInsertSchema(paymentTransactions).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertRefundSchema = createInsertSchema(refunds).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertRateLimitEventSchema = createInsertSchema(rateLimitEvents).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertAnalyticsDailyStatsSchema = createInsertSchema(analyticsDailyStats).omit({
+  id: true,
+  createdAt: true,
+});
+
+// Types
+export type PasswordResetToken = typeof passwordResetTokens.$inferSelect;
+export type InsertPasswordResetToken = z.infer<typeof insertPasswordResetTokenSchema>;
+export type ConsentRecord = typeof consentRecords.$inferSelect;
+export type InsertConsentRecord = z.infer<typeof insertConsentRecordSchema>;
+export type AuditLog = typeof auditLogs.$inferSelect;
+export type InsertAuditLog = z.infer<typeof insertAuditLogSchema>;
+export type Report = typeof reports.$inferSelect;
+export type InsertReport = z.infer<typeof insertReportSchema>;
+export type Ban = typeof bans.$inferSelect;
+export type InsertBan = z.infer<typeof insertBanSchema>;
+export type Appeal = typeof appeals.$inferSelect;
+export type InsertAppeal = z.infer<typeof insertAppealSchema>;
+export type PaymentTransaction = typeof paymentTransactions.$inferSelect;
+export type InsertPaymentTransaction = z.infer<typeof insertPaymentTransactionSchema>;
+export type Refund = typeof refunds.$inferSelect;
+export type InsertRefund = z.infer<typeof insertRefundSchema>;
+export type RateLimitEvent = typeof rateLimitEvents.$inferSelect;
+export type InsertRateLimitEvent = z.infer<typeof insertRateLimitEventSchema>;
+export type AnalyticsDailyStat = typeof analyticsDailyStats.$inferSelect;
+export type InsertAnalyticsDailyStat = z.infer<typeof insertAnalyticsDailyStatsSchema>;

@@ -8,6 +8,10 @@ import { demoUsers } from "./simpleAuth";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import crypto from "crypto";
+import { logAudit } from "./auditLogger";
+import { db } from "./db";
+import { users, portfolioFiles, forumPosts, jobs, applications, messages, paymentTransactions } from "@shared/schema";
+import { sql as dsql } from "drizzle-orm";
 
 // Admin middleware to check if user has admin or moderator role
 const isAdminOrModerator: RequestHandler = async (req: any, res, next) => {
@@ -93,6 +97,27 @@ const upload = multer({
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
   await setupAuth(app);
+
+  // In-memory rate limiter
+  const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
+  const rateLimit = (maxRequests: number, windowMs: number): RequestHandler => {
+    return (req, res, next) => {
+      const ip = req.ip || req.headers['x-forwarded-for']?.toString() || 'unknown';
+      const key = `${ip}:${req.path}`;
+      const now = Date.now();
+      const entry = rateLimitMap.get(key);
+      if (!entry || now > entry.resetAt) {
+        rateLimitMap.set(key, { count: 1, resetAt: now + windowMs });
+        return next();
+      }
+      if (entry.count >= maxRequests) {
+        return res.status(429).json({ message: 'Too many requests. Please try again later.' });
+      }
+      entry.count++;
+      return next();
+    };
+  };
+  const authRateLimit = rateLimit(10, 60 * 1000);
   
   // Serve profile images statically (these are generally public)
   app.use('/uploads/profiles', express.static(path.join(process.cwd(), 'uploads/profiles')));
@@ -1122,7 +1147,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // User signup route
-  app.post('/api/signup', async (req, res) => {
+  app.post('/api/signup', authRateLimit, async (req, res) => {
     try {
       const validatedData = signupSchema.parse(req.body);
       const { email, password, firstName, lastName, userTypes } = validatedData;
@@ -1166,6 +1191,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         isVerified: user.isVerified
       };
 
+      logAudit(req, 'user.signup', 'user', user.id);
+
       res.status(201).json({ 
         message: 'Account created successfully! Please check your email to verify your account before signing in.',
         requiresVerification: true,
@@ -1193,7 +1220,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // User login route
-  app.post('/api/login', async (req, res) => {
+  app.post('/api/login', authRateLimit, async (req, res) => {
     try {
       const validatedData = loginSchema.parse(req.body);
       const { email, password } = validatedData;
@@ -1228,6 +1255,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         role: user.role,
         isVerified: user.isVerified
       };
+
+      await storage.updateUser(user.id, {
+        lastLoginAt: new Date(),
+        loginCount: (user.loginCount || 0) + 1,
+      });
+      logAudit(req, 'user.login', 'user', user.id);
 
       res.json({ 
         message: 'Login successful',
@@ -3962,6 +3995,563 @@ Could you ask me something more specific about any of these creative career area
     } catch (error) {
       console.error('Error updating theme:', error);
       res.status(500).json({ message: 'Failed to update theme' });
+    }
+  });
+
+  // ============================================================
+  // Auth Enhancement Routes
+  // ============================================================
+
+  app.post('/api/auth/request-password-reset', authRateLimit, async (req, res) => {
+    try {
+      const { email } = z.object({ email: z.string().email() }).parse(req.body);
+      const user = await storage.getUserByEmail(email);
+      if (user) {
+        const token = crypto.randomBytes(32).toString('hex');
+        const expiresAt = new Date(Date.now() + 60 * 60 * 1000);
+        await storage.createPasswordResetToken({ userId: user.id, token, expiresAt });
+      }
+      res.json({ message: 'If an account with that email exists, a password reset link has been sent.' });
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: 'Invalid email address' });
+      }
+      console.error('Password reset request error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  app.post('/api/auth/reset-password', authRateLimit, async (req, res) => {
+    try {
+      const { token, newPassword } = z.object({
+        token: z.string(),
+        newPassword: z.string().min(8),
+      }).parse(req.body);
+
+      const resetToken = await storage.getPasswordResetToken(token);
+      if (!resetToken) {
+        return res.status(400).json({ message: 'Invalid or expired reset token' });
+      }
+      if (new Date() > resetToken.expiresAt) {
+        return res.status(400).json({ message: 'Reset token has expired' });
+      }
+
+      const hashedPassword = await bcrypt.hash(newPassword, 10);
+      await storage.updateUser(resetToken.userId, { password: hashedPassword });
+      await storage.markPasswordResetTokenUsed(resetToken.id);
+
+      res.json({ message: 'Password has been reset successfully' });
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: 'Validation error', errors: error.errors });
+      }
+      console.error('Password reset error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  app.post('/api/auth/verify-email/:token', async (req, res) => {
+    try {
+      const { token } = req.params;
+      const user = await storage.getUserByVerificationToken(token);
+      if (!user) {
+        return res.status(400).json({ message: 'Invalid verification token' });
+      }
+      if (user.verificationTokenExpiry && new Date() > user.verificationTokenExpiry) {
+        return res.status(400).json({ message: 'Verification token has expired' });
+      }
+      await storage.updateUser(user.id, {
+        isVerified: true,
+        isActive: true,
+        verificationToken: null,
+        verificationTokenExpiry: null,
+      });
+      res.json({ message: 'Email verified successfully' });
+    } catch (error) {
+      console.error('Email verification error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  app.post('/api/auth/resend-verification', async (req, res) => {
+    try {
+      const { email } = z.object({ email: z.string().email() }).parse(req.body);
+      const user = await storage.getUserByEmail(email);
+      if (!user) {
+        return res.status(404).json({ message: 'User not found' });
+      }
+      if (user.isVerified) {
+        return res.status(400).json({ message: 'Email is already verified' });
+      }
+      const verificationToken = crypto.randomBytes(32).toString('hex');
+      const verificationTokenExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000);
+      await storage.updateUser(user.id, { verificationToken, verificationTokenExpiry });
+      res.json({ message: 'Verification email resent', verificationUrl: `/verify-email?token=${verificationToken}` });
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: 'Invalid email address' });
+      }
+      console.error('Resend verification error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // Change password (authenticated users)
+  app.post('/api/auth/change-password', isAuthenticated, async (req: any, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+
+      const { currentPassword, newPassword } = z.object({
+        currentPassword: z.string().min(1),
+        newPassword: z.string().min(8, 'Password must be at least 8 characters'),
+      }).parse(req.body);
+
+      const user = await storage.getUserByEmail(sessionUser.email);
+      if (!user || !user.password) {
+        return res.status(400).json({ message: 'Cannot change password for this account type' });
+      }
+
+      const isValid = await bcrypt.compare(currentPassword, user.password);
+      if (!isValid) {
+        return res.status(400).json({ message: 'Current password is incorrect' });
+      }
+
+      const hashedPassword = await bcrypt.hash(newPassword, 10);
+      await storage.updateUser(user.id, { password: hashedPassword });
+      
+      logAudit(req, 'user.change_password', 'user', user.id);
+      res.json({ message: 'Password changed successfully' });
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: 'Validation error', errors: error.errors });
+      }
+      console.error('Change password error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  app.delete('/api/auth/delete-account', isAuthenticated, async (req: any, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+      const { reason } = req.body || {};
+      await storage.updateUser(sessionUser.id, {
+        firstName: 'Deleted',
+        lastName: 'User',
+        email: null,
+        password: null,
+        profileImageUrl: null,
+        isActive: false,
+        deletedAt: new Date(),
+        deleteReason: reason || 'User requested account deletion',
+      });
+      logAudit(req, 'user.delete_account', 'user', sessionUser.id);
+      req.session.destroy((err: any) => {
+        if (err) console.error('Session destroy error:', err);
+      });
+      res.json({ message: 'Account deleted successfully' });
+    } catch (error) {
+      console.error('Account deletion error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // ============================================================
+  // Consent Routes
+  // ============================================================
+
+  app.post('/api/consent', isAuthenticated, async (req: any, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) return res.status(401).json({ message: 'Unauthorized' });
+      const { policyType, policyVersion } = z.object({
+        policyType: z.string(),
+        policyVersion: z.string(),
+      }).parse(req.body);
+      const record = await storage.recordConsent({
+        userId: sessionUser.id,
+        policyType,
+        policyVersion,
+        ipAddress: req.ip || req.headers['x-forwarded-for']?.toString() || null,
+        userAgent: req.headers['user-agent'] || null,
+      });
+      res.status(201).json(record);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: 'Validation error', errors: error.errors });
+      }
+      console.error('Consent recording error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  app.get('/api/consent/me', isAuthenticated, async (req: any, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) return res.status(401).json({ message: 'Unauthorized' });
+      const records = await storage.getUserConsents(sessionUser.id);
+      res.json(records);
+    } catch (error) {
+      console.error('Get consents error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // ============================================================
+  // Audit Log Routes (admin only)
+  // ============================================================
+
+  app.get('/api/admin/audit-logs', isAuthenticated, isAdminOrModerator, async (req: any, res) => {
+    try {
+      const { actorId, action, targetType, limit, offset } = req.query;
+      const logs = await storage.getAuditLogs({
+        actorId: actorId as string,
+        action: action as string,
+        targetType: targetType as string,
+        limit: limit ? parseInt(limit as string, 10) : undefined,
+        offset: offset ? parseInt(offset as string, 10) : undefined,
+      });
+      res.json(logs);
+    } catch (error) {
+      console.error('Get audit logs error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // ============================================================
+  // Report Routes
+  // ============================================================
+
+  app.post('/api/reports', isAuthenticated, async (req: any, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) return res.status(401).json({ message: 'Unauthorized' });
+      const { targetType, targetId, reason, description } = z.object({
+        targetType: z.string(),
+        targetId: z.string(),
+        reason: z.string(),
+        description: z.string().optional(),
+      }).parse(req.body);
+      const report = await storage.createReport({
+        reporterId: sessionUser.id,
+        targetType,
+        targetId,
+        reason,
+        description: description || null,
+      });
+      res.status(201).json(report);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: 'Validation error', errors: error.errors });
+      }
+      console.error('Create report error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  app.get('/api/admin/reports', isAuthenticated, isAdminOrModerator, async (req: any, res) => {
+    try {
+      const { status } = req.query;
+      const reportList = await storage.getReports(status as string | undefined);
+      res.json(reportList);
+    } catch (error) {
+      console.error('Get reports error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  app.patch('/api/admin/reports/:id', isAuthenticated, isAdminOrModerator, async (req: any, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) return res.status(401).json({ message: 'Unauthorized' });
+      const { status, resolutionNote } = z.object({
+        status: z.string(),
+        resolutionNote: z.string().optional(),
+      }).parse(req.body);
+      const report = await storage.resolveReport(req.params.id, sessionUser.id, status, resolutionNote);
+      logAudit(req, 'admin.resolve_report', 'report', req.params.id, { status, resolutionNote });
+      res.json(report);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: 'Validation error', errors: error.errors });
+      }
+      console.error('Resolve report error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // ============================================================
+  // Ban Routes
+  // ============================================================
+
+  app.post('/api/admin/bans', isAuthenticated, isAdminOrModerator, async (req: any, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) return res.status(401).json({ message: 'Unauthorized' });
+      const { userId, reason, banType, expiresAt } = z.object({
+        userId: z.string(),
+        reason: z.string(),
+        banType: z.string().default('temporary'),
+        expiresAt: z.string().optional(),
+      }).parse(req.body);
+      const ban = await storage.createBan({
+        userId,
+        bannedBy: sessionUser.id,
+        reason,
+        banType,
+        expiresAt: expiresAt ? new Date(expiresAt) : null,
+      });
+      logAudit(req, 'admin.ban_user', 'user', userId, { banId: ban.id, reason, banType });
+      res.status(201).json(ban);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: 'Validation error', errors: error.errors });
+      }
+      console.error('Create ban error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  app.delete('/api/admin/bans/:id', isAuthenticated, isAdminOrModerator, async (req: any, res) => {
+    try {
+      const ban = await storage.deactivateBan(req.params.id);
+      logAudit(req, 'admin.unban_user', 'ban', req.params.id, { userId: ban.userId });
+      res.json(ban);
+    } catch (error) {
+      console.error('Deactivate ban error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  app.get('/api/admin/bans', isAuthenticated, isAdminOrModerator, async (req: any, res) => {
+    try {
+      const banList = await storage.getAllBans();
+      res.json(banList);
+    } catch (error) {
+      console.error('Get bans error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // ============================================================
+  // Appeal Routes
+  // ============================================================
+
+  app.post('/api/appeals', isAuthenticated, async (req: any, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) return res.status(401).json({ message: 'Unauthorized' });
+      const activeBan = await storage.getActiveBan(sessionUser.id);
+      if (!activeBan) {
+        return res.status(400).json({ message: 'No active ban found to appeal' });
+      }
+      const { banId, statement } = z.object({
+        banId: z.string(),
+        statement: z.string().min(1),
+      }).parse(req.body);
+      const appeal = await storage.createAppeal({
+        banId,
+        userId: sessionUser.id,
+        statement,
+      });
+      res.status(201).json(appeal);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: 'Validation error', errors: error.errors });
+      }
+      console.error('Create appeal error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  app.get('/api/admin/appeals', isAuthenticated, isAdminOrModerator, async (req: any, res) => {
+    try {
+      const { status } = req.query;
+      const appealList = await storage.getAppeals(status as string | undefined);
+      res.json(appealList);
+    } catch (error) {
+      console.error('Get appeals error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  app.patch('/api/admin/appeals/:id', isAuthenticated, isAdminOrModerator, async (req: any, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) return res.status(401).json({ message: 'Unauthorized' });
+      const { status, reviewNote } = z.object({
+        status: z.string(),
+        reviewNote: z.string().optional(),
+      }).parse(req.body);
+      const appeal = await storage.reviewAppeal(req.params.id, sessionUser.id, status, reviewNote);
+      res.json(appeal);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: 'Validation error', errors: error.errors });
+      }
+      console.error('Review appeal error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // ============================================================
+  // Payment Transaction Routes
+  // ============================================================
+
+  app.get('/api/payments/transactions', isAuthenticated, async (req: any, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) return res.status(401).json({ message: 'Unauthorized' });
+      const txns = await storage.getUserPaymentTransactions(sessionUser.id);
+      res.json(txns);
+    } catch (error) {
+      console.error('Get payment transactions error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  app.get('/api/admin/payments/transactions', isAuthenticated, isAdminOrModerator, async (req: any, res) => {
+    try {
+      const { limit, offset } = req.query;
+      const txns = await storage.getAllPaymentTransactions(
+        limit ? parseInt(limit as string, 10) : undefined,
+        offset ? parseInt(offset as string, 10) : undefined
+      );
+      res.json(txns);
+    } catch (error) {
+      console.error('Get all payment transactions error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  app.post('/api/admin/refunds', isAuthenticated, isAdminOrModerator, async (req: any, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) return res.status(401).json({ message: 'Unauthorized' });
+      const { paymentTransactionId, amount, reason, notes } = z.object({
+        paymentTransactionId: z.string(),
+        amount: z.number().positive(),
+        reason: z.string(),
+        notes: z.string().optional(),
+      }).parse(req.body);
+      const refund = await storage.createRefund({
+        paymentTransactionId,
+        amount,
+        reason,
+        issuedBy: sessionUser.id,
+        notes: notes || null,
+      });
+      logAudit(req, 'admin.issue_refund', 'payment', paymentTransactionId, { refundId: refund.id, amount, reason });
+      res.status(201).json(refund);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: 'Validation error', errors: error.errors });
+      }
+      console.error('Issue refund error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  app.get('/api/admin/refunds', isAuthenticated, isAdminOrModerator, async (req: any, res) => {
+    try {
+      const { limit, offset } = req.query;
+      const refundList = await storage.getAllRefunds(
+        limit ? parseInt(limit as string, 10) : undefined,
+        offset ? parseInt(offset as string, 10) : undefined
+      );
+      res.json(refundList);
+    } catch (error) {
+      console.error('Get refunds error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // ============================================================
+  // Soft Delete Portfolio Routes
+  // ============================================================
+
+  app.post('/api/portfolio-files/:id/soft-delete', isAuthenticated, async (req: any, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) return res.status(401).json({ message: 'Unauthorized' });
+      const file = await storage.softDeletePortfolioFile(req.params.id, sessionUser.id);
+      if (!file) {
+        return res.status(404).json({ message: 'File not found or access denied' });
+      }
+      res.json(file);
+    } catch (error) {
+      console.error('Soft delete file error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  app.post('/api/portfolio-files/:id/restore', isAuthenticated, async (req: any, res) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      if (!sessionUser) return res.status(401).json({ message: 'Unauthorized' });
+      const file = await storage.restorePortfolioFile(req.params.id, sessionUser.id);
+      if (!file) {
+        return res.status(404).json({ message: 'File not found or access denied' });
+      }
+      res.json(file);
+    } catch (error) {
+      console.error('Restore file error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // ============================================================
+  // Analytics Routes (admin only)
+  // ============================================================
+
+  app.get('/api/admin/analytics/overview', isAuthenticated, isAdminOrModerator, async (req: any, res) => {
+    try {
+      const now = new Date();
+      const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+
+      const [totalUsersResult] = await db.select({ count: dsql<number>`count(*)::int` }).from(users);
+      const [signupsThisMonthResult] = await db.select({ count: dsql<number>`count(*)::int` }).from(users)
+        .where(dsql`${users.createdAt} >= ${startOfMonth}`);
+      const [activeUsersResult] = await db.select({ count: dsql<number>`count(*)::int` }).from(users)
+        .where(dsql`${users.isActive} = true`);
+      const [totalUploadsResult] = await db.select({ count: dsql<number>`count(*)::int` }).from(portfolioFiles);
+      const [totalRevenueResult] = await db.select({ total: dsql<number>`coalesce(sum(${paymentTransactions.amount}), 0)::int` }).from(paymentTransactions)
+        .where(dsql`${paymentTransactions.status} = 'succeeded'`);
+
+      res.json({
+        totalUsers: totalUsersResult.count,
+        signupsThisMonth: signupsThisMonthResult.count,
+        activeUsers: activeUsersResult.count,
+        totalUploads: totalUploadsResult.count,
+        totalRevenue: totalRevenueResult.total,
+      });
+    } catch (error) {
+      console.error('Analytics overview error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  app.get('/api/admin/analytics/engagement', isAuthenticated, isAdminOrModerator, async (req: any, res) => {
+    try {
+      const [postsResult] = await db.select({ count: dsql<number>`count(*)::int` }).from(forumPosts);
+      const [applicationsResult] = await db.select({ count: dsql<number>`count(*)::int` }).from(applications);
+      const [messagesResult] = await db.select({ count: dsql<number>`count(*)::int` }).from(messages);
+      const [jobsResult] = await db.select({ count: dsql<number>`count(*)::int` }).from(jobs);
+
+      res.json({
+        forumPosts: postsResult.count,
+        jobApplications: applicationsResult.count,
+        messages: messagesResult.count,
+        jobListings: jobsResult.count,
+      });
+    } catch (error) {
+      console.error('Analytics engagement error:', error);
+      res.status(500).json({ message: 'Internal server error' });
     }
   });
 
