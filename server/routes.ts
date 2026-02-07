@@ -122,11 +122,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   const checkBanMiddleware: RequestHandler = async (req, res, next) => {
     try {
       const sessionUser = (req.session as any)?.user;
-      const userId = sessionUser?.id;
+      const oidcUser = (req.user as any)?.claims?.sub;
+      const userId = sessionUser?.id || oidcUser;
       if (userId) {
         const activeBan = await storage.getActiveBan(userId);
         if (activeBan) {
           if (activeBan.banType === 'temporary' && activeBan.expiresAt && new Date(activeBan.expiresAt) < new Date()) {
+            await storage.deactivateBan(activeBan.id);
             return next();
           }
           (req.session as any).user = null;
@@ -145,8 +147,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   };
 
   app.use('/api', (req, res, next) => {
-    const publicPaths = ['/api/auth', '/api/gallery/public', '/api/jobs', '/api/commissions', '/api/learn', '/api/forum-posts', '/api/forum-categories', '/api/subscription/plans', '/api/landing'];
-    if (publicPaths.some(p => req.path.startsWith(p.replace('/api', '')))) {
+    const publicPrefixes = ['/auth', '/gallery/public', '/jobs', '/commissions', '/learn', '/forum-posts', '/forum-categories', '/subscription/plans', '/landing'];
+    if (publicPrefixes.some(p => req.path.startsWith(p))) {
       return next();
     }
     checkBanMiddleware(req, res, next);
