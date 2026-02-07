@@ -4,6 +4,7 @@ import { useToast } from "@/hooks/use-toast";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import Navigation from "@/components/navigation";
 import AIAssistant from "@/components/ai-assistant";
+import { Helmet } from "react-helmet-async";
 import { Button } from "@/components/ui/button";
 import { useLocation } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -501,6 +502,10 @@ export default function ProfilePage() {
 
   return (
     <div className="min-h-screen bg-gray-50" data-testid="home-page">
+      <Helmet>
+        <title>Dashboard - ArtConnect</title>
+        <meta name="description" content="Manage your ArtConnect portfolio, view job opportunities, and grow your creative career from your personalized dashboard." />
+      </Helmet>
       <AIAssistant />
       <Navigation />
       

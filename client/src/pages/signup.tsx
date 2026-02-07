@@ -9,6 +9,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { Mail, Lock, User, ArrowLeft, UserPlus } from "lucide-react";
 import { Link } from "wouter";
+import { Helmet } from "react-helmet-async";
+import AIAssistant from "@/components/ai-assistant";
 
 export default function SignUp() {
   const { isAuthenticated } = useAuth();
@@ -161,6 +163,11 @@ export default function SignUp() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50">
+      <Helmet>
+        <title>Sign Up - ArtConnect</title>
+        <meta name="description" content="Create your ArtConnect account to find creative jobs, showcase your portfolio, and connect with the creative industry." />
+      </Helmet>
+      <AIAssistant />
       {/* Background Pattern */}
       <div className="absolute inset-0 opacity-50" style={{
         backgroundImage: `url("data:image/svg+xml,%3Csvg width='20' height='20' xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3Cpattern id='grid' width='20' height='20' patternUnits='userSpaceOnUse'%3E%3Cpath d='M 20 0 L 0 0 0 20' fill='none' stroke='%23f1f5f9' stroke-width='1'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='100%25' height='100%25' fill='url(%23grid)'/%3E%3C/svg%3E")`

@@ -119,6 +119,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
   };
   const authRateLimit = rateLimit(10, 60 * 1000);
   
+  const checkBanMiddleware: RequestHandler = async (req, res, next) => {
+    try {
+      const sessionUser = (req.session as any)?.user;
+      const userId = sessionUser?.id;
+      if (userId) {
+        const activeBan = await storage.getActiveBan(userId);
+        if (activeBan) {
+          if (activeBan.banType === 'temporary' && activeBan.expiresAt && new Date(activeBan.expiresAt) < new Date()) {
+            return next();
+          }
+          (req.session as any).user = null;
+          return res.status(403).json({
+            message: 'Your account has been suspended.',
+            banType: activeBan.banType,
+            reason: activeBan.reason,
+            expiresAt: activeBan.expiresAt,
+          });
+        }
+      }
+      next();
+    } catch {
+      next();
+    }
+  };
+
+  app.use('/api', (req, res, next) => {
+    const publicPaths = ['/api/auth', '/api/gallery/public', '/api/jobs', '/api/commissions', '/api/learn', '/api/forum-posts', '/api/forum-categories', '/api/subscription/plans', '/api/landing'];
+    if (publicPaths.some(p => req.path.startsWith(p.replace('/api', '')))) {
+      return next();
+    }
+    checkBanMiddleware(req, res, next);
+  });
+
   // Serve profile images statically (these are generally public)
   app.use('/uploads/profiles', express.static(path.join(process.cwd(), 'uploads/profiles')));
   
@@ -1546,92 +1579,85 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Simple demo login that always works
-  app.post('/api/demo-login', async (req, res) => {
-    try {
-      const { userType = 'client', userKey } = req.body;
-      
-      let demoUser;
-      
-      // If userKey is provided, look up from demoUsers
-      if (userKey && demoUsers[userKey]) {
-        demoUser = demoUsers[userKey];
-      } else {
-        // Create simple demo user with userTypes array
-        demoUser = {
-          id: `demo-${userType}`,
-          email: `${userType}@artconnect.com`,
-          firstName: 'Demo',
-          lastName: userType.charAt(0).toUpperCase() + userType.slice(1),
-          userTypes: [userType],
-          role: userType === 'admin' ? 'admin' : 'user',
+  if (process.env.NODE_ENV === 'development') {
+    app.post('/api/demo-login', async (req, res) => {
+      try {
+        const { userType = 'client', userKey } = req.body;
+        
+        let demoUser;
+        
+        if (userKey && demoUsers[userKey]) {
+          demoUser = demoUsers[userKey];
+        } else {
+          demoUser = {
+            id: `demo-${userType}`,
+            email: `${userType}@artconnect.com`,
+            firstName: 'Demo',
+            lastName: userType.charAt(0).toUpperCase() + userType.slice(1),
+            userTypes: [userType],
+            role: userType === 'admin' ? 'admin' : 'user',
+            isVerified: true,
+          };
+        }
+        
+        await storage.upsertUser({
+          id: demoUser.id,
+          email: demoUser.email,
+          firstName: demoUser.firstName,
+          lastName: demoUser.lastName,
+          userTypes: demoUser.userTypes,
+          role: demoUser.role,
+          isVerified: demoUser.isVerified
+        });
+        
+        (req.session as any).user = demoUser;
+        res.json({ user: demoUser });
+      } catch (error) {
+        console.error('Demo login error:', error);
+        res.status(500).json({ message: 'Demo login failed' });
+      }
+    });
+
+    app.post('/api/create-admin', async (req, res) => {
+      try {
+        let existingUser = await storage.getUserByEmail('admin@artconnect.com');
+        
+        if (existingUser) {
+          existingUser = await storage.updateUser(existingUser.id, {
+            role: 'admin',
+            isVerified: true,
+            userTypes: ['admin'],
+          }) || existingUser;
+        } else {
+          existingUser = await storage.upsertUser({
+            id: crypto.randomUUID(),
+            email: 'admin@artconnect.com',
+            firstName: 'Admin',
+            lastName: 'User',
+            userTypes: ['admin'],
+            role: 'admin',
+            isVerified: true,
+          });
+        }
+        
+        const adminUser = {
+          id: existingUser.id,
+          email: existingUser.email,
+          firstName: existingUser.firstName,
+          lastName: existingUser.lastName,
+          userTypes: existingUser.userTypes || ['admin'],
+          role: 'admin',
           isVerified: true,
         };
+        
+        (req.session as any).user = adminUser;
+        res.json({ user: adminUser });
+      } catch (error) {
+        console.error('Admin creation error:', error);
+        res.status(500).json({ message: 'Admin creation failed' });
       }
-      
-      // Ensure demo user exists in database
-      await storage.upsertUser({
-        id: demoUser.id,
-        email: demoUser.email,
-        firstName: demoUser.firstName,
-        lastName: demoUser.lastName,
-        userTypes: demoUser.userTypes,
-        role: demoUser.role,
-        isVerified: demoUser.isVerified
-      });
-      
-      // Set session
-      (req.session as any).user = demoUser;
-      res.json({ user: demoUser });
-    } catch (error) {
-      console.error('Demo login error:', error);
-      res.status(500).json({ message: 'Demo login failed' });
-    }
-  });
-
-  // Simple admin login 
-  app.post('/api/create-admin', async (req, res) => {
-    try {
-      // Check if admin user already exists in database
-      let existingUser = await storage.getUserByEmail('admin@artconnect.com');
-      
-      if (existingUser) {
-        // Update existing user to have admin role
-        existingUser = await storage.updateUser(existingUser.id, {
-          role: 'admin',
-          isVerified: true,
-          userTypes: ['admin'],
-        }) || existingUser;
-      } else {
-        // Create new admin user
-        existingUser = await storage.upsertUser({
-          id: crypto.randomUUID(),
-          email: 'admin@artconnect.com',
-          firstName: 'Admin',
-          lastName: 'User',
-          userTypes: ['admin'],
-          role: 'admin',
-          isVerified: true,
-        });
-      }
-      
-      const adminUser = {
-        id: existingUser.id,
-        email: existingUser.email,
-        firstName: existingUser.firstName,
-        lastName: existingUser.lastName,
-        userTypes: existingUser.userTypes || ['admin'],
-        role: 'admin',
-        isVerified: true,
-      };
-      
-      (req.session as any).user = adminUser;
-      res.json({ user: adminUser });
-    } catch (error) {
-      console.error('Admin creation error:', error);
-      res.status(500).json({ message: 'Admin creation failed' });
-    }
-  });
+    });
+  }
   
   // Simple auth check for development
   // Demo logout with session cleanup

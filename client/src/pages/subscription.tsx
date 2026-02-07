@@ -7,6 +7,8 @@ import { Check, Sparkles, Crown, Zap } from "lucide-react";
 import { SUBSCRIPTION_TIERS, getTierName } from "@shared/subscriptions";
 import { Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
+import { Helmet } from "react-helmet-async";
+import AIAssistant from "@/components/ai-assistant";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 
@@ -64,6 +66,11 @@ export default function Subscription() {
 
   return (
     <div className="min-h-screen bg-gray-50">
+      <Helmet>
+        <title>Subscription Plans - ArtConnect</title>
+        <meta name="description" content="Choose an ArtConnect subscription plan to unlock more portfolio uploads, premium features, and grow your creative career." />
+      </Helmet>
+      <AIAssistant />
       <Navigation />
       
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
