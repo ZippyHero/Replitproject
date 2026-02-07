@@ -91,3 +91,7 @@ Authentication uses **Replit OIDC** and **session-based** methods via HTTP-only 
 - **SEO:** Added Helmet meta tags to home, signup, and subscription pages
 - **UI Consistency:** Added AI Assistant widget to signup and subscription pages
 - **Audit Status:** Comprehensive audit completed; remaining items for future work: Stripe Connect marketplace model, DMCA backend workflow, GDPR data export, email sending infrastructure, CAPTCHA integration
+- **Payment Security:** Server-side price validation on payment intents (prices looked up from DB, client amounts ignored), consistent cents handling across payment/refund flows, cumulative refund bounds checking, Stripe idempotency keys passed correctly
+- **Refund Hardening:** Refund endpoint validates transaction status, checks cumulative refund total against remaining balance, converts dollars to cents consistently, requires Stripe configuration
+- **Checkout Compliance:** Added marketplace intermediary disclosure ("Sold by Artist"), Terms of Service and Refund Policy links on checkout page
+- **Payment Auth:** Payment intent endpoint requires authentication, records transactions in database with audit logging
