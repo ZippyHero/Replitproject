@@ -84,3 +84,10 @@ Authentication uses **Replit OIDC** and **session-based** methods via HTTP-only 
 
 ### SEO
 - `react-helmet-async`: Dynamic SEO meta tag management
+
+## Recent Changes (Feb 7, 2026)
+- **Security:** Demo-login and create-admin endpoints gated to development-only (not accessible in production)
+- **Security:** Ban-check middleware added to enforce user bans on API routes, supporting both session and OIDC authentication
+- **SEO:** Added Helmet meta tags to home, signup, and subscription pages
+- **UI Consistency:** Added AI Assistant widget to signup and subscription pages
+- **Audit Status:** Comprehensive audit completed; remaining items for future work: Stripe Connect marketplace model, DMCA backend workflow, GDPR data export, email sending infrastructure, CAPTCHA integration
