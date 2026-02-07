@@ -599,12 +599,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { id } = req.params;
       const files = await storage.getPortfolioFiles(id);
       
-      // Log for debugging
-      console.log('[Portfolio Files] Returning files:', files.map(f => ({ 
-        id: f.id.substring(0, 8), 
-        title: f.title || f.fileName, 
-        isPublic: f.isPublic 
-      })));
       
       // Transform file URLs to use secure endpoints
       const filesWithSecureUrls = files.map(file => ({
@@ -1091,9 +1085,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { category, search, sortBy, limit, artistId } = req.query;
       const limitNumber = limit ? parseInt(limit as string) : 50;
       
-      // Debug logging
-      console.log(`[Gallery Filter] category=${category}, search=${search}, sortBy=${sortBy}, artistId=${artistId}, limit=${limitNumber}`);
-      console.log(`[Gallery Filter] req.query:`, req.query);
       
       const publicFiles = await storage.getPublicPortfolioFiles(
         category as string,
@@ -1746,24 +1737,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const isOwner = currentUserId === userId;
 
       // Get portfolio files based on ownership
-      console.log('🔍 Starting portfolio fetch for user:', userId);
-      console.log('👤 Current user:', currentUserId);
-      console.log('🔐 Is owner:', isOwner);
-      
       let portfolioItems: any[] = [];
       try {
         let portfolioFiles;
         
         if (isOwner) {
-          // Profile owner: get ALL portfolio files (public + private)
-          console.log('🔓 Owner access: fetching ALL portfolio files...');
           portfolioFiles = await storage.getUserAllPortfolioFiles(userId);
-          console.log('🔓 All portfolio files found:', portfolioFiles.length);
         } else {
-          // Public user: get only public portfolio files
-          console.log('🌍 Public access: fetching PUBLIC portfolio files only...');
           portfolioFiles = await storage.getUserPublicPortfolioFiles(userId);
-          console.log('🌍 Public portfolio files found:', portfolioFiles.length);
         }
         
         // Map to simple format
@@ -1778,14 +1759,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           imageUrl: `/api/files/portfolio/${file.id}`
         }));
         
-        console.log('✅ Mapped portfolio items:', portfolioItems.length);
-        console.log('📊 Privacy breakdown:', {
-          total: portfolioItems.length,
-          public: portfolioItems.filter(item => item.isPublic).length,
-          private: portfolioItems.filter(item => !item.isPublic).length
-        });
       } catch (error) {
-        console.error('❌ Error fetching portfolio files:', error);
+        console.error('Error fetching portfolio files:', error);
         portfolioItems = []; // Default to empty array
       }
 
@@ -1796,7 +1771,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         isOwner: isOwner
       };
 
-      console.log('📤 Sending response with portfolioItems:', portfolioItems.length, 'isOwner:', isOwner);
       res.json(profileWithPortfolio);
     } catch (error) {
       console.error('Error fetching artist profile:', error);
@@ -1828,34 +1802,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { userId } = req.params;
       const sessionUser = (req.session as any)?.user;
       
-      console.log('🔄 Backend: Profile update attempt:', { 
-        userId, 
-        sessionUserId: sessionUser?.id, 
-        bodyKeys: Object.keys(req.body),
-        hasFiles: req.files ? 'YES' : 'NO',
-        contentType: req.headers['content-type']
-      });
-      
       if (!sessionUser || sessionUser.id !== userId) {
-        console.log('Authorization failed:', { sessionUser: !!sessionUser, userMatch: sessionUser?.id === userId });
         return res.status(401).json({ message: 'Unauthorized' });
       }
 
       const profile = await storage.updateArtistProfile(userId, req.body);
       
       if (!profile) {
-        console.log('Profile not found for update, creating new profile');
         const profileData = { 
           ...req.body, 
           userId: userId 
         };
         const newProfile = await storage.createArtistProfile(profileData);
-        console.log('Profile created successfully:', newProfile.id);
         res.json(newProfile);
         return;
       }
       
-      console.log('Profile updated successfully:', profile.id);
       res.json(profile);
     } catch (error) {
       console.error('Error updating artist profile:', error);
@@ -3208,12 +3170,10 @@ Could you ask me something more specific about any of these creative career area
         const { userId, tier } = session.metadata || {};
 
         if (userId && tier) {
-          console.log(`Updating user ${userId} to tier ${tier}`);
           await storage.updateUser(userId, { 
             subscriptionTier: tier,
-            subscriptionEndDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) // 30 days from now
+            subscriptionEndDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
           });
-          console.log(`Successfully updated user ${userId} to ${tier} tier`);
         }
       }
 
