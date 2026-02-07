@@ -39,8 +39,10 @@ import PortfolioAnalytics from "@/pages/portfolio-analytics";
 import SavedItems from "@/pages/saved-items";
 import DMCAPage from "@/pages/dmca";
 import TermsPage from "@/pages/terms";
+import PrivacyPolicy from "@/pages/privacy-policy";
 import AccountSettings from "@/pages/account-settings";
 import ResetPassword from "@/pages/reset-password";
+import ContactPage from "@/pages/contact";
 
 // Protected Route Component - redirects to signin if not authenticated
 function ProtectedRoute({ component: Component, path }: { component: any; path: string }) {
@@ -100,6 +102,8 @@ function Router() {
       <Route path="/rules" component={Rules} />
       <Route path="/dmca" component={DMCAPage} />
       <Route path="/terms" component={TermsPage} />
+      <Route path="/privacy" component={PrivacyPolicy} />
+      <Route path="/contact" component={ContactPage} />
       <Route path="/subscription" component={Subscription} />
       <Route path="/checkout" component={Checkout} />
       <Route path="/moderation-demo" component={ModerationDemo} />

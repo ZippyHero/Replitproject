@@ -1126,10 +1126,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Validation schemas for signup and login
   const signupSchema = z.object({
     email: z.string().email('Invalid email address'),
-    password: z.string().min(6, 'Password must be at least 6 characters'),
+    password: z.string().min(8, 'Password must be at least 8 characters'),
     firstName: z.string().min(1, 'First name is required'),
     lastName: z.string().min(1, 'Last name is required'),
-    userTypes: z.array(z.enum(['artist', 'client', 'employer'])).min(1, 'Please select at least one role')
+    userTypes: z.array(z.enum(['artist', 'client', 'employer'])).min(1, 'Please select at least one role'),
+    agreedToTerms: z.literal(true, { errorMap: () => ({ message: 'You must agree to the Terms of Service' }) }),
+    agreedToPrivacy: z.literal(true, { errorMap: () => ({ message: 'You must agree to the Privacy Policy' }) }),
+    confirmedAge: z.literal(true, { errorMap: () => ({ message: 'You must confirm you are at least 13 years old' }) }),
   });
 
   const loginSchema = z.object({
@@ -1183,6 +1186,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
       };
 
       logAudit(req, 'user.signup', 'user', user.id);
+
+      const ipAddress = (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() || req.socket?.remoteAddress || 'unknown';
+      const userAgent = req.headers['user-agent'] || 'unknown';
+      try {
+        await storage.recordConsent({
+          userId: user.id,
+          policyType: 'terms_of_service',
+          policyVersion: '1.0',
+          ipAddress,
+          userAgent,
+        });
+        await storage.recordConsent({
+          userId: user.id,
+          policyType: 'privacy_policy',
+          policyVersion: '1.0',
+          ipAddress,
+          userAgent,
+        });
+        await storage.recordConsent({
+          userId: user.id,
+          policyType: 'age_verification',
+          policyVersion: '1.0',
+          ipAddress,
+          userAgent,
+        });
+      } catch (consentError) {
+        console.error('Failed to record consent during signup:', consentError);
+      }
 
       res.status(201).json({ 
         message: 'Account created successfully! Please check your email to verify your account before signing in.',

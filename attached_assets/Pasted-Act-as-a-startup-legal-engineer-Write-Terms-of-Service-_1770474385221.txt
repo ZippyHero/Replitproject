@@ -1,0 +1,171 @@
+Act as a startup legal engineer.
+
+Write Terms of Service for an artist platform that:
+- States artists retain full copyright
+- Explicitly forbids AI training and scraping
+- Defines a limited license to display content
+- Explains account termination and refunds
+- Is written in clear, human-readable language
+
+Include a summary section for non-lawyers.
+
+Act as a privacy compliance expert.
+
+Write a Privacy Policy that explains:
+- What user data is collected
+- Why it is collected
+- How it is stored and protected
+- How users can request deletion
+- That data is not sold or used for AI training
+
+Keep it beginner-friendly and transparent.
+
+Act as a backend developer.
+
+Create a consent tracking system that:
+- Requires users to accept Terms of Service and Privacy Policy
+- Stores timestamp, IP, and version accepted
+- Prevents account creation without consent
+
+Explain how this data is stored and audited.
+
+Act as a compliance-aware engineer.
+
+Design an account deletion system that:
+- Allows users to permanently delete their account
+- Removes personal data and content
+- Sends a confirmation email
+- Logs deletion for audit purposes
+
+Explain GDPR-style considerations in simple terms.
+
+Act as a payments compliance engineer.
+
+Design a payment system that:
+- Uses a third-party processor
+- Does not store credit card data
+- Logs transactions, refunds, and disputes
+- Generates receipts
+
+Explain how this limits legal liability.
+
+Act as a platform compliance expert.
+
+Create a DMCA and copyright policy that includes:
+- How to report stolen content
+- Takedown procedure
+- Counter-notification process
+- Designated DMCA contact information
+
+Write it clearly for non-lawyers.
+
+Write a legal age and jurisdiction policy that:
+- Sets a minimum user age
+- Explains consequences of false age claims
+- Specifies governing law and jurisdiction
+
+Keep it simple and enforceable.
+
+Act as a security engineer.
+
+Design an immutable audit log system that records:
+- User actions
+- Timestamps
+- IP/device info
+
+Explain how this protects the platform legally.
+
+Create a moderation and abuse policy that explains:
+- How reports are handled
+- When content is removed
+- When accounts are banned
+- How appeals work
+
+Create a transparency and contact page that:
+- Lists support contact info
+- Explains how users get help
+- Builds trust and legitimacy
+
+
+Act as a startup legal engineer.
+
+Write Terms of Service for an artist platform that:
+- States artists retain full copyright ownership
+- Grants the platform a limited license to display content
+- Explicitly forbids AI training, scraping, or dataset use
+- Explains account termination, content removal, and refunds
+- Specifies governing law and jurisdiction
+
+Use clear, human-readable language.
+
+Act as a privacy compliance expert.
+
+Write a Privacy Policy that explains:
+- What user data is collected and why
+- How data is stored and protected
+- Which third parties receive data (payments, email, SMS)
+- How users can request data deletion
+- That data is not sold or used for AI training
+
+Keep it simple and transparent.
+
+Act as a backend engineer.
+
+Create a consent tracking system that:
+- Requires users to accept Terms of Service and Privacy Policy
+- Stores timestamp, IP address, and version accepted
+- Prevents account creation without consent
+
+Explain how this data is audited later.
+
+Act as a compliance-aware engineer.
+
+Design an account deletion system that:
+- Allows users to permanently delete their account
+- Deletes personal data and content
+- Sends confirmation email
+- Logs deletion for legal audit purposes
+
+Act as a payments compliance engineer.
+
+Design a payment system that:
+- Uses a third-party payment processor
+- Does not store credit card information
+- Logs purchases, refunds, and disputes
+- Generates receipts for users
+
+Explain how this reduces legal liability.
+Write a clear refund policy that:
+- Explains when refunds are allowed or denied
+- States time limits
+- Describes the refund request process
+- Is easy to understand
+
+Act as a platform compliance expert.
+
+Create a copyright and DMCA policy that includes:
+- How to report copyright infringement
+- Takedown procedure
+- Counter-notification process
+- Designated DMCA contact information
+
+Write it clearly for artists and non-lawyers.
+
+Write a minimum age policy that:
+- Sets a minimum user age
+- Requires age confirmation at signup
+- Explains consequences of false age claims
+
+Create a contact and transparency page that:
+- Lists support contact information
+- Explains how users get help
+- Displays platform identity clearly
+
+Act as a security engineer.
+
+Design a basic audit logging system that records:
+- User actions
+- Timestamps
+- IP addresses
+
+Explain how this protects the platform legally.

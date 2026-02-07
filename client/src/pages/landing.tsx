@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import Navigation from "@/components/navigation";
 import AIAssistant from "@/components/ai-assistant";
+import LegalFooter from "@/components/legal-footer";
 import { Helmet } from "react-helmet-async";
 import { ArrowRight, RefreshCw, Image, ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "wouter";
@@ -277,12 +278,7 @@ export default function Landing() {
         )}
       </main>
 
-      {/* Footer */}
-      <footer className="py-8 text-center">
-        <p className="text-white/30 text-sm">
-          ArtConnect - Helping artists find jobs & teaching the world about creative careers
-        </p>
-      </footer>
+      <LegalFooter />
     </div>
   );
 }

@@ -24,6 +24,9 @@ export default function SignUp() {
     lastName: "",
     userTypes: ["client"] // Default role, can be changed later on profile page
   });
+  const [agreedToTerms, setAgreedToTerms] = useState(false);
+  const [agreedToPrivacy, setAgreedToPrivacy] = useState(false);
+  const [confirmedAge, setConfirmedAge] = useState(false);
 
   // Redirect if already authenticated
   if (isAuthenticated) {
@@ -47,10 +50,19 @@ export default function SignUp() {
       return;
     }
 
-    if (formData.password.length < 6) {
+    if (!agreedToTerms || !agreedToPrivacy || !confirmedAge) {
+      toast({
+        title: "Consent Required",
+        description: "You must agree to the Terms of Service, Privacy Policy, and confirm you are 13 or older",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (formData.password.length < 8) {
       toast({
         title: "Password Too Short",
-        description: "Password must be at least 6 characters long",
+        description: "Password must be at least 8 characters long",
         variant: "destructive",
       });
       return;
@@ -61,7 +73,12 @@ export default function SignUp() {
       const response = await fetch("/api/signup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          ...formData,
+          agreedToTerms,
+          agreedToPrivacy,
+          confirmedAge,
+        }),
       });
 
       const result = await response.json();
@@ -242,13 +259,13 @@ export default function SignUp() {
                     <Input
                       id="password"
                       type="password"
-                      placeholder="At least 6 characters"
+                      placeholder="At least 8 characters"
                       value={formData.password}
                       onChange={(e) => handleInputChange("password", e.target.value)}
                       className="pl-10 border-gray-200 focus:border-blue-500 focus:ring-blue-500"
                       data-testid="password-input"
                       required
-                      minLength={6}
+                      minLength={8}
                     />
                   </div>
                 </div>
@@ -260,10 +277,56 @@ export default function SignUp() {
                   </p>
                 </div>
 
+                <div className="space-y-3 p-4 bg-neutral-50 rounded-lg border border-neutral-200">
+                  <p className="text-sm font-medium text-gray-700">Before creating your account:</p>
+                  
+                  <label className="flex items-start gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={agreedToTerms}
+                      onChange={(e) => setAgreedToTerms(e.target.checked)}
+                      className="mt-1 h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                    />
+                    <span className="text-sm text-gray-600">
+                      I agree to the{" "}
+                      <a href="/terms" target="_blank" className="text-blue-600 hover:underline font-medium">
+                        Terms of Service
+                      </a>
+                    </span>
+                  </label>
+
+                  <label className="flex items-start gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={agreedToPrivacy}
+                      onChange={(e) => setAgreedToPrivacy(e.target.checked)}
+                      className="mt-1 h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                    />
+                    <span className="text-sm text-gray-600">
+                      I agree to the{" "}
+                      <a href="/privacy" target="_blank" className="text-blue-600 hover:underline font-medium">
+                        Privacy Policy
+                      </a>
+                    </span>
+                  </label>
+
+                  <label className="flex items-start gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={confirmedAge}
+                      onChange={(e) => setConfirmedAge(e.target.checked)}
+                      className="mt-1 h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                    />
+                    <span className="text-sm text-gray-600">
+                      I confirm that I am at least <strong>13 years old</strong> (or the minimum legal age in my country)
+                    </span>
+                  </label>
+                </div>
+
                 {/* Submit Button */}
                 <Button
                   type="submit"
-                  disabled={isLoading}
+                  disabled={isLoading || !agreedToTerms || !agreedToPrivacy || !confirmedAge}
                   className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-medium py-2.5"
                   data-testid="signup-button"
                 >

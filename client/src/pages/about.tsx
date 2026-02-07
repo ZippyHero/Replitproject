@@ -7,6 +7,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { Helmet } from "react-helmet-async";
 import Navigation from "@/components/navigation";
 import AIAssistant from "@/components/ai-assistant";
+import LegalFooter from "@/components/legal-footer";
 import { EditableContent, useCanEditPage } from "@/components/EditableContent";
 import { Shield, Users, Heart, Target, Zap, Globe, Search, Play, Pencil } from "lucide-react";
 import { Link, useLocation } from "wouter";
@@ -311,6 +312,7 @@ export default function About() {
           </div>
         </div>
       </section>
+      <LegalFooter />
     </div>
   );
 }
