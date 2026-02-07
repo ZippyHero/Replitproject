@@ -198,9 +198,8 @@ export default function Checkout() {
     if (!isAddressComplete || subtotal === 0) return;
 
     apiRequest("POST", "/api/create-payment-intent", { 
-      amount: subtotal,
       billingAddress,
-      items: cart.map((item: CartItem) => ({ id: item.id, title: item.title, artistName: item.artistName, price: item.price }))
+      items: cart.map((item: CartItem) => ({ fileId: item.fileId, id: item.id, title: item.title }))
     })
       .then((data) => {
         const response = data as unknown as PaymentIntentResponse;

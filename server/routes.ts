@@ -3151,19 +3151,39 @@ Could you ask me something more specific about any of these creative career area
         return res.status(401).json({ message: "Authentication required for purchases" });
       }
 
-      const { amount, billingAddress, items } = req.body;
-      
-      if (!amount || typeof amount !== 'number') {
-        return res.status(400).json({ message: "Valid amount is required" });
+      const { billingAddress, items } = req.body;
+
+      if (!items || !Array.isArray(items) || items.length === 0) {
+        return res.status(400).json({ message: "At least one item is required" });
+      }
+
+      const fileIds = items.map((i: any) => i.fileId || i.id).filter(Boolean);
+      if (fileIds.length === 0) {
+        return res.status(400).json({ message: "Valid item IDs are required" });
+      }
+
+      let subtotal = 0;
+      const verifiedItems: { id: string; title: string; price: number }[] = [];
+      for (const fileId of fileIds) {
+        const file = await storage.getPortfolioFile(fileId);
+        if (!file) {
+          return res.status(404).json({ message: `Item not found: ${fileId}` });
+        }
+        if (!file.price || parseFloat(String(file.price)) <= 0) {
+          return res.status(400).json({ message: `Item is not for sale: ${file.title || fileId}` });
+        }
+        const priceInDollars = parseFloat(String(file.price));
+        subtotal += priceInDollars;
+        verifiedItems.push({ id: file.id, title: file.title || file.fileName, price: priceInDollars });
       }
 
       let taxAmount = 0;
-      let finalAmount = amount;
-      
+      let finalAmount = subtotal;
+
       if (billingAddress?.state) {
         const { calculateTax } = await import('@shared/taxRates');
-        taxAmount = calculateTax(amount, billingAddress.state);
-        finalAmount = amount + taxAmount;
+        taxAmount = calculateTax(subtotal, billingAddress.state);
+        finalAmount = subtotal + taxAmount;
       }
 
       const Stripe = (await import('stripe')).default;
@@ -3174,7 +3194,7 @@ Could you ask me something more specific about any of these creative career area
         apiVersion: "2025-08-27.basil",
       });
 
-      const idempotencyKey = `pi_${userId}_${Date.now()}`;
+      const idempotencyKey = `pi_${userId}_${Date.now()}_${fileIds.sort().join('_')}`;
       const amountInCents = Math.round(finalAmount * 100);
 
       const paymentIntent = await stripe.paymentIntents.create({
@@ -3182,11 +3202,13 @@ Could you ask me something more specific about any of these creative career area
         currency: "usd",
         metadata: {
           userId,
-          subtotal: amount.toString(),
+          subtotal: subtotal.toString(),
           tax: taxAmount.toString(),
           state: billingAddress?.state || '',
-          itemCount: items?.length?.toString() || '0',
+          itemCount: verifiedItems.length.toString(),
         },
+      }, {
+        idempotencyKey,
       });
 
       await storage.createPaymentTransaction({
@@ -3196,16 +3218,16 @@ Could you ask me something more specific about any of these creative career area
         amount: amountInCents,
         currency: 'usd',
         status: 'pending',
-        description: `Artwork purchase - ${items?.length || 0} item(s)`,
+        description: `Artwork purchase - ${verifiedItems.length} item(s)`,
         relatedType: 'artwork_purchase',
-        metadata: { items: items?.map((i: any) => ({ id: i.id, title: i.title })) || [] },
+        metadata: { items: verifiedItems },
       });
 
       logAudit(req, 'payment.intent_created', 'payment', paymentIntent.id, { amount: amountInCents, userId });
 
-      res.json({ 
+      res.json({
         clientSecret: paymentIntent.client_secret,
-        subtotal: amount,
+        subtotal,
         tax: taxAmount,
         total: finalAmount
       });
@@ -4483,44 +4505,65 @@ Could you ask me something more specific about any of these creative career area
         return res.status(404).json({ message: 'Payment transaction not found' });
       }
 
+      if (transaction.status !== 'succeeded' && transaction.status !== 'partially_refunded') {
+        return res.status(400).json({ message: `Cannot refund a transaction with status: ${transaction.status}` });
+      }
+
+      const amountInCents = Math.round(amount * 100);
+
+      if (amountInCents > transaction.amount) {
+        return res.status(400).json({
+          message: `Refund amount ($${amount.toFixed(2)}) exceeds original transaction amount ($${(transaction.amount / 100).toFixed(2)})`
+        });
+      }
+
+      if (amountInCents <= 0) {
+        return res.status(400).json({ message: 'Refund amount must be positive' });
+      }
+
+      if (!process.env.STRIPE_SECRET_KEY) {
+        return res.status(503).json({ message: 'Payment processing is not configured' });
+      }
+
+      if (!transaction.stripePaymentIntentId) {
+        return res.status(400).json({ message: 'No Stripe payment intent associated with this transaction' });
+      }
+
       const refund = await storage.createRefund({
         paymentTransactionId,
-        amount,
+        amount: amountInCents,
         reason,
         issuedBy: sessionUser.id,
         notes: notes || null,
       });
 
-      if (transaction.stripePaymentIntentId && process.env.STRIPE_SECRET_KEY) {
-        try {
-          const Stripe = (await import('stripe')).default;
-          const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
-            apiVersion: "2025-08-27.basil",
-          });
-          const stripeRefund = await stripe.refunds.create({
-            payment_intent: transaction.stripePaymentIntentId,
-            amount: amount,
-            reason: reason === 'fraudulent' ? 'fraudulent' : reason === 'duplicate' ? 'duplicate' : 'requested_by_customer',
-          });
-          await storage.updateRefundStatus(refund.id, 'succeeded', stripeRefund.id);
-          await storage.updatePaymentTransaction(
-            paymentTransactionId,
-            { status: amount >= transaction.amount ? 'refunded' : 'partially_refunded' }
-          );
-        } catch (stripeError: any) {
-          await storage.updateRefundStatus(refund.id, 'failed');
-          logAudit(req, 'admin.refund_stripe_failed', 'payment', paymentTransactionId, { error: stripeError.message });
-          return res.status(502).json({ message: 'Stripe refund failed: ' + stripeError.message, refund });
-        }
+      try {
+        const Stripe = (await import('stripe')).default;
+        const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
+          apiVersion: "2025-08-27.basil",
+        });
+        const stripeRefund = await stripe.refunds.create({
+          payment_intent: transaction.stripePaymentIntentId,
+          amount: amountInCents,
+          reason: reason === 'fraudulent' ? 'fraudulent' : reason === 'duplicate' ? 'duplicate' : 'requested_by_customer',
+        });
+        await storage.updateRefundStatus(refund.id, 'succeeded', stripeRefund.id);
+        await storage.updatePaymentTransaction(
+          paymentTransactionId,
+          { status: amountInCents >= transaction.amount ? 'refunded' : 'partially_refunded' }
+        );
+      } catch (stripeError: any) {
+        await storage.updateRefundStatus(refund.id, 'failed');
+        logAudit(req, 'admin.refund_stripe_failed', 'payment', paymentTransactionId, { error: stripeError.message });
+        return res.status(502).json({ message: 'Stripe refund failed: ' + stripeError.message, refund });
       }
 
-      logAudit(req, 'admin.issue_refund', 'payment', paymentTransactionId, { refundId: refund.id, amount, reason });
+      logAudit(req, 'admin.issue_refund', 'payment', paymentTransactionId, { refundId: refund.id, amountCents: amountInCents, reason });
       res.status(201).json(refund);
     } catch (error) {
       if (error instanceof z.ZodError) {
         return res.status(400).json({ message: 'Validation error', errors: error.errors });
       }
-      console.error('Issue refund error:', error);
       res.status(500).json({ message: 'Internal server error' });
     }
   });
@@ -4534,7 +4577,6 @@ Could you ask me something more specific about any of these creative career area
       );
       res.json(refundList);
     } catch (error) {
-      console.error('Get refunds error:', error);
       res.status(500).json({ message: 'Internal server error' });
     }
   });
