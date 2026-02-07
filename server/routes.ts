@@ -4511,14 +4511,20 @@ Could you ask me something more specific about any of these creative career area
 
       const amountInCents = Math.round(amount * 100);
 
-      if (amountInCents > transaction.amount) {
-        return res.status(400).json({
-          message: `Refund amount ($${amount.toFixed(2)}) exceeds original transaction amount ($${(transaction.amount / 100).toFixed(2)})`
-        });
-      }
-
       if (amountInCents <= 0) {
         return res.status(400).json({ message: 'Refund amount must be positive' });
+      }
+
+      const existingRefunds = await storage.getPaymentRefunds(paymentTransactionId);
+      const totalRefundedCents = existingRefunds
+        .filter(r => r.status === 'succeeded')
+        .reduce((sum, r) => sum + r.amount, 0);
+      const remainingRefundable = transaction.amount - totalRefundedCents;
+
+      if (amountInCents > remainingRefundable) {
+        return res.status(400).json({
+          message: `Refund amount ($${amount.toFixed(2)}) exceeds remaining refundable balance ($${(remainingRefundable / 100).toFixed(2)}). Original: $${(transaction.amount / 100).toFixed(2)}, already refunded: $${(totalRefundedCents / 100).toFixed(2)}`
+        });
       }
 
       if (!process.env.STRIPE_SECRET_KEY) {
