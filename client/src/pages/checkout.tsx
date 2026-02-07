@@ -199,7 +199,8 @@ export default function Checkout() {
 
     apiRequest("POST", "/api/create-payment-intent", { 
       amount: subtotal,
-      billingAddress 
+      billingAddress,
+      items: cart.map((item: CartItem) => ({ id: item.id, title: item.title, artistName: item.artistName, price: item.price }))
     })
       .then((data) => {
         const response = data as unknown as PaymentIntentResponse;
@@ -348,11 +349,19 @@ export default function Checkout() {
                     <div key={item.id} className="flex justify-between items-center text-sm">
                       <div className="flex-1">
                         <p className="font-medium">{item.title}</p>
-                        <p className="text-gray-500">by {item.artistName}</p>
+                        <p className="text-gray-500">Sold by {item.artistName || 'Artist'}</p>
                       </div>
                       <p className="font-medium">${item.price.toFixed(2)}</p>
                     </div>
                   ))}
+                </div>
+                <div className="mt-4 pt-3 border-t">
+                  <p className="text-xs text-gray-500">
+                    ArtConnect acts as an intermediary marketplace. Each artwork is sold directly by the artist listed above. By completing this purchase, you agree to our{" "}
+                    <a href="/terms" target="_blank" className="text-blue-600 hover:underline">Terms of Service</a>
+                    {" "}and{" "}
+                    <a href="/terms#payments-refunds" target="_blank" className="text-blue-600 hover:underline">Refund Policy</a>.
+                  </p>
                 </div>
               </CardContent>
             </Card>

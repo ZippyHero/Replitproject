@@ -3144,17 +3144,19 @@ Could you ask me something more specific about any of these creative career area
     }
   });
 
-  // Stripe payment processing endpoint - referenced from blueprint:javascript_stripe
-  // Calculate tax based on billing state
-  app.post("/api/create-payment-intent", async (req, res) => {
+  app.post("/api/create-payment-intent", isAuthenticated, async (req, res) => {
     try {
-      const { amount, billingAddress } = req.body;
+      const userId = (req.user as any)?.claims?.sub || (req.session as any)?.user?.id;
+      if (!userId) {
+        return res.status(401).json({ message: "Authentication required for purchases" });
+      }
+
+      const { amount, billingAddress, items } = req.body;
       
       if (!amount || typeof amount !== 'number') {
         return res.status(400).json({ message: "Valid amount is required" });
       }
 
-      // Calculate tax if billing address provided
       let taxAmount = 0;
       let finalAmount = amount;
       
@@ -3164,7 +3166,6 @@ Could you ask me something more specific about any of these creative career area
         finalAmount = amount + taxAmount;
       }
 
-      // Initialize Stripe
       const Stripe = (await import('stripe')).default;
       if (!process.env.STRIPE_SECRET_KEY) {
         throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
@@ -3173,16 +3174,35 @@ Could you ask me something more specific about any of these creative career area
         apiVersion: "2025-08-27.basil",
       });
 
+      const idempotencyKey = `pi_${userId}_${Date.now()}`;
+      const amountInCents = Math.round(finalAmount * 100);
+
       const paymentIntent = await stripe.paymentIntents.create({
-        amount: Math.round(finalAmount * 100), // Convert to cents
+        amount: amountInCents,
         currency: "usd",
         metadata: {
+          userId,
           subtotal: amount.toString(),
           tax: taxAmount.toString(),
           state: billingAddress?.state || '',
+          itemCount: items?.length?.toString() || '0',
         },
       });
-      
+
+      await storage.createPaymentTransaction({
+        userId,
+        stripePaymentIntentId: paymentIntent.id,
+        idempotencyKey,
+        amount: amountInCents,
+        currency: 'usd',
+        status: 'pending',
+        description: `Artwork purchase - ${items?.length || 0} item(s)`,
+        relatedType: 'artwork_purchase',
+        metadata: { items: items?.map((i: any) => ({ id: i.id, title: i.title })) || [] },
+      });
+
+      logAudit(req, 'payment.intent_created', 'payment', paymentIntent.id, { amount: amountInCents, userId });
+
       res.json({ 
         clientSecret: paymentIntent.client_secret,
         subtotal: amount,
@@ -3190,7 +3210,6 @@ Could you ask me something more specific about any of these creative career area
         total: finalAmount
       });
     } catch (error: any) {
-      console.error('Payment intent creation error:', error);
       res.status(500).json({ message: "Error creating payment intent: " + error.message });
     }
   });
@@ -4458,6 +4477,12 @@ Could you ask me something more specific about any of these creative career area
         reason: z.string(),
         notes: z.string().optional(),
       }).parse(req.body);
+
+      const transaction = await storage.getPaymentTransaction(paymentTransactionId);
+      if (!transaction) {
+        return res.status(404).json({ message: 'Payment transaction not found' });
+      }
+
       const refund = await storage.createRefund({
         paymentTransactionId,
         amount,
@@ -4465,6 +4490,30 @@ Could you ask me something more specific about any of these creative career area
         issuedBy: sessionUser.id,
         notes: notes || null,
       });
+
+      if (transaction.stripePaymentIntentId && process.env.STRIPE_SECRET_KEY) {
+        try {
+          const Stripe = (await import('stripe')).default;
+          const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
+            apiVersion: "2025-08-27.basil",
+          });
+          const stripeRefund = await stripe.refunds.create({
+            payment_intent: transaction.stripePaymentIntentId,
+            amount: amount,
+            reason: reason === 'fraudulent' ? 'fraudulent' : reason === 'duplicate' ? 'duplicate' : 'requested_by_customer',
+          });
+          await storage.updateRefundStatus(refund.id, 'succeeded', stripeRefund.id);
+          await storage.updatePaymentTransaction(
+            paymentTransactionId,
+            { status: amount >= transaction.amount ? 'refunded' : 'partially_refunded' }
+          );
+        } catch (stripeError: any) {
+          await storage.updateRefundStatus(refund.id, 'failed');
+          logAudit(req, 'admin.refund_stripe_failed', 'payment', paymentTransactionId, { error: stripeError.message });
+          return res.status(502).json({ message: 'Stripe refund failed: ' + stripeError.message, refund });
+        }
+      }
+
       logAudit(req, 'admin.issue_refund', 'payment', paymentTransactionId, { refundId: refund.id, amount, reason });
       res.status(201).json(refund);
     } catch (error) {
