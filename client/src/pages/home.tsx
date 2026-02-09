@@ -250,8 +250,8 @@ function GalleryItem({ file, onDelete, onToggleVisibility, onToggleFeatured, onE
           )}
         </div>
 
-        {/* Hover Actions */}
-        <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center space-x-2">
+        {/* Hover/Touch Actions */}
+        <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 sm:transition-opacity flex items-center justify-center space-x-2 active:opacity-100">
           <Button
             size="sm"
             variant="secondary"

@@ -230,7 +230,7 @@ export default function AiAssistant({ context, initialMessage }: AiAssistantProp
     return (
       <Button
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-6 right-6 h-14 w-14 rounded-full shadow-lg hover:shadow-xl transition-all duration-200 z-50"
+        className="fixed bottom-4 right-4 h-14 w-14 rounded-full shadow-lg hover:shadow-xl transition-all duration-200 z-50"
         data-testid="ai-assistant-trigger"
       >
         <MessageCircle className="w-6 h-6" aria-hidden="true" />
@@ -241,8 +241,8 @@ export default function AiAssistant({ context, initialMessage }: AiAssistantProp
 
   return (
     <Card 
-      className={`fixed bottom-6 right-6 w-96 shadow-xl border-2 transition-all duration-200 z-50 ${
-        isMinimized ? 'h-16' : 'h-[600px]'
+      className={`fixed bottom-4 right-4 w-[calc(100vw-2rem)] sm:w-96 shadow-xl border-2 transition-all duration-200 z-50 ${
+        isMinimized ? 'h-16' : 'h-[min(600px,calc(100vh-2rem))]'
       }`}
       data-testid="ai-assistant-chat"
     >
