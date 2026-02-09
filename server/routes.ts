@@ -2405,11 +2405,11 @@ Today, we're proud to serve thousands of verified artists and clients worldwide,
 
   // Upload PDF for Our Story content (admin only)
   app.post('/api/content/our-story/upload-pdf', upload.single('file'), async (req, res) => {
-    if (!req.isAuthenticated() && !req.session?.user) {
+    if (!req.isAuthenticated() && !(req.session as any)?.user) {
       return res.status(401).json({ message: 'Unauthorized' });
     }
     
-    const user = req.user || req.session?.user;
+    const user = req.user || (req.session as any)?.user;
     if (user?.role !== 'admin') {
       return res.status(403).json({ message: 'Admin access required' });
     }
@@ -2461,11 +2461,11 @@ Today, we're proud to serve thousands of verified artists and clients worldwide,
 
   // Upload slideshow PDF (admin only)
   app.post('/api/content/slideshow/upload', upload.single('file'), async (req, res) => {
-    if (!req.isAuthenticated() && !req.session?.user) {
+    if (!req.isAuthenticated() && !(req.session as any)?.user) {
       return res.status(401).json({ message: 'Unauthorized' });
     }
     
-    const user = req.user || req.session?.user;
+    const user = req.user || (req.session as any)?.user;
     if (user?.role !== 'admin') {
       return res.status(403).json({ message: 'Admin access required' });
     }
@@ -2589,11 +2589,11 @@ Today, we're proud to serve thousands of verified artists and clients worldwide,
 
   // Delete slideshow PDF (admin only)
   app.delete('/api/content/slideshow', async (req, res) => {
-    if (!req.isAuthenticated() && !req.session?.user) {
+    if (!req.isAuthenticated() && !(req.session as any)?.user) {
       return res.status(401).json({ message: 'Unauthorized' });
     }
     
-    const user = req.user || req.session?.user;
+    const user = req.user || (req.session as any)?.user;
     if (user?.role !== 'admin') {
       return res.status(403).json({ message: 'Admin access required' });
     }
@@ -2623,11 +2623,11 @@ Today, we're proud to serve thousands of verified artists and clients worldwide,
 
   // Update Our Story content (admin only)
   app.put('/api/content/our-story', async (req, res) => {
-    if (!req.isAuthenticated() && !req.session?.user) {
+    if (!req.isAuthenticated() && !(req.session as any)?.user) {
       return res.status(401).json({ message: 'Unauthorized' });
     }
     
-    const user = req.user || req.session?.user;
+    const user = req.user || (req.session as any)?.user;
     if (user?.role !== 'admin') {
       return res.status(403).json({ message: 'Admin access required' });
     }
