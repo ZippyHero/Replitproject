@@ -221,6 +221,12 @@ export default function Navigation() {
                       <MessageSquare className="mr-3 h-4 w-4" />
                       Messages
                     </Link>
+                    <div className="flex items-center justify-between px-3 py-2">
+                      <div className="flex items-center space-x-3">
+                        <NotificationCenter />
+                        <ThemeToggle />
+                      </div>
+                    </div>
                     <button
                       onClick={() => window.location.href = "/api/logout"}
                       className="w-full text-left px-3 py-2 text-base font-medium text-red-600 hover:text-red-700 hover:bg-red-50 rounded-md transition-colors"
