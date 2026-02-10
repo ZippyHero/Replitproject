@@ -91,6 +91,12 @@ export function UserDropdown({ user, onLogout }: UserDropdownProps) {
             <span>Saved Items</span>
           </Link>
         </DropdownMenuItem>
+        <DropdownMenuItem asChild data-testid="account-settings-menu-item">
+          <Link href="/settings/account" className="flex items-center">
+            <Settings className="mr-2 h-4 w-4" />
+            <span>Account Settings</span>
+          </Link>
+        </DropdownMenuItem>
         {user.userTypes?.includes('artist') && (
           <>
             <DropdownMenuItem asChild data-testid="my-portfolio-menu-item">

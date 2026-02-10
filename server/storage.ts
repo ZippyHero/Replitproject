@@ -95,6 +95,7 @@ export interface IStorage {
   getUserByEmail(email: string): Promise<User | undefined>;
   getUserByVerificationToken(token: string): Promise<User | undefined>;
   getUserByPasswordResetToken(token: string): Promise<User | undefined>;
+  getUserByEmailChangeToken(token: string): Promise<User | undefined>;
   upsertUser(user: UpsertUser): Promise<User>;
   updateUser(id: string, userData: Partial<User>): Promise<User | undefined>;
   deleteUnverifiedUsers(olderThanDate: Date): Promise<User[]>;
@@ -294,6 +295,11 @@ export class DatabaseStorage implements IStorage {
 
   async getUserByPasswordResetToken(token: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.passwordResetToken, token));
+    return user;
+  }
+
+  async getUserByEmailChangeToken(token: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.emailChangeToken, token));
     return user;
   }
 
