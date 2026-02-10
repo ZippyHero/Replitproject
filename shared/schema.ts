@@ -41,6 +41,9 @@ export const users = pgTable("users", {
   verificationTokenExpiry: timestamp("verification_token_expiry"),
   passwordResetToken: varchar("password_reset_token"),
   passwordResetTokenExpiry: timestamp("password_reset_token_expiry"),
+  pendingEmail: varchar("pending_email"),
+  emailChangeToken: varchar("email_change_token"),
+  emailChangeTokenExpiry: timestamp("email_change_token_expiry"),
   // Revenue Features
   subscriptionTier: varchar("subscription_tier").default("free"), // 'free', 'pro', 'enterprise'
   subscriptionEndDate: timestamp("subscription_end_date"),

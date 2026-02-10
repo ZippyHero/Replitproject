@@ -233,6 +233,77 @@ export async function sendPasswordResetEmail(
   }
 }
 
+export async function sendEmailChangeVerification(
+  to: string,
+  firstName: string,
+  changeToken: string,
+  newEmail: string
+): Promise<{ success: boolean; error?: string }> {
+  const resend = getResendClient();
+  if (!resend) {
+    return { success: false, error: 'Email service not configured' };
+  }
+
+  const baseUrl = getBaseUrl();
+  const confirmUrl = `${baseUrl}/confirm-email-change?token=${changeToken}`;
+
+  try {
+    const { data, error } = await resend.emails.send({
+      from: FROM_EMAIL,
+      to: [to],
+      subject: `Confirm your ${APP_NAME} email change`,
+      html: `
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        </head>
+        <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background-color: #f9fafb; margin: 0; padding: 20px;">
+          <div style="max-width: 600px; margin: 0 auto; background-color: white; border-radius: 8px; padding: 40px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+            <div style="text-align: center; margin-bottom: 30px;">
+              <h1 style="color: #2563eb; font-size: 28px; margin: 0;">${APP_NAME}</h1>
+            </div>
+            
+            <h2 style="color: #1f2937; font-size: 24px; margin-bottom: 16px;">Email Change Request</h2>
+            
+            <p style="color: #4b5563; font-size: 16px; line-height: 1.6;">
+              Hi ${firstName}, we received a request to change your email address to <strong>${newEmail}</strong>. Click the button below to confirm this change.
+            </p>
+            
+            <div style="text-align: center; margin: 32px 0;">
+              <a href="${confirmUrl}" 
+                 style="display: inline-block; background-color: #2563eb; color: white; text-decoration: none; padding: 14px 32px; border-radius: 8px; font-weight: 600; font-size: 16px;">
+                Confirm Email Change
+              </a>
+            </div>
+            
+            <p style="color: #6b7280; font-size: 14px; margin-top: 24px;">
+              Or copy and paste this link into your browser:
+            </p>
+            <p style="color: #2563eb; font-size: 14px; word-break: break-all;">
+              <a href="${confirmUrl}" style="color: #2563eb;">${confirmUrl}</a>
+            </p>
+            
+            <p style="color: #9ca3af; font-size: 14px; margin-top: 24px;">
+              This link expires in 1 hour. If you didn't request this change, you can safely ignore this email and your email will remain unchanged.
+            </p>
+          </div>
+        </body>
+        </html>
+      `,
+    });
+
+    if (error) {
+      return { success: false, error: error.message };
+    }
+
+    return { success: true };
+  } catch (error) {
+    return { success: false, error: error instanceof Error ? error.message : 'Failed to send email' };
+  }
+}
+
 // Notification email functions
 
 function getEmailHeader(): string {

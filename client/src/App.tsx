@@ -41,6 +41,8 @@ import UserGuide from "@/pages/user-guide";
 import PortfolioAnalytics from "@/pages/portfolio-analytics";
 import SavedItems from "@/pages/saved-items";
 import NotificationSettings from "@/pages/notification-settings";
+import AccountSettings from "@/pages/account-settings";
+import ConfirmEmailChange from "@/pages/confirm-email-change";
 
 // Protected Route Component - redirects to signin if not authenticated
 function ProtectedRoute({ component: Component, path }: { component: any; path: string }) {
@@ -79,6 +81,7 @@ function Router() {
       <Route path="/verify-email" component={VerifyEmail} />
       <Route path="/forgot-password" component={ForgotPassword} />
       <Route path="/reset-password" component={ResetPassword} />
+      <Route path="/confirm-email-change" component={ConfirmEmailChange} />
       
       {/* Simplified navigation routes */}
       <Route path="/opportunities" component={Jobs} />
@@ -140,6 +143,9 @@ function Router() {
       </Route>
       <Route path="/settings/notifications">
         {() => <ProtectedRoute component={NotificationSettings} path="/settings/notifications" />}
+      </Route>
+      <Route path="/settings/account">
+        {() => <ProtectedRoute component={AccountSettings} path="/settings/account" />}
       </Route>
       
       {/* Main landing page route - always shows for everyone */}

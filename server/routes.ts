@@ -11,6 +11,7 @@ import crypto from "crypto";
 import { 
   sendVerificationEmail, 
   sendPasswordResetEmail,
+  sendEmailChangeVerification,
   sendApplicationUpdateNotification,
   sendForumReplyNotification,
   validateUnsubscribeToken,
@@ -2079,6 +2080,156 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       console.error('Reset password error:', error);
       res.status(500).json({ message: 'Failed to reset password' });
+    }
+  });
+
+  // Request email change - sends verification to current email
+  app.post('/api/change-email', isAuthenticated, async (req: any, res) => {
+    try {
+      const changeEmailSchema = z.object({
+        newEmail: z.string().email('Please provide a valid email address'),
+        password: z.string().min(1, 'Password is required'),
+      });
+      const { newEmail, password } = changeEmailSchema.parse(req.body);
+
+      const sessionUser = (req.session as any)?.user;
+      const userId = sessionUser?.id || req.user?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ message: 'User not found' });
+      }
+
+      if (!user.password) {
+        return res.status(400).json({ message: 'Password-based email change is not available for this account type.' });
+      }
+
+      const passwordValid = await bcrypt.compare(password, user.password);
+      if (!passwordValid) {
+        return res.status(401).json({ message: 'Incorrect password' });
+      }
+
+      if (user.email === newEmail) {
+        return res.status(400).json({ message: 'New email is the same as your current email' });
+      }
+
+      const existingUser = await storage.getUserByEmail(newEmail);
+      if (existingUser) {
+        return res.status(409).json({ message: 'This email address is already in use' });
+      }
+
+      const changeToken = crypto.randomBytes(32).toString('hex');
+      const tokenExpiry = new Date(Date.now() + 60 * 60 * 1000);
+
+      await storage.updateUser(user.id, {
+        pendingEmail: newEmail,
+        emailChangeToken: changeToken,
+        emailChangeTokenExpiry: tokenExpiry,
+      });
+
+      const emailResult = await sendEmailChangeVerification(
+        user.email!,
+        user.firstName || 'User',
+        changeToken,
+        newEmail
+      );
+
+      if (!emailResult.success) {
+        return res.status(500).json({ message: 'Failed to send verification email. Please try again later.' });
+      }
+
+      res.json({ message: 'A verification email has been sent to your current email address. Please check your inbox to confirm the change.' });
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({
+          message: 'Validation error',
+          errors: error.errors.map(e => ({ field: e.path.join('.'), message: e.message }))
+        });
+      }
+      res.status(500).json({ message: 'Failed to process email change request' });
+    }
+  });
+
+  // Change password (authenticated user)
+  app.post('/api/change-password', isAuthenticated, async (req: any, res) => {
+    try {
+      const changePasswordSchema = z.object({
+        currentPassword: z.string().min(1, 'Current password is required'),
+        newPassword: z.string().min(8, 'New password must be at least 8 characters'),
+      });
+      const { currentPassword, newPassword } = changePasswordSchema.parse(req.body);
+
+      const sessionUser = (req.session as any)?.user;
+      const userId = sessionUser?.id || req.user?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ message: 'User not found' });
+      }
+
+      if (!user.password) {
+        return res.status(400).json({ message: 'Password change is not available for this account type.' });
+      }
+
+      const passwordValid = await bcrypt.compare(currentPassword, user.password);
+      if (!passwordValid) {
+        return res.status(401).json({ message: 'Current password is incorrect' });
+      }
+
+      const hashedPassword = await bcrypt.hash(newPassword, 12);
+      await storage.updateUser(user.id, { password: hashedPassword });
+
+      res.json({ message: 'Password has been changed successfully.' });
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({
+          message: 'Validation error',
+          errors: error.errors.map(e => ({ field: e.path.join('.'), message: e.message }))
+        });
+      }
+      res.status(500).json({ message: 'Failed to change password' });
+    }
+  });
+
+  // Confirm email change - verify token and update email
+  app.post('/api/confirm-email-change', async (req, res) => {
+    try {
+      const { token } = z.object({ token: z.string() }).parse(req.body);
+
+      const user = await storage.getUserByEmailChangeToken(token);
+      if (!user) {
+        return res.status(400).json({ message: 'Invalid or expired email change token.' });
+      }
+
+      if (!user.emailChangeTokenExpiry || new Date() > new Date(user.emailChangeTokenExpiry)) {
+        return res.status(400).json({ message: 'Email change token has expired. Please request a new email change.' });
+      }
+
+      if (!user.pendingEmail) {
+        return res.status(400).json({ message: 'No pending email change found.' });
+      }
+
+      const existingUser = await storage.getUserByEmail(user.pendingEmail);
+      if (existingUser) {
+        return res.status(409).json({ message: 'This email address is already in use by another account.' });
+      }
+
+      await storage.updateUser(user.id, {
+        email: user.pendingEmail,
+        pendingEmail: null,
+        emailChangeToken: null,
+        emailChangeTokenExpiry: null,
+      });
+
+      res.json({ message: 'Your email address has been updated successfully.' });
+    } catch (error) {
+      res.status(500).json({ message: 'Failed to confirm email change' });
     }
   });
 
