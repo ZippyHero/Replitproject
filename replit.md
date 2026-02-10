@@ -52,6 +52,7 @@ ArtConnect is a platform designed to empower artists by connecting them with vet
 - Bulk Upload Feature: Enhanced MediaUploader component with drag-and-drop support, batch operations toolbar (apply category/visibility to all files), overall progress tracking, retry failed uploads functionality, and individual file status indicators. Artists can upload multiple files at once with visual feedback and batch metadata editing.
 - Content Management: Admin dashboard includes a Content tab for managing site content. "Our Story" section can be edited directly or populated by uploading a Word document (.docx) which preserves formatting (bold, italics, etc.). Content displays on the About page with HTML formatting support.
 - Slideshow PDF Feature: Admins can upload a PDF slideshow via Admin Dashboard > Content tab. When uploaded, a "More information" link appears on the About page that opens the PDF in a new browser tab. Supports upload, view, and delete functionality with object storage integration.
+- Account Settings: Users can change their email and password at `/settings/account`. Email change requires password confirmation and sends a verification link to the current email address. Confirmation page at `/confirm-email-change` processes the token. Password change requires current password verification. Account Settings link added to user dropdown menu.
 
 ## System Architecture
 
