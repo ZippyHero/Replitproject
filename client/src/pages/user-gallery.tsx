@@ -955,7 +955,6 @@ export default function UserGallery() {
       });
       if (!response.ok) throw new Error('Failed to fetch files');
       const data = await response.json();
-      console.log('[UserGallery] Files received:', data.map((f: any) => ({ id: f.id?.substring(0, 8), title: f.title, price: f.price })));
       return data;
     },
     enabled: !!defaultPortfolioId && !!user?.id,
