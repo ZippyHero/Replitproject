@@ -10,6 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import AIAssistant from "@/components/ai-assistant";
 import { Palette, Users, Shield, Mail, Lock, ArrowRight, CheckCircle } from "lucide-react";
 import { Link, useLocation } from "wouter";
+import { Helmet } from "react-helmet-async";
 
 export default function SignIn() {
   const { isAuthenticated } = useAuth();
@@ -137,6 +138,10 @@ export default function SignIn() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100" data-testid="signin-page">
+      <Helmet>
+        <title>Sign In | ArtConnect</title>
+        <meta name="description" content="Sign in to ArtConnect to access creative job opportunities, manage your portfolio, and connect with the art community." />
+      </Helmet>
       {/* Header */}
       <div className="absolute top-0 left-0 right-0 z-10 p-6">
         <Link href="/">

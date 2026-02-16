@@ -14,6 +14,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Search, Filter, Briefcase, ChevronDown, HelpCircle, Palette, PenTool, Gamepad2, Film, Box, Video, Camera, Music, Scissors, Globe, MoreHorizontal, Clock, Calendar, FileText, Users, Zap } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import type { Job } from "@shared/schema";
+import { Helmet } from "react-helmet-async";
 
 export default function BrowseJobs() {
   const { user, isAuthenticated, isLoading } = useAuth();
@@ -145,6 +146,10 @@ export default function BrowseJobs() {
 
   return (
     <div className="min-h-screen bg-neutral-50" data-testid="browse-jobs-page">
+      <Helmet>
+        <title>Browse Creative Jobs | ArtConnect</title>
+        <meta name="description" content="Find creative job opportunities in art, design, animation, and more. Browse vetted positions from top employers on ArtConnect." />
+      </Helmet>
       <Navigation />
       
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">

@@ -685,6 +685,7 @@ export default function PostJob() {
           </form>
         )}
       </main>
+      <AIAssistant />
     </div>
   );
 }

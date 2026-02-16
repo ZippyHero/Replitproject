@@ -464,6 +464,7 @@ export default function Messages() {
           </Card>
         </div>
       </main>
+      <AIAssistant />
     </div>
   );
 }

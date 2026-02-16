@@ -15,9 +15,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { US_STATES, calculateTax, getTaxPercentage } from "@shared/taxRates";
 import { useLocation } from "wouter";
 import { ShoppingCart, CreditCard, MapPin } from "lucide-react";
+import { Helmet } from "react-helmet-async";
 
 interface CartItem {
   id: string;
+  fileId: string;
   title: string;
   price: number;
   artistName?: string;
@@ -232,6 +234,10 @@ export default function Checkout() {
 
   return (
     <div className="min-h-screen bg-gray-50">
+      <Helmet>
+        <title>Checkout | ArtConnect</title>
+        <meta name="description" content="Complete your artwork purchase securely on ArtConnect. Safe payment processing with Stripe." />
+      </Helmet>
       <Navigation />
       <AIAssistant />
 
